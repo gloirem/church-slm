@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { getAdminSections, isAdminRoute, splitForBottomNav } from "./sections";
+
+const keys = (packageId: "entry" | "essential" | "growth") =>
+  getAdminSections({ packageId }).map((section) => section.key);
+
+describe("workspace navigation", () => {
+  it("shows only the sections of the church's package", () => {
+    expect(keys("entry")).toEqual(["dashboard", "members", "visitors", "reading", "attendance"]);
+    expect(keys("essential")).not.toContain("academy");
+    expect(keys("growth")).toEqual(expect.arrayContaining(["academy", "care", "finance", "reports"]));
+  });
+
+  it("keeps the mobile bottom navigation to four items plus More", () => {
+    const growth = splitForBottomNav(getAdminSections({ packageId: "growth" }));
+    expect(growth.primary.map((section) => section.key)).toEqual(["dashboard", "members", "reading", "care"]);
+    expect(growth.more.length).toBeGreaterThan(0);
+
+    const entry = splitForBottomNav(getAdminSections({ packageId: "entry" }));
+    expect(entry.primary.map((section) => section.key)).toEqual(["dashboard", "members", "reading", "attendance"]);
+    expect(entry.more.map((section) => section.key)).toEqual(["visitors"]);
+  });
+
+  it("recognises only routes that exist for the church", () => {
+    expect(isAdminRoute({ packageId: "growth" }, "/app")).toBe(true);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/academy")).toBe(true);
+    expect(isAdminRoute({ packageId: "essential" }, "/app/academy")).toBe(false);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/more")).toBe(true);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/unknown")).toBe(false);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/members/123")).toBe(false);
+  });
+});

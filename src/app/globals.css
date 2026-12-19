@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/*
+ * Design system "Warm Paper" (doc 03).
+ * Brand slots are the only values a church may override; the layout sets them
+ * as inline CSS variables. Neutrals and semantic colours are fixed.
+ */
+:root {
+  --brand-primary: #24476b;
+  --brand-primary-hover: #1b3653;
+  --brand-primary-soft: #e8eef5;
+  --brand-accent: #9a5522;
+}
+
+@theme {
+  /* Replace Tailwind's default palettes and scales with the system tokens. */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #faf8f5;
+  --color-neutral-100: #f2efea;
+  --color-neutral-200: #e4dfd7;
+  --color-neutral-400: #a39b8f;
+  --color-neutral-500: #7a7268;
+  --color-neutral-600: #5c554d;
+  --color-neutral-700: #433e38;
+  --color-neutral-900: #1c1a17;
+
+  --color-success: #1e7a46;
+  --color-success-soft: #e6f4ec;
+  --color-success-ink: #17603a;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fff4db;
+  --color-warning-ink: #7a4a00;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fcebea;
+  --color-danger-ink: #8f1f18;
+  --color-info: #1d5fa8;
+  --color-info-soft: #e7f0fa;
+  --color-info-ink: #174c87;
+
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.75rem;
+  --text-display-sm: 1.875rem;
+  --text-display-sm--line-height: 2.375rem;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.625rem;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  --shadow-elev-1: 0 1px 2px rgb(28 26 23 / 0.06);
+  --shadow-elev-2: 0 4px 12px rgb(28 26 23 / 0.1);
+  --shadow-elev-3: 0 12px 32px rgb(28 26 23 / 0.16);
+}
+
+/* Declared after the reset above so the brand colours survive it. */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-soft: var(--brand-primary-soft);
+  --color-accent: var(--brand-accent);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--brand-primary));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Dark surfaces switch the focus ring to white so it stays visible. */
+@utility on-dark {
+  --focus-ring: #ffffff;
+}

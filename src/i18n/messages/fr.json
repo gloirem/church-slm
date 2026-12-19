@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "description": "Site officiel de {church}.",
+    "poweredBy": "Propulsé par {platform}"
+  },
+  "common": {
+    "skipToContent": "Aller au contenu",
+    "notPublished": "Pas encore publié",
+    "seeAll": "Tout voir",
+    "comingSoon": "Bientôt disponible",
+    "noData": "Aucune donnée",
+    "optional": "(facultatif)",
+    "language": "Langue",
+    "languageNames": { "fr": "Français", "en": "English" }
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "home": "Accueil",
+    "about": "À propos",
+    "sermons": "Prédications",
+    "events": "Événements",
+    "visit": "Nous rendre visite",
+    "contact": "Contact",
+    "signIn": "Espace membre",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "home": {
+    "welcome": "Bienvenue à <name>{church}</name>",
+    "welcomeFallback": "Nous serons heureux de vous accueillir.",
+    "visitCta": "Nous rendre visite",
+    "liveCta": "Suivre le culte en direct",
+    "sermonsCta": "Écouter les prédications",
+    "serviceTimes": {
+      "title": "Horaires des cultes",
+      "empty": "Horaires non encore publiés"
+    },
+    "pastorWord": {
+      "title": "Mot du pasteur",
+      "readMore": "Lire la suite"
+    },
+    "events": {
+      "title": "Prochains événements",
+      "empty": "Aucun événement publié pour le moment"
+    },
+    "sermons": {
+      "title": "Dernières prédications",
+      "empty": "Aucune prédication publiée pour le moment",
+      "formats": { "audio": "Audio", "video": "Vidéo", "text": "Texte" }
+    },
+    "reading": {
+      "title": "Parcours biblique",
+      "join": "Rejoindre"
+    },
+    "explore": {
+      "title": "Découvrir",
+      "academy": "Académie",
+      "ministries": "Ministères",
+      "branches": "Nos églises",
+      "pending": "Bientôt disponible"
+    },
+    "closing": {
+      "title": "Une question, une visite à préparer\u00a0?",
+      "body": "Écrivez-nous ou venez nous rencontrer\u00a0: vous êtes les bienvenus.",
+      "contact": "Nous contacter"
+    }
+  },
+  "pages": {
+    "about": {
+      "title": "À propos",
+      "intro": "L’histoire, la vision et les responsables de {church}.",
+      "empty": "La présentation de l’église n’est pas encore publiée."
+    },
+    "sermons": {
+      "title": "Prédications",
+      "intro": "Écoutez, regardez ou lisez les messages de {church}.",
+      "empty": "Aucune prédication publiée pour le moment."
+    },
+    "events": {
+      "title": "Événements",
+      "intro": "Les prochains rendez-vous de {church}.",
+      "empty": "Aucun événement publié pour le moment."
+    },
+    "visit": {
+      "title": "Nous rendre visite",
+      "intro": "Tout ce qu’il faut savoir pour une première visite.",
+      "addressTitle": "Adresse",
+      "addressEmpty": "Adresse non encore publiée",
+      "timesTitle": "Horaires des cultes"
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "Les moyens de joindre {church}.",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "siteDisabled": {
+      "title": "Site public non activé",
+      "body": "Le site public de cette église n’est pas inclus dans sa formule actuelle."
+    }
+  },
+  "footer": {
+    "contactTitle": "Coordonnées",
+    "contactEmpty": "Coordonnées non encore publiées",
+    "linksTitle": "Liens",
+    "rights": "© {church}"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n’existe pas ou n’est plus disponible.",
+    "back": "Retour à l’accueil"
+  },
+  "auth": {
+    "title": "Connexion",
+    "intro": "Accédez à votre espace {church}.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "backToSite": "Retour au site",
+    "notConfiguredTitle": "Connexion non configurée",
+    "notConfiguredBody": "Le service d’authentification n’est pas encore relié à cet environnement. Aucune connexion n’est possible pour l’instant.",
+    "errors": {
+      "emailRequired": "Saisissez votre adresse e-mail.",
+      "emailInvalid": "Cette adresse e-mail n’est pas valide.",
+      "passwordRequired": "Saisissez votre mot de passe.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "network": "Connexion impossible. Vérifiez votre réseau puis réessayez\u00a0: votre saisie est conservée."
+    }
+  },
+  "admin": {
+    "nav": "Navigation de l’espace de gestion",
+    "previewTitle": "Aperçu — non connecté",
+    "previewBody": "Cet écran montre la structure de l’espace de gestion. Aucune donnée réelle n’est chargée tant que la base de données n’est pas reliée.",
+    "scope": "Portée",
+    "signOut": "Se déconnecter",
+    "offline": "Hors ligne — vos saisies sont conservées sur cet appareil",
+    "sections": {
+      "dashboard": "Tableau",
+      "members": "Membres",
+      "visitors": "Visiteurs",
+      "attendance": "Présences",
+      "reading": "Lecture",
+      "care": "Soins",
+      "ministries": "Ministères",
+      "finance": "Finances",
+      "academy": "Académie",
+      "reports": "Rapports",
+      "more": "Plus"
+    },
+    "groups": {
+      "people": "Personnes",
+      "growth": "Croissance spirituelle",
+      "operations": "Fonctionnement",
+      "reports": "Rapports"
+    },
+    "sectionPending": {
+      "title": "Module en préparation",
+      "body": "Le module «\u00a0{section}\u00a0» sera livré dans une prochaine phase.",
+      "back": "Retour au tableau de bord"
+    },
+    "more": {
+      "title": "Plus",
+      "intro": "Les autres modules inclus dans la formule de votre église."
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "thisWeek": "Cette semaine",
+    "attendance": "Présence",
+    "visitors": "Visiteurs",
+    "newMembers": "Nouveaux membres",
+    "noSync": "Aucune donnée synchronisée pour le moment",
+    "todo": {
+      "title": "À faire",
+      "empty": "Rien à traiter pour l’instant",
+      "emptyBody": "Les visiteurs à recontacter, les demandes de prière et les approbations en attente apparaîtront ici."
+    },
+    "chart": {
+      "title": "Présence · 8 semaines",
+      "empty": "Pas encore de présences enregistrées",
+      "emptyBody": "Le graphique s’affichera après la première saisie de présence."
+    },
+    "events": {
+      "title": "Prochains événements",
+      "empty": "Aucun événement à venir"
+    },
+    "recordAttendance": "Saisir la présence",
+    "recordAttendanceHint": "La saisie de la présence sera disponible avec le module Présences."
+  },
+  "designSystem": {
+    "title": "Système de design",
+    "intro": "Référence interne des composants «\u00a0Warm Paper\u00a0» et de leurs états.",
+    "buttons": "Boutons",
+    "fields": "Champs",
+    "status": "Badges et états de synchronisation",
+    "notices": "Notices",
+    "data": "Données et états vides",
+    "sample": {
+      "primary": "Principal",
+      "secondary": "Secondaire",
+      "ghost": "Discret",
+      "danger": "Supprimer",
+      "disabled": "Désactivé",
+      "loading": "Envoi…",
+      "label": "Libellé",
+      "helper": "Texte d’aide sous le champ.",
+      "error": "Message d’erreur à côté du champ.",
+      "option": "Option",
+      "draft": "Brouillon",
+      "review": "En relecture",
+      "approved": "Approuvé",
+      "published": "Publié",
+      "archived": "Archivé",
+      "pending": "En attente d’envoi",
+      "saved": "Enregistré",
+      "failed": "Non envoyé",
+      "noticeInfo": "Information utile à l’utilisateur.",
+      "noticeSuccess": "Enregistré — confirmé par le serveur.",
+      "noticePending": "En attente d’envoi — conservé sur cet appareil.",
+      "noticeError": "L’envoi a échoué. Votre saisie est conservée\u00a0: réessayez.",
+      "statLabel": "Indicateur",
+      "emptyTitle": "Rien à afficher pour l’instant",
+      "emptyBody": "Une phrase explique ce qui apparaîtra ici.",
+      "money": "Montants",
+      "dates": "Dates et heures"
+    }
+  }
+}

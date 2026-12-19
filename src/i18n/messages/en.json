@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "description": "Official website of {church}.",
+    "poweredBy": "Powered by {platform}"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "notPublished": "Not yet published",
+    "seeAll": "See all",
+    "comingSoon": "Coming soon",
+    "noData": "No data",
+    "optional": "(optional)",
+    "language": "Language",
+    "languageNames": { "fr": "Français", "en": "English" }
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "about": "About",
+    "sermons": "Sermons",
+    "events": "Events",
+    "visit": "Visit us",
+    "contact": "Contact",
+    "signIn": "Member login",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "home": {
+    "welcome": "Welcome to <name>{church}</name>",
+    "welcomeFallback": "We will be glad to welcome you.",
+    "visitCta": "Visit us",
+    "liveCta": "Watch the service live",
+    "sermonsCta": "Listen to sermons",
+    "serviceTimes": {
+      "title": "Service times",
+      "empty": "Service times not yet published"
+    },
+    "pastorWord": {
+      "title": "A word from the pastor",
+      "readMore": "Read more"
+    },
+    "events": {
+      "title": "Upcoming events",
+      "empty": "No events published yet"
+    },
+    "sermons": {
+      "title": "Latest sermons",
+      "empty": "No sermons published yet",
+      "formats": { "audio": "Audio", "video": "Video", "text": "Text" }
+    },
+    "reading": {
+      "title": "Bible reading journey",
+      "join": "Join"
+    },
+    "explore": {
+      "title": "Explore",
+      "academy": "Academy",
+      "ministries": "Ministries",
+      "branches": "Our churches",
+      "pending": "Coming soon"
+    },
+    "closing": {
+      "title": "A question, or planning a visit?",
+      "body": "Write to us or come and meet us: you are welcome.",
+      "contact": "Contact us"
+    }
+  },
+  "pages": {
+    "about": {
+      "title": "About",
+      "intro": "The story, vision and leaders of {church}.",
+      "empty": "The church’s presentation is not yet published."
+    },
+    "sermons": {
+      "title": "Sermons",
+      "intro": "Listen to, watch or read messages from {church}.",
+      "empty": "No sermons published yet."
+    },
+    "events": {
+      "title": "Events",
+      "intro": "What is coming up at {church}.",
+      "empty": "No events published yet."
+    },
+    "visit": {
+      "title": "Visit us",
+      "intro": "Everything you need to know for a first visit.",
+      "addressTitle": "Address",
+      "addressEmpty": "Address not yet published",
+      "timesTitle": "Service times"
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "How to reach {church}.",
+      "address": "Address",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email"
+    },
+    "siteDisabled": {
+      "title": "Public site not enabled",
+      "body": "This church’s public site is not included in its current package."
+    }
+  },
+  "footer": {
+    "contactTitle": "Contact details",
+    "contactEmpty": "Contact details not yet published",
+    "linksTitle": "Links",
+    "rights": "© {church}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist or is no longer available.",
+    "back": "Back to home"
+  },
+  "auth": {
+    "title": "Sign in",
+    "intro": "Access your {church} space.",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "backToSite": "Back to site",
+    "notConfiguredTitle": "Sign-in not configured",
+    "notConfiguredBody": "The authentication service is not yet connected to this environment. Signing in is not possible for now.",
+    "errors": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "This email address is not valid.",
+      "passwordRequired": "Enter your password.",
+      "invalidCredentials": "Incorrect email or password.",
+      "network": "Could not sign in. Check your network and try again: what you typed is kept."
+    }
+  },
+  "admin": {
+    "nav": "Workspace navigation",
+    "previewTitle": "Preview — not connected",
+    "previewBody": "This screen shows the structure of the workspace. No real data is loaded until the database is connected.",
+    "scope": "Scope",
+    "signOut": "Sign out",
+    "offline": "Offline — your entries are kept on this device",
+    "sections": {
+      "dashboard": "Dashboard",
+      "members": "Members",
+      "visitors": "Visitors",
+      "attendance": "Attendance",
+      "reading": "Reading",
+      "care": "Care",
+      "ministries": "Ministries",
+      "finance": "Finance",
+      "academy": "Academy",
+      "reports": "Reports",
+      "more": "More"
+    },
+    "groups": {
+      "people": "People",
+      "growth": "Spiritual growth",
+      "operations": "Operations",
+      "reports": "Reports"
+    },
+    "sectionPending": {
+      "title": "Module in preparation",
+      "body": "The “{section}” module will be delivered in a later phase.",
+      "back": "Back to dashboard"
+    },
+    "more": {
+      "title": "More",
+      "intro": "The other modules included in your church’s package."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "thisWeek": "This week",
+    "attendance": "Attendance",
+    "visitors": "Visitors",
+    "newMembers": "New members",
+    "noSync": "No data synchronised yet",
+    "todo": {
+      "title": "To do",
+      "empty": "Nothing to handle for now",
+      "emptyBody": "Visitors to follow up, prayer requests and pending approvals will appear here."
+    },
+    "chart": {
+      "title": "Attendance · 8 weeks",
+      "empty": "No attendance recorded yet",
+      "emptyBody": "The chart will appear after the first attendance entry."
+    },
+    "events": {
+      "title": "Upcoming events",
+      "empty": "No upcoming events"
+    },
+    "recordAttendance": "Record attendance",
+    "recordAttendanceHint": "Attendance entry will be available with the Attendance module."
+  },
+  "designSystem": {
+    "title": "Design system",
+    "intro": "Internal reference for the “Warm Paper” components and their states.",
+    "buttons": "Buttons",
+    "fields": "Fields",
+    "status": "Badges and sync states",
+    "notices": "Notices",
+    "data": "Data and empty states",
+    "sample": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "ghost": "Ghost",
+      "danger": "Delete",
+      "disabled": "Disabled",
+      "loading": "Sending…",
+      "label": "Label",
+      "helper": "Helper text under the field.",
+      "error": "Error message next to the field.",
+      "option": "Option",
+      "draft": "Draft",
+      "review": "Under review",
+      "approved": "Approved",
+      "published": "Published",
+      "archived": "Archived",
+      "pending": "Waiting to send",
+      "saved": "Saved",
+      "failed": "Not sent",
+      "noticeInfo": "Useful information for the user.",
+      "noticeSuccess": "Saved — confirmed by the server.",
+      "noticePending": "Waiting to send — kept on this device.",
+      "noticeError": "Sending failed. What you typed is kept: try again.",
+      "statLabel": "Indicator",
+      "emptyTitle": "Nothing to show yet",
+      "emptyBody": "One sentence explains what will appear here.",
+      "money": "Amounts",
+      "dates": "Dates and times"
+    }
+  }
+}

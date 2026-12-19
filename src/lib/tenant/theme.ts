@@ -1,0 +1,70 @@
+import type { ChurchBrand } from "./types";
+
+type Rgb = [number, number, number];
+
+const WHITE: Rgb = [255, 255, 255];
+const BLACK: Rgb = [0, 0, 0];
+const MIN_TEXT_CONTRAST = 4.5;
+
+export function parseHex(hex: string): Rgb | null {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return null;
+  const value = parseInt(match[1], 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+function toHex(rgb: Rgb): string {
+  return `#${rgb.map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+function mix(from: Rgb, to: Rgb, amount: number): Rgb {
+  return [0, 1, 2].map((i) => from[i] + (to[i] - from[i]) * amount) as Rgb;
+}
+
+function luminance(rgb: Rgb): number {
+  const [r, g, b] = rgb.map((channel) => {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG 2.x contrast ratio between two hex colours. */
+export function contrastRatio(a: string, b: string): number {
+  const first = parseHex(a);
+  const second = parseHex(b);
+  if (!first || !second) throw new Error(`Invalid hex colour: ${first ? b : a}`);
+  const [light, dark] = [luminance(first), luminance(second)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** Darkens a colour step by step until white text on it reaches AA (4.5:1). */
+export function ensureReadableOnWhite(hex: string): string | null {
+  let rgb = parseHex(hex);
+  if (!rgb) return null;
+  for (let step = 0; step < 50 && contrastRatio(toHex(rgb), "#FFFFFF") < MIN_TEXT_CONTRAST; step += 1) {
+    rgb = mix(rgb, BLACK, 0.06);
+  }
+  return toHex(rgb);
+}
+
+/**
+ * CSS variables for a church's brand slots. Hover and soft tints are derived,
+ * never hand-picked; invalid or missing colours leave the platform default.
+ */
+export function brandCssVars(brand: ChurchBrand): Record<string, string> {
+  const vars: Record<string, string> = {};
+
+  const primary = brand.primary ? ensureReadableOnWhite(brand.primary) : null;
+  if (primary) {
+    const rgb = parseHex(primary)!;
+    vars["--brand-primary"] = primary;
+    vars["--brand-primary-hover"] = toHex(mix(rgb, BLACK, 0.25));
+    vars["--brand-primary-soft"] = toHex(mix(rgb, WHITE, 0.9));
+  }
+
+  const accent = brand.accent ? ensureReadableOnWhite(brand.accent) : null;
+  if (accent) vars["--brand-accent"] = accent;
+
+  return vars;
+}

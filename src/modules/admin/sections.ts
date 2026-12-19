@@ -1,0 +1,76 @@
+import type { IconName } from "@/components/ui/icon";
+import { isModuleEnabled } from "@/lib/tenant/modules";
+import type { Church, ModuleKey } from "@/lib/tenant/types";
+
+export type AdminGroup = "people" | "growth" | "operations" | "reports";
+
+export interface AdminSection {
+  /** Translation key under `admin.sections`. */
+  key:
+    | "dashboard"
+    | "members"
+    | "visitors"
+    | "attendance"
+    | "reading"
+    | "care"
+    | "ministries"
+    | "finance"
+    | "academy"
+    | "reports";
+  /** Path below `/app`; empty for the dashboard. */
+  segment: string;
+  icon: IconName;
+  group: AdminGroup | null;
+  /** Package module that unlocks the section; `null` is always available. */
+  module: ModuleKey | null;
+}
+
+const SECTIONS: readonly AdminSection[] = [
+  { key: "dashboard", segment: "", icon: "home", group: null, module: null },
+  { key: "members", segment: "members", icon: "users", group: "people", module: "members" },
+  { key: "visitors", segment: "visitors", icon: "pin", group: "people", module: "visitors" },
+  { key: "reading", segment: "reading", icon: "book", group: "growth", module: "bibleReading" },
+  { key: "care", segment: "care", icon: "heart", group: "growth", module: "pastoralCare" },
+  { key: "academy", segment: "academy", icon: "cap", group: "growth", module: "academy" },
+  { key: "attendance", segment: "attendance", icon: "calendar", group: "operations", module: "attendance" },
+  { key: "ministries", segment: "ministries", icon: "users", group: "operations", module: "ministries" },
+  { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
+  { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
+];
+
+export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports"];
+export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(Boolean);
+export const MORE_SEGMENT = "more";
+/** Routes below `/app` that are not package modules. */
+const FIXED_SEGMENTS = [MORE_SEGMENT, "design-system"];
+
+/** Bottom navigation holds at most five items; the fifth is "More". */
+const BOTTOM_NAV_PRIMARY = 4;
+const BOTTOM_NAV_ORDER: AdminSection["key"][] = ["dashboard", "members", "reading", "care", "attendance", "visitors"];
+
+export function adminHref(segment: string): string {
+  return segment ? `/app/${segment}` : "/app";
+}
+
+/** Sections included in the church's package. Hiding is a convenience: the database decides access. */
+export function getAdminSections(church: Pick<Church, "packageId">): AdminSection[] {
+  return SECTIONS.filter((section) => section.module === null || isModuleEnabled(church, section.module));
+}
+
+/** Splits the enabled sections between the mobile bottom navigation and the "More" screen. */
+export function splitForBottomNav(sections: AdminSection[]): { primary: AdminSection[]; more: AdminSection[] } {
+  const primary = BOTTOM_NAV_ORDER.flatMap((key) => sections.find((section) => section.key === key) ?? []).slice(
+    0,
+    BOTTOM_NAV_PRIMARY,
+  );
+  return { primary, more: sections.filter((section) => !primary.includes(section)) };
+}
+
+/** Whether an application path (`/app`, `/app/members`, …) exists for this church. */
+export function isAdminRoute(church: Pick<Church, "packageId">, path: string): boolean {
+  const [, root, segment = "", ...deeper] = path.split("/");
+  if (root !== "app" || deeper.length > 0) return false;
+  return (
+    FIXED_SEGMENTS.includes(segment) || getAdminSections(church).some((section) => section.segment === segment)
+  );
+}
