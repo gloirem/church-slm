@@ -17,6 +17,11 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# The Next.js runtime is declared explicitly: an upload deploy on 19 Dec 2026 published
+# the raw .next folder with no functions because the adapter was not auto-applied.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [[headers]]
   for = "/*"
   [headers.values]
