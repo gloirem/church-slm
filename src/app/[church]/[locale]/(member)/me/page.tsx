@@ -70,7 +70,7 @@ export default async function MyPage() {
     );
   }
 
-  const { person, member, household, links, baptism, application } = portal;
+  const { person, member, household, links, baptism, application, attendance } = portal;
   const date = (value: string | null) => (value ? formatLongDate(value, locale, "UTC") : null);
   const status = member && isMemberStatus(member.status) ? member.status : null;
   const roleLabel = (role: string | null) =>
@@ -157,6 +157,29 @@ export default async function MyPage() {
             {t("contact.edit")}
           </Link>
         </div>
+      </Panel>
+
+      <Panel title={t("reading.title")} description={t("reading.teaser")}>
+        <div>
+          <Link href="/me/reading" className={buttonClasses("primary")}>
+            {t("reading.open")}
+          </Link>
+        </div>
+      </Panel>
+
+      <Panel title={t("attendance.title")} description={t("attendance.body")}>
+        {attendance.length === 0 ? (
+          <p className="text-body-sm text-neutral-600">{t("attendance.none")}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-neutral-200">
+            {attendance.slice(0, 10).map((row, index) => (
+              <li key={`${row.held_on}-${index}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
+                <p className="text-body font-medium text-neutral-900">{row.title}</p>
+                <p className="text-body-sm text-neutral-600">{formatLongDate(row.held_on, locale, "UTC")}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </Panel>
 
       <Panel title={t("household.title")}>

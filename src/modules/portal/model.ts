@@ -21,7 +21,10 @@ export function landingPath(permissionCount: number): string {
   return permissionCount > 0 ? STAFF_HOME : MEMBER_HOME;
 }
 
-const NEXT_PATHS: readonly string[] = [MEMBER_HOME, `${MEMBER_HOME}/edit`, STAFF_HOME, "/reset-password"];
+const NEXT_PATHS: readonly string[] = [MEMBER_HOME, `${MEMBER_HOME}/edit`, `${MEMBER_HOME}/reading`, STAFF_HOME, "/reset-password"];
+
+/** Code of an attendance session, as shown in its QR code. */
+export const isCheckInCode = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{32}$/.test(value);
 
 /**
  * A link in an e-mail may ask to continue somewhere after sign-in. Only these

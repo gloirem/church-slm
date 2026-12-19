@@ -20,7 +20,19 @@ export const MEMBER_STATUS_STYLE: Record<MemberStatus, { tone: Tone; icon: IconN
 export const GENDERS = ["female", "male"] as const;
 
 /** Permissions the membership screens look at (module `people`). */
-export const MEMBER_PERMISSIONS = ["persons.view", "persons.create", "persons.edit", "persons.archive"] as const;
+export const MEMBER_PERMISSIONS = [
+  "persons.view",
+  "persons.create",
+  "persons.edit",
+  "persons.archive",
+  // Divisions 02 and 04 read their rights through the same access helper.
+  "attendance.view",
+  "attendance.record",
+  "attendance.manage",
+  "reading.manage",
+  "reading.view",
+  "reading.encourage",
+] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 
 export const PAGE_SIZE = 25;

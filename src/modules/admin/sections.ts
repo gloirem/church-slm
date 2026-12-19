@@ -46,9 +46,17 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operati
 export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
+/** Divisions 02 and 04: a list, and one record addressed by its id. */
+export const RECORD_SEGMENTS = ["attendance", "reading"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Sections that are still placeholders (the website manager and the members module have their own screens). */
 export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
-  (segment) => segment && segment !== WEBSITE_SEGMENT && segment !== MEMBERS_SEGMENT && segment !== VISITORS_SEGMENT,
+  (segment) =>
+    segment &&
+    segment !== WEBSITE_SEGMENT &&
+    segment !== MEMBERS_SEGMENT &&
+    segment !== VISITORS_SEGMENT &&
+    !RECORD_SEGMENTS.includes(segment),
 );
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
@@ -85,5 +93,6 @@ export function isAdminRoute(church: Pick<Church, "packageId">, path: string): b
   if (segment === MEMBERS_SEGMENT) return enabled && isMembersRoute(deeper);
   // Visitors: the list, `new`, or one journey.
   if (segment === VISITORS_SEGMENT) return enabled && deeper.length <= 1 && isMembersRoute(deeper);
+  if (RECORD_SEGMENTS.includes(segment)) return enabled && (deeper.length === 0 || (deeper.length === 1 && UUID.test(deeper[0])));
   return deeper.length === 0 && (FIXED_SEGMENTS.includes(segment) || enabled);
 }

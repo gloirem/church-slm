@@ -102,6 +102,18 @@ The owner asked for one publication at the end of the division. Done at commit `
 
 **Still true:** apart from the owner registering one member, nothing in Division 01 has been used by a signed-in person, and no e-mail can reach a member until the Supabase settings listed under "Member portal" are made.
 
+### Division 02 (attendance) and Division 04 (Bible reading) — built 19 Dec 2026, late night
+
+| Area | Evidence |
+|---|---|
+| Attendance: sessions (service, event, ministry meeting, class), ticking people present, four head counts, closing, corrections after closing with a reason (append-only), reopening, member self check-in by QR code, a member's own attendance | Migration `20261221090000_attendance.sql`; `attendance.test.sql` (56 tests). Screens `/app/attendance`, `/app/attendance/{id}`, `/me/check-in/{code}`, "My attendance" in `/me` |
+| Bible reading: plans with daily references (no Bible text stored), publishing, joining, explicit "I have finished this reading", private reflections (author only: no staff policy exists, tested for pastor and administrator), sharing choice, totals without names, readers in alphabetical order, milestones to celebrate, "would appreciate encouragement" after 7 quiet days, words of encouragement in the reader's space | Migration `20261221100000_bible_reading.sql`; `reading.test.sql` (61 tests). Screens `/app/reading`, `/app/reading/{id}`, `/me/reading` |
+| Six new permissions (`attendance.view/record/manage`, `reading.manage/view/encourage`) and their PROPOSED holders | `supabase/seed/01_reference.sql` |
+| Totals | **1035 of 1035** database tests, 217 unit tests, build passes. Session, plan and reader screens looked at in a browser at 390 px with sample data. **Nothing used with real data or a signed-in person.** |
+
+Not built: attendance by small group or ministry roster (those divisions do not exist), attendance trends and absence follow-up, offline check-in queue, continuing to the check-in page after signing in (the member scans again), weekly participation chart, automatic reminders and messages by e-mail, SMS or WhatsApp (words are in-app only), the 14-day pastoral follow-up task, plan templates, Bible text (needs usage rights), "assigned members" (read as "members of the leader's branches").
+Chosen by engineers, awaiting confirmation: kinds of session; the four head counts; who holds each permission; sharing of reading progress on by default; 7 quiet days; milestones at 25, 50, 75, 100 % and 30 days.
+
 ### Rules chosen by engineers, awaiting owner confirmation
 
 - A lapsed subscription keeps only core modules; "past due" counts as lapsed.

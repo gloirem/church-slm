@@ -1466,6 +1466,235 @@
       "pending": "Your application of {date} is awaiting a decision.",
       "withdraw": "Withdraw my application",
       "withdrawConfirm": "Withdraw your application?"
+    },
+    "reading": {
+      "title": "My Bible reading",
+      "teaser": "Follow the church’s reading plan at your own pace.",
+      "open": "Open my reading",
+      "back": "Back to my space",
+      "noRecord": "Your account is not linked to a record yet.",
+      "chooseBody": "Choose a plan to begin.",
+      "noPlan": "No reading plan open",
+      "noPlanBody": "{church} has not published a reading plan yet.",
+      "starts": "Starts on {date}",
+      "join": "Join this plan",
+      "joinNote": "By default your leaders see your progress (never your notes). You can change this choice.",
+      "day": "Day {number}",
+      "done": "Reading finished",
+      "finish": "I have finished this reading",
+      "streak": "Days in a row",
+      "total": "Readings finished",
+      "week": "Your last seven days",
+      "todayOpen": "today’s reading",
+      "toPickUp": "to pick up",
+      "today": "Today’s reading",
+      "notStarted": "This plan starts on {date}.",
+      "finished": "You have reached the end of this plan’s readings.",
+      "reflection": {
+        "label": "My reflection (private)",
+        "private": "Visible to you alone. Neither pastors nor administrators can read it.",
+        "save": "Save my reflection"
+      },
+      "pickUp": {
+        "title": "To pick up",
+        "body": "Readings still open. Pick them up whenever you like."
+      },
+      "words": {
+        "title": "Words of encouragement received"
+      },
+      "sharing": {
+        "title": "Sharing my progress",
+        "on": "Your leaders see the days you have read.",
+        "off": "Your leaders do not see your progress.",
+        "stop": "Stop sharing",
+        "start": "Share my progress",
+        "note": "Your reflections stay private either way."
+      }
+    },
+    "attendance": {
+      "title": "My attendance",
+      "body": "The latest sessions where your presence was recorded.",
+      "none": "No attendance recorded yet."
+    },
+    "checkIn": {
+      "title": "Confirm my presence",
+      "body": "Are you on site? Confirm, and your presence is recorded for the current session.",
+      "submit": "I am here",
+      "refused": "If the confirmation is refused, the session may be closed: ask at the welcome desk.",
+      "back": "Back to my space"
+    }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "description": "One session per service, meeting or class: tick who is present, note the head counts, then close.",
+    "preview": "Preview — not connected: sessions will appear here once the database is connected.",
+    "failed": "The sessions could not be read.",
+    "optional": "(optional)",
+    "open": "Open",
+    "closed": "Closed",
+    "back": "Back to sessions",
+    "closedNotice": "This session is closed. Any change goes through a correction with a reason.",
+    "kinds": {
+      "service": "Service",
+      "event": "Event",
+      "ministry": "Ministry meeting",
+      "class": "Class",
+      "other": "Other"
+    },
+    "new": {
+      "title": "Open a session",
+      "body": "The session stays open for check-in until it is closed.",
+      "name": "Session name",
+      "nameHelper": "For example: Sunday service, 1st service.",
+      "kind": "Type",
+      "branch": "Local church",
+      "date": "Date",
+      "time": "Time",
+      "submit": "Open the session"
+    },
+    "list": {
+      "empty": "No session recorded",
+      "emptyBody": "Open the first session to start taking attendance.",
+      "named": "{count} present by name",
+      "counted": "{count} counted"
+    },
+    "roster": {
+      "title": "People present",
+      "body": "The list shows the people of this local church. For somebody from another local church, search for their name.",
+      "find": "Find a person",
+      "findHelper": "Name or phone. Leave empty to see the whole list again.",
+      "findSubmit": "Search",
+      "none": "Nobody to show. Register the person as a member or visitor first.",
+      "save": "Save attendance",
+      "visitor": "visitor",
+      "self": "checked in themself"
+    },
+    "counts": {
+      "title": "Head counts",
+      "body": "The number of people in the room, even if not all are ticked by name.",
+      "count_men": "Men",
+      "count_women": "Women",
+      "count_children": "Children",
+      "count_first_time": "Of whom first-time visitors",
+      "save": "Save the counts"
+    },
+    "self": {
+      "title": "Member check-in",
+      "body": "Show this code at the entrance. A member signed in to their space scans it and confirms their presence. The code stops working when the session is closed.",
+      "qr": "Check-in QR code"
+    },
+    "close": {
+      "title": "Close the session",
+      "body": "After closing, attendance only changes through a correction with a reason.",
+      "submit": "Close",
+      "confirm": "Close this session?"
+    },
+    "correct": {
+      "title": "Correct after closing",
+      "body": "Each correction is kept with its reason and author.",
+      "person": "Person",
+      "personHelper": "If they are not in the list, search for their name above first.",
+      "isPresent": "present",
+      "action": "Correction",
+      "add": "Add to those present",
+      "remove": "Remove from those present",
+      "reason": "Reason",
+      "submit": "Save the correction",
+      "reopen": "Reopen the session",
+      "reopenConfirm": "Reopen this session for check-in?"
+    },
+    "corrections": {
+      "title": "Corrections",
+      "added": "{name} added to those present",
+      "removed": "{name} removed from those present"
+    }
+  },
+  "reading": {
+    "title": "Bible reading",
+    "description": "The church’s reading plans, and encouragement for readers.",
+    "preview": "Preview — not connected: plans will appear here once the database is connected.",
+    "optional": "(optional)",
+    "back": "Back to plans",
+    "noData": "no data",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "plans": {
+      "empty": "No reading plan",
+      "emptyBody": "Create a plan, add its readings day by day, then publish it so that members can join.",
+      "starts": "Starts on {date}"
+    },
+    "create": {
+      "title": "New plan",
+      "body": "The plan is created as a draft: members only see it once published.",
+      "name": "Plan name",
+      "nameHelper": "For example: The Gospel of John in 30 days.",
+      "start": "First day",
+      "startHelper": "The reading of day 1 falls on this date.",
+      "about": "Introduction",
+      "submit": "Create the plan"
+    },
+    "overview": {
+      "title": "Participation",
+      "body": "Every reader counts in these totals; only those who share their progress are named below.",
+      "enrolled": "Enrolled",
+      "active": "Active readers (7 days)",
+      "today": "Readings today",
+      "sharing": "Share their progress"
+    },
+    "celebrate": {
+      "title": "Milestones to celebrate",
+      "none": "No milestone to celebrate yet.",
+      "action": "Congratulate",
+      "template": "Well done for this milestone! May this reading keep strengthening you."
+    },
+    "milestones": {
+      "p25": "a quarter of the plan",
+      "p50": "half of the plan",
+      "p75": "three quarters of the plan",
+      "p100": "plan completed",
+      "d30": "30 days of reading"
+    },
+    "quiet": {
+      "title": "Members who would appreciate encouragement",
+      "body": "In alphabetical order. No reading confirmed for at least 7 days.",
+      "none": "Nobody for now.",
+      "last": "last reading {days} days ago",
+      "notStarted": "has not started yet",
+      "action": "Send a word"
+    },
+    "word": {
+      "label": "Your word",
+      "helper": "It appears in the reader’s personal space. Stay kind: no reproach.",
+      "send": "Send"
+    },
+    "log": {
+      "title": "Words sent",
+      "none": "No word sent for this plan.",
+      "reader": "a reader"
+    },
+    "days": {
+      "title": "Readings of the plan ({count})",
+      "draftBody": "Add the readings in order. Only references are stored, not the Bible text.",
+      "none": "No reading yet.",
+      "day": "Day {number}",
+      "lines": "Readings to add",
+      "linesHelper": "One reading per line, in day order. To add a word for the day: John 3:1-21 | For God so loved the world.",
+      "add": "Add these readings",
+      "removeLast": "Remove the last reading"
+    },
+    "publish": {
+      "title": "Publication",
+      "draft": "Once published, members can join the plan. The start date and the order of days no longer change.",
+      "published": "The plan is open to members. Archiving closes it to new readers.",
+      "archived": "This plan is archived.",
+      "submit": "Publish the plan",
+      "confirm": "Publish this plan? The start date and the days already entered will be fixed.",
+      "archive": "Archive the plan",
+      "archiveConfirm": "Archive this plan?",
+      "reopen": "Publish the plan again"
     }
   }
 }

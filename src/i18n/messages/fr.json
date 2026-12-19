@@ -1466,6 +1466,235 @@
       "pending": "Votre demande du {date} est en attente de décision.",
       "withdraw": "Retirer ma demande",
       "withdrawConfirm": "Retirer votre demande ?"
+    },
+    "reading": {
+      "title": "Ma lecture biblique",
+      "teaser": "Suivez le plan de lecture de l’église, à votre rythme.",
+      "open": "Ouvrir ma lecture",
+      "back": "Retour à mon espace",
+      "noRecord": "Votre compte n’est pas encore relié à une fiche.",
+      "chooseBody": "Choisissez un plan pour commencer.",
+      "noPlan": "Aucun plan de lecture ouvert",
+      "noPlanBody": "{church} n’a pas encore publié de plan de lecture.",
+      "starts": "Début le {date}",
+      "join": "Rejoindre ce plan",
+      "joinNote": "Par défaut, vos responsables voient votre progression (jamais vos notes). Vous pourrez changer ce choix.",
+      "day": "Jour {number}",
+      "done": "Lecture terminée",
+      "finish": "J’ai terminé cette lecture",
+      "streak": "Jours d’affilée",
+      "total": "Lectures terminées",
+      "week": "Vos sept derniers jours",
+      "todayOpen": "lecture du jour",
+      "toPickUp": "à reprendre",
+      "today": "Lecture du jour",
+      "notStarted": "Ce plan commence le {date}.",
+      "finished": "Vous êtes arrivé(e) au bout des lectures de ce plan.",
+      "reflection": {
+        "label": "Ma réflexion (privée)",
+        "private": "Visible par vous seul(e). Ni les pasteurs ni les administrateurs ne peuvent la lire.",
+        "save": "Enregistrer ma réflexion"
+      },
+      "pickUp": {
+        "title": "À reprendre",
+        "body": "Des lectures encore ouvertes. Reprenez-les quand vous voulez."
+      },
+      "words": {
+        "title": "Mots d’encouragement reçus"
+      },
+      "sharing": {
+        "title": "Partage de ma progression",
+        "on": "Vos responsables voient les jours que vous avez lus.",
+        "off": "Vos responsables ne voient pas votre progression.",
+        "stop": "Ne plus partager",
+        "start": "Partager ma progression",
+        "note": "Vos réflexions restent privées dans les deux cas."
+      }
+    },
+    "attendance": {
+      "title": "Mes présences",
+      "body": "Les dernières séances où votre présence a été enregistrée.",
+      "none": "Aucune présence enregistrée pour l’instant."
+    },
+    "checkIn": {
+      "title": "Confirmer ma présence",
+      "body": "Vous êtes sur place ? Confirmez, et votre présence est enregistrée pour la séance en cours.",
+      "submit": "Je suis présent(e)",
+      "refused": "Si la confirmation est refusée, la séance est peut-être clôturée : adressez-vous à l’accueil.",
+      "back": "Retour à mon espace"
+    }
+  },
+  "attendance": {
+    "title": "Présences",
+    "description": "Une séance par culte, réunion ou classe : cochez les personnes présentes, notez les effectifs comptés, puis clôturez.",
+    "preview": "Aperçu — non connecté : les séances s’afficheront ici dès que la base de données sera reliée.",
+    "failed": "Les séances n’ont pas pu être lues.",
+    "optional": "(facultatif)",
+    "open": "Ouverte",
+    "closed": "Clôturée",
+    "back": "Retour aux séances",
+    "closedNotice": "Cette séance est clôturée. Toute modification passe par une correction motivée.",
+    "kinds": {
+      "service": "Culte",
+      "event": "Événement",
+      "ministry": "Réunion de ministère",
+      "class": "Classe",
+      "other": "Autre"
+    },
+    "new": {
+      "title": "Ouvrir une séance",
+      "body": "La séance reste ouverte au pointage jusqu’à sa clôture.",
+      "name": "Nom de la séance",
+      "nameHelper": "Par exemple : Culte du dimanche, 1er service.",
+      "kind": "Type",
+      "branch": "Église locale",
+      "date": "Date",
+      "time": "Heure",
+      "submit": "Ouvrir la séance"
+    },
+    "list": {
+      "empty": "Aucune séance enregistrée",
+      "emptyBody": "Ouvrez la première séance pour commencer le pointage.",
+      "named": "{count} présents nommés",
+      "counted": "{count} comptés"
+    },
+    "roster": {
+      "title": "Personnes présentes",
+      "body": "La liste montre les personnes de cette église locale. Pour quelqu’un d’une autre église locale, cherchez son nom.",
+      "find": "Chercher une personne",
+      "findHelper": "Nom ou téléphone. Laissez vide pour revoir toute la liste.",
+      "findSubmit": "Chercher",
+      "none": "Personne à afficher. Enregistrez d’abord la personne comme membre ou visiteur.",
+      "save": "Enregistrer les présences",
+      "visitor": "visiteur",
+      "self": "pointage personnel"
+    },
+    "counts": {
+      "title": "Effectifs comptés",
+      "body": "Le nombre de personnes dans la salle, même si elles ne sont pas toutes cochées par leur nom.",
+      "count_men": "Hommes",
+      "count_women": "Femmes",
+      "count_children": "Enfants",
+      "count_first_time": "Dont venus pour la première fois",
+      "save": "Enregistrer les effectifs"
+    },
+    "self": {
+      "title": "Pointage par les membres",
+      "body": "Affichez ce code à l’entrée. Un membre connecté à son espace le scanne et confirme sa présence. Le code cesse de fonctionner à la clôture.",
+      "qr": "Code QR de pointage"
+    },
+    "close": {
+      "title": "Clôturer la séance",
+      "body": "Après la clôture, les présences ne changent plus que par une correction motivée.",
+      "submit": "Clôturer",
+      "confirm": "Clôturer cette séance ?"
+    },
+    "correct": {
+      "title": "Corriger après clôture",
+      "body": "Chaque correction est conservée avec son motif et son auteur.",
+      "person": "Personne",
+      "personHelper": "Si elle n’est pas dans la liste, cherchez-la d’abord par son nom plus haut.",
+      "isPresent": "présent(e)",
+      "action": "Correction",
+      "add": "Ajouter aux présents",
+      "remove": "Retirer des présents",
+      "reason": "Motif",
+      "submit": "Enregistrer la correction",
+      "reopen": "Rouvrir la séance",
+      "reopenConfirm": "Rouvrir cette séance au pointage ?"
+    },
+    "corrections": {
+      "title": "Corrections",
+      "added": "{name} ajouté(e) aux présents",
+      "removed": "{name} retiré(e) des présents"
+    }
+  },
+  "reading": {
+    "title": "Lecture biblique",
+    "description": "Les plans de lecture de l’église, et l’encouragement des lecteurs.",
+    "preview": "Aperçu — non connecté : les plans s’afficheront ici dès que la base de données sera reliée.",
+    "optional": "(facultatif)",
+    "back": "Retour aux plans",
+    "noData": "pas de donnée",
+    "status": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "archived": "Archivé"
+    },
+    "plans": {
+      "empty": "Aucun plan de lecture",
+      "emptyBody": "Créez un plan, ajoutez ses lectures jour par jour, puis publiez-le pour que les membres puissent le rejoindre.",
+      "starts": "Début le {date}"
+    },
+    "create": {
+      "title": "Nouveau plan",
+      "body": "Le plan est créé en brouillon : les membres ne le voient qu’une fois publié.",
+      "name": "Nom du plan",
+      "nameHelper": "Par exemple : L’Évangile de Jean en 30 jours.",
+      "start": "Premier jour",
+      "startHelper": "La lecture du jour 1 tombe à cette date.",
+      "about": "Présentation",
+      "submit": "Créer le plan"
+    },
+    "overview": {
+      "title": "Participation",
+      "body": "Tous les lecteurs comptent dans ces totaux ; seuls ceux qui partagent leur progression sont nommés plus bas.",
+      "enrolled": "Inscrits",
+      "active": "Lecteurs actifs (7 jours)",
+      "today": "Lectures aujourd’hui",
+      "sharing": "Partagent leur progression"
+    },
+    "celebrate": {
+      "title": "Étapes à célébrer",
+      "none": "Aucune étape à célébrer pour l’instant.",
+      "action": "Féliciter",
+      "template": "Bravo pour cette étape ! Que cette lecture continue de vous fortifier."
+    },
+    "milestones": {
+      "p25": "un quart du plan",
+      "p50": "la moitié du plan",
+      "p75": "les trois quarts du plan",
+      "p100": "plan terminé",
+      "d30": "30 jours de lecture"
+    },
+    "quiet": {
+      "title": "Membres qui apprécieraient un encouragement",
+      "body": "Par ordre alphabétique. Aucune lecture confirmée depuis au moins 7 jours.",
+      "none": "Personne pour l’instant.",
+      "last": "dernière lecture il y a {days} jours",
+      "notStarted": "n’a pas encore commencé",
+      "action": "Envoyer un mot"
+    },
+    "word": {
+      "label": "Votre mot",
+      "helper": "Il apparaît dans l’espace personnel du lecteur. Restez bienveillant : pas de reproche.",
+      "send": "Envoyer"
+    },
+    "log": {
+      "title": "Mots envoyés",
+      "none": "Aucun mot envoyé pour ce plan.",
+      "reader": "un lecteur"
+    },
+    "days": {
+      "title": "Lectures du plan ({count})",
+      "draftBody": "Ajoutez les lectures dans l’ordre. Seules les références sont enregistrées, pas le texte biblique.",
+      "none": "Aucune lecture pour l’instant.",
+      "day": "Jour {number}",
+      "lines": "Lectures à ajouter",
+      "linesHelper": "Une lecture par ligne, dans l’ordre des jours. Pour ajouter un mot du jour : Jean 3:1-21 | Dieu a tant aimé le monde.",
+      "add": "Ajouter ces lectures",
+      "removeLast": "Retirer la dernière lecture"
+    },
+    "publish": {
+      "title": "Publication",
+      "draft": "Une fois publié, les membres peuvent rejoindre le plan. La date de début et l’ordre des jours ne changent plus.",
+      "published": "Le plan est ouvert aux membres. L’archiver le ferme aux nouvelles inscriptions.",
+      "archived": "Ce plan est archivé.",
+      "submit": "Publier le plan",
+      "confirm": "Publier ce plan ? La date de début et les jours déjà saisis seront figés.",
+      "archive": "Archiver le plan",
+      "archiveConfirm": "Archiver ce plan ?",
+      "reopen": "Republier le plan"
     }
   }
 }

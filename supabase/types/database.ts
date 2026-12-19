@@ -1061,6 +1061,372 @@ export type Database = {
         }
         Relationships: []
       }
+      attendance_sessions: {
+        Row: {
+          branch_id: string
+          checkin_code: string
+          closed_at: string | null
+          closed_by: string | null
+          count_children: number | null
+          count_first_time: number | null
+          count_men: number | null
+          count_women: number | null
+          created_at: string
+          created_by: string | null
+          held_on: string
+          id: string
+          kind: string
+          note: string | null
+          organization_id: string
+          starts_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          checkin_code?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          count_children?: number | null
+          count_first_time?: number | null
+          count_men?: number | null
+          count_women?: number | null
+          created_at?: string
+          created_by?: string | null
+          held_on?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          organization_id: string
+          starts_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          checkin_code?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          count_children?: number | null
+          count_first_time?: number | null
+          count_men?: number | null
+          count_women?: number | null
+          created_at?: string
+          created_by?: string | null
+          held_on?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          organization_id?: string
+          starts_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      attendance_records: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          method: string
+          organization_id: string
+          person_id: string
+          recorded_at: string
+          recorded_by: string | null
+          session_id: string
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method?: string
+          organization_id: string
+          person_id: string
+          recorded_at?: string
+          recorded_by?: string | null
+          session_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method?: string
+          organization_id?: string
+          person_id?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          session_id?: string
+        }
+        Relationships: []
+      }
+      attendance_corrections: {
+        Row: {
+          action: string
+          actor_profile_id: string | null
+          branch_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          person_id: string
+          reason: string
+          session_id: string
+        }
+        Insert: {
+          action: string
+          actor_profile_id?: string | null
+          branch_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          person_id: string
+          reason: string
+          session_id: string
+        }
+        Update: {
+          action?: string
+          actor_profile_id?: string | null
+          branch_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          person_id?: string
+          reason?: string
+          session_id?: string
+        }
+        Relationships: []
+      }
+      reading_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          organization_id: string
+          published_at: string | null
+          starts_on: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          organization_id: string
+          published_at?: string | null
+          starts_on: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          organization_id?: string
+          published_at?: string | null
+          starts_on?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      reading_plan_days: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          day_number: number
+          id: string
+          note: string | null
+          organization_id: string
+          plan_id: string
+          reference: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          day_number: number
+          id?: string
+          note?: string | null
+          organization_id: string
+          plan_id: string
+          reference: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          day_number?: number
+          id?: string
+          note?: string | null
+          organization_id?: string
+          plan_id?: string
+          reference?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      reading_enrollments: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          enrolled_on: string
+          id: string
+          left_at: string | null
+          organization_id: string
+          person_id: string
+          plan_id: string
+          share_progress: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          enrolled_on?: string
+          id?: string
+          left_at?: string | null
+          organization_id: string
+          person_id: string
+          plan_id: string
+          share_progress?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          enrolled_on?: string
+          id?: string
+          left_at?: string | null
+          organization_id?: string
+          person_id?: string
+          plan_id?: string
+          share_progress?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      reading_completions: {
+        Row: {
+          completed_at: string
+          day_number: number
+          enrollment_id: string
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          completed_at?: string
+          day_number: number
+          enrollment_id: string
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          completed_at?: string
+          day_number?: number
+          enrollment_id?: string
+          id?: string
+          organization_id?: string
+        }
+        Relationships: []
+      }
+      reading_reflections: {
+        Row: {
+          body: string
+          created_at: string
+          day_number: number
+          enrollment_id: string
+          id: string
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          day_number: number
+          enrollment_id: string
+          id?: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          day_number?: number
+          enrollment_id?: string
+          id?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reading_encouragements: {
+        Row: {
+          body: string
+          branch_id: string
+          created_at: string
+          id: string
+          kind: string
+          milestone: string | null
+          organization_id: string
+          person_id: string
+          plan_id: string | null
+          read_at: string | null
+          sender_profile_id: string | null
+        }
+        Insert: {
+          body: string
+          branch_id: string
+          created_at?: string
+          id?: string
+          kind?: string
+          milestone?: string | null
+          organization_id: string
+          person_id: string
+          plan_id?: string | null
+          read_at?: string | null
+          sender_profile_id?: string | null
+        }
+        Update: {
+          body?: string
+          branch_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          milestone?: string | null
+          organization_id?: string
+          person_id?: string
+          plan_id?: string | null
+          read_at?: string | null
+          sender_profile_id?: string | null
+        }
+        Relationships: []
+      }
       baptisms: {
         Row: {
           archived_at: string | null
@@ -2180,6 +2546,65 @@ export type Database = {
       import_members: {
         Args: { p_organization_id: string; p_branch_id: string; p_rows: Json; p_dry_run?: boolean }
         Returns: { line: number; outcome: string; detail: string | null; member_number: string | null }[]
+      }
+      correct_attendance: {
+        Args: { p_session_id: string; p_person_id: string; p_present: boolean; p_reason: string }
+        Returns: string
+      }
+      self_check_in: {
+        Args: { p_code: string }
+        Returns: { title: string; held_on: string; already: boolean }[]
+      }
+      my_attendance: {
+        Args: { p_organization_id: string }
+        Returns: { held_on: string; title: string; kind: string }[]
+      }
+      search_attendance_sessions: {
+        Args: { p_organization_id: string; p_branch_id?: string; p_limit?: number; p_offset?: number }
+        Returns: {
+          session_id: string
+          title: string
+          kind: string
+          held_on: string
+          status: string
+          branch_id: string
+          branch_name: string
+          present: number
+          counted: number | null
+          first_time: number | null
+          total_count: number
+        }[]
+      }
+      attendance_roster: {
+        Args: { p_session_id: string; p_search?: string; p_limit?: number }
+        Returns: {
+          person_id: string
+          first_name: string
+          last_name: string
+          other_names: string | null
+          person_type: string
+          present: boolean
+          method: string | null
+        }[]
+      }
+      send_encouragement: {
+        Args: { p_person_id: string; p_body: string; p_plan_id?: string; p_milestone?: string }
+        Returns: string
+      }
+      reading_overview: {
+        Args: { p_plan_id: string }
+        Returns: { enrolled: number; sharing: number; active_7d: number; read_today: number }[]
+      }
+      reading_progress: {
+        Args: { p_plan_id: string }
+        Returns: {
+          person_id: string
+          first_name: string
+          last_name: string
+          enrolled_on: string
+          completed: number
+          last_read_on: string | null
+        }[]
       }
       my_household: {
         Args: { p_organization_id: string }
