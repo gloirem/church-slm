@@ -21,6 +21,14 @@ export type PackageId = "entry" | "essential" | "growth" | "network";
 
 export type LocalizedText = Record<Locale, string>;
 
+/**
+ * Look of a church's public website. "cinematic": dark, photo-led (the default).
+ * "paper": the same layouts on light surfaces. The staff area is not themed.
+ */
+export const PUBLIC_THEMES = ["cinematic", "paper"] as const;
+export type PublicTheme = (typeof PUBLIC_THEMES)[number];
+export const DEFAULT_PUBLIC_THEME: PublicTheme = "cinematic";
+
 export interface ChurchBrand {
   /** Hex colours. Omitted slots fall back to the platform default brand. */
   primary?: string;

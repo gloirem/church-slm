@@ -30,9 +30,12 @@ export function mediaId(key) {
 // kind → [maximum width, maximum height, byte budget]. The image is scaled to fit inside the box, never cropped.
 const KINDS = {
   logo: [280, 280, 30_000],
-  hero: [1400, 1000, 120_000],
+  hero: [1400, 1000, 150_000],
+  // Full-bleed photographs behind page headers and section bands (public theme "cinematic").
+  band: [1400, 1000, 130_000],
   portrait: [800, 1000, 70_000],
-  card: [640, 640, 40_000],
+  // Photo-led cards: the stored file is the largest size served; next/image scales it down per screen.
+  card: [800, 800, 60_000],
   cover: [600, 900, 40_000],
   gallery: [960, 960, 60_000],
   poster: [600, 800, 55_000],
@@ -47,6 +50,18 @@ const IMAGES = [
     alt: { fr: "Logo de Salt and Light Ministries : les lettres SLM, une Bible ouverte, un globe et une colombe", en: "Salt and Light Ministries logo: the letters SLM, an open Bible, a globe and a dove" } },
   { key: "hero", from: "img/hero.jpg", kind: "hero",
     alt: { fr: "Adoration pendant la semaine de prière : dans l’assemblée debout, un homme chante une main levée, une femme à ses côtés lève les deux mains (photo en noir et blanc)", en: "Worship during the week of prayer: in the standing congregation a man sings with one hand raised, a woman beside him lifts both hands (black-and-white photo)" } },
+  { key: "hero-crowd", from: "img/crowd.jpg", kind: "hero",
+    alt: { fr: "L’assemblée assise, attentive, pendant un culte", en: "The congregation seated and attentive during a service" } },
+  { key: "band-worship", from: "img/d/wol-louange.jpg", kind: "band",
+    alt: { fr: "Des femmes chantent sur l’estrade, micro en main, les yeux fermés et les mains levées", en: "Women sing on the platform, microphones in hand, eyes closed and hands raised" } },
+  { key: "band-about", from: "img/d/chorale-30aout.jpg", kind: "band",
+    alt: { fr: "Dans l’assemblée debout, un homme chante une main levée, une femme à ses côtés lève la main", en: "In the standing congregation a man sings with one hand raised, a woman beside him lifts her hand" } },
+  { key: "band-stage", from: "img/d/evang-distribution.jpg", kind: "band",
+    alt: { fr: "Sur une estrade en plein air, de nuit, sous les projecteurs, un homme se penche vers les mains tendues de la foule", en: "On an open-air stage at night, under the spotlights, a man bends towards the outstretched hands of the crowd" } },
+  { key: "feature-prayer", from: "img/d/wol-priere.jpg", kind: "gallery",
+    alt: { fr: "Une femme en robe rouge brodée prie les yeux fermés", en: "A woman in an embroidered red dress prays with her eyes closed" } },
+  { key: "feature-bible", from: "img/d/bapteme-bible.jpg", kind: "gallery",
+    alt: { fr: "Vue de dessus : une personne assise suit la lecture dans une Bible ouverte (photo en noir et blanc)", en: "Seen from above: a seated person follows the reading in an open Bible (black-and-white photo)" } },
   { key: "pastors", from: "img/pastors.jpg", kind: "portrait",
     alt: { fr: "Les pasteurs Jacques et Flore Cremer : lui debout en costume gris-bleu, elle assise dans un fauteuil, en robe blanche", en: "Pastors Jacques and Flore Cremer: he stands in a grey-blue suit, she sits in an armchair in a white dress" } },
   { key: "pastor-jacques", from: "img/pastor-2.jpg", kind: "gallery",

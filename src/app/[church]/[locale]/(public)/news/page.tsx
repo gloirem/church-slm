@@ -55,7 +55,7 @@ export default async function NewsPage({ searchParams }: Props) {
   const [church, t] = await Promise.all([getCurrentChurch(), getTranslations("pages.news")]);
 
   return (
-    <PublicPage title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="news" title={t("title")} intro={t("intro", { church: church.name })}>
       <Suspense fallback={<Skeleton className="h-40" />}>
         <Articles searchParams={searchParams} />
       </Suspense>

@@ -1,36 +1,98 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import { Icon } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
 import { renderMarkdown } from "@/lib/markdown";
 import { serializeJsonLd } from "@/lib/seo";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { getHeaderImage } from "./appearance";
+import type { MediaImage } from "./types";
 
-/** Shared frame for the public content pages: quiet header, then the content. */
-export function PublicPage({
+/**
+ * A photograph filling its positioned parent, under a scrim. Without a
+ * photograph the church's colours are drawn instead: never an empty frame.
+ * Decorative by default; pass `describe` where the photograph is content.
+ */
+export function Backdrop({
+  image,
+  scrim,
+  priority = false,
+  describe = false,
+  settle = false,
+  sizes = "100vw",
+  position = "object-center",
+  frame,
+}: {
+  image: MediaImage | null;
+  scrim: string;
+  priority?: boolean;
+  describe?: boolean;
+  settle?: boolean;
+  sizes?: string;
+  position?: string;
+  /** Extra classes of the photograph itself, e.g. to let it fill only part of the frame on phones. */
+  frame?: string;
+}) {
+  return (
+    <div aria-hidden={describe && image ? undefined : true} className="absolute inset-0 -z-10 overflow-hidden bg-ink">
+      {image ? (
+        <Image
+          src={image.src}
+          alt={describe ? image.alt : ""}
+          fill
+          sizes={sizes}
+          preload={priority}
+          fetchPriority={priority ? "high" : undefined}
+          className={cn("object-cover", position, frame, settle && "hero-settle")}
+        />
+      ) : (
+        <div className="photo-fallback absolute inset-0" />
+      )}
+      <div className={cn("absolute inset-0", scrim)} />
+    </div>
+  );
+}
+
+/**
+ * Shared frame of the public content pages: a photograph band carrying the
+ * title, then the content. `band` names the route whose photograph the church
+ * chose (the "appearance" section); `image` overrides it (a department's own
+ * photo, for instance).
+ */
+export async function PublicPage({
   title,
   intro,
   eyebrow,
   width = "narrow",
+  band = null,
+  image,
+  position,
   children,
 }: {
   title: string;
   intro?: string | null;
   eyebrow?: ReactNode;
   width?: "narrow" | "wide";
+  band?: string | null;
+  image?: MediaImage | null;
+  position?: string;
   children: ReactNode;
 }) {
+  const [church, locale] = await Promise.all([getCurrentChurch(), getCurrentLocale()]);
+  const photo = image ?? (await getHeaderImage(church.slug, locale, band));
   const frame = width === "wide" ? "max-w-6xl" : "max-w-3xl";
   return (
     <>
-      <header className="border-b border-neutral-200 bg-neutral-0">
-        <div className={cn("mx-auto flex w-full flex-col gap-4 px-4 py-12 md:py-16", frame)}>
-          <span aria-hidden="true" className="h-0.5 w-12 bg-accent" />
-          {eyebrow && <p className="eyebrow text-accent">{eyebrow}</p>}
-          <h1 className="max-w-3xl font-serif text-display-sm font-semibold text-balance md:text-display">{title}</h1>
-          {intro && <p className="max-w-2xl text-body-lg text-neutral-600">{intro}</p>}
+      <header className="on-photo relative isolate flex min-h-[23rem] items-end md:min-h-[28rem]">
+        <Backdrop image={photo} scrim="scrim-band" priority position={position ?? "object-[center_30%]"} />
+        <div className={cn("mx-auto flex w-full flex-col gap-4 px-5 pt-32 pb-10 md:pb-14", frame)}>
+          {eyebrow && <div className="eyebrow rise-in text-accent">{eyebrow}</div>}
+          <h1 className="font-poster rise-in max-w-4xl text-title [--rise:1]">{title}</h1>
+          {intro && <p className="rise-in max-w-2xl text-body-lg text-white/90 [--rise:2]">{intro}</p>}
         </div>
       </header>
-      <div className={cn("mx-auto flex w-full flex-col gap-10 px-4 py-12 md:py-16", frame)}>{children}</div>
+      <div className={cn("mx-auto flex w-full flex-col gap-10 px-5 py-12 md:gap-12 md:py-20", frame)}>{children}</div>
     </>
   );
 }
@@ -79,13 +141,13 @@ export function ArrowLink({
   className?: string;
 }) {
   const classes = cn(
-    "inline-flex min-h-11 items-center gap-1 rounded-md text-body font-semibold text-brand hover:underline",
+    "group inline-flex min-h-11 items-center gap-1.5 rounded-md text-body font-semibold text-link underline-offset-4 hover:underline",
     className,
   );
   const content = (
     <>
       {children}
-      <Icon name="chevron" className="size-4" />
+      <Icon name="chevron" className="size-4 transition-transform group-hover:translate-x-0.5" />
     </>
   );
   return external ? (
@@ -99,31 +161,33 @@ export function ArrowLink({
   );
 }
 
-/** Section opener used across the homepage: accent rule, eyebrow, serif title. */
+/**
+ * Section opener of the homepage: a short kicker, then the headline set as a
+ * poster line. `accent` colours the headline (dark sections); on light
+ * sections it stays ink.
+ */
 export function SectionIntro({
   id,
   eyebrow,
   title,
   intro,
-  tone = "light",
+  accent = false,
   className,
 }: {
   id: string;
   eyebrow?: string | null;
   title: string;
   intro?: string | null;
-  tone?: "light" | "dark";
+  accent?: boolean;
   className?: string;
 }) {
-  const dark = tone === "dark";
   return (
     <div className={cn("flex max-w-2xl flex-col gap-4", className)}>
-      <span aria-hidden="true" className={cn("h-0.5 w-12", dark ? "bg-white/60" : "bg-accent")} />
-      {eyebrow && <p className={cn("eyebrow", dark ? "text-white/80" : "text-accent")}>{eyebrow}</p>}
-      <h2 id={id} className="font-serif text-display-sm font-semibold text-balance md:text-display">
+      {eyebrow && <p className="eyebrow text-neutral-600">{eyebrow}</p>}
+      <h2 id={id} className={cn("font-poster text-title uppercase", accent ? "text-accent" : "text-neutral-900")}>
         {title}
       </h2>
-      {intro && <p className={cn("text-body-lg", dark ? "text-white/85" : "text-neutral-600")}>{intro}</p>}
+      {intro && <p className="text-body-lg text-neutral-600">{intro}</p>}
     </div>
   );
 }
@@ -141,7 +205,7 @@ export function Pagination({
   labels: { nav: string; previous: string; next: string; status: string };
 }) {
   if (pageCount <= 1) return null;
-  const link = "inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-body-sm font-semibold text-brand hover:bg-brand-soft";
+  const link = "inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-body-sm font-semibold text-link hover:bg-brand-soft";
   return (
     <nav aria-label={labels.nav} className="flex items-center justify-between gap-4 border-t border-neutral-200 pt-4">
       {page > 1 ? (

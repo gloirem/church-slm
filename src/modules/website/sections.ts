@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { DEFAULT_PUBLIC_THEME, PUBLIC_THEMES } from "@/lib/tenant/types";
 
 /**
  * Homepage sections stored in `website_sections` (one row per code and
@@ -108,6 +109,17 @@ export const PAGE_SECTION_SCHEMAS = {
       )
       .default([]),
   }),
+  /**
+   * Look of the public site. `theme`: see `PublicTheme`. `photos`: the photograph that leads a homepage
+   * section (vision, mission, band, message, closing). `headers`: the photograph behind a page's header,
+   * keyed by its route ("about", "sermons"…); a page without one uses the homepage photo, then a gradient.
+   * Values are media ids.
+   */
+  appearance: z.object({
+    theme: z.enum(PUBLIC_THEMES).catch(DEFAULT_PUBLIC_THEME).default(DEFAULT_PUBLIC_THEME),
+    photos: z.record(z.string(), z.string()).default({}),
+    headers: z.record(z.string(), z.string()).default({}),
+  }),
 } as const;
 export type PageSectionCode = keyof typeof PAGE_SECTION_SCHEMAS;
 export const PAGE_SECTION_CODES = Object.keys(PAGE_SECTION_SCHEMAS) as PageSectionCode[];
@@ -129,6 +141,7 @@ export const EMPTY_SECTIONS: SiteSections = {
   footer: null,
   about_page: null,
   gallery: null,
+  appearance: null,
 };
 
 export function parseSection<Code extends SectionCode>(code: Code, content: unknown): SectionContent[Code] | null {

@@ -34,6 +34,102 @@
       }
     },
     {
+      "id": "85b0b9c0-e715-5651-aecc-790d4434b282",
+      "key": "hero-crowd",
+      "kind": "hero",
+      "source": "img/crowd.jpg",
+      "static_path": "/churches/slm/hero-crowd.webp",
+      "file": "hero-crowd.webp",
+      "mime_type": "image/webp",
+      "width": 1400,
+      "height": 737,
+      "bytes": 71040,
+      "alt": {
+        "fr": "L’assemblée assise, attentive, pendant un culte",
+        "en": "The congregation seated and attentive during a service"
+      }
+    },
+    {
+      "id": "a3aab4a4-546a-5199-a824-56f077ec1c83",
+      "key": "band-worship",
+      "kind": "band",
+      "source": "img/d/wol-louange.jpg",
+      "static_path": "/churches/slm/band-worship.webp",
+      "file": "band-worship.webp",
+      "mime_type": "image/webp",
+      "width": 1400,
+      "height": 738,
+      "bytes": 106306,
+      "alt": {
+        "fr": "Des femmes chantent sur l’estrade, micro en main, les yeux fermés et les mains levées",
+        "en": "Women sing on the platform, microphones in hand, eyes closed and hands raised"
+      }
+    },
+    {
+      "id": "38773d68-0dee-51b9-af6d-208e8c3ec7d8",
+      "key": "band-about",
+      "kind": "band",
+      "source": "img/d/chorale-30aout.jpg",
+      "static_path": "/churches/slm/band-about.webp",
+      "file": "band-about.webp",
+      "mime_type": "image/webp",
+      "width": 1400,
+      "height": 737,
+      "bytes": 69294,
+      "alt": {
+        "fr": "Dans l’assemblée debout, un homme chante une main levée, une femme à ses côtés lève la main",
+        "en": "In the standing congregation a man sings with one hand raised, a woman beside him lifts her hand"
+      }
+    },
+    {
+      "id": "7bb5b0f5-9b17-526e-a946-5d5f9359957f",
+      "key": "band-stage",
+      "kind": "band",
+      "source": "img/d/evang-distribution.jpg",
+      "static_path": "/churches/slm/band-stage.webp",
+      "file": "band-stage.webp",
+      "mime_type": "image/webp",
+      "width": 1080,
+      "height": 810,
+      "bytes": 75516,
+      "alt": {
+        "fr": "Sur une estrade en plein air, de nuit, sous les projecteurs, un homme se penche vers les mains tendues de la foule",
+        "en": "On an open-air stage at night, under the spotlights, a man bends towards the outstretched hands of the crowd"
+      }
+    },
+    {
+      "id": "9e6acd27-0b2f-50ac-aaab-5a3c7cfa9f1c",
+      "key": "feature-prayer",
+      "kind": "gallery",
+      "source": "img/d/wol-priere.jpg",
+      "static_path": "/churches/slm/feature-prayer.webp",
+      "file": "feature-prayer.webp",
+      "mime_type": "image/webp",
+      "width": 960,
+      "height": 598,
+      "bytes": 49696,
+      "alt": {
+        "fr": "Une femme en robe rouge brodée prie les yeux fermés",
+        "en": "A woman in an embroidered red dress prays with her eyes closed"
+      }
+    },
+    {
+      "id": "39112d15-d928-5f72-a670-6694fbcbf370",
+      "key": "feature-bible",
+      "kind": "gallery",
+      "source": "img/d/bapteme-bible.jpg",
+      "static_path": "/churches/slm/feature-bible.webp",
+      "file": "feature-bible.webp",
+      "mime_type": "image/webp",
+      "width": 960,
+      "height": 639,
+      "bytes": 39752,
+      "alt": {
+        "fr": "Vue de dessus : une personne assise suit la lecture dans une Bible ouverte (photo en noir et blanc)",
+        "en": "Seen from above: a seated person follows the reading in an open Bible (black-and-white photo)"
+      }
+    },
+    {
       "id": "329cc47d-77e4-59a0-a309-a10bd6e34e38",
       "key": "pastors",
       "kind": "portrait",
@@ -73,9 +169,9 @@
       "static_path": "/churches/slm/dept-men-of-impact.webp",
       "file": "dept-men-of-impact.webp",
       "mime_type": "image/webp",
-      "width": 576,
-      "height": 640,
-      "bytes": 20600,
+      "width": 719,
+      "height": 800,
+      "bytes": 34208,
       "alt": {
         "fr": "Deux hommes prient ensemble, têtes inclinées l’une vers l’autre, l’un la main sur la poitrine",
         "en": "Two men pray together, heads bowed towards each other, one with a hand on his chest"
@@ -89,9 +185,9 @@
       "static_path": "/churches/slm/dept-women-of-light.webp",
       "file": "dept-women-of-light.webp",
       "mime_type": "image/webp",
-      "width": 640,
-      "height": 337,
-      "bytes": 33654,
+      "width": 800,
+      "height": 422,
+      "bytes": 45724,
       "alt": {
         "fr": "Des femmes chantent sur l’estrade, micro en main, les yeux fermés et les mains levées",
         "en": "Women sing on the platform, microphones in hand, eyes closed and hands raised"
@@ -105,9 +201,9 @@
       "static_path": "/churches/slm/dept-jeunesse.webp",
       "file": "dept-jeunesse.webp",
       "mime_type": "image/webp",
-      "width": 640,
-      "height": 337,
-      "bytes": 25782,
+      "width": 800,
+      "height": 421,
+      "bytes": 34356,
       "alt": {
         "fr": "L’assemblée assise, attentive, à l’écoute de la Parole",
         "en": "The congregation seated and attentive, listening to the Word"
@@ -121,9 +217,9 @@
       "static_path": "/churches/slm/dept-mariage-famille.webp",
       "file": "dept-mariage-famille.webp",
       "mime_type": "image/webp",
-      "width": 421,
-      "height": 640,
-      "bytes": 39716,
+      "width": 526,
+      "height": 800,
+      "bytes": 57786,
       "alt": {
         "fr": "Un homme et une femme prient côte à côte, les yeux fermés",
         "en": "A man and a woman pray side by side, eyes closed"
@@ -137,9 +233,9 @@
       "static_path": "/churches/slm/dept-intercession.webp",
       "file": "dept-intercession.webp",
       "mime_type": "image/webp",
-      "width": 640,
-      "height": 500,
-      "bytes": 38012,
+      "width": 800,
+      "height": 625,
+      "bytes": 49934,
       "alt": {
         "fr": "Des fidèles prient à genoux, front contre le sol ; d’autres se tiennent debout, mains jointes",
         "en": "Worshippers pray on their knees, foreheads to the floor; others stand with hands clasped"
@@ -153,9 +249,9 @@
       "static_path": "/churches/slm/dept-action-sociale.webp",
       "file": "dept-action-sociale.webp",
       "mime_type": "image/webp",
-      "width": 640,
-      "height": 480,
-      "bytes": 39078,
+      "width": 800,
+      "height": 600,
+      "bytes": 51748,
       "alt": {
         "fr": "Sur une estrade en plein air, de nuit, un homme se penche vers les mains tendues de la foule",
         "en": "On an open-air stage at night, a man bends towards the outstretched hands of the crowd"
@@ -169,9 +265,9 @@
       "static_path": "/churches/slm/dept-evangelisation.webp",
       "file": "dept-evangelisation.webp",
       "mime_type": "image/webp",
-      "width": 640,
-      "height": 480,
-      "bytes": 37428,
+      "width": 800,
+      "height": 600,
+      "bytes": 58932,
       "alt": {
         "fr": "Une foule en plein air, de nuit, prie les mains levées",
         "en": "An open-air crowd at night prays with hands raised"
@@ -185,9 +281,9 @@
       "static_path": "/churches/slm/dept-louange.webp",
       "file": "dept-louange.webp",
       "mime_type": "image/webp",
-      "width": 427,
-      "height": 640,
-      "bytes": 30348,
+      "width": 534,
+      "height": 800,
+      "bytes": 38396,
       "alt": {
         "fr": "Un chantre en veste orange chante au micro, une main levée, devant des choristes",
         "en": "A worship leader in an orange jacket sings into a microphone, one hand raised, in front of choir members"

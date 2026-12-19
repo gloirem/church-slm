@@ -82,6 +82,8 @@ export function buildImportSql(data) {
     ["social", json(p.social)],
     ["logo_media_id", uuid(p.logo_media_id)],
     ["hero_media_id", uuid(p.hero_media_id)],
+    ["brand_primary", text(p.brand_primary)],
+    ["brand_accent", text(p.brand_accent)],
   ];
   const names = profileColumns.map(([name]) => name);
   const mediaColumns = ["storage_path", "static_path", "mime_type", "alt", "width", "height", "bytes", "is_public"];
@@ -104,7 +106,7 @@ export function buildImportSql(data) {
 --                                 where each file goes once Supabase Storage is live.
 --   organization_public_profiles  welcome headline and message (hero), pastors' names and title,
 --                                 address, landmark, phone, WhatsApp, e-mail, social and map links,
---                                 logo and homepage photo. Colours and pastor_message are untouched.
+--                                 logo, homepage photo and brand colours. pastor_message is untouched.
 --   service_schedules             ${data.schedules.filter((s) => s.is_main).length} main services and ${data.schedules.filter((s) => !s.is_main).length} other weekly gatherings (is_main false),
 --                                 organization-wide (branch_id null), matched on weekday + start time.
 --   website_sections              ${data.sections.map((section) => section.code).join(", ")}.

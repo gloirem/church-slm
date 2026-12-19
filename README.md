@@ -74,6 +74,7 @@ scripts/                   slm-rows.mjs (content files → database-shaped rows)
                            extract-slm-archive.mjs and optimize-slm-images.mjs (former site → content files and images)
 public/churches/slm/       INTERIM: the pilot's optimised photos, until Supabase Storage is live (DEVELOPMENT_STATUS.md)
 docs/phase-2-contract.md   contract shared with the database workstream
+docs/public-site-design.md design of the public website (theme "cinematic")
 supabase/                  database (owned by the database workstream)
 ```
 
@@ -176,14 +177,19 @@ the contract's route list: the sermon filter needs it. `/app/website/sections`
 edits the homepage sections: one form per section, generated from
 `modules/cms/section-forms.ts`, live at once like the profile.
 
-### Design system ("Warm Paper")
+### Design
 
-Tokens live in `src/app/globals.css` as a Tailwind theme. Churches may override
-only the brand slots (`--brand-primary`, `--brand-accent`; hover and soft tints
-are derived, and a colour that fails AA contrast with white text is darkened —
-`src/lib/tenant/theme.ts`). Neutrals, semantic colours, type, spacing and radius
-are fixed. One addition to the document's type scale: `display-lg` (48/56), used
-for the homepage hero from 1024 px. All components and states are shown at `/fr/app/design-system`.
+**Public website: theme "cinematic"** (dark, photo-led; `docs/public-site-design.md` has the palette with
+measured contrast, type, layout, motion and theming). The public layout carries `theme-cinematic` or
+`theme-paper`; the class re-points the neutral scale, accent and link colour in `src/app/globals.css`, so
+components are written once against tokens. Per church, from the database: brand colours, logo and
+homepage photo (public profile) and the section `appearance` (theme, the photograph of each homepage
+section and of each page header). A church without photographs gets its colours as gradients.
+
+**Staff area: "Warm Paper"**, unchanged. Churches may override only the brand slots (`--brand-primary`,
+`--brand-accent`; hover and soft tints are derived, a primary that fails AA with white text is darkened,
+and the accent gets one shade for light surfaces and one for dark — `src/lib/tenant/theme.ts`). All
+staff components and states are shown at `/fr/app/design-system`.
 
 ### Text and formats
 

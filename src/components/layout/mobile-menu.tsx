@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useAppPath } from "@/i18n/navigation";
 import { Icon } from "@/components/ui/icon";
 
@@ -10,9 +10,9 @@ export interface MenuItem {
 }
 
 const ITEM =
-  "flex min-h-12 items-center justify-between text-body font-medium text-neutral-900 aria-[current]:text-brand";
+  "font-poster flex min-h-14 items-center justify-between gap-4 border-b border-white/10 py-2 text-display-sm text-white aria-[current]:text-accent";
 
-/** Menu button and panel for the public site under 1024 px. */
+/** Menu button and full-screen menu of the public site under 1024 px. */
 export function MobileMenu({
   items,
   openLabel,
@@ -29,6 +29,15 @@ export function MobileMenu({
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const open = openedOn === pathname;
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenedOn(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <div className="lg:hidden">
       <button
@@ -37,19 +46,19 @@ export function MobileMenu({
         aria-controls="mobile-menu"
         aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpenedOn(open ? null : pathname)}
-        className="flex size-11 items-center justify-center rounded-md text-neutral-900 hover:bg-neutral-100"
+        className="relative z-50 flex size-11 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10"
       >
-        <Icon name={open ? "close" : "menu"} className="size-6" />
+        <Icon name={open ? "close" : "menu"} className="size-5" />
       </button>
       {open && (
         <nav
           id="mobile-menu"
           aria-label={navLabel}
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-neutral-200 bg-neutral-0 px-4 py-2 shadow-elev-2"
+          className="rise-in fixed inset-0 z-40 flex h-dvh flex-col overflow-y-auto bg-ink px-5 pt-24 pb-10 [animation-duration:0.25s] [--rise:-1]"
         >
-          <ul className="mx-auto flex max-w-6xl flex-col">
+          <ul className="flex flex-col">
             {items.map((item) => (
-              <li key={`${item.href}-${item.label}`} className="border-b border-neutral-100 last:border-0">
+              <li key={`${item.href}-${item.label}`}>
                 {item.href.startsWith("/") ? (
                   <Link
                     href={item.href}
@@ -58,12 +67,12 @@ export function MobileMenu({
                     className={ITEM}
                   >
                     {item.label}
-                    <Icon name="chevron" className="size-4 text-neutral-500" />
+                    <Icon name="chevron" className="size-5 shrink-0 text-white/50" />
                   </Link>
                 ) : (
                   <a href={item.href} rel="noopener noreferrer" className={ITEM}>
                     {item.label}
-                    <Icon name="external" className="size-4 text-neutral-500" />
+                    <Icon name="external" className="size-5 shrink-0 text-white/50" />
                   </a>
                 )}
               </li>

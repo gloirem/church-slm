@@ -31,7 +31,7 @@ export function LocaleTabs({
             aria-selected={active === locale}
             aria-controls={`${id}-panel-${locale}`}
             onClick={() => setActive(locale)}
-            className="-mb-px flex min-h-11 items-center border-b-2 border-transparent px-4 text-body-sm font-semibold text-neutral-600 hover:text-neutral-900 aria-selected:border-brand aria-selected:text-brand"
+            className="-mb-px flex min-h-11 items-center border-b-2 border-transparent px-4 text-body-sm font-semibold text-neutral-600 hover:text-neutral-900 aria-selected:border-brand aria-selected:text-link"
           >
             {names[locale]}
           </button>

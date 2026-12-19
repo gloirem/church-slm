@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const STATUSES = ["new", "in_progress", "closed"] as const;
 const TONES: Record<string, Tone> = { new: "warning", in_progress: "info", closed: "neutral" };
-const LINK = "font-medium text-brand underline underline-offset-4";
+const LINK = "font-medium text-link underline underline-offset-4";
 
 export default async function InquiriesPage() {
   const [church, locale, t, formLabels] = await Promise.all([

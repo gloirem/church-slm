@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { brandCssVars, checkBrandColour, contrastRatio, ensureReadableOnWhite } from "./theme";
+import {
+  brandCssVars,
+  checkBrandColour,
+  contrastRatio,
+  DARK_SURFACES,
+  ensureReadableOnDark,
+  ensureReadableOnWhite,
+  LIGHT_SURFACES,
+} from "./theme";
 
 describe("contrastRatio", () => {
   it("matches the figures documented for the default brand", () => {
@@ -26,6 +34,32 @@ describe("brand theme", () => {
   it("ignores missing or invalid colours so the platform default applies", () => {
     expect(brandCssVars({})).toEqual({});
     expect(brandCssVars({ primary: "blue", accent: "#12" })).toEqual({});
+  });
+});
+
+describe("accent on dark and light surfaces", () => {
+  it("gives the accent a shade that reads as text on each kind of surface", () => {
+    // The pilot church (gold) and the demo church (brown): one fits dark surfaces as it is, the other light ones.
+    for (const accent of ["#CFA665", "#8A4B2A", "#000000", "#FFFFFF"]) {
+      const vars = brandCssVars({ accent });
+      for (const surface of LIGHT_SURFACES) {
+        expect(contrastRatio(vars["--accent-on-light"], surface)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const surface of DARK_SURFACES) {
+        expect(contrastRatio(vars["--accent-on-dark"], surface)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(vars["--brand-accent"]).toBe(vars["--accent-on-light"]);
+    }
+  });
+
+  it("keeps a colour that already reads on dark surfaces", () => {
+    expect(ensureReadableOnDark("#CFA665")).toBe("#CFA665");
+    expect(ensureReadableOnDark("#8A4B2A")).not.toBe("#8A4B2A");
+    expect(ensureReadableOnDark("gold")).toBeNull();
+  });
+
+  it("keeps white text readable on the pilot church's crimson", () => {
+    expect(contrastRatio("#A61C33", "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
   });
 });
 

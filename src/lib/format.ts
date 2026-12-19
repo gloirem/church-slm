@@ -126,3 +126,12 @@ export function formatEventWhen(
     time: allDay ? null : sameDay && endsAt ? `${startTime} – ${formatTime(endsAt, locale, timeZone)}` : startTime,
   };
 }
+
+/** Day number and short month of an instant, for a date block: `{ day: "17", month: "nov." }` / `"Nov"`. */
+export function formatDateBlock(value: Date | string, locale: Locale, timeZone: string): { day: string; month: string } {
+  const parts = new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "short", timeZone }).formatToParts(
+    toDate(value),
+  );
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return { day: part("day"), month: part("month") };
+}

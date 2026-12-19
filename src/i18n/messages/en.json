@@ -91,6 +91,13 @@
       "whatsapp": "Message us on WhatsApp",
       "contactEmpty": "Contact details not yet published",
       "week": "The whole weekly programme"
+    },
+    "about": {
+      "link": "Who we are"
+    },
+    "agenda": {
+      "title": "Coming up",
+      "past": "Past"
     }
   },
   "pages": {

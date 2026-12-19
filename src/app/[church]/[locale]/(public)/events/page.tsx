@@ -17,11 +17,11 @@ export default async function EventsPage() {
   const events = await getEvents(church.slug, locale);
   const group = (id: string, title: string, items: EventItem[], badge?: string) =>
     items.length > 0 && (
-      <section aria-labelledby={id} className="flex flex-col gap-4">
-        <h2 id={id} className="eyebrow text-neutral-600">
+      <section aria-labelledby={id} className="flex flex-col gap-6">
+        <h2 id={id} className="font-poster text-display-sm text-accent uppercase">
           {title}
         </h2>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="flex flex-col gap-4">
           {items.map((event) => (
             <li key={event.id} className="grid">
               <EventCard event={event} locale={locale} timeZone={church.timeZone} badge={badge} />
@@ -32,7 +32,7 @@ export default async function EventsPage() {
     );
 
   return (
-    <PublicPage width="wide" title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="events" width="wide" title={t("title")} intro={t("intro", { church: church.name })}>
       {group("current", t("current"), events.current, t("current"))}
       {group("upcoming", t("upcoming"), events.upcoming)}
       {events.current.length + events.upcoming.length === 0 && <NotPublished>{t("empty")}</NotPublished>}

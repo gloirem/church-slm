@@ -30,8 +30,8 @@ export function NavLink({
         layout === "chip"
           ? "flex min-h-11 items-center gap-2 rounded-full border border-neutral-200 bg-neutral-0 px-4 text-body-sm font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-100 aria-[current]:border-brand aria-[current]:bg-brand aria-[current]:font-semibold aria-[current]:text-white"
           : layout === "tab"
-          ? "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption font-medium text-neutral-600 aria-[current]:font-semibold aria-[current]:text-brand"
-          : "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-body-sm font-medium text-neutral-700 hover:bg-neutral-100 aria-[current]:bg-brand-soft aria-[current]:font-semibold aria-[current]:text-brand"
+          ? "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption font-medium text-neutral-600 aria-[current]:font-semibold aria-[current]:text-link"
+          : "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-body-sm font-medium text-neutral-700 hover:bg-neutral-100 aria-[current]:bg-brand-soft aria-[current]:font-semibold aria-[current]:text-link"
       }
     >
       <Icon name={icon} className={layout === "chip" ? "size-4" : "size-5"} />

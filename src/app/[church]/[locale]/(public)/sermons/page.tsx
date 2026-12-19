@@ -82,14 +82,14 @@ async function Library({ searchParams }: Pick<Props, "searchParams">) {
           {t("count", { count: result.total })}
         </p>
         {filtered && (
-          <Link href="/sermons" className="flex min-h-11 items-center text-body-sm font-semibold text-brand hover:underline">
+          <Link href="/sermons" className="flex min-h-11 items-center text-body-sm font-semibold text-link hover:underline">
             {t("filters.clear")}
           </Link>
         )}
       </div>
 
       {result.items.length > 0 ? (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((sermon) => (
             <li key={sermon.id} className="grid">
               <SermonCard
@@ -123,9 +123,9 @@ function LibrarySkeleton() {
   return (
     <>
       <Skeleton className="h-24" />
-      <div className="grid gap-4 md:grid-cols-2">
-        {[0, 1, 2, 3].map((item) => (
-          <Skeleton key={item} className="h-36" />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((item) => (
+          <Skeleton key={item} className="h-80" />
         ))}
       </div>
     </>
@@ -136,7 +136,7 @@ export default async function SermonsPage({ searchParams }: Props) {
   const [church, t] = await Promise.all([getCurrentChurch(), getTranslations("pages.sermons")]);
 
   return (
-    <PublicPage width="wide" title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="sermons" width="wide" title={t("title")} intro={t("intro", { church: church.name })}>
       <Suspense fallback={<LibrarySkeleton />}>
         <Library searchParams={searchParams} />
       </Suspense>

@@ -63,7 +63,7 @@ export default async function EventPage({ params }: Props) {
   ].filter((fact) => !!fact) as { icon: "calendar" | "clock" | "pin"; label: string; value: string }[];
 
   return (
-    <PublicPage title={event.title} eyebrow={t("single")}>
+    <PublicPage band="events" width="wide" title={event.title} eyebrow={t("single")}>
       <JsonLd
         data={eventJsonLd({
           name: event.title,
@@ -90,15 +90,15 @@ export default async function EventPage({ params }: Props) {
       </dl>
 
       {event.image ? (
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
           <Prose markdown={event.description} />
           <Image
             src={event.image.src}
             alt={event.image.alt}
             width={event.image.width ?? 600}
             height={event.image.height ?? 750}
-            sizes="(min-width: 768px) 260px, 100vw"
-            className="w-full max-w-sm self-start rounded-lg border border-neutral-200 md:order-last"
+            sizes="(min-width: 1152px) 470px, (min-width: 768px) 40vw, 100vw"
+            className="w-full max-w-md self-start rounded-lg shadow-elev-3 md:sticky md:top-28 md:order-last"
           />
         </div>
       ) : (
@@ -124,7 +124,7 @@ export default async function EventPage({ params }: Props) {
           email: site("share.email"),
         }}
       />
-      <Link href="/events" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-brand hover:underline">
+      <Link href="/events" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-link hover:underline">
         <Icon name="chevron" className="size-4 rotate-180" />
         {t("back")}
       </Link>

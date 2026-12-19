@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return routeMetadata("/contact", { title: t("title"), description: t("intro", { church: church.name }) });
 }
 
-const LINK = "font-medium text-brand underline underline-offset-4 hover:text-brand-hover";
+const LINK = "font-medium text-link underline underline-offset-4 hover:text-neutral-900";
 
 export default async function ContactPage() {
   const [church, locale, t, common] = await Promise.all([
@@ -31,7 +31,7 @@ export default async function ContactPage() {
   ] as const;
 
   return (
-    <PublicPage width="wide" title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="contact" width="wide" title={t("title")} intro={t("intro", { church: church.name })}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <Card className="self-start p-6">
           <dl className="flex flex-col divide-y divide-neutral-200">

@@ -6,7 +6,7 @@ Last updated: 19 December 2026
 
 - Product for many churches; each church is on a package that switches modules on or off.
 - Pilot church: Salt and Light Ministries (SLM).
-- Stack: Next.js, Supabase, Netlify. Visual direction: Warm Paper.
+- Stack: Next.js, Supabase, Netlify. Visual direction: **public website "cinematic"** (bold, dark, photo-led — owner's ruling of 19 December 2026, replacing Warm Paper there; `docs/public-site-design.md`); staff area: Warm Paper.
 - Database: the owner's Supabase project `slm-eglise` (PostgreSQL 17). Migrations, seed and the SLM content are applied there; the app is not connected to it yet.
 - SLM data: fresh import from a spreadsheet.
 - Legal review of data hosting: deferred by the owner.
@@ -215,6 +215,56 @@ browser on the live address, nor on a phone.
   prerendered pages that pointed at a stylesheet that no longer existed.
 - The header above ("Database … the app is not connected to it yet", "Netlify deployment untested")
   predates the connection and the first deployment; those lists were not re-audited in this step.
+
+## Phase 2c — Public website restyled: theme "cinematic" (19 December 2026)
+
+Owner's verdict on the first public site: "not beautiful — restyle" (too pale, photos small and flat,
+too much text, generic). Direction chosen: bold and cinematic, steered by a reference image he supplied.
+Design rationale, palette with measured contrast, type and theming: `docs/public-site-design.md`.
+
+### What changed
+
+| Area | Change |
+|---|---|
+| Theme | `theme-cinematic` / `theme-paper` on the public layout re-point the colour tokens; staff area untouched. Charcoal `#262422`, gold accent `#CFA665`, SLM crimson `#A61C33` for actions. Headlines in Bricolage Grotesque (self-hosted, OFL) |
+| Homepage | Full-viewport colour hero (congregation), headline with accented closing word, two actions, next-service chip; address strip; vision with photo pair; four numbered commitments (light); verse over a photograph; pastors; department photo tiles; latest message over a photograph; agenda with date blocks (light); NURU; closing call with practical information over a photograph |
+| Every other page | Photo band with the title (`PublicPage`), then the content; department pages with a side panel; events as date-block rows; message cards with picture; justified-row gallery mosaic; dark not-found page |
+| Header and menu | Transparent over the photograph, solid on scroll (CSS only); logo on a white disc; full-screen mobile menu (Escape closes it); "À propos" no longer wraps |
+| Images | 6 new photographs from the former site (colour hero, 3 bands, 2 feature photos; 412 kB) and the 8 department photos re-encoded at 800 px: 31 files, 1 313 kB. Delivered by `next/image`: hero 41 kB at phone width |
+| Content model | Section `appearance` (theme, section photos, page-header photos); brand colours of SLM set in its public profile; homepage photo switched to the colour one. No text of the church was changed or removed |
+
+### Evidence
+
+- `npm run check`: lint 0 problems, type check clean, 161 of 161 unit tests, build passes.
+- First-load JavaScript, `/fr`, gzip, same method before and after: 149.2 kB → 149.3 kB. CSS 9.4 → 12.1 kB.
+- Contrast of text over photographs, measured on the production build at 390 and 1440 px (brightest
+  pixel behind each line of text): 51 of 51 measurements ≥ 4.5:1, lowest 5.4:1. Hero headline 13.3:1.
+- Database (`slm-eglise`): no migration. Through the import (media, profile, `appearance` section): 6 new
+  `media_assets` rows, 8 updated (dimensions), `hero_media_id`, `brand_primary`, `brand_accent`, 1 new
+  `website_sections` row. Media fingerprint identical to the content files; as `anon` in a rolled-back
+  transaction: 31 images, the `appearance` section and the profile are readable.
+- Deployed to Netlify: deploy `6b26acef2728abf31c56cf7d`, state ready, Next.js plugin success, server handler
+  function present. From the build machine: `/fr` and `/fr/about` 200 with the new theme, unknown page 404,
+  hero through the image CDN 43 kB at 1080 px.
+- Screens: `screens/restyle/` in the design folder (12 pages × 390 and 1440 px, plus English homepage,
+  leadership, appointment, "coming soon", not-found, mobile menu, the "paper" theme and the demo church
+  without photographs).
+
+### Still weak or not done
+
+- **Photographs are the limit.** The archive's largest files are 1400 px wide: the hero is soft on large
+  or high-density screens. The preaching photo (960 px) is softer still, and three messages share it.
+  Sunday school has no photo. Proper photographs from the church would lift the site more than any code.
+- On phones the hero photograph shows clear only above the text: the scrim behind the text had to be
+  dense to reach AA.
+- One grainy tile photo (marriage and family) weighs 60 kB at 640 px (37 kB at 384 px); the target was 45 kB.
+- The header does not mark the current page. The mobile menu does not trap focus.
+- `appearance` has no editor in the CMS (loaded by the import, like `about_page` and `gallery`).
+- The "paper" theme and the demo church were checked on the homepage only. Not checked: a real phone,
+  Safari and Firefox (the scroll-linked header falls back to always solid there), the live address in a browser.
+- Long department programmes are still long lists (now two columns on wide screens).
+- Gold is this theme's accent for SLM by the owner's reference; the church's own palette had no gold
+  except on its posters and the dove of its logo. To confirm with the church.
 
 ## Next tasks
 

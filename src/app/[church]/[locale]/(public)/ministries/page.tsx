@@ -30,22 +30,25 @@ export default async function MinistriesPage() {
 
   return (
     <PublicPage
+      band="ministries"
       width="wide"
       eyebrow={t("title")}
       title={text(departments?.headline) ?? t("title")}
       intro={text(departments?.intro) ?? t("intro", { church: church.name })}
     >
       {departments ? (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid auto-rows-[22rem] gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {departments.items.map((item, index) => (
             <li key={index} className="grid">
               <DepartmentCard
                 name={text(item.name) ?? ""}
                 text={text(item.text)}
-                kind={[text(item.kind), text(item.when)].filter(Boolean).join(" · ") || null}
+                kind={text(item.kind)}
+                meta={text(item.when)}
                 href={item.page ? `/${item.page}` : null}
                 image={item.image ? (images[item.image] ?? null) : null}
                 number={index + 1}
+                sizes="(min-width: 1152px) 370px, (min-width: 640px) 50vw, 100vw"
               />
             </li>
           ))}
@@ -55,7 +58,7 @@ export default async function MinistriesPage() {
       )}
       <CmsBody church={church.slug} locale={locale} slug="ministries" />
       <div className="flex flex-col items-start gap-2 rounded-lg bg-brand-soft p-6 md:flex-row md:items-center md:justify-between md:p-8">
-        <p className="font-serif text-h2 font-semibold">{t("join")}</p>
+        <p className="font-poster text-h1">{t("join")}</p>
         <ArrowLink href="/contact">{t("joinLink")}</ArrowLink>
       </div>
     </PublicPage>

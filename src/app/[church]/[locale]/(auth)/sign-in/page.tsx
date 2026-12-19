@@ -29,7 +29,7 @@ export default async function SignInPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          className="flex min-h-11 items-center rounded-md text-body-sm font-semibold text-brand hover:underline"
+          className="flex min-h-11 items-center rounded-md text-body-sm font-semibold text-link hover:underline"
         >
           ← {t("backToSite")}
         </Link>

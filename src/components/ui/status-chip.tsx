@@ -10,7 +10,7 @@ const TONES: Record<Tone, string> = {
   warning: "bg-warning-soft text-warning-ink",
   danger: "bg-danger-soft text-danger-ink",
   info: "bg-info-soft text-info-ink",
-  brand: "bg-brand-soft text-brand",
+  brand: "bg-brand-soft text-link",
 };
 
 /** Small label. Status is never colour alone: pass an icon with the word. */

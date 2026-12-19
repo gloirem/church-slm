@@ -7,7 +7,11 @@
   },
   "images": {
     "logo": "1c51cb7d-3b1f-5534-a95f-8da3c05de28c",
-    "hero": "6a975d82-bdba-5872-a743-ffe156abb218"
+    "hero": "85b0b9c0-e715-5651-aecc-790d4434b282"
+  },
+  "brand": {
+    "primary": "#A61C33",
+    "accent": "#CFA665"
   },
   "gatherings": [
     {
@@ -1001,6 +1005,29 @@
           ]
         }
       ]
+    },
+    "appearance": {
+      "theme": "cinematic",
+      "photos": {
+        "vision": "9e6acd27-0b2f-50ac-aaab-5a3c7cfa9f1c",
+        "mission": "39112d15-d928-5f72-a670-6694fbcbf370",
+        "band": "a3aab4a4-546a-5199-a824-56f077ec1c83",
+        "message": "7a0efb6e-6849-5ce8-ac41-8b35935ed8d1",
+        "closing": "7bb5b0f5-9b17-526e-a946-5d5f9359957f"
+      },
+      "headers": {
+        "about": "38773d68-0dee-51b9-af6d-208e8c3ec7d8",
+        "leadership": "38773d68-0dee-51b9-af6d-208e8c3ec7d8",
+        "ministries": "a3aab4a4-546a-5199-a824-56f077ec1c83",
+        "sermons": "7a0efb6e-6849-5ce8-ac41-8b35935ed8d1",
+        "live": "7a0efb6e-6849-5ce8-ac41-8b35935ed8d1",
+        "events": "a4e0bf62-c9db-5bfe-a577-c7b261004d6a",
+        "news": "a4e0bf62-c9db-5bfe-a577-c7b261004d6a",
+        "gallery": "7bb5b0f5-9b17-526e-a946-5d5f9359957f",
+        "giving": "5ea62fcd-e832-5547-a2d0-d81a1ea7ca4e",
+        "visit": "85b0b9c0-e715-5651-aecc-790d4434b282",
+        "contact": "f3dbdd63-1cc3-5a00-a8dd-b84205cb081c"
+      }
     }
   }
 }

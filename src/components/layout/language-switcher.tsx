@@ -18,7 +18,7 @@ export function LanguageSwitcher({ label, names }: { label: string; names: Recor
       {LOCALES.map((locale, index) => (
         <Fragment key={locale}>
           {index > 0 && (
-            <span aria-hidden="true" className="text-neutral-400">
+            <span aria-hidden="true" className="opacity-40">
               |
             </span>
           )}
@@ -30,7 +30,7 @@ export function LanguageSwitcher({ label, names }: { label: string; names: Recor
             onClick={() => rememberLocale(locale)}
             aria-label={`${locale.toUpperCase()} – ${names[locale]}`}
             aria-current={locale === current ? "true" : undefined}
-            className="flex min-h-11 min-w-9 items-center justify-center rounded-md px-1.5 text-neutral-600 hover:text-neutral-900 aria-[current]:text-brand aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-4"
+            className="flex min-h-11 min-w-9 items-center justify-center rounded-md px-1.5 opacity-75 hover:opacity-100 aria-[current]:text-link aria-[current]:opacity-100 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-4"
           >
             {locale.toUpperCase()}
           </Link>

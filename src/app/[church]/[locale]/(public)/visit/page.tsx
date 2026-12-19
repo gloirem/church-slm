@@ -34,6 +34,7 @@ export default async function VisitPage() {
 
   return (
     <PublicPage
+      band="visit"
       width="wide"
       title={t("title")}
       intro={t("intro")}

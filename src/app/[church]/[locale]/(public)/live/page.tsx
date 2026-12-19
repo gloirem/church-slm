@@ -30,7 +30,7 @@ export default async function LivePage() {
   ].filter((channel) => !!channel);
 
   return (
-    <PublicPage title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="live" title={t("title")} intro={t("intro", { church: church.name })}>
       <Card className="flex flex-col gap-4 p-6 md:p-8">
         <h2 className="eyebrow text-accent">{t("channels")}</h2>
         {channels.length > 0 ? (

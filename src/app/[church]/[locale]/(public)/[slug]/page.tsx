@@ -10,7 +10,7 @@ import { markdownExcerpt } from "@/lib/markdown";
 import { buildMetadata } from "@/lib/seo";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { COMING_SOON, LEGAL_NAV, RESERVED_SLUGS, type ComingSoonSlug } from "@/modules/website/navigation";
-import { ArrowLink, NotPublished, Prose, PublicPage, TranslationNotice } from "@/modules/website/public-page";
+import { NotPublished, Prose, PublicPage, TranslationNotice } from "@/modules/website/public-page";
 import { localize } from "@/lib/i18n-text";
 import { getPage, getSections, getSiteIndex } from "@/modules/website/repository";
 
@@ -75,6 +75,7 @@ export default async function SlugPage({ params }: Props) {
     const t = await getTranslations("pages.comingSoon");
     return (
       <PublicPage
+        band={slug}
         title={t(`${COMING_SOON[slug]}.title`)}
         intro={t(`${COMING_SOON[slug]}.body`, { church: church.name })}
         eyebrow={<Badge icon="clock">{common("comingSoon")}</Badge>}
@@ -99,7 +100,7 @@ export default async function SlugPage({ params }: Props) {
     if (!isLegal(slug)) notFound();
     const [nav, t] = await Promise.all([getTranslations("nav"), getTranslations("pages.legal")]);
     return (
-      <PublicPage title={nav(slug)}>
+      <PublicPage band={slug} title={nav(slug)}>
         <NotPublished>{t("empty", { church: church.name })}</NotPublished>
         <Link href="/contact" className={buttonClasses("secondary", "self-start")}>
           {t("contact")}
@@ -116,37 +117,58 @@ export default async function SlugPage({ params }: Props) {
   // A page that a department card points at is that department's page.
   const department = departments?.items.find((item) => item.page === slug);
   const kind = department ? localize(department.kind, locale)?.text : null;
+  // A landscape photo becomes the page's header; an upright one (a portrait, a poster) is shown whole beside the text.
+  const upright = page.image ? (page.image.height ?? 0) > (page.image.width ?? 1) : false;
+  const aside = (upright && page.image) || department;
   return (
-    <PublicPage title={page.title} intro={page.excerpt} eyebrow={kind ?? (department ? ministries("title") : undefined)}>
-      {!page.translated && <TranslationNotice>{site("translationNotice")}</TranslationNotice>}
-      {page.image && (
-        <Image
-          src={page.image.src}
-          alt={page.image.alt}
-          width={page.image.width ?? 640}
-          height={page.image.height ?? 480}
-          preload
-          sizes="(min-width: 768px) 720px, 100vw"
-          className={
-            (page.image.height ?? 0) > (page.image.width ?? 1)
-              ? "max-h-[32rem] w-auto max-w-full self-start rounded-lg"
-              : "aspect-[16/9] w-full rounded-lg object-cover object-[center_25%]"
-          }
-        />
-      )}
-      {page.body ? <Prose markdown={page.body} /> : <NotPublished>{common("notPublished")}</NotPublished>}
-      {department && (
-        <div className="flex flex-col items-start gap-2 rounded-lg bg-brand-soft p-6 md:flex-row md:items-center md:justify-between md:p-8">
-          <p className="font-serif text-h2 font-semibold">{ministries("join")}</p>
-          <ArrowLink href="/contact">{ministries("joinLink")}</ArrowLink>
+    <PublicPage
+      width={aside ? "wide" : "narrow"}
+      band={department ? "ministries" : slug}
+      image={upright ? null : page.image}
+      title={page.title}
+      intro={page.excerpt}
+      eyebrow={kind ?? (department ? ministries("title") : undefined)}
+    >
+      <div className={aside ? "grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16" : "flex flex-col gap-10"}>
+        <div className="flex min-w-0 flex-col gap-8">
+          {!page.translated && <TranslationNotice>{site("translationNotice")}</TranslationNotice>}
+          {page.body ? <Prose markdown={page.body} /> : <NotPublished>{common("notPublished")}</NotPublished>}
         </div>
-      )}
-      {department && (
-        <Link href="/ministries" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-brand hover:underline">
-          <Icon name="chevron" className="size-4 rotate-180" />
-          {ministries("back")}
-        </Link>
-      )}
+        {aside && (
+          <aside className="flex flex-col gap-6 self-start lg:sticky lg:top-28">
+            {upright && page.image && (
+              <Image
+                src={page.image.src}
+                alt={page.image.alt}
+                width={page.image.width ?? 640}
+                height={page.image.height ?? 800}
+                sizes="(min-width: 1024px) 320px, 100vw"
+                className="w-full max-w-sm rounded-lg shadow-elev-3"
+              />
+            )}
+            {department && (
+              <div className="flex flex-col items-start gap-3 rounded-lg border border-neutral-200 bg-neutral-0 p-6">
+                {localize(department.when, locale)?.text && (
+                  <p className="flex items-start gap-2 text-body-sm font-semibold text-accent">
+                    <Icon name="clock" className="mt-0.5 size-4 shrink-0" />
+                    {localize(department.when, locale)?.text}
+                  </p>
+                )}
+                <p className="font-poster text-h1 leading-tight">{ministries("join")}</p>
+                <Link href="/contact" className={buttonClasses("primary", "w-full")}>
+                  {ministries("joinLink")}
+                </Link>
+              </div>
+            )}
+            {department && (
+              <Link href="/ministries" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-link hover:underline">
+                <Icon name="chevron" className="size-4 rotate-180" />
+                {ministries("back")}
+              </Link>
+            )}
+          </aside>
+        )}
+      </div>
     </PublicPage>
   );
 }

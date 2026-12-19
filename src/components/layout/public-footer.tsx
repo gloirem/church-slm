@@ -6,8 +6,9 @@ import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { DEFAULT_FOOTER_NAV, isExternalHref, LEGAL_NAV, navPath } from "@/modules/website/navigation";
 import { getNavigation, getProfile, getSections } from "@/modules/website/repository";
+import { ChurchLogo } from "./church-logo";
 
-const LINK = "flex min-h-11 items-center rounded-md text-body-sm text-neutral-200 hover:text-white hover:underline";
+const LINK = "flex min-h-11 items-center rounded-md text-body-sm text-white/80 underline-offset-4 hover:text-white hover:underline";
 
 function FooterLink({ href, children }: { href: string; children: ReactNode }) {
   return isExternalHref(href) ? (
@@ -52,20 +53,23 @@ export async function PublicFooter() {
   const hasContact = address || profile.phone || profile.whatsappUrl || profile.email;
 
   return (
-    <footer className="on-dark bg-neutral-900 pb-16 text-neutral-200 lg:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2 md:py-16 lg:grid-cols-[1.4fr_1fr_1.2fr] lg:gap-16">
+    <footer className="on-photo border-t border-white/10 bg-ink pb-20 text-white/80 lg:pb-0">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-2 md:py-20 lg:grid-cols-[1.4fr_1fr_1.2fr] lg:gap-16">
         <div className="flex flex-col gap-3">
-          <p className="font-serif text-h2 font-semibold text-white">{church.name}</p>
-          {(tagline ?? city) && <p className="text-body-sm text-neutral-200">{tagline ?? city}</p>}
+          <div className="flex items-center gap-4">
+            <ChurchLogo logo={profile.logo} shortName={church.shortName} className="size-16" />
+            <p className="font-poster max-w-48 text-h1 leading-none text-white">{church.name}</p>
+          </div>
+          {(tagline ?? city) && <p className="text-body-sm text-white/80">{tagline ?? city}</p>}
           {verse && (
-            <p className="mt-2 max-w-sm border-l-2 border-white/30 pl-4 font-serif text-body-lg text-white italic">
+            <p className="font-poster mt-3 max-w-sm border-l-2 border-accent pl-4 text-h2 text-white">
               {verse}
             </p>
           )}
         </div>
 
         <div className="flex flex-col gap-3">
-          <h2 className="eyebrow text-white">{t("contactTitle")}</h2>
+          <h2 className="eyebrow text-accent">{t("contactTitle")}</h2>
           {hasContact ? (
             <ul className="flex flex-col text-body-sm">
               {address && <li className="max-w-xs py-1.5">{address}</li>}
@@ -89,7 +93,7 @@ export async function PublicFooter() {
             <p className="text-body-sm">{t("contactEmpty")}</p>
           )}
           {social.length > 0 && (
-            <ul className="flex flex-wrap gap-x-5 border-t border-neutral-700 pt-2">
+            <ul className="flex flex-wrap gap-x-5 border-t border-white/15 pt-2">
               {social.map((item) => (
                 <li key={item.href}>
                   <FooterLink href={item.href}>{item.label}</FooterLink>
@@ -100,7 +104,7 @@ export async function PublicFooter() {
         </div>
 
         <nav aria-label={t("linksTitle")} className="flex flex-col gap-3 md:col-span-2 lg:col-span-1">
-          <h2 className="eyebrow text-white">{t("linksTitle")}</h2>
+          <h2 className="eyebrow text-accent">{t("linksTitle")}</h2>
           <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-2">
             {links.map((link) => (
               <li key={`${link.href}-${link.label}`}>
@@ -111,8 +115,8 @@ export async function PublicFooter() {
         </nav>
       </div>
 
-      <div className="border-t border-neutral-700">
-        <div className="mx-auto flex max-w-6xl flex-col gap-x-6 gap-y-1 px-4 py-4 text-caption font-medium text-neutral-200 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-x-6 gap-y-1 px-5 py-4 text-caption font-medium text-white/75 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>{t("rights", { church: church.name })}</p>
           <ul className="flex flex-wrap gap-x-5">
             {LEGAL_NAV.map((key) => (

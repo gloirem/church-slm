@@ -91,6 +91,13 @@
       "whatsapp": "Écrire sur WhatsApp",
       "contactEmpty": "Coordonnées non encore publiées",
       "week": "Tout le programme de la semaine"
+    },
+    "about": {
+      "link": "Qui nous sommes"
+    },
+    "agenda": {
+      "title": "À l’agenda",
+      "past": "Passé"
     }
   },
   "pages": {

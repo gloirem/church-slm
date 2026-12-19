@@ -175,7 +175,7 @@ export default async function EditorPage({ params }: Props) {
     <>
       <Link
         href={websiteHref(collection)}
-        className="flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-brand hover:underline"
+        className="flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link hover:underline"
       >
         <Icon name="chevron" className="size-4 rotate-180" />
         {t(`areas.${collection}`)}

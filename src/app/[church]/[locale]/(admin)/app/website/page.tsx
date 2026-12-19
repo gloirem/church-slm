@@ -58,7 +58,7 @@ export default async function WebsiteOverviewPage() {
         {areas.map((area) => (
           <li key={area.key} className="grid">
             <Card className="relative flex flex-col gap-2 p-5 transition-colors hover:border-neutral-400">
-              <span className="flex size-10 items-center justify-center rounded-md bg-brand-soft text-brand">
+              <span className="flex size-10 items-center justify-center rounded-md bg-brand-soft text-link">
                 <Icon name={area.icon} />
               </span>
               <h2 className="text-h3 font-semibold">

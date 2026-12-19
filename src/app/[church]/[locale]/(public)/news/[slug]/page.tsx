@@ -58,6 +58,7 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <PublicPage
+      band="news"
       title={article.title}
       intro={article.excerpt}
       eyebrow={article.publishedAt ? formatLongDate(article.publishedAt, locale, church.timeZone) : t("title")}
@@ -84,7 +85,7 @@ export default async function ArticlePage({ params }: Props) {
           email: site("share.email"),
         }}
       />
-      <Link href="/news" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-brand hover:underline">
+      <Link href="/news" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-link hover:underline">
         <Icon name="chevron" className="size-4 rotate-180" />
         {t("back")}
       </Link>

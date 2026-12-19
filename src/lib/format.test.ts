@@ -11,6 +11,7 @@ import {
   formatShortDate,
   formatTime,
   formatWeekday,
+  formatDateBlock,
 } from "./format";
 
 /** Intl uses narrow no-break spaces for French grouping; compare with plain spaces. */
@@ -109,5 +110,14 @@ describe("public site dates", () => {
     expect(when.date).toBe("dimanche 10 janvier 2027");
     expect(plain(when.time!)).toBe("09 h 00 – 12 h 30");
     expect(formatEventWhen({ startsAt: "2027-01-10T09:00:00+02:00", endsAt: null, allDay: false }, "en", zone).time).toBe("09:00");
+  });
+});
+
+describe("formatDateBlock", () => {
+  it("gives the day and the short month in the church's time zone", () => {
+    expect(formatDateBlock("2026-11-17T18:00:00+02:00", "fr", "Africa/Lubumbashi")).toEqual({ day: "17", month: "nov." });
+    expect(formatDateBlock("2026-11-17T18:00:00+02:00", "en", "Africa/Lubumbashi")).toEqual({ day: "17", month: "Nov" });
+    // 23:30 UTC is already the next day in Lubumbashi.
+    expect(formatDateBlock("2026-10-31T23:30:00Z", "fr", "Africa/Lubumbashi")).toEqual({ day: "1", month: "nov." });
   });
 });

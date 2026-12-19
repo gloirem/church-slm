@@ -48,6 +48,34 @@ export function ensureReadableOnWhite(hex: string): string | null {
   return toHex(rgb);
 }
 
+/** Light page surfaces the accent is written on: white cards and the light page of the public site. */
+export const LIGHT_SURFACES = ["#FFFFFF", "#F6F3EE"] as const;
+
+/** Darkens a colour step by step until it reads as text (AA, 4.5:1) on every light surface. */
+export function ensureReadableOnLight(hex: string): string | null {
+  let rgb = parseHex(hex);
+  if (!rgb) return null;
+  const passes = (colour: string) => LIGHT_SURFACES.every((surface) => contrastRatio(colour, surface) >= MIN_TEXT_CONTRAST);
+  for (let step = 0; step < 50 && !passes(toHex(rgb)); step += 1) {
+    rgb = mix(rgb, BLACK, 0.06);
+  }
+  return toHex(rgb);
+}
+
+/** Page and raised surface of the dark public theme ("cinematic"): see globals.css. */
+export const DARK_SURFACES = ["#262422", "#312E2B"] as const;
+
+/** Lightens a colour step by step until it reads as text (AA, 4.5:1) on every dark surface. */
+export function ensureReadableOnDark(hex: string): string | null {
+  let rgb = parseHex(hex);
+  if (!rgb) return null;
+  const passes = (colour: string) => DARK_SURFACES.every((surface) => contrastRatio(colour, surface) >= MIN_TEXT_CONTRAST);
+  for (let step = 0; step < 50 && !passes(toHex(rgb)); step += 1) {
+    rgb = mix(rgb, WHITE, 0.06);
+  }
+  return toHex(rgb);
+}
+
 export interface BrandColourCheck {
   /** Contrast of white text on the colour, rounded to one decimal. */
   ratio: number;
@@ -83,8 +111,13 @@ export function brandCssVars(brand: ChurchBrand): Record<string, string> {
     vars["--brand-primary-soft"] = toHex(mix(rgb, WHITE, 0.9));
   }
 
-  const accent = brand.accent ? ensureReadableOnWhite(brand.accent) : null;
-  if (accent) vars["--brand-accent"] = accent;
+  // The accent is text on both kinds of surface: darkened for light ones, lightened for dark ones.
+  const accent = brand.accent ? ensureReadableOnLight(brand.accent) : null;
+  if (accent) {
+    vars["--brand-accent"] = accent;
+    vars["--accent-on-light"] = accent;
+    vars["--accent-on-dark"] = ensureReadableOnDark(brand.accent!)!;
+  }
 
   return vars;
 }

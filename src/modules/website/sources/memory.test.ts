@@ -94,7 +94,7 @@ describe("pilot church dataset", () => {
     const profile = (await source.profile())!;
     expect(profile.welcome_headline).toEqual(content.hero.headline);
     expect(profile.phone).toBe(content.contact.phone);
-    expect(profile.brand_primary).toBeNull();
+    expect([profile.brand_primary, profile.brand_accent]).toEqual([archive.brand.primary, archive.brand.accent]);
     expect(profile.logo_media_id).toBe(archive.images.logo);
     expect(profile.hero_media_id).toBe(archive.images.hero);
     expect(profile.social).toMatchObject({ maps: archive.links.maps });
@@ -145,7 +145,8 @@ describe("pilot church dataset", () => {
   it("serves every image from a small static file that exists, with alt text in both languages", async () => {
     const assets = await visitor(SLM_DATASET).media(SLM_DATASET.media.map((asset) => asset.id));
     expect(assets).toHaveLength(media.images.length);
-    const budget: Record<string, number> = { hero: 120_000, card: 40_000, cover: 40_000 };
+    // The stored file is the largest size served: next/image scales it down per screen (docs/public-site-design.md).
+    const budget: Record<string, number> = { hero: 150_000, band: 130_000, card: 60_000, cover: 40_000 };
     for (const image of media.images) {
       const file = resolve(process.cwd(), "public", image.static_path.slice(1));
       expect(existsSync(file), image.static_path).toBe(true);
@@ -155,7 +156,7 @@ describe("pilot church dataset", () => {
       expect(image.alt.en.length).toBeGreaterThan(10);
     }
     const hero = assets.find((asset) => asset.id === archive.images.hero)!;
-    expect(mapMedia(hero, "en", null)).toMatchObject({ src: "/churches/slm/hero.webp", width: 1400, height: 737 });
+    expect(mapMedia(hero, "en", null)).toMatchObject({ src: "/churches/slm/hero-crowd.webp", width: 1400, height: 737 });
   });
 
   it("refers only to images, series and pages that exist", () => {
@@ -169,6 +170,8 @@ describe("pilot church dataset", () => {
       ...archive.sections.gallery.albums.flatMap((album) => album.photos.map((photo) => photo.image)),
       archive.sections.about_page.image,
       archive.sections.about_page.leadership.image,
+      ...Object.values(archive.sections.appearance.photos),
+      ...Object.values(archive.sections.appearance.headers),
     ].filter((id): id is string => id !== null);
     expect(used.filter((id) => !ids.has(id))).toEqual([]);
     expect(SLM_DATASET.sermons.every((row) => row.series_id !== null)).toBe(true);
@@ -182,6 +185,22 @@ describe("pilot church dataset", () => {
     // The only digits are the church office's public phone number and the verse reference.
     expect(body.replace(/\+?243[\d ]+/g, "").match(/\d{6,}/g)).toBeNull();
     expect(body).not.toMatch(/iban|swift|rib\b/i);
+  });
+});
+
+describe("appearance of the public site", () => {
+  it("gives the pilot church the cinematic theme and a photograph for its sections and page headers", async () => {
+    const { appearance } = mapSections(await visitor(SLM_DATASET).sections());
+    expect(appearance).toEqual(archive.sections.appearance);
+    expect(appearance?.theme).toBe("cinematic");
+    expect(Object.keys(appearance!.headers)).toEqual(expect.arrayContaining(["about", "ministries", "sermons", "events", "visit", "contact", "gallery"]));
+  });
+
+  it("falls back to the default theme and no photographs when a church has not chosen", () => {
+    expect(mapSections([{ code: "appearance", content: {} }]).appearance).toEqual({ theme: "cinematic", photos: {}, headers: {} });
+    expect(mapSections([{ code: "appearance", content: { theme: "neon" } }]).appearance?.theme).toBe("cinematic");
+    expect(mapSections([{ code: "appearance", content: { theme: "paper" } }]).appearance?.theme).toBe("paper");
+    expect(mapSections([]).appearance).toBeNull();
   });
 });
 

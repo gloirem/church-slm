@@ -26,10 +26,10 @@ export function VideoPlayer({
         title={title}
         allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
         referrerPolicy="strict-origin-when-cross-origin"
-        className="aspect-video w-full rounded-lg bg-neutral-900"
+        className="aspect-video w-full rounded-lg bg-ink"
       />
     ) : (
-      <video src={source.url} controls preload="metadata" className="aspect-video w-full rounded-lg bg-neutral-900" />
+      <video src={source.url} controls preload="metadata" className="aspect-video w-full rounded-lg bg-ink" />
     );
   }
 
@@ -37,7 +37,7 @@ export function VideoPlayer({
     <button
       type="button"
       onClick={() => setLoaded(true)}
-      className="on-dark group flex min-h-64 w-full flex-col items-center justify-center gap-4 rounded-lg bg-neutral-900 px-6 py-8 text-center text-white sm:aspect-video"
+      className="on-dark group flex min-h-64 w-full flex-col items-center justify-center gap-4 rounded-lg bg-ink px-6 py-8 text-center text-white sm:aspect-video"
     >
       <span className="flex size-16 items-center justify-center rounded-full border-2 border-white/80 transition-colors group-hover:bg-white/10">
         <Icon name="play" className="size-7 translate-x-0.5" />

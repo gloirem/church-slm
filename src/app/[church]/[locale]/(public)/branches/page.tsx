@@ -35,7 +35,7 @@ export default async function BranchesPage() {
   const address = profile.address ?? headquarters?.address ?? null;
 
   return (
-    <PublicPage title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="visit" title={t("title")} intro={t("intro", { church: church.name })}>
       <Card className="grid gap-8 p-6 md:grid-cols-2 md:p-8">
         <div className="flex flex-col items-start gap-3">
           <p className="eyebrow text-accent">{t("main")}</p>

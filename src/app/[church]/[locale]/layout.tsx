@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
@@ -11,11 +11,20 @@ import { getProfile } from "@/modules/website/repository";
 import "../../globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+// Headings of the staff area only: not preloaded, so public pages never download it.
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-source-serif",
   weight: "variable",
+  preload: false,
+});
+// Headline face of the public site (docs/public-site-design.md). Variable: weight, width and optical size.
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-bricolage",
+  axes: ["opsz", "wdth"],
 });
 
 export function generateStaticParams() {
@@ -48,7 +57,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[ch
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${sourceSerif.variable} antialiased`}
+      className={`${inter.variable} ${sourceSerif.variable} ${bricolage.variable} antialiased`}
       style={brandCssVars({ ...church.brand, ...brand }) as CSSProperties}
     >
       <body className="flex min-h-dvh flex-col">{children}</body>

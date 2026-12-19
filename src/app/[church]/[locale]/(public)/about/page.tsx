@@ -35,6 +35,7 @@ export default async function AboutPage() {
 
   return (
     <PublicPage
+      band="about"
       width="wide"
       title={text(detail?.headline) ?? t("title")}
       intro={description ?? t("intro", { church: church.name })}
@@ -60,7 +61,7 @@ export default async function AboutPage() {
             {who && (
               <section aria-labelledby="who" className="flex flex-col gap-4">
                 <p className="eyebrow text-accent">{text(who.eyebrow)}</p>
-                <h2 id="who" className="font-serif text-h1 font-semibold text-balance md:text-display-sm">
+                <h2 id="who" className="font-poster text-display-sm text-accent uppercase md:text-display">
                   {text(who.headline)}
                 </h2>
                 <p className="text-body-lg text-neutral-700">{text(who.text)}</p>
@@ -80,7 +81,7 @@ export default async function AboutPage() {
                   {text(covenant.eyebrow)}
                 </h2>
                 <blockquote className="border-l-2 border-accent pl-5">
-                  <p className="font-serif text-h2 text-neutral-900 italic">{text(covenant.verse)}</p>
+                  <p className="font-poster text-h1 text-neutral-900 md:text-display-sm">{text(covenant.verse)}</p>
                   <footer className="mt-3 text-body-sm font-semibold text-neutral-600">{text(covenant.reference)}</footer>
                 </blockquote>
               </section>
@@ -92,10 +93,10 @@ export default async function AboutPage() {
       {vision && (
         <section aria-labelledby="vision" className={detail ? BLOCK : "flex flex-col gap-4"}>
           <p className="eyebrow text-accent">{text(vision.eyebrow)}</p>
-          <h2 id="vision" className="font-serif text-h1 font-semibold text-balance">
+          <h2 id="vision" className="font-poster text-display-sm text-accent uppercase md:text-display">
             {text(vision.headline)}
           </h2>
-          <p className="max-w-4xl font-serif text-h2 text-neutral-900">{text(vision.text)}</p>
+          <p className="max-w-4xl text-h2 text-neutral-900">{text(vision.text)}</p>
         </section>
       )}
 
@@ -103,15 +104,15 @@ export default async function AboutPage() {
         <section aria-labelledby="mission" className="flex flex-col gap-6 border-t border-neutral-200 pt-10">
           <div className="flex max-w-3xl flex-col gap-4">
             <p className="eyebrow text-accent">{text(mission.eyebrow)}</p>
-            <h2 id="mission" className="font-serif text-h1 font-semibold text-balance">
+            <h2 id="mission" className="font-poster text-display-sm text-accent uppercase md:text-display">
               {text(mission.headline)}
             </h2>
             <p className="text-body-lg text-neutral-600">{text(mission.intro)}</p>
           </div>
           <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {mission.pillars.map((pillar, index) => (
-              <li key={index} className="flex flex-col gap-2 border-t-2 border-neutral-900 pt-4">
-                <span aria-hidden="true" className="font-serif text-h3 font-semibold text-accent tabular-nums">
+              <li key={index} className="flex flex-col gap-2 border-t-2 border-accent pt-4">
+                <span aria-hidden="true" className="font-poster text-display leading-none text-accent tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-serif text-h2 font-semibold">{text(pillar.title)}</h3>
@@ -126,14 +127,14 @@ export default async function AboutPage() {
         <section aria-labelledby="beliefs" className="flex flex-col gap-6 border-t border-neutral-200 pt-10">
           <div className="flex flex-col gap-4">
             <p className="eyebrow text-accent">{text(beliefs.eyebrow)}</p>
-            <h2 id="beliefs" className="font-serif text-h1 font-semibold text-balance">
+            <h2 id="beliefs" className="font-poster text-display-sm text-accent uppercase md:text-display">
               {text(beliefs.headline)}
             </h2>
           </div>
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {beliefs.items.map((item, index) => (
               <li key={index} className="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-0 p-6">
-                <span aria-hidden="true" className="font-serif text-h3 font-semibold text-accent tabular-nums">
+                <span aria-hidden="true" className="font-poster text-display leading-none text-accent tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-serif text-h2 font-semibold">{text(item.title)}</h3>
@@ -149,13 +150,13 @@ export default async function AboutPage() {
         <section aria-labelledby="values" className="flex flex-col gap-6 border-t border-neutral-200 pt-10">
           <div className="flex flex-col gap-4">
             <p className="eyebrow text-accent">{text(valueDetails.eyebrow) ?? t("values")}</p>
-            <h2 id="values" className="font-serif text-h1 font-semibold text-balance">
+            <h2 id="values" className="font-poster text-display-sm text-accent uppercase md:text-display">
               {text(valueDetails.headline)}
             </h2>
           </div>
           <ul className="grid gap-x-8 gap-y-6 md:grid-cols-3">
             {valueDetails.items.map((item, index) => (
-              <li key={index} className="flex flex-col gap-2 border-t-2 border-neutral-900 pt-4">
+              <li key={index} className="flex flex-col gap-2 border-t-2 border-accent pt-4">
                 <h3 className="font-serif text-h2 font-semibold">{text(item.title)}</h3>
                 <p className="text-body text-neutral-600">{text(item.text)}</p>
               </li>
@@ -197,7 +198,7 @@ export default async function AboutPage() {
           )}
           <div className="flex flex-col items-start gap-4">
             <p className="eyebrow text-accent">{text(leadership.eyebrow)}</p>
-            <h2 id="leadership" className="font-serif text-h1 font-semibold text-balance">
+            <h2 id="leadership" className="font-poster text-display-sm text-accent uppercase md:text-display">
               {text(leadership.headline)}
             </h2>
             <p className="text-body-lg text-neutral-700">{text(leadership.text)}</p>

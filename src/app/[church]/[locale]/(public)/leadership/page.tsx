@@ -37,7 +37,7 @@ export default async function LeadershipPage() {
   const message = profile.pastorMessage ?? localize(about?.church_description, locale)?.text ?? null;
 
   return (
-    <PublicPage width={photo ? "wide" : "narrow"} title={t("title")} intro={t("intro", { church: church.name })}>
+    <PublicPage band="leadership" width={photo ? "wide" : "narrow"} title={t("title")} intro={t("intro", { church: church.name })}>
       {names ? (
         <Card
           className={`grid items-center gap-8 bg-brand-soft p-6 md:p-10 ${photo ? "md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-12" : ""}`}

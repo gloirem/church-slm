@@ -13,7 +13,7 @@ export function StickyVisit({ label }: { label: string }) {
   if (HIDDEN_ON.includes(path)) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-neutral-0 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-elev-2 lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-ink/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-elev-2 lg:hidden">
       <Link href="/visit" className={buttonClasses("primary", "w-full")}>
         <Icon name="pin" />
         {label}

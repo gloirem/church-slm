@@ -111,7 +111,7 @@ export default async function NavigationPage() {
                     </div>
                     {canWrite && (
                       <details className="group pl-9">
-                        <summary className="flex min-h-11 w-fit cursor-pointer items-center text-body-sm font-semibold text-brand hover:underline">
+                        <summary className="flex min-h-11 w-fit cursor-pointer items-center text-body-sm font-semibold text-link hover:underline">
                           {t("navigation.edit")}
                         </summary>
                         <div className="flex flex-col gap-3 pt-2 pb-3">

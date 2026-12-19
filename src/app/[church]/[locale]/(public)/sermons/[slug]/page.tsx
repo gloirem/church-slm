@@ -66,7 +66,7 @@ export default async function SermonPage({ params }: Props) {
     .join(" · ");
 
   return (
-    <PublicPage title={sermon.title} intro={byline} eyebrow={sermon.series?.title ?? t("single")}>
+    <PublicPage band="sermons" image={sermon.thumbnail} position="object-[70%_20%]" title={sermon.title} intro={byline} eyebrow={sermon.series?.title ?? t("single")}>
       <JsonLd
         data={videoJsonLd({
           name: sermon.title,
@@ -86,7 +86,7 @@ export default async function SermonPage({ params }: Props) {
               <h2 className="eyebrow text-neutral-600">{t("scripture")}</h2>
               <ul className="flex flex-wrap gap-2">
                 {sermon.scriptureRefs.map((reference) => (
-                  <li key={reference} className="rounded-md bg-brand-soft px-3 py-1.5 font-serif text-body-lg text-brand">
+                  <li key={reference} className="rounded-md bg-brand-soft px-3 py-1.5 font-serif text-body-lg text-link">
                     {reference}
                   </li>
                 ))}
@@ -136,7 +136,7 @@ export default async function SermonPage({ params }: Props) {
           email: site("share.email"),
         }}
       />
-      <Link href="/sermons" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-brand hover:underline">
+      <Link href="/sermons" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-link hover:underline">
         <Icon name="chevron" className="size-4 rotate-180" />
         {t("back")}
       </Link>

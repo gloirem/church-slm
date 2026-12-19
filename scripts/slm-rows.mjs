@@ -59,6 +59,8 @@ export function buildImportData(content, archive, media) {
       },
       logo_media_id: archive.images.logo,
       hero_media_id: archive.images.hero,
+      brand_primary: archive.brand.primary,
+      brand_accent: archive.brand.accent,
     },
     // The two main Sunday services, then the other weekly gatherings.
     schedules: [
@@ -93,6 +95,7 @@ export function buildImportData(content, archive, media) {
       },
       { code: "about_page", content: archive.sections.about_page },
       { code: "gallery", content: archive.sections.gallery },
+      { code: "appearance", content: archive.sections.appearance },
     ].map((section, position) => ({ ...section, position })),
     series: archive.series,
     sermons: archive.sermons.map((sermon) => ({ ...sermon, language: "fr" })),
