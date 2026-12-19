@@ -917,7 +917,9 @@
       "allBranches": "Toutes les églises locales",
       "archived": "Inclure les fiches archivées",
       "apply": "Filtrer",
-      "reset": "Effacer les filtres"
+      "reset": "Effacer les filtres",
+      "joinedFrom": "Adhésion à partir du",
+      "joinedTo": "Adhésion jusqu’au"
     },
     "list": {
       "empty": "Aucun membre inscrit",
@@ -1024,7 +1026,8 @@
       "status": "{from} → {to}",
       "transfer": "Transfert : {from} → {to}",
       "unknownBranch": "autre église locale",
-      "on": "le {date}"
+      "on": "le {date}",
+      "restoration": "Restauré comme membre actif"
     },
     "edit": {
       "title": "Modifier la fiche",
@@ -1050,6 +1053,147 @@
       "linkField": "Lien d’invitation",
       "copy": "Copier le lien",
       "copied": "Lien copié"
+    },
+    "tools": {
+      "label": "Outils du registre",
+      "dashboard": "Tableau de bord",
+      "applications": "Demandes d’adhésion",
+      "import": "Importer une liste",
+      "fields": "Champs supplémentaires",
+      "export": "Exporter (CSV)",
+      "exportFiltered": "Exporter la sélection (CSV)"
+    },
+    "baptism": {
+      "title": "Baptême",
+      "none": "Aucun baptême enregistré.",
+      "add": "Enregistrer le baptême",
+      "edit": "Corriger",
+      "submit": "Enregistrer",
+      "date": "Date du baptême",
+      "place": "Lieu",
+      "officiant": "Officiant",
+      "certificate": "Numéro de certificat",
+      "note": "Note"
+    },
+    "restoration": {
+      "title": "Restauration",
+      "body": "Ce membre est inactif ou parti. La restauration le remet en statut actif et l’inscrit comme telle à l’historique.",
+      "submit": "Restaurer le membre"
+    },
+    "extra": {
+      "panel": "Informations supplémentaires",
+      "save": "Enregistrer",
+      "title": "Champs supplémentaires",
+      "description": "Les informations que votre église souhaite garder en plus sur chaque personne. Elles apparaissent sur la fiche des membres.",
+      "current": "Champs de l’église",
+      "none": "Aucun champ supplémentaire pour l’instant.",
+      "archived": "Archivé",
+      "archive": "Archiver",
+      "restore": "Rétablir",
+      "archiveConfirm": "Archiver ce champ ? Les valeurs déjà saisies sont conservées mais le champ n’est plus proposé.",
+      "add": "Ajouter un champ",
+      "addBody": "Le type ne peut plus être changé ensuite.",
+      "labelFr": "Nom du champ (français)",
+      "labelHelper": "Par exemple : Profession, Cellule de maison, Lieu de naissance.",
+      "labelEn": "Nom du champ (anglais)",
+      "type": "Type",
+      "options": "Choix proposés",
+      "optionsHelper": "Pour le type « Liste de choix » : un choix par ligne.",
+      "submit": "Ajouter le champ",
+      "adminOnly": "Seul l’administrateur de l’église peut ajouter ou archiver des champs.",
+      "types": {
+        "text": "Texte",
+        "number": "Nombre",
+        "date": "Date",
+        "choice": "Liste de choix"
+      }
+    },
+    "applications": {
+      "title": "Demandes d’adhésion",
+      "description": "Les personnes qui demandent à devenir membres. L’approbation crée le membre, lui donne son numéro et l’inscrit à l’historique.",
+      "pending": "En attente de décision",
+      "none": "Aucune demande en attente.",
+      "appliedOn": "Demande du {date}",
+      "approve": "Approuver",
+      "approveConfirm": "Approuver cette demande ? La personne devient membre actif.",
+      "reject": "Refuser",
+      "rejectConfirm": "Refuser cette demande ?",
+      "withdraw": "Retirer",
+      "withdrawConfirm": "Retirer cette demande, sans décision ?",
+      "add": "Enregistrer une demande",
+      "addBody": "Cherchez la personne (visiteur ou contact déjà enregistré).",
+      "find": "Nom ou téléphone",
+      "findSubmit": "Chercher",
+      "noResult": "Aucune personne trouvée. Enregistrez-la d’abord comme visiteur.",
+      "record": "Enregistrer sa demande"
+    },
+    "dashboard": {
+      "title": "Tableau de bord des personnes",
+      "description": "La situation aujourd’hui et ce qui s’est passé sur la période choisie, dans les églises locales que vous pouvez voir.",
+      "today": "Aujourd’hui",
+      "period": "Sur les {days} derniers jours",
+      "choosePeriod": "Choisir la période",
+      "days": "{days} jours",
+      "byBranch": "Par église locale",
+      "metrics": {
+        "members_active": "Membres actifs",
+        "members_candidate": "Candidats",
+        "members_inactive": "Inactifs ou partis",
+        "journeys_open": "Parcours d’accueil en cours",
+        "journeys_overdue": "Parcours en retard",
+        "applications_pending": "Demandes en attente",
+        "new_members": "Nouveaux membres",
+        "visitors": "Nouveaux visiteurs",
+        "journeys_completed": "Parcours terminés",
+        "baptisms": "Baptêmes",
+        "restorations": "Restaurations",
+        "transfers_in": "Transferts reçus"
+      }
+    },
+    "import": {
+      "title": "Importer une liste de membres",
+      "description": "Pour reprendre un registre existant tenu dans un tableur. {max} lignes au plus par fichier.",
+      "prepare": "Préparer le fichier",
+      "step1": "Dans votre tableur, gardez une ligne de titres puis une ligne par personne. Colonnes reconnues : Nom, Prénom, Postnom, Sexe, Date de naissance, Téléphone, E-mail, Adresse, Date d’adhésion, Statut. Seuls Nom et Prénom sont obligatoires.",
+      "step2": "Écrivez les dates sous la forme JJ/MM/AAAA ou AAAA-MM-JJ, le sexe F ou M, le statut Actif, Candidat ou Inactif (Actif si la colonne est vide).",
+      "step3": "Enregistrez le fichier au format CSV, puis choisissez-le ci-dessous.",
+      "template": "Télécharger un modèle vide",
+      "file": "Fichier",
+      "chooseFile": "Fichier CSV",
+      "chooseFileHelper": "Le fichier est lu sur cet appareil ; rien n’est enregistré avant votre confirmation.",
+      "paste": "Ou collez le contenu ici",
+      "pasteHelper": "Première ligne : les titres des colonnes.",
+      "check": "Vérifier le fichier",
+      "checking": "Vérification…",
+      "confirm": "Importer les {count} lignes prêtes",
+      "importing": "Import…",
+      "checked": "Vérification terminée : rien n’a encore été enregistré",
+      "done": "Import terminé",
+      "nothingReady": "Aucune ligne n’est prête à être importée.",
+      "unknownColumns": "Colonnes ignorées (titre non reconnu) :",
+      "line": "Ligne",
+      "person": "Personne",
+      "result": "Résultat",
+      "outcomes": {
+        "ready": "prête",
+        "created": "importée",
+        "duplicate": "déjà au registre ? non importée",
+        "error": "refusée"
+      },
+      "details": {
+        "email": "même e-mail qu’une personne enregistrée",
+        "phone": "même téléphone qu’une personne enregistrée",
+        "name": "même nom et prénom qu’une personne enregistrée",
+        "namesRequired": "nom et prénom obligatoires",
+        "dateInvalid": "date non reconnue",
+        "optionInvalid": "sexe ou statut non reconnu",
+        "other": "refusée par la base de données"
+      },
+      "problems": {
+        "missingNames": "La première ligne doit contenir une colonne « Nom » et une colonne « Prénom ».",
+        "tooMany": "Ce fichier dépasse {max} lignes. Découpez-le en plusieurs fichiers.",
+        "empty": "Le fichier ne contient aucune personne sous la ligne de titres."
+      }
     }
   },
   "visitors": {
@@ -1314,6 +1458,14 @@
       "back": "Retour à mon espace",
       "submit": "Enregistrer",
       "emailHelper": "Adresse où l’église peut vous écrire. Elle ne change pas l’adresse avec laquelle vous vous connectez."
+    },
+    "application": {
+      "title": "Devenir membre",
+      "body": "Vous n’êtes pas encore membre actif de {church}. Vous pouvez en faire la demande ; un responsable vous répondra.",
+      "submit": "Demander à devenir membre",
+      "pending": "Votre demande du {date} est en attente de décision.",
+      "withdraw": "Retirer ma demande",
+      "withdrawConfirm": "Retirer votre demande ?"
     }
   }
 }

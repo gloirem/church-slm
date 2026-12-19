@@ -57,11 +57,21 @@ export interface DirectoryQuery {
   status: MemberStatus | null;
   branchId: string | null;
   archived: boolean;
+  /** Date of adhesion, from / to (YYYY-MM-DD). */
+  joinedFrom: string | null;
+  joinedTo: string | null;
   page: number;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+
+/** A calendar date as typed by a date field, or nothing. */
+export function isoDate(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : null;
+}
 
 /** Reads the directory filters from the address; anything unknown is ignored. */
 export function parseDirectoryQuery(params: Record<string, string | string[] | undefined>): DirectoryQuery {
@@ -73,27 +83,35 @@ export function parseDirectoryQuery(params: Record<string, string | string[] | u
     status: isMemberStatus(status) ? status : null,
     branchId: UUID.test(branch) ? branch : null,
     archived: first(params.archived) === "1",
+    joinedFrom: isoDate(first(params.from)),
+    joinedTo: isoDate(first(params.to)),
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 10_000) : 1,
   };
 }
 
 /** Address of a directory page that keeps the current filters. */
-export function directoryHref(query: DirectoryQuery, page: number): string {
+export function directoryHref(query: DirectoryQuery, page: number, base = "/app/members"): string {
   const params = new URLSearchParams();
   if (query.search) params.set("q", query.search);
   if (query.status) params.set("status", query.status);
   if (query.branchId) params.set("branch", query.branchId);
   if (query.archived) params.set("archived", "1");
+  if (query.joinedFrom) params.set("from", query.joinedFrom);
+  if (query.joinedTo) params.set("to", query.joinedTo);
   if (page > 1) params.set("page", String(page));
   const text = params.toString();
-  return text ? `/app/members?${text}` : "/app/members";
+  return text ? `${base}?${text}` : base;
 }
 
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+/** Screens of the members module besides the register and the records. */
+export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export"] as const;
+
 /** Route below `/app/members`: the list, `new`, one member (`<uuid>` and `<uuid>/edit`), or `households/…`. */
 export function isMembersRoute(parts: readonly string[]): boolean {
   if (parts.length === 0) return true;
+  if (parts.length === 1 && (MEMBER_TOOLS as readonly string[]).includes(parts[0])) return true;
   // Households live under the members module: the list, `new`, or one household.
   if (parts[0] === "households") return parts.length === 1 || (parts.length === 2 && (parts[1] === "new" || UUID.test(parts[1])));
   if (parts.length === 1) return parts[0] === "new" || UUID.test(parts[0]);
@@ -115,3 +133,17 @@ export const INVERSE_KIND: Record<RelationshipKind, RelationshipKind | "ward"> =
   relative: "relative",
   other: "other",
 };
+
+/** Same lists as the database checks (migrations `lifecycle`, `custom_fields_and_import`). */
+export const FIELD_TYPES = ["text", "number", "date", "choice"] as const;
+export type FieldType = (typeof FIELD_TYPES)[number];
+export const DASHBOARD_PERIODS = [30, 90, 365] as const;
+
+export interface FieldDefinition {
+  id: string;
+  key: string;
+  label: string;
+  type: FieldType;
+  options: string[];
+  archived: boolean;
+}

@@ -917,7 +917,9 @@
       "allBranches": "All local churches",
       "archived": "Include archived records",
       "apply": "Filter",
-      "reset": "Clear filters"
+      "reset": "Clear filters",
+      "joinedFrom": "Joined from",
+      "joinedTo": "Joined until"
     },
     "list": {
       "empty": "No member registered yet",
@@ -1024,7 +1026,8 @@
       "status": "{from} → {to}",
       "transfer": "Transfer: {from} → {to}",
       "unknownBranch": "another local church",
-      "on": "on {date}"
+      "on": "on {date}",
+      "restoration": "Restored as an active member"
     },
     "edit": {
       "title": "Edit the record",
@@ -1050,6 +1053,147 @@
       "linkField": "Invitation link",
       "copy": "Copy the link",
       "copied": "Link copied"
+    },
+    "tools": {
+      "label": "Register tools",
+      "dashboard": "Dashboard",
+      "applications": "Membership applications",
+      "import": "Import a list",
+      "fields": "Extra fields",
+      "export": "Export (CSV)",
+      "exportFiltered": "Export the selection (CSV)"
+    },
+    "baptism": {
+      "title": "Baptism",
+      "none": "No baptism recorded.",
+      "add": "Record the baptism",
+      "edit": "Correct",
+      "submit": "Save",
+      "date": "Date of baptism",
+      "place": "Place",
+      "officiant": "Officiant",
+      "certificate": "Certificate number",
+      "note": "Note"
+    },
+    "restoration": {
+      "title": "Restoration",
+      "body": "This member is inactive or has left. Restoring sets them back to active and records it as a restoration in the history.",
+      "submit": "Restore the member"
+    },
+    "extra": {
+      "panel": "Additional information",
+      "save": "Save",
+      "title": "Extra fields",
+      "description": "The additional information your church wants to keep on each person. It appears on members’ records.",
+      "current": "The church’s fields",
+      "none": "No extra field yet.",
+      "archived": "Archived",
+      "archive": "Archive",
+      "restore": "Restore",
+      "archiveConfirm": "Archive this field? Values already entered are kept but the field is no longer offered.",
+      "add": "Add a field",
+      "addBody": "The type cannot be changed afterwards.",
+      "labelFr": "Field name (French)",
+      "labelHelper": "For example: Occupation, Home cell, Place of birth.",
+      "labelEn": "Field name (English)",
+      "type": "Type",
+      "options": "Choices offered",
+      "optionsHelper": "For the “List of choices” type: one choice per line.",
+      "submit": "Add the field",
+      "adminOnly": "Only the church administrator can add or archive fields.",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "choice": "List of choices"
+      }
+    },
+    "applications": {
+      "title": "Membership applications",
+      "description": "People asking to become members. Approval creates the member, gives them their number and records it in the history.",
+      "pending": "Awaiting a decision",
+      "none": "No pending application.",
+      "appliedOn": "Applied on {date}",
+      "approve": "Approve",
+      "approveConfirm": "Approve this application? The person becomes an active member.",
+      "reject": "Reject",
+      "rejectConfirm": "Reject this application?",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Withdraw this application, without a decision?",
+      "add": "Record an application",
+      "addBody": "Find the person (a visitor or contact already recorded).",
+      "find": "Name or phone",
+      "findSubmit": "Search",
+      "noResult": "Nobody found. Register them as a visitor first.",
+      "record": "Record their application"
+    },
+    "dashboard": {
+      "title": "People dashboard",
+      "description": "The situation today and what happened over the chosen period, in the local churches you can see.",
+      "today": "Today",
+      "period": "Over the last {days} days",
+      "choosePeriod": "Choose the period",
+      "days": "{days} days",
+      "byBranch": "By local church",
+      "metrics": {
+        "members_active": "Active members",
+        "members_candidate": "Candidates",
+        "members_inactive": "Inactive or moved",
+        "journeys_open": "Newcomer journeys in progress",
+        "journeys_overdue": "Journeys overdue",
+        "applications_pending": "Pending applications",
+        "new_members": "New members",
+        "visitors": "New visitors",
+        "journeys_completed": "Journeys completed",
+        "baptisms": "Baptisms",
+        "restorations": "Restorations",
+        "transfers_in": "Transfers received"
+      }
+    },
+    "import": {
+      "title": "Import a member list",
+      "description": "To take over an existing register kept in a spreadsheet. {max} lines at most per file.",
+      "prepare": "Prepare the file",
+      "step1": "In your spreadsheet, keep one line of titles, then one line per person. Recognised columns: Last name, First name, Other names, Gender, Date of birth, Phone, E-mail, Address, Date joined, Status. Only the last name and first name are required.",
+      "step2": "Write dates as DD/MM/YYYY or YYYY-MM-DD, gender as F or M, status as Active, Candidate or Inactive (Active when the column is empty).",
+      "step3": "Save the file as CSV, then choose it below.",
+      "template": "Download an empty template",
+      "file": "File",
+      "chooseFile": "CSV file",
+      "chooseFileHelper": "The file is read on this device; nothing is saved before you confirm.",
+      "paste": "Or paste the content here",
+      "pasteHelper": "First line: the column titles.",
+      "check": "Check the file",
+      "checking": "Checking…",
+      "confirm": "Import the {count} lines that are ready",
+      "importing": "Importing…",
+      "checked": "Check finished: nothing has been saved yet",
+      "done": "Import finished",
+      "nothingReady": "No line is ready to import.",
+      "unknownColumns": "Columns ignored (title not recognised):",
+      "line": "Line",
+      "person": "Person",
+      "result": "Result",
+      "outcomes": {
+        "ready": "ready",
+        "created": "imported",
+        "duplicate": "already on the register? not imported",
+        "error": "refused"
+      },
+      "details": {
+        "email": "same e-mail as a recorded person",
+        "phone": "same phone as a recorded person",
+        "name": "same first and last name as a recorded person",
+        "namesRequired": "last name and first name are required",
+        "dateInvalid": "date not recognised",
+        "optionInvalid": "gender or status not recognised",
+        "other": "refused by the database"
+      },
+      "problems": {
+        "missingNames": "The first line must contain a “Last name” column and a “First name” column.",
+        "tooMany": "This file has more than {max} lines. Split it into several files.",
+        "empty": "The file contains nobody below the title line."
+      }
     }
   },
   "visitors": {
@@ -1314,6 +1458,14 @@
       "back": "Back to my space",
       "submit": "Save",
       "emailHelper": "Address where the church can write to you. It does not change the address you sign in with."
+    },
+    "application": {
+      "title": "Become a member",
+      "body": "You are not yet an active member of {church}. You can apply; a leader will answer you.",
+      "submit": "Apply for membership",
+      "pending": "Your application of {date} is awaiting a decision.",
+      "withdraw": "Withdraw my application",
+      "withdrawConfirm": "Withdraw your application?"
     }
   }
 }

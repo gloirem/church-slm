@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { GENDERS, HOUSEHOLD_ROLES, MEMBER_STATUSES, RELATIONSHIP_KINDS } from "./model";
+import { FIELD_TYPES, GENDERS, HOUSEHOLD_ROLES, MEMBER_STATUSES, RELATIONSHIP_KINDS } from "./model";
 
 /** Error messages are keys under `cms.errors` (shared form vocabulary). */
 const text = (max: number) => z.string().trim().max(max, "tooLong").default("");
@@ -135,3 +135,39 @@ export const relationshipSchema = z
     note: optional(300),
   })
   .refine((values) => Boolean(values.related_person_id) !== Boolean(values.related_name), { message: "required", path: ["related_name"] });
+
+/** Increment D: baptism record, restoration, decision on an application. */
+export const baptismSchema = z.object({
+  baptized_on: date.refine((value) => value !== null, "required"),
+  place: optional(160),
+  officiant: optional(160),
+  certificate_number: optional(60),
+  note: optional(300),
+});
+export const restoreSchema = z.object({ reason: optional(300), effective_on: date });
+export const decisionSchema = z.object({ note: optional(500) });
+
+/** Increment F: an extra field of the church. Choices are typed one per line or separated by commas. */
+export const fieldDefinitionSchema = z
+  .object({
+    label_fr: required(80),
+    label_en: optional(80),
+    field_type: z.enum(FIELD_TYPES, "optionInvalid"),
+    options: text(600).transform((value) => [
+      ...new Set(
+        value
+          .split(/[\n,;]/)
+          .map((option) => option.trim().slice(0, 60))
+          .filter(Boolean),
+      ),
+    ]),
+  })
+  .refine((values) => values.field_type !== "choice" || (values.options.length >= 1 && values.options.length <= 30), {
+    message: "required",
+    path: ["options"],
+  });
+
+export const importSchema = z.object({
+  branch_id: uuid,
+  csv: z.string().min(1, "required").max(400_000, "tooLong"),
+});

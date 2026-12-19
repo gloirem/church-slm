@@ -59,8 +59,8 @@ describe("member directory helpers", () => {
   });
 
   it("reads filters from the address and ignores anything unknown", () => {
-    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, page: 3 });
-    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, page: 1 });
+    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, page: 3 });
+    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, page: 1 });
   });
 
   it("keeps the filters when paging", () => {
@@ -78,7 +78,7 @@ describe("member directory helpers", () => {
     expect(isMembersRoute(["new"])).toBe(true);
     expect(isMembersRoute([BRANCH])).toBe(true);
     expect(isMembersRoute([BRANCH, "edit"])).toBe(true);
-    expect(isMembersRoute(["export"])).toBe(false);
+    expect(isMembersRoute(["settings"])).toBe(false);
     expect(isMembersRoute(["households"])).toBe(true);
     expect(isMembersRoute(["households", "new"])).toBe(true);
     expect(isMembersRoute(["households", BRANCH])).toBe(true);

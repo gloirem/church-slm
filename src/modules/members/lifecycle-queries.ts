@@ -1,0 +1,118 @@
+import "server-only";
+import type { MembersAccess } from "./access";
+import { DASHBOARD_PERIODS, displayName, FIELD_TYPES, type FieldDefinition, type FieldType } from "./model";
+
+const labelOf = (label: unknown, locale: string): string => {
+  const texts = (label && typeof label === "object" ? label : {}) as Record<string, unknown>;
+  const chosen = texts[locale] || texts.fr;
+  return typeof chosen === "string" ? chosen : "";
+};
+
+/** Extra fields of the church, in display order. */
+export async function loadFieldDefinitions(access: MembersAccess, locale: string, withArchived = false): Promise<FieldDefinition[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase
+    .from("person_field_definitions")
+    .select("id, key, label, field_type, options, archived_at")
+    .eq("organization_id", access.organizationId)
+    .order("sort_order")
+    .order("created_at");
+  return (data ?? [])
+    .filter((row) => withArchived || row.archived_at === null)
+    .map((row) => ({
+      id: row.id,
+      key: row.key,
+      label: labelOf(row.label, locale),
+      type: (FIELD_TYPES as readonly string[]).includes(row.field_type) ? (row.field_type as FieldType) : "text",
+      options: Array.isArray(row.options) ? row.options.filter((option): option is string => typeof option === "string") : [],
+      archived: row.archived_at !== null,
+    }));
+}
+
+/** May the reader define extra fields (settings.manage for the whole church)? */
+export async function canManageFields(access: MembersAccess): Promise<boolean> {
+  if (!access.supabase || !access.organizationId) return false;
+  const { data } = await access.supabase.rpc("my_permissions", { org_id: access.organizationId });
+  return (data ?? []).some((grant) => grant.permission_code === "settings.manage" && grant.scope_type === "organization");
+}
+
+/** May the reader export (persons.export anywhere in the church)? The database decides which branches. */
+export async function canExport(access: MembersAccess): Promise<boolean> {
+  if (!access.supabase || !access.organizationId) return false;
+  const { data } = await access.supabase.rpc("my_permissions", { org_id: access.organizationId });
+  return (data ?? []).some((grant) => grant.permission_code === "persons.export");
+}
+
+export async function loadBaptism(access: MembersAccess, personId: string) {
+  if (!access.supabase) return null;
+  const { data } = await access.supabase
+    .from("baptisms")
+    .select("id, baptized_on, place, officiant, certificate_number, note")
+    .eq("person_id", personId)
+    .is("archived_at", null)
+    .maybeSingle();
+  return data;
+}
+
+/** Pending applications in the reader's scope, oldest first, with the person's name. */
+export async function loadApplications(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return { rows: [], failed: false };
+  const { data, error } = await access.supabase
+    .from("membership_applications")
+    .select("id, person_id, branch_id, applied_on, note")
+    .eq("organization_id", access.organizationId)
+    .eq("status", "pending")
+    .order("applied_on")
+    .limit(100);
+  if (error) {
+    console.error("[applications]", error.code, error.message);
+    return { rows: [], failed: true };
+  }
+  const ids = (data ?? []).map((row) => row.person_id);
+  const { data: persons } = ids.length
+    ? await access.supabase.from("persons").select("id, first_name, last_name, other_names, phone").in("id", ids)
+    : { data: [] };
+  const byId = new Map((persons ?? []).map((person) => [person.id, person]));
+  return {
+    failed: false,
+    rows: (data ?? []).map((row) => {
+      const person = byId.get(row.person_id);
+      return {
+        id: row.id,
+        appliedOn: row.applied_on,
+        note: row.note,
+        branchId: row.branch_id,
+        name: person ? displayName({ firstName: person.first_name, lastName: person.last_name, otherNames: person.other_names }) : null,
+        phone: person?.phone ?? null,
+      };
+    }),
+  };
+}
+
+/** People who could apply: found by name or phone, not yet active members. */
+export async function findApplicants(access: MembersAccess, search: string) {
+  if (!access.supabase || !access.organizationId || search.length < 2) return [];
+  const { data } = await access.supabase.rpc("search_persons", { p_organization_id: access.organizationId, p_search: search, p_limit: 10 });
+  return (data ?? []).map((row) => ({
+    personId: row.person_id,
+    name: displayName({ firstName: row.first_name, lastName: row.last_name, otherNames: row.other_names }),
+    phone: row.phone,
+    type: row.person_type,
+  }));
+}
+
+export const dashboardDays = (value: string | undefined): (typeof DASHBOARD_PERIODS)[number] =>
+  DASHBOARD_PERIODS.find((days) => String(days) === value) ?? 90;
+
+export async function loadDashboard(access: MembersAccess, days: number) {
+  if (!access.supabase || !access.organizationId) return { rows: [], failed: false };
+  const to = new Date();
+  const from = new Date(to.getTime() - days * 86_400_000);
+  const { data, error } = await access.supabase.rpc("people_dashboard", {
+    p_organization_id: access.organizationId,
+    p_from: from.toISOString().slice(0, 10),
+    p_to: to.toISOString().slice(0, 10),
+  });
+  if (error) console.error("[dashboard]", error.code, error.message);
+  return { rows: data ?? [], failed: Boolean(error) };
+}

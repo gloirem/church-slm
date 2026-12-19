@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/status-chip";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
@@ -18,6 +18,8 @@ import { changeMemberStatus, setMemberArchived, transferMember } from "@/modules
 import { displayName, INVERSE_KIND, isMemberStatus, MEMBER_STATUSES, RELATIONSHIP_KINDS, type RelationshipKind } from "@/modules/members/model";
 import { addRelationship, archiveRelationship } from "@/modules/members/family-actions";
 import { loadFamily } from "@/modules/members/family-queries";
+import { restoreMember, saveBaptism, saveCustomFields } from "@/modules/members/lifecycle-actions";
+import { loadBaptism, loadFieldDefinitions } from "@/modules/members/lifecycle-queries";
 import { loadMember } from "@/modules/members/queries";
 import { InvitePanel } from "@/modules/portal/invite-panel";
 import { loadPortalAccess } from "@/modules/portal/queries";
@@ -53,10 +55,16 @@ export default async function MemberPage({ params }: Props) {
   const record = await loadMember(access, id);
   if (!record) notFound();
   const { member, person, history } = record;
-  const [family, online] = await Promise.all([
+  const [family, online, baptism, extraFields] = await Promise.all([
     loadFamily(access, person.id, person.household_id),
     loadPortalAccess(access, person.id),
+    loadBaptism(access, person.id),
+    loadFieldDefinitions(access, locale),
   ]);
+  const extraValues = (person.custom_fields && typeof person.custom_fields === "object" && !Array.isArray(person.custom_fields)
+    ? person.custom_fields
+    : {}) as Record<string, unknown>;
+  const extraValue = (key: string) => (typeof extraValues[key] === "string" ? (extraValues[key] as string) : "");
   const kindLabel = (kind: string, own: boolean) => {
     const known = (RELATIONSHIP_KINDS as readonly string[]).includes(kind) ? (kind as RelationshipKind) : "other";
     return h(`kinds.${own ? known : INVERSE_KIND[known]}`);
@@ -237,6 +245,96 @@ export default async function MemberPage({ params }: Props) {
         )}
       </Panel>
 
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title={t("baptism.title")}>
+          {baptism ? (
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              {(
+                [
+                  [t("baptism.date"), date(baptism.baptized_on)],
+                  [t("baptism.place"), baptism.place],
+                  [t("baptism.officiant"), baptism.officiant],
+                  [t("baptism.certificate"), baptism.certificate_number],
+                  [t("baptism.note"), baptism.note],
+                ] as [string, string | null][]
+              ).map(([term, value]) => (
+                <div key={term} className={FACT}>
+                  <dt className={TERM}>{term}</dt>
+                  <dd className={value ? VALUE : MISSING}>{value ?? t("profile.notGiven")}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-body-sm text-neutral-600">{t("baptism.none")}</p>
+          )}
+          {canEdit && (
+            <details className="rounded-md border border-neutral-200 p-4">
+              <summary className="cursor-pointer text-body font-semibold text-neutral-900">{baptism ? t("baptism.edit") : t("baptism.add")}</summary>
+              <div className="mt-4">
+                <ActionForm action={saveBaptism.bind(null, person.id)} labels={formLabels} submitLabel={t("baptism.submit")} connected>
+                  <Input id="baptized_on" name="baptized_on" type="date" max={today} label={t("baptism.date")} defaultValue={baptism?.baptized_on ?? ""} required />
+                  <Input id="baptism_place" name="place" label={t("baptism.place")} optionalLabel={t("fields.optional")} defaultValue={baptism?.place ?? ""} maxLength={160} />
+                  <Input id="baptism_officiant" name="officiant" label={t("baptism.officiant")} optionalLabel={t("fields.optional")} defaultValue={baptism?.officiant ?? ""} maxLength={160} />
+                  <Input id="baptism_certificate" name="certificate_number" label={t("baptism.certificate")} optionalLabel={t("fields.optional")} defaultValue={baptism?.certificate_number ?? ""} maxLength={60} />
+                  <Textarea id="baptism_note" name="note" rows={2} label={t("baptism.note")} optionalLabel={t("fields.optional")} defaultValue={baptism?.note ?? ""} maxLength={300} />
+                </ActionForm>
+              </div>
+            </details>
+          )}
+        </Panel>
+
+        {extraFields.length > 0 && (
+          <Panel title={t("extra.panel")}>
+            {canEdit ? (
+              <ActionForm action={saveCustomFields.bind(null, person.id)} labels={formLabels} submitLabel={t("extra.save")} connected>
+                {extraFields.map((field) =>
+                  field.type === "choice" ? (
+                    <Select key={field.key} id={`cf_${field.key}`} name={`cf_${field.key}`} label={field.label} optionalLabel={t("fields.optional")} defaultValue={extraValue(field.key)}>
+                      <option value="">—</option>
+                      {field.options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : (
+                    <Input
+                      key={field.key}
+                      id={`cf_${field.key}`}
+                      name={`cf_${field.key}`}
+                      type={field.type === "date" ? "date" : "text"}
+                      inputMode={field.type === "number" ? "decimal" : undefined}
+                      label={field.label}
+                      optionalLabel={t("fields.optional")}
+                      defaultValue={extraValue(field.key)}
+                      maxLength={300}
+                    />
+                  ),
+                )}
+              </ActionForm>
+            ) : (
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                {extraFields.map((field) => (
+                  <div key={field.key} className={FACT}>
+                    <dt className={TERM}>{field.label}</dt>
+                    <dd className={extraValue(field.key) ? VALUE : MISSING}>{extraValue(field.key) || t("profile.notGiven")}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </Panel>
+        )}
+      </div>
+
+      {canEdit && (status === "inactive" || status === "moved") && (
+        <Panel title={t("restoration.title")} description={t("restoration.body")}>
+          <ActionForm action={restoreMember.bind(null, member.id)} labels={formLabels} submitLabel={t("restoration.submit")} connected resetOnSuccess>
+            <Input id="restore_reason" name="reason" label={t("profile.reason")} optionalLabel={t("fields.optional")} maxLength={300} />
+            <Input id="restore_on" name="effective_on" type="date" max={today} label={t("profile.effectiveOn")} helper={t("profile.effectiveHelper")} optionalLabel={t("fields.optional")} />
+          </ActionForm>
+        </Panel>
+      )}
+
       <Panel title={t("online.title")} description={t("online.body")}>
         {online.hasLogin ? (
           <div>
@@ -333,7 +431,9 @@ export default async function MemberPage({ params }: Props) {
                 <p className="text-body font-medium text-neutral-900">
                   {entry.change_type === "registered"
                     ? t("history.registered", { status: statusLabel(entry.to_status) })
-                    : entry.change_type === "transfer"
+                    : entry.change_type === "restoration"
+                      ? t("history.restoration")
+                      : entry.change_type === "transfer"
                       ? t("history.transfer", { from: branchName(entry.from_branch_id), to: branchName(entry.branch_id) })
                       : t("history.status", { from: statusLabel(entry.from_status), to: statusLabel(entry.to_status) })}
                 </p>

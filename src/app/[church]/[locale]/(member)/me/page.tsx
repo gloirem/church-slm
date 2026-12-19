@@ -9,7 +9,9 @@ import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { Panel } from "@/modules/cms/ui";
+import { ActionForm } from "@/modules/cms/action-form";
+import { getFormLabels, Panel } from "@/modules/cms/ui";
+import { applyForMembership, withdrawApplication } from "@/modules/members/lifecycle-actions";
 import {
   displayName,
   HOUSEHOLD_ROLES,
@@ -37,13 +39,14 @@ const MISSING = "text-body text-neutral-600";
 
 /** "My space": what the church has on record about the signed-in person, and nothing about anybody else. */
 export default async function MyPage() {
-  const [church, locale, t, m, h, statusLabels] = await Promise.all([
+  const [church, locale, t, m, h, statusLabels, formLabels] = await Promise.all([
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("portal"),
     getTranslations("members"),
     getTranslations("households"),
     getMemberStatusLabels(),
+    getFormLabels(),
   ]);
   const portal = await loadPortal(church.slug);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
@@ -67,7 +70,7 @@ export default async function MyPage() {
     );
   }
 
-  const { person, member, household, links } = portal;
+  const { person, member, household, links, baptism, application } = portal;
   const date = (value: string | null) => (value ? formatLongDate(value, locale, "UTC") : null);
   const status = member && isMemberStatus(member.status) ? member.status : null;
   const roleLabel = (role: string | null) =>
@@ -81,6 +84,7 @@ export default async function MyPage() {
     [m("profile.number"), member?.member_number ?? null],
     [m("profile.branch"), portal.branchName],
     [m("profile.joined"), date(member?.joined_on ?? null)],
+    [m("baptism.date"), date(baptism?.baptized_on ?? null)],
     [m("profile.born"), date(person.date_of_birth)],
     [m("profile.gender"), person.gender === "female" || person.gender === "male" ? m(`fields.${person.gender}`) : null],
   ];
@@ -110,6 +114,22 @@ export default async function MyPage() {
           </Badge>
         )}
       </div>
+
+      {status !== "active" && (
+        <Panel title={t("application.title")}>
+          {application ? (
+            <>
+              <Notice tone="pending">{t("application.pending", { date: formatLongDate(application.applied_on, locale, "UTC") })}</Notice>
+              <ActionForm action={withdrawApplication.bind(null, application.id)} labels={formLabels} submitLabel={t("application.withdraw")} variant="secondary" confirm={t("application.withdrawConfirm")} connected quiet />
+            </>
+          ) : (
+            <>
+              <p className="text-body text-neutral-900">{t("application.body", { church: church.name })}</p>
+              <ActionForm action={applyForMembership} labels={formLabels} submitLabel={t("application.submit")} connected quiet />
+            </>
+          )}
+        </Panel>
+      )}
 
       <Panel title={t("record.title")} description={t("record.body")}>
         <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">

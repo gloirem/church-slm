@@ -11,9 +11,11 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatNumber } from "@/lib/format";
+import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { NoAccess } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
+import { canExport } from "@/modules/members/lifecycle-queries";
 import { directoryHref, displayName, MEMBER_STATUSES, pageCount, parseDirectoryQuery } from "@/modules/members/model";
 import { loadDirectory } from "@/modules/members/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
@@ -39,9 +41,9 @@ export default async function MembersPage({ searchParams }: Props) {
   if (!access.can("persons.view")) return <NoAccess />;
 
   const query = parseDirectoryQuery(params);
-  const directory = await loadDirectory(access, query);
+  const [directory, exportable] = await Promise.all([loadDirectory(access, query), canExport(access)]);
   const pages = pageCount(directory.total);
-  const filtered = Boolean(query.search || query.status || query.branchId || query.archived);
+  const filtered = Boolean(query.search || query.status || query.branchId || query.archived || query.joinedFrom || query.joinedTo);
 
   return (
     <>
@@ -63,6 +65,29 @@ export default async function MembersPage({ searchParams }: Props) {
           </>
         }
       />
+
+      <nav aria-label={t("tools.label")} className="flex flex-wrap gap-2">
+        <Link href="/app/members/dashboard" className={buttonClasses("secondary")}>
+          {t("tools.dashboard")}
+        </Link>
+        <Link href="/app/members/applications" className={buttonClasses("secondary")}>
+          {t("tools.applications")}
+        </Link>
+        {access.can("persons.create") && (
+          <Link href="/app/members/import" className={buttonClasses("secondary")}>
+            {t("tools.import")}
+          </Link>
+        )}
+        <Link href="/app/members/fields" className={buttonClasses("secondary")}>
+          {t("tools.fields")}
+        </Link>
+        {exportable && access.connected && (
+          // A plain link: the answer is a file, not a page.
+          <a href={localizePath(locale, directoryHref({ ...query, archived: false }, 1, "/app/members/export"))} className={buttonClasses("secondary")}>
+            {filtered ? t("tools.exportFiltered") : t("tools.export")}
+          </a>
+        )}
+      </nav>
 
       <Card className="p-4 md:p-6">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-5">
@@ -105,6 +130,9 @@ export default async function MembersPage({ searchParams }: Props) {
             <Icon name="search" className="size-4" />
             {t("filters.apply")}
           </button>
+          <Input id="from" name="from" type="date" label={t("filters.joinedFrom")} defaultValue={query.joinedFrom ?? ""} />
+          <Input id="to" name="to" type="date" label={t("filters.joinedTo")} defaultValue={query.joinedTo ?? ""} />
+          <span className="hidden md:col-span-2 md:block" />
           <label htmlFor="archived" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900 md:col-span-3">
             <input id="archived" name="archived" type="checkbox" value="1" defaultChecked={query.archived} className="size-5 shrink-0 accent-(--brand-primary)" />
             {t("filters.archived")}

@@ -29,6 +29,8 @@ export async function loadDirectory(access: MembersAccess, query: DirectoryQuery
       p_branch_id: query.branchId ?? undefined,
       p_status: query.status ?? undefined,
       p_include_archived: query.archived,
+      p_joined_from: query.joinedFrom ?? undefined,
+      p_joined_to: query.joinedTo ?? undefined,
       p_limit: PAGE_SIZE,
       p_offset: (query.page - 1) * PAGE_SIZE,
     }),

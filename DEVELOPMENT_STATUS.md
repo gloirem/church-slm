@@ -81,6 +81,18 @@ Built and pushed. **Not applied to the `slm-eglise` database and not deployed**:
 Not built: sign-in by phone number (many members have no e-mail address); a member changing their own login e-mail; status history in the member's space; invitations sent by the system itself.
 Chosen by engineers, awaiting confirmation: a member may change phone, e-mail, address and language, and nothing else; passwords of at least 10 characters; only the church administrator invites.
 
+### Division 01, increments D, E and F (19 Dec 2026, night)
+
+| Area | Evidence |
+|---|---|
+| D · Membership applications (staff or the person themself; approval creates or activates the member), baptism records, restoration as a named history step | Migration `20261220130000_lifecycle.sql`; `lifecycle.test.sql` (55 tests) |
+| E · Register filtered by adhesion date; CSV export behind `persons.export`, limited to the caller's branches, one access-log line per export; people dashboard per branch and period | Migration `20261220140000_people_insights.sql`; `insights.test.sql` sections IA, IB |
+| F · Extra fields defined per church (text, number, date, list of choices), filled on the member record; import of a member list from CSV with a check step, duplicates never imported | Migration `20261220150000_custom_fields_and_import.sql`; `insights.test.sql` sections IC, ID |
+| Screens: `/app/members/applications`, `/dashboard`, `/fields`, `/import`, `/export`; baptism, extra fields and restoration panels on the member record; "become a member" in `/me` | **918 of 918** database tests, 205 unit tests, build passes. Applications, dashboard, fields and import pages opened in a browser without a database (structure and wording only). **None used with real data or a signed-in person.** |
+
+Not built in Division 01: photos (needs Supabase Storage), the public visitor form with QR code (needs the owner's consent wording), a screen to edit the newcomer stages, ministry and small-group filters (those divisions do not exist yet), announcements and communication preferences in the member's space, sign-in by phone, browser walkthroughs of the acceptance tests with a real session (no test account; proven at database level only), import of Excel files (CSV only).
+Chosen by engineers, awaiting confirmation: application statuses; one baptism record per person; restoration from inactive or moved; a branch administrator may export their own branch (existing role matrix); import refuses any line that matches an existing e-mail, phone or full name.
+
 ### Rules chosen by engineers, awaiting owner confirmation
 
 - A lapsed subscription keeps only core modules; "past due" counts as lapsed.

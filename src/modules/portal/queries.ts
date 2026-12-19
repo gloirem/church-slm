@@ -37,7 +37,7 @@ export async function loadPortal(churchSlug: string) {
   if (error) return { state: "failed" } as const;
   if (!person) return { state: "noRecord", staff } as const;
 
-  const [{ data: member }, { data: branch }, { data: housemates }, { data: relationships }] = await Promise.all([
+  const [{ data: member }, { data: branch }, { data: housemates }, { data: relationships }, { data: baptism }, { data: application }] = await Promise.all([
     supabase
       .from("members")
       .select("member_number, status, joined_on, branch_id")
@@ -47,6 +47,8 @@ export async function loadPortal(churchSlug: string) {
     supabase.from("branches").select("name").eq("id", person.primary_branch_id).maybeSingle(),
     supabase.rpc("my_household", { p_organization_id: organizationId }),
     supabase.rpc("my_relationships", { p_organization_id: organizationId }),
+    supabase.from("baptisms").select("baptized_on, place").eq("person_id", person.id).is("archived_at", null).maybeSingle(),
+    supabase.from("membership_applications").select("id, applied_on").eq("person_id", person.id).eq("status", "pending").maybeSingle(),
   ]);
 
   const household = housemates?.[0]
@@ -76,7 +78,7 @@ export async function loadPortal(churchSlug: string) {
     }),
   );
 
-  return { state: "ready", staff, person, member, branchName: branch?.name ?? null, household, links } as const;
+  return { state: "ready", staff, person, member, branchName: branch?.name ?? null, household, links, baptism, application } as const;
 }
 
 /**
