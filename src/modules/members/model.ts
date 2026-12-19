@@ -1,0 +1,99 @@
+import type { IconName } from "@/components/ui/icon";
+import type { Tone } from "@/components/ui/status-chip";
+
+/** Same list as the database check on `members.status`. */
+export const MEMBER_STATUSES = ["candidate", "active", "inactive", "moved", "deceased"] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+export const isMemberStatus = (value: unknown): value is MemberStatus =>
+  typeof value === "string" && (MEMBER_STATUSES as readonly string[]).includes(value);
+
+/** Status is never colour alone: each one has an icon and a word. */
+export const MEMBER_STATUS_STYLE: Record<MemberStatus, { tone: Tone; icon: IconName }> = {
+  candidate: { tone: "info", icon: "clock" },
+  active: { tone: "success", icon: "check" },
+  inactive: { tone: "neutral", icon: "offline" },
+  moved: { tone: "neutral", icon: "external" },
+  deceased: { tone: "neutral", icon: "heart" },
+};
+
+export const GENDERS = ["female", "male"] as const;
+
+/** Permissions the membership screens look at (module `people`). */
+export const MEMBER_PERMISSIONS = ["persons.view", "persons.create", "persons.edit", "persons.archive"] as const;
+export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
+
+export const PAGE_SIZE = 25;
+
+export interface MemberListItem {
+  memberId: string;
+  personId: string;
+  memberNumber: string;
+  status: MemberStatus;
+  branchId: string;
+  branchName: string;
+  firstName: string;
+  lastName: string;
+  otherNames: string | null;
+  phone: string | null;
+  email: string | null;
+  joinedOn: string | null;
+  archivedAt: string | null;
+}
+
+export interface BranchOption {
+  id: string;
+  name: string;
+}
+
+/** Family name first, as on church registers: "KABILA Jean (Ilunga)". */
+export function displayName(person: { firstName: string; lastName: string; otherNames?: string | null }): string {
+  const base = `${person.lastName.toLocaleUpperCase("fr")} ${person.firstName}`;
+  return person.otherNames ? `${base} (${person.otherNames})` : base;
+}
+
+export interface DirectoryQuery {
+  search: string;
+  status: MemberStatus | null;
+  branchId: string | null;
+  archived: boolean;
+  page: number;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+
+/** Reads the directory filters from the address; anything unknown is ignored. */
+export function parseDirectoryQuery(params: Record<string, string | string[] | undefined>): DirectoryQuery {
+  const status = first(params.status);
+  const branch = first(params.branch);
+  const page = Number.parseInt(first(params.page), 10);
+  return {
+    search: first(params.q).trim().slice(0, 80),
+    status: isMemberStatus(status) ? status : null,
+    branchId: UUID.test(branch) ? branch : null,
+    archived: first(params.archived) === "1",
+    page: Number.isInteger(page) && page > 1 ? Math.min(page, 10_000) : 1,
+  };
+}
+
+/** Address of a directory page that keeps the current filters. */
+export function directoryHref(query: DirectoryQuery, page: number): string {
+  const params = new URLSearchParams();
+  if (query.search) params.set("q", query.search);
+  if (query.status) params.set("status", query.status);
+  if (query.branchId) params.set("branch", query.branchId);
+  if (query.archived) params.set("archived", "1");
+  if (page > 1) params.set("page", String(page));
+  const text = params.toString();
+  return text ? `/app/members?${text}` : "/app/members";
+}
+
+export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+/** Route below `/app/members`: the list, `new`, or one member (`<uuid>` and `<uuid>/edit`). */
+export function isMembersRoute(parts: readonly string[]): boolean {
+  if (parts.length === 0) return true;
+  if (parts.length === 1) return parts[0] === "new" || UUID.test(parts[0]);
+  return parts.length === 2 && UUID.test(parts[0]) && parts[1] === "edit";
+}

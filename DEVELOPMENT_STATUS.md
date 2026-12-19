@@ -1,6 +1,6 @@
 # Development status
 
-Last updated: 19 December 2026
+Last updated: 19 December 2026 (evening: Phase 3 members)
 
 ## Owner rulings
 
@@ -40,6 +40,33 @@ Design documents live in the GLOIRE AI WORKFORCE project under `workforce/projec
 - Users of a suspended church see nothing.
 - Only a church's Organization Administrator can grant roles.
 - SLM is assumed to be on the "growth" package; packages are unpriced proposals.
+
+## Phase 3 — Management modules: MEMBERS BUILT, DATABASE APPLIED, NO SIGNED-IN TEST YET
+
+Order agreed with the owner: members, attendance, visitors and follow-up, Bible reading.
+
+### Members — completed and verified locally (19 Dec 2026)
+
+| Area | Evidence |
+|---|---|
+| Database: `households`, `members`, `member_status_history`, `persons.household_id`; member numbers issued per church; invariants (a member sits in its person's branch; history is append-only and written by trigger for every change) | Migrations `20261220090000`, `20261220090100`; 127 new database tests (`membership.test.sql`), **662 of 662** in total on local PostgreSQL 16, from a clean cluster |
+| Functions: `register_member`, `set_member_status`, `transfer_member`, `search_members`, `member_counts`, `person_duplicates` | Same tests: every function has positive and negative cases (other church, other branch, view-only role, member, suspended, anonymous) |
+| Screens under `/app/members`: register (counts per status, search, filters in the address, pages of 25), registration with duplicate check, member record (details, contact, status change, transfer, history, archive), edit | Production build; routes fetched (200; unknown sub-route 404); list and registration seen at 1440 and 390 px in preview mode |
+| French and English texts | Message parity and French punctuation tests |
+| `npm run check` | lint 0 problems, type check clean, 174 of 174 unit tests, build passes |
+
+### Members — not done or not verified
+
+- Applied to `slm-eglise` on 19 Dec 2026 with the owner's go-ahead (`membership_schema`, `membership_rls_and_rpc`; comment lines of the second file left out). Checked on the project: the 14 functions have the same fingerprint as the locally tested ones, RLS is on with 7 policies, anon can execute none of the six functions, setting `membership.number_prefix` = `SLM-`. The security test suite itself has only run locally (PostgreSQL 16; the project is 17).
+- **No signed-in test.** No account exists yet, so registration, status change, transfer and archive have never run through the app against a database. The database functions themselves are tested.
+- Households have their table and policies but no screen yet. Not built: relationships and emergency contacts, milestones (baptism), spreadsheet import, export, member self-service, assigned pastor.
+- No sample people are shown in preview mode (nothing invented).
+
+### Rules chosen by engineers, awaiting owner confirmation
+
+- Member statuses: candidate, active, inactive, moved, deceased.
+- Member number: confirmed by the owner (19 Dec): each church has its own prefix (setting `membership.number_prefix`); SLM uses `SLM-` (`SLM-00001`). Default `M00001`. An import may bring existing numbers.
+- Membership uses the existing `persons.*` permissions; a transfer needs the edit permission in BOTH branches (so today only an organization-wide role can transfer).
 
 ## Phase 2 — Website and CMS: BUILT, DATABASE LOADED, APP NOT YET CONNECTED
 

@@ -1,0 +1,91 @@
+import * as z from "zod";
+import { UUID_SCHEMA } from "@/modules/cms/schemas";
+import { GENDERS, MEMBER_STATUSES } from "./model";
+
+/** Error messages are keys under `cms.errors` (shared form vocabulary). */
+const text = (max: number) => z.string().trim().max(max, "tooLong").default("");
+const optional = (max: number) => text(max).transform((value) => value || null);
+const required = (max: number) => text(max).pipe(z.string().min(1, "required"));
+
+/** A calendar date typed in a date field, not in the future by more than a day (time zones). */
+const date = z
+  .string()
+  .trim()
+  .default("")
+  .pipe(
+    z.string().refine((value) => {
+      if (value === "") return true;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const parsed = new Date(`${value}T00:00:00Z`);
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    }, "dateInvalid"),
+  )
+  .transform((value) => value || null);
+
+const uuid = z.string().refine((value) => UUID_SCHEMA.safeParse(value).success, "optionInvalid");
+const personFields = {
+  first_name: required(80),
+  last_name: required(80),
+  other_names: optional(80),
+  gender: z
+    .string()
+    .default("")
+    .pipe(z.union([z.literal(""), z.enum(GENDERS, "optionInvalid")]))
+    .transform((value) => value || null),
+  date_of_birth: date,
+  phone: text(32)
+    .pipe(z.string().regex(/^(\+?[0-9][0-9 ().-]{5,30})?$/, "phoneInvalid"))
+    .transform((value) => value || null),
+  email: text(254)
+    .pipe(z.union([z.literal(""), z.email("emailInvalid")]))
+    .transform((value) => value || null),
+  address: optional(300),
+  preferred_locale: z
+    .string()
+    .default("")
+    .pipe(z.union([z.literal(""), z.enum(["fr", "en"], "optionInvalid")]))
+    .transform((value) => value || null),
+};
+
+const memberDates = { joined_on: date, first_visit_on: date };
+
+const datesInOrder = (values: { joined_on: string | null; first_visit_on: string | null }) =>
+  !values.joined_on || !values.first_visit_on || values.first_visit_on <= values.joined_on;
+
+export const registerMemberSchema = z
+  .object({
+    ...personFields,
+    ...memberDates,
+    branch_id: uuid,
+    status: z.enum(MEMBER_STATUSES, "optionInvalid"),
+    /** "on" once the user has seen the possible duplicates and wants a new record anyway. */
+    confirm_new: z
+      .string()
+      .optional()
+      .transform((value) => value === "on"),
+  })
+  .refine(datesInOrder, { message: "endBeforeStart", path: ["first_visit_on"] });
+
+export const updateMemberSchema = z
+  .object({ ...personFields, ...memberDates })
+  .refine(datesInOrder, { message: "endBeforeStart", path: ["first_visit_on"] });
+
+export const memberStatusSchema = z.object({
+  status: z.enum(MEMBER_STATUSES, "optionInvalid"),
+  reason: optional(300),
+  effective_on: date,
+});
+
+export const memberTransferSchema = z.object({
+  branch_id: uuid,
+  reason: optional(300),
+  effective_on: date,
+});
+
+export const convertPersonSchema = z.object({
+  person_id: uuid,
+  branch_id: uuid,
+  status: z.enum(MEMBER_STATUSES, "optionInvalid"),
+  joined_on: date,
+});
+

@@ -1,0 +1,219 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { buttonClasses } from "@/components/ui/button";
+import { Input, Select } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
+import { Notice } from "@/components/ui/notice";
+import { PageHeader } from "@/components/ui/page-header";
+import { Link } from "@/i18n/navigation";
+import { formatLongDate } from "@/lib/format";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { ActionForm } from "@/modules/cms/action-form";
+import { UUID_SCHEMA } from "@/modules/cms/schemas";
+import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
+import { getMembersAccess } from "@/modules/members/access";
+import { changeMemberStatus, setMemberArchived, transferMember } from "@/modules/members/actions";
+import { displayName, isMemberStatus, MEMBER_STATUSES } from "@/modules/members/model";
+import { loadMember } from "@/modules/members/queries";
+import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
+
+type Props = PageProps<"/[church]/[locale]/app/members/[id]">;
+
+/** A member page is never prerendered: it is rendered in full on request, under the reader's own session. */
+export const instant = false;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("members");
+  return { title: t("title") };
+}
+
+/** One member: record, contact details, status, transfer, history. */
+export default async function MemberPage({ params }: Props) {
+  const [{ id }, church, locale, t, formLabels, statusLabels] = await Promise.all([
+    params,
+    getCurrentChurch(),
+    getCurrentLocale(),
+    getTranslations("members"),
+    getFormLabels(),
+    getMemberStatusLabels(),
+  ]);
+  if (!UUID_SCHEMA.safeParse(id).success) notFound();
+  const access = await getMembersAccess(church.slug);
+  if (!access.can("persons.view")) return <NoAccess />;
+  if (!access.connected) return <Notice tone="info">{t("list.preview")}</Notice>;
+
+  // "Not there" and "not yours to see" are the same answer.
+  const record = await loadMember(access, id);
+  if (!record) notFound();
+  const { member, person, history } = record;
+  const status = isMemberStatus(member.status) ? member.status : "inactive";
+  const today = new Date().toISOString().slice(0, 10);
+  const date = (value: string | null) => (value ? formatLongDate(value, locale, "UTC") : null);
+  const branchName = (branchId: string | null) =>
+    access.branches.find((branch) => branch.id === branchId)?.name ?? t("history.unknownBranch");
+
+  const editable = access.branchesFor("persons.edit");
+  const canEdit = editable.some((branch) => branch.id === member.branch_id);
+  const canArchive = access.branchesFor("persons.archive").some((branch) => branch.id === member.branch_id);
+  const targets = editable.filter((branch) => branch.id !== member.branch_id);
+  const statusLabel = (value: string | null) => (isMemberStatus(value) ? statusLabels[value] : (value ?? ""));
+
+  const facts: [string, string | null][] = [
+    [t("profile.number"), member.member_number],
+    [t("profile.branch"), branchName(member.branch_id)],
+    [t("profile.joined"), date(member.joined_on)],
+    [t("profile.firstVisit"), date(member.first_visit_on)],
+    [t("profile.born"), date(person.date_of_birth)],
+    [t("profile.gender"), person.gender === "female" || person.gender === "male" ? t(`fields.${person.gender}`) : null],
+    [t("profile.language"), person.preferred_locale === "fr" || person.preferred_locale === "en" ? t(`fields.${person.preferred_locale}`) : null],
+  ];
+  const contact: [string, string | null, string | null][] = [
+    [t("profile.phone"), person.phone, person.phone && `tel:${person.phone.replace(/[^+\d]/g, "")}`],
+    [t("profile.email"), person.email, person.email && `mailto:${person.email}`],
+    [t("profile.address"), person.address, null],
+  ];
+  const FACT = "flex flex-col gap-0.5";
+  const TERM = "text-body-sm text-neutral-600";
+  const VALUE = "text-body font-medium text-neutral-900";
+  const MISSING = "text-body text-neutral-600";
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={member.member_number}
+        title={displayName({ firstName: person.first_name, lastName: person.last_name, otherNames: person.other_names })}
+        actions={
+          <>
+            <Link href="/app/members" className={buttonClasses("secondary")}>
+              {t("profile.back")}
+            </Link>
+            {canEdit && (
+              <Link href={`/app/members/${member.id}/edit`} className={buttonClasses("primary")}>
+                <Icon name="edit" className="size-4" />
+                {t("profile.edit")}
+              </Link>
+            )}
+          </>
+        }
+      />
+      <div>
+        <MemberStatusChip status={status} label={statusLabels[status]} />
+      </div>
+      {member.archived_at && <Notice tone="pending">{t("profile.archivedNotice")}</Notice>}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title={t("profile.details")}>
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            {facts.map(([term, value]) => (
+              <div key={term} className={FACT}>
+                <dt className={TERM}>{term}</dt>
+                <dd className={value ? VALUE : MISSING}>{value ?? t("profile.notGiven")}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+        <Panel title={t("profile.contact")}>
+          <dl className="grid gap-y-4">
+            {contact.map(([term, value, href]) => (
+              <div key={term} className={FACT}>
+                <dt className={TERM}>{term}</dt>
+                <dd className={value ? VALUE : MISSING}>
+                  {value && href ? (
+                    <a href={href} className="text-link underline underline-offset-4">
+                      {value}
+                    </a>
+                  ) : (
+                    (value ?? t("profile.notGiven"))
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      </div>
+
+      {canEdit && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Panel title={t("profile.changeStatus")} description={t("profile.changeStatusBody")}>
+            <ActionForm action={changeMemberStatus.bind(null, member.id)} labels={formLabels} submitLabel={t("profile.apply")} connected resetOnSuccess>
+              <Select id="status" name="status" label={t("profile.newStatus")} defaultValue="" required>
+                <option value="" disabled>
+                  —
+                </option>
+                {MEMBER_STATUSES.filter((value) => value !== status).map((value) => (
+                  <option key={value} value={value}>
+                    {statusLabels[value]}
+                  </option>
+                ))}
+              </Select>
+              <Input id="status_reason" name="reason" label={t("profile.reason")} helper={t("profile.reasonHelper")} optionalLabel={t("fields.optional")} maxLength={300} />
+              <Input id="status_on" name="effective_on" type="date" max={today} label={t("profile.effectiveOn")} helper={t("profile.effectiveHelper")} optionalLabel={t("fields.optional")} />
+            </ActionForm>
+          </Panel>
+
+          {targets.length > 0 && (
+            <Panel title={t("profile.transfer")} description={t("profile.transferBody")}>
+              <ActionForm
+                action={transferMember.bind(null, member.id)}
+                labels={formLabels}
+                submitLabel={t("profile.transferSubmit")}
+                variant="secondary"
+                confirm={t("profile.transferConfirm")}
+                connected
+                resetOnSuccess
+              >
+                <Select id="branch_id" name="branch_id" label={t("profile.targetBranch")} defaultValue={targets[0].id} required>
+                  {targets.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </Select>
+                <Input id="transfer_reason" name="reason" label={t("profile.reason")} optionalLabel={t("fields.optional")} maxLength={300} />
+                <Input id="transfer_on" name="effective_on" type="date" max={today} label={t("profile.effectiveOn")} helper={t("profile.effectiveHelper")} optionalLabel={t("fields.optional")} />
+              </ActionForm>
+            </Panel>
+          )}
+        </div>
+      )}
+
+      <Panel title={t("profile.history")} description={t("profile.historyBody")}>
+        {history.length === 0 ? (
+          <p className="text-body-sm text-neutral-600">{t("profile.historyEmpty")}</p>
+        ) : (
+          <ol className="flex flex-col divide-y divide-neutral-200">
+            {history.map((entry) => (
+              <li key={entry.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+                <p className="text-body font-medium text-neutral-900">
+                  {entry.change_type === "registered"
+                    ? t("history.registered", { status: statusLabel(entry.to_status) })
+                    : entry.change_type === "transfer"
+                      ? t("history.transfer", { from: branchName(entry.from_branch_id), to: branchName(entry.branch_id) })
+                      : t("history.status", { from: statusLabel(entry.from_status), to: statusLabel(entry.to_status) })}
+                </p>
+                <p className="text-body-sm text-neutral-600">
+                  <time dateTime={entry.effective_on}>{t("history.on", { date: formatLongDate(entry.effective_on, locale, "UTC") })}</time>
+                  {entry.reason && ` · ${entry.reason}`}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Panel>
+
+      {canArchive && (
+        <Panel title={t("profile.manage")} description={member.archived_at ? undefined : t("profile.archiveBody")}>
+          <ActionForm
+            action={setMemberArchived.bind(null, member.id, !member.archived_at)}
+            labels={formLabels}
+            submitLabel={member.archived_at ? t("profile.restore") : t("profile.archiveSubmit")}
+            variant="secondary"
+            confirm={member.archived_at ? undefined : t("profile.archiveConfirm")}
+            connected
+          />
+        </Panel>
+      )}
+    </>
+  );
+}

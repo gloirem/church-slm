@@ -22,7 +22,15 @@ import {
 import { parseSectionForm } from "./section-forms";
 
 /** Keys of `cms.errors` messages. */
-export type ActionError = "notConnected" | "signedOut" | "invalid" | "notAllowed" | "slugTaken" | "refused" | "failed";
+export type ActionError =
+  | "notConnected"
+  | "signedOut"
+  | "invalid"
+  | "notAllowed"
+  | "slugTaken"
+  | "duplicate"
+  | "refused"
+  | "failed";
 export type ActionResult =
   | { ok: true; id?: string }
   | { ok: false; error: ActionError; fields?: Record<string, string> };

@@ -33,3 +33,11 @@ where o.slug = 'slm' and p.code = 'network'
 insert into public.organization_public_profiles (organization_id)
 select o.id from public.organizations o where o.slug = 'slm'
 on conflict (organization_id) do nothing;
+
+-- Phase 3: member numbers. OWNER RULING (19 Dec 2026): SLM's numbers carry the
+-- prefix SLM (SLM-00001, SLM-00002, …).
+insert into public.settings (organization_id, branch_id, key, value)
+select o.id, null, 'membership.number_prefix', '"SLM-"'::jsonb
+from public.organizations o
+where o.slug = 'slm'
+on conflict (organization_id, branch_id, key) do nothing;

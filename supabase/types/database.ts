@@ -452,6 +452,48 @@ export type Database = {
         }
         Relationships: []
       }
+      households: {
+        Row: {
+          address: string | null
+          archived_at: string | null
+          archived_by: string | null
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       invitations: {
         Row: {
           accepted_at: string | null
@@ -569,6 +611,108 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           width?: number | null
+        }
+        Relationships: []
+      }
+      member_status_history: {
+        Row: {
+          actor_profile_id: string | null
+          branch_id: string
+          change_type: string
+          created_at: string
+          effective_on: string
+          from_branch_id: string | null
+          from_status: string | null
+          id: string
+          member_id: string
+          organization_id: string
+          person_id: string
+          reason: string | null
+          to_status: string
+        }
+        Insert: {
+          actor_profile_id?: string | null
+          branch_id: string
+          change_type: string
+          created_at?: string
+          effective_on?: string
+          from_branch_id?: string | null
+          from_status?: string | null
+          id?: string
+          member_id: string
+          organization_id: string
+          person_id: string
+          reason?: string | null
+          to_status: string
+        }
+        Update: {
+          actor_profile_id?: string | null
+          branch_id?: string
+          change_type?: string
+          created_at?: string
+          effective_on?: string
+          from_branch_id?: string | null
+          from_status?: string | null
+          id?: string
+          member_id?: string
+          organization_id?: string
+          person_id?: string
+          reason?: string | null
+          to_status?: string
+        }
+        Relationships: []
+      }
+      members: {
+        Row: {
+          archived_at: string | null
+          archived_by: string | null
+          assigned_pastor_profile_id: string | null
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          first_visit_on: string | null
+          id: string
+          joined_on: string | null
+          member_number: string
+          organization_id: string
+          person_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
+          assigned_pastor_profile_id?: string | null
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          first_visit_on?: string | null
+          id?: string
+          joined_on?: string | null
+          member_number?: string
+          organization_id: string
+          person_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          archived_by?: string | null
+          assigned_pastor_profile_id?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          first_visit_on?: string | null
+          id?: string
+          joined_on?: string | null
+          member_number?: string
+          organization_id?: string
+          person_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -784,6 +928,7 @@ export type Database = {
           email: string | null
           first_name: string
           gender: string | null
+          household_id: string | null
           id: string
           last_name: string
           organization_id: string
@@ -806,6 +951,7 @@ export type Database = {
           email?: string | null
           first_name: string
           gender?: string | null
+          household_id?: string | null
           id?: string
           last_name: string
           organization_id: string
@@ -828,6 +974,7 @@ export type Database = {
           email?: string | null
           first_name?: string
           gender?: string | null
+          household_id?: string | null
           id?: string
           last_name?: string
           organization_id?: string
@@ -1469,6 +1616,10 @@ export type Database = {
         Args: { p_token: string }
         Returns: string
       }
+      member_counts: {
+        Args: { p_organization_id: string; p_branch_id?: string }
+        Returns: { status: string; total: number }[]
+      }
       my_permissions: {
         Args: { org_id: string }
         Returns: {
@@ -1476,6 +1627,27 @@ export type Database = {
           scope_type: string
           region_id: string | null
           branch_id: string | null
+        }[]
+      }
+      person_duplicates: {
+        Args: {
+          p_organization_id: string
+          p_first_name?: string
+          p_last_name?: string
+          p_phone?: string
+          p_email?: string
+        }
+        Returns: {
+          person_id: string
+          first_name: string
+          last_name: string
+          other_names: string | null
+          phone: string | null
+          email: string | null
+          person_type: string
+          branch_id: string
+          is_member: boolean
+          matched_on: string
         }[]
       }
       public_branches: {
@@ -1488,6 +1660,27 @@ export type Database = {
           service_times: Json | null
         }[]
       }
+      register_member: {
+        Args: {
+          p_organization_id: string
+          p_branch_id: string
+          p_first_name?: string
+          p_last_name?: string
+          p_other_names?: string
+          p_gender?: string
+          p_date_of_birth?: string
+          p_phone?: string
+          p_email?: string
+          p_address?: string
+          p_preferred_locale?: string
+          p_status?: string
+          p_joined_on?: string
+          p_first_visit_on?: string
+          p_household_id?: string
+          p_person_id?: string
+        }
+        Returns: string
+      }
       resolve_organization: {
         Args: { p_slug: string }
         Returns: {
@@ -1497,6 +1690,34 @@ export type Database = {
           default_locale: string
         }[]
       }
+      search_members: {
+        Args: {
+          p_organization_id: string
+          p_search?: string
+          p_branch_id?: string
+          p_status?: string
+          p_include_archived?: boolean
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: {
+          member_id: string
+          person_id: string
+          member_number: string
+          status: string
+          branch_id: string
+          branch_name: string
+          first_name: string
+          last_name: string
+          other_names: string | null
+          gender: string | null
+          phone: string | null
+          email: string | null
+          joined_on: string | null
+          archived_at: string | null
+          total_count: number
+        }[]
+      }
       set_content_status: {
         Args: {
           entity_table: string
@@ -1504,6 +1725,10 @@ export type Database = {
           new_status: Database["public"]["Enums"]["content_status"]
         }
         Returns: Database["public"]["Enums"]["content_status"]
+      }
+      set_member_status: {
+        Args: { p_member_id: string; p_status: string; p_reason?: string; p_effective_on?: string }
+        Returns: string
       }
       submit_contact_inquiry: {
         Args: {
@@ -1517,6 +1742,10 @@ export type Database = {
           consent?: boolean
         }
         Returns: undefined
+      }
+      transfer_member: {
+        Args: { p_member_id: string; p_branch_id: string; p_reason?: string; p_effective_on?: string }
+        Returns: string
       }
     }
     Enums: {

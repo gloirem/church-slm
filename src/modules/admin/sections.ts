@@ -2,6 +2,7 @@ import type { IconName } from "@/components/ui/icon";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import type { Church, ModuleKey } from "@/lib/tenant/types";
 import { isWebsiteRoute } from "@/modules/cms/areas";
+import { isMembersRoute } from "@/modules/members/model";
 
 export type AdminGroup = "people" | "growth" | "operations" | "reports";
 
@@ -43,9 +44,10 @@ const SECTIONS: readonly AdminSection[] = [
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports"];
 export const WEBSITE_SEGMENT = "website";
-/** Sections that are still placeholders (the website manager has its own screens). */
+export const MEMBERS_SEGMENT = "members";
+/** Sections that are still placeholders (the website manager and the members module have their own screens). */
 export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
-  (segment) => segment && segment !== WEBSITE_SEGMENT,
+  (segment) => segment && segment !== WEBSITE_SEGMENT && segment !== MEMBERS_SEGMENT,
 );
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
@@ -79,5 +81,6 @@ export function isAdminRoute(church: Pick<Church, "packageId">, path: string): b
   if (root !== "app") return false;
   const enabled = getAdminSections(church).some((section) => section.segment === segment);
   if (segment === WEBSITE_SEGMENT) return enabled && isWebsiteRoute(deeper);
+  if (segment === MEMBERS_SEGMENT) return enabled && isMembersRoute(deeper);
   return deeper.length === 0 && (FIXED_SEGMENTS.includes(segment) || enabled);
 }

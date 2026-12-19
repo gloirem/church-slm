@@ -28,5 +28,10 @@ describe("workspace navigation", () => {
     expect(isAdminRoute({ packageId: "growth" }, "/app/more")).toBe(true);
     expect(isAdminRoute({ packageId: "growth" }, "/app/unknown")).toBe(false);
     expect(isAdminRoute({ packageId: "growth" }, "/app/members/123")).toBe(false);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/members/new")).toBe(true);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/members/0b1e7c5a-2f4d-4a6b-8c9d-1e2f3a4b5c6d")).toBe(true);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/members/0b1e7c5a-2f4d-4a6b-8c9d-1e2f3a4b5c6d/edit")).toBe(true);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/members/0b1e7c5a-2f4d-4a6b-8c9d-1e2f3a4b5c6d/delete")).toBe(false);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/visitors/new")).toBe(false);
   });
 });
