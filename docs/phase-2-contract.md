@@ -1,0 +1,47 @@
+# Phase 2 contract — Website and CMS
+
+Shared by the database and front-end work so both sides match. Change it here first.
+
+## Conventions
+
+- Every table: `id uuid pk`, `organization_id uuid not null`, `created_at`, `updated_at`, `created_by`, `updated_by`; `archived_at` where archiving applies.
+- Bilingual fields are `jsonb` shaped `{"fr": "...", "en": "..."}`. French is the source language; a missing `en` falls back to `fr` with a one-line notice.
+- `status` (type `content_status`): `draft` → `in_review` → `approved` → `published` → `archived`. A church setting `cms.skip_review` lets a publisher go straight from `draft` to `published`.
+- Long text bodies are Markdown, rendered server-side and sanitised. No raw HTML from editors.
+- Module code for gating: `website` (public pages, CMS). Sermons use `sermons`; events use `events`.
+- Permissions: `cms.view`, `cms.create`, `cms.edit`, `cms.approve`, `cms.publish`, `cms.archive`. Authors edit only their own drafts; editors edit any draft and send to review or approve; publishers publish and archive.
+- Public (anonymous) reads see only `status = 'published'` rows, not archived, with `publish_at` null or in the past, belonging to an active organization. Anonymous users never write to tables directly.
+
+## Tables
+
+| Table | Columns beyond the conventions |
+|---|---|
+| `organization_public_profiles` | `organization_id` (pk), `welcome_headline jsonb`, `welcome_message jsonb`, `pastor_name text`, `pastor_title jsonb`, `pastor_message jsonb`, `address text`, `phone text`, `whatsapp text`, `email text`, `social jsonb`, `brand_primary text`, `brand_accent text`, `logo_media_id uuid`, `hero_media_id uuid` — publicly readable for active organizations |
+| `media_assets` | `branch_id`, `storage_path text`, `mime_type text`, `alt jsonb`, `width int`, `height int`, `bytes int`, `is_public bool` |
+| `website_pages` | `branch_id`, `slug text`, `page_type text` (`page`, `article`), `title jsonb`, `excerpt jsonb`, `body jsonb`, `seo_title jsonb`, `seo_description jsonb`, `og_image_media_id uuid`, `noindex bool`, `status`, `publish_at timestamptz`, `published_at timestamptz` — unique `(organization_id, slug)` |
+| `website_navigation` | `location text` (`header`, `footer`), `label jsonb`, `href text`, `position int`, `is_visible bool` |
+| `sermon_series` | `slug text`, `title jsonb`, `description jsonb`, `status` — unique `(organization_id, slug)` |
+| `sermons` | `branch_id`, `series_id`, `slug text`, `title jsonb`, `speaker_name text`, `preached_on date`, `scripture_refs text[]`, `description jsonb`, `language text` (`fr`, `en`, `other`), `video_url text`, `audio_url text`, `thumbnail_media_id uuid`, `topics text[]`, `status`, `published_at` — unique `(organization_id, slug)` |
+| `announcements` | `branch_id`, `title jsonb`, `body jsonb`, `starts_at`, `ends_at`, `status` |
+| `events` | `branch_id`, `slug text`, `title jsonb`, `description jsonb`, `venue text`, `starts_at`, `ends_at`, `is_public bool`, `capacity int`, `registration_open bool`, `status` — unique `(organization_id, slug)`. Registration itself is a later phase. |
+| `service_schedules` | `branch_id`, `weekday smallint` (0 = Sunday), `start_time time`, `label jsonb`, `position int`, `is_active bool` — publicly readable when active |
+| `contact_inquiries` | `branch_id`, `kind text` (`contact`, `visit`), `name text`, `email text`, `phone text`, `message text`, `preferred_locale text`, `consent_given bool not null`, `status text` (`new`, `in_progress`, `closed`), `handled_by uuid` |
+| `content_revisions` | `entity_table text`, `entity_id uuid`, `action text`, `from_status`, `to_status`, `actor_profile_id uuid`, `snapshot jsonb` — append-only publication history |
+
+## Functions callable by the app
+
+| Function | Caller | Purpose |
+|---|---|---|
+| `resolve_organization(slug)` | anonymous | Exists from Phase 1 |
+| `submit_contact_inquiry(org_slug, kind, name, email, phone, message, locale, consent)` | anonymous | Validates, requires consent, inserts one inquiry, returns nothing sensitive |
+| `set_content_status(entity_table, entity_id, new_status)` | signed-in | Enforces the workflow and permissions, writes `content_revisions` |
+
+Status changes go only through `set_content_status`; direct updates to `status` are rejected.
+
+## Public routes
+
+`/`, `/about`, `/leadership`, `/branches`, `/ministries`, `/sermons`, `/sermons/[slug]`, `/live`, `/events`, `/events/[slug]`, `/news`, `/news/[slug]`, `/visit`, `/contact`, `/privacy`, `/terms`, plus any published `website_pages` slug. `/giving`, `/prayer`, `/academy`, `/bible-reading` show an honest "coming soon" page until their modules ship.
+
+## Admin routes
+
+`/app/website` (overview), `/app/website/pages`, `/app/website/navigation`, `/app/website/sermons`, `/app/website/events`, `/app/website/announcements`, `/app/website/service-times`, `/app/website/profile` (church public profile and branding), `/app/website/inquiries`, `/app/website/media`.

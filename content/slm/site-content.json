@@ -1,0 +1,142 @@
+{
+  "_source": "Copied on 19 December 2026 from the live SLM website https://slmkzi.netlify.app/ (French and English versions). Photos, logo and posters are NOT included: they must be supplied as files. Sub-pages (about, messages, departments detail, gallery, giving, e-learning) were not read.",
+  "organization": {
+    "name": "Salt and Light Ministries",
+    "city": { "fr": "Kolwezi · RD Congo", "en": "Kolwezi · DR Congo" },
+    "tagline": { "fr": "Sel de la terre · Lumière du monde", "en": "Salt of the earth · Light of the world" },
+    "footer_verse": { "fr": "Que votre lumière luise. Matthieu 5 : 16", "en": "Let your light so shine. Matthew 5:16" }
+  },
+  "hero": {
+    "eyebrow": { "fr": "Bienvenue chez nous", "en": "Welcome home" },
+    "headline": { "fr": "Un lieu pour rencontrer Dieu", "en": "A place to encounter God" },
+    "message": {
+      "fr": "Une famille pour grandir. Découvrez la foi, trouvez votre raison d’être et prenez place dans une communauté qui transforme des vies.",
+      "en": "A family to grow with. Discover faith, find your purpose and become part of a community transforming lives."
+    },
+    "actions": [
+      { "fr": "Préparer votre visite", "en": "Plan your visit" },
+      { "fr": "Rendez-vous", "en": "Appointment" },
+      { "fr": "Suivre en ligne", "en": "Watch online" }
+    ]
+  },
+  "pastors": {
+    "names": { "fr": "Pasteurs Jacques et Flore Cremer", "en": "Pastors Jacques and Flore Cremer" },
+    "title": { "fr": "Couple pastoral", "en": "Senior pastors" },
+    "church_description": {
+      "fr": "Salt and Light Ministries est une église de Kolwezi conduite par les pasteurs Jacques et Flore Cremer : une famille fondée sur la Parole, engagée dans la croissance spirituelle, le service et une transformation qui dure.",
+      "en": "Salt and Light Ministries is a church in Kolwezi led by Pastors Jacques and Flore Cremer: a family grounded in the Word, committed to spiritual growth, service and lasting transformation."
+    }
+  },
+  "vision": {
+    "eyebrow": { "fr": "Pourquoi Salt and Light ?", "en": "Why Salt and Light?" },
+    "headline": { "fr": "Sel de la terre, lumière du monde", "en": "Salt of the earth, light of the world" },
+    "text": {
+      "fr": "Notre vision : amener chaque enfant de Dieu à jouer pleinement son rôle de sel de la terre et de lumière du monde. Dieu n’a pas sauvé ses enfants pour qu’ils restent spectateurs, mais pour que chacun trouve sa place dans la vigne du Seigneur.",
+      "en": "Our vision: to bring every child of God to play their full part as salt of the earth and light of the world. God did not save his children to remain spectators, but for each one to find their place in the Lord’s vineyard."
+    }
+  },
+  "mission": {
+    "eyebrow": { "fr": "Notre mission", "en": "Our mission" },
+    "headline": { "fr": "Comment devenons-nous sel et lumière ?", "en": "How do we become salt and light?" },
+    "intro": {
+      "fr": "Quatre engagements portent la vision que Dieu nous a confiée, de l’annonce de l’Évangile à l’enseignement de la saine doctrine.",
+      "en": "Four commitments carry the vision God has entrusted to us, from proclaiming the Gospel to teaching sound doctrine."
+    },
+    "pillars": [
+      {
+        "title": { "fr": "Évangéliser", "en": "Evangelise" },
+        "text": {
+          "fr": "En annonçant l’Évangile, en gagnant les âmes et en faisant d’elles des disciples.",
+          "en": "Proclaiming the Gospel, winning souls and making them disciples."
+        }
+      },
+      {
+        "title": { "fr": "Former", "en": "Equip" },
+        "text": {
+          "fr": "En formant et en équipant des leaders pour une plus grande influence du Royaume de Dieu sur la terre.",
+          "en": "Training and equipping leaders for a greater influence of the Kingdom of God on earth."
+        }
+      },
+      {
+        "title": { "fr": "Transformer la société", "en": "Transform society" },
+        "text": {
+          "fr": "En soutenant le développement de la société par la promotion des valeurs chrétiennes et la pratique des bonnes œuvres.",
+          "en": "Supporting the development of society by promoting Christian values and practising good works."
+        }
+      },
+      {
+        "title": { "fr": "Enseigner", "en": "Teach" },
+        "text": {
+          "fr": "En promouvant la saine doctrine, fondement d’une foi solide et d’un service fidèle.",
+          "en": "Promoting sound doctrine, the foundation of a solid faith and faithful service."
+        }
+      }
+    ],
+    "values": { "fr": ["la sanctification", "l’amour", "le service"], "en": ["holiness", "love", "service"] }
+  },
+  "service_times": [
+    { "weekday": 0, "start": "07:30", "end": "09:45", "label": { "fr": "Premier culte", "en": "First service" } },
+    { "weekday": 0, "start": "10:00", "end": "12:30", "label": { "fr": "Deuxième culte", "en": "Second service" } }
+  ],
+  "location": {
+    "address": { "fr": "904, avenue Kabinda, Q/Joli Site, Kolwezi, RD Congo", "en": "904 Avenue Kabinda, Joli Site, Kolwezi, DR Congo" },
+    "landmark": { "fr": "Repère : derrière le Gouvernorat", "en": "Landmark: behind the Governor’s Office" }
+  },
+  "contact": {
+    "phone": "+243 974 280 960",
+    "whatsapp": "https://wa.me/243974280960",
+    "email": "jackcremer2017@gmail.com",
+    "facebook": "https://www.facebook.com/profile.php?id=100063702512557",
+    "youtube": "https://www.youtube.com/channel/UCCZkyMcrEmrBFV5kAnro15w",
+    "whatsapp_channel": "https://whatsapp.com/channel/0029Vb0Rmig6GcGEHUH9j71N"
+  },
+  "departments": {
+    "headline": { "fr": "Des départements. Une seule famille", "en": "Many ministries. One family" },
+    "intro": { "fr": "Chaque âge et chaque saison de la vie a sa place.", "en": "Every age and every season of life has its place." },
+    "items": [
+      { "name": { "fr": "Men of Impact", "en": "Men of Impact" }, "text": { "fr": "Des hommes debout dans leur foyer, leur travail et leur ville.", "en": "Men who stand firm in their homes, their work and their city." } },
+      { "name": { "fr": "Women of Light", "en": "Women of Light" }, "text": { "fr": "Grandir, bâtir, impacter et transmettre la vie.", "en": "Growing, building, making an impact and passing on life." } },
+      { "name": { "fr": "Jeunesse", "en": "Youth" }, "text": { "fr": "Une génération qui connaît sa raison d’être.", "en": "A generation that knows its purpose." } },
+      { "name": { "fr": "École du dimanche", "en": "Sunday school" }, "text": { "fr": "Chaque enfant connu par son prénom.", "en": "Every child known by name." } },
+      { "name": { "fr": "Fiançailles, Mariage & Famille", "en": "Engagement, Marriage & Family" }, "text": { "fr": "Préparer les fiancés, accompagner les jeunes mariés, soutenir les couples.", "en": "Preparing engaged couples, walking with newlyweds, supporting marriages." } },
+      { "name": { "fr": "Intercession", "en": "Intercession" }, "text": { "fr": "Porter l’église, les familles et la ville devant Dieu.", "en": "Carrying the church, families and the city before God." } },
+      { "name": { "fr": "Action sociale", "en": "Social care" }, "text": { "fr": "Quand la vie pèse, la communauté porte les siens.", "en": "When life weighs heavy, the community carries its own." } },
+      { "name": { "fr": "Évangélisation", "en": "Evangelism" }, "text": { "fr": "Gagner les âmes et en faire des disciples.", "en": "Winning souls and making disciples." } },
+      { "name": { "fr": "Louange & adoration", "en": "Praise & worship" }, "text": { "fr": "Chantres et musiciens au service de chaque culte.", "en": "Singers and musicians serving at every service." } }
+    ]
+  },
+  "latest_message": {
+    "title": {
+      "fr": "Les batailles spirituelles : comment les reconnaître et comment les vaincre",
+      "en": "Spiritual battles: how to recognise them and how to overcome them"
+    },
+    "speaker": "Pasteur Jacques Cremer",
+    "dates": "2026-10-28 to 2026-10-30"
+  },
+  "current_event": {
+    "title": { "fr": "Marathon de prière" },
+    "theme": { "fr": "Détruire les œuvres de la sorcellerie" },
+    "starts_on": "2026-12-02",
+    "ends_on": "2026-12-20"
+  },
+  "magazine": {
+    "name": "NURU",
+    "description": {
+      "fr": "Son nom signifie « lumière ». Chaque numéro reprend l’enseignement reçu à l’église pour éclairer notre marche : versets, leçons, questions de réflexion et prière.",
+      "en": "Its name means “light”. Each issue takes up the teaching received at church to light our walk: verses, lessons, questions for reflection and prayer."
+    },
+    "issues": [
+      { "number": 2, "date": "2026-11", "title": { "fr": "Les batailles spirituelles", "en": "Spiritual Battles" } },
+      { "number": 1, "date": "2026-11", "title": { "fr": "Servir dans la vision du Père", "en": "Serving in the Father’s Vision" } }
+    ]
+  },
+  "closing_call": {
+    "eyebrow": { "fr": "Rejoignez-nous ce dimanche", "en": "Join us this Sunday" },
+    "headline": { "fr": "Venez tel que vous êtes", "en": "Come as you are" }
+  },
+  "existing_site_sections": [
+    "Messages", "Events", "Watch online", "Departments", "Prayer request", "About", "Entrepreneurs' Café",
+    "Community", "Photo gallery", "Plan your visit", "Meet the pastor (appointment)", "NURU magazine",
+    "Give online", "Bible reader", "E-learning"
+  ]
+}
