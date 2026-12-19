@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import QRCode from "qrcode";
 import { buttonClasses } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,12 +13,13 @@ import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatNumber } from "@/lib/format";
 import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { correctAttendance, saveCounts, saveRoster, setSessionStatus } from "@/modules/attendance/actions";
+import { correctAttendance, importAttendance, saveCounts, saveRoster, setSessionStatus } from "@/modules/attendance/actions";
 import { loadSession } from "@/modules/attendance/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
+import { ServicePlanning } from "@/modules/operations/planning";
 import { requestOrigin } from "@/modules/website/site-files";
 
 type Props = PageProps<"/[church]/[locale]/app/attendance/[id]">;
@@ -138,6 +139,16 @@ export default async function AttendanceSessionPage({ params, searchParams }: Pr
           </Panel>
         )}
       </div>
+
+      {canRecord && open && (
+        <Panel title={t("import.title")} description={t("import.body")}>
+          <ActionForm action={importAttendance.bind(null, session.id)} labels={{ ...formLabels, fields: { ...formLabels.fields, unknown: t("import.unknown") } }} submitLabel={t("import.submit")} variant="secondary" connected resetOnSuccess>
+            <Textarea id="numbers" name="numbers" rows={4} label={t("import.numbers")} required />
+          </ActionForm>
+        </Panel>
+      )}
+
+      <ServicePlanning access={access} session={session} today={session.held_on} />
 
       {canRecord && open && (
         <Panel title={t("close.title")} description={t("close.body")}>

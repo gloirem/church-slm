@@ -21,6 +21,8 @@ import {
   type RelationshipKind,
 } from "@/modules/members/model";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
+import { answerAssignment, setTaskStatus } from "@/modules/operations/actions";
+import { oneOf, SERVICE_ROLES } from "@/modules/operations/model";
 import { STAFF_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 
@@ -48,6 +50,7 @@ export default async function MyPage() {
     getMemberStatusLabels(),
     getFormLabels(),
   ]);
+  const o = await getTranslations("operations");
   const portal = await loadPortal(church.slug);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
 
@@ -70,7 +73,7 @@ export default async function MyPage() {
     );
   }
 
-  const { person, member, household, links, baptism, application, attendance } = portal;
+  const { person, member, household, links, baptism, application, attendance, assignments, tasks } = portal;
   const date = (value: string | null) => (value ? formatLongDate(value, locale, "UTC") : null);
   const status = member && isMemberStatus(member.status) ? member.status : null;
   const roleLabel = (role: string | null) =>
@@ -158,6 +161,52 @@ export default async function MyPage() {
           </Link>
         </div>
       </Panel>
+
+      {assignments.length > 0 && (
+        <Panel title={t("service.title")} description={t("service.body")}>
+          <ul className="flex flex-col divide-y divide-neutral-200">
+            {assignments.map((row) => (
+              <li key={row.assignment_id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-col gap-1">
+                  <p className="text-body font-medium text-neutral-900">
+                    {row.title} · {o(`roles.${oneOf(SERVICE_ROLES, row.role, "other")}`)}
+                  </p>
+                  <p className="text-body-sm text-neutral-600">
+                    {[formatLongDate(row.held_on, locale, "UTC"), row.starts_at?.slice(0, 5), row.venue].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                {row.status === "assigned" ? (
+                  <div className="flex flex-wrap items-start gap-3">
+                    <ActionForm action={answerAssignment.bind(null, row.assignment_id, "confirmed")} labels={formLabels} submitLabel={t("service.confirm")} connected quiet />
+                    <ActionForm action={answerAssignment.bind(null, row.assignment_id, "substitute_requested")} labels={formLabels} submitLabel={t("service.substitute")} variant="secondary" connected quiet />
+                    <ActionForm action={answerAssignment.bind(null, row.assignment_id, "declined")} labels={formLabels} submitLabel={t("service.decline")} variant="ghost" confirm={t("service.declineConfirm")} connected quiet />
+                  </div>
+                ) : (
+                  <div>
+                    <Badge tone={row.status === "confirmed" ? "success" : "neutral"}>{o(`answers.${row.status === "confirmed" ? "confirmed" : row.status === "declined" ? "declined" : "substitute_requested"}`)}</Badge>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {tasks.length > 0 && (
+        <Panel title={t("tasks.title")}>
+          <ul className="flex flex-col divide-y divide-neutral-200">
+            {tasks.map((task) => (
+              <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <p className="min-w-0 flex-1 text-body text-neutral-900">
+                  <span className="font-medium">{task.title}</span>
+                  {task.due_on && <span className="text-body-sm text-neutral-600"> · {formatLongDate(task.due_on, locale, "UTC")}</span>}
+                </p>
+                <ActionForm action={setTaskStatus.bind(null, task.id, "done")} labels={formLabels} submitLabel={t("tasks.done")} variant="secondary" connected quiet />
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <Panel title={t("reading.title")} description={t("reading.teaser")}>
         <div>

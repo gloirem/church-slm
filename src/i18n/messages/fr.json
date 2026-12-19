@@ -540,7 +540,8 @@
       "emailInvalid": "adresse e-mail non valide",
       "fileRequired": "choisissez un fichier",
       "fileTooLarge": "fichier trop lourd",
-      "fileType": "format non accepté (JPEG, PNG, WebP, AVIF ou GIF)"
+      "fileType": "format non accepté (JPEG, PNG, WebP, AVIF ou GIF)",
+      "conflict": "Refusé : cela chevauche une réservation ou un service déjà prévu à ces heures."
     },
     "status": {
       "draft": "Brouillon",
@@ -1522,6 +1523,18 @@
       "submit": "Je suis présent(e)",
       "refused": "Si la confirmation est refusée, la séance est peut-être clôturée : adressez-vous à l’accueil.",
       "back": "Retour à mon espace"
+    },
+    "service": {
+      "title": "Mes services",
+      "body": "Les cultes où vous êtes attendu(e) pour servir.",
+      "confirm": "Je confirme",
+      "substitute": "Je demande un remplaçant",
+      "decline": "Je ne peux pas",
+      "declineConfirm": "Décliner ce service ?"
+    },
+    "tasks": {
+      "title": "Mes tâches",
+      "done": "C’est fait"
     }
   },
   "attendance": {
@@ -1607,6 +1620,20 @@
       "title": "Corrections",
       "added": "{name} ajouté(e) aux présents",
       "removed": "{name} retiré(e) des présents"
+    },
+    "tools": "Outils des opérations",
+    "toolLinks": {
+      "dashboard": "Tableau de bord",
+      "volunteers": "Bénévoles",
+      "facilities": "Salles et matériel",
+      "tasks": "Tâches"
+    },
+    "import": {
+      "title": "Importer des présences",
+      "body": "Collez les numéros de membre relevés sur papier ou dans un autre outil, un par ligne (par exemple SLM-00012). Les personnes déjà cochées ne sont pas comptées deux fois.",
+      "numbers": "Numéros de membre",
+      "submit": "Importer",
+      "unknown": "Numéro inconnu : vérifiez la liste. Rien n’a été importé."
     }
   },
   "reading": {
@@ -1695,6 +1722,257 @@
       "archive": "Archiver le plan",
       "archiveConfirm": "Archiver ce plan ?",
       "reopen": "Republier le plan"
+    }
+  },
+  "operations": {
+    "preview": "Aperçu — non connecté : cet écran s’affichera dès que la base de données sera reliée.",
+    "failed": "Les données n’ont pas pu être lues.",
+    "optional": "(facultatif)",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "working": "En cours…",
+    "back": "Retour aux séances",
+    "types": {
+      "sunday": "Culte du dimanche",
+      "midweek": "Culte de semaine",
+      "prayer": "Réunion de prière",
+      "special": "Culte spécial",
+      "communion": "Sainte cène",
+      "baptism": "Culte de baptême",
+      "conference": "Conférence",
+      "worship": "Soirée de louange"
+    },
+    "items": {
+      "opening_prayer": "Prière d’ouverture",
+      "praise_worship": "Louange et adoration",
+      "announcements": "Annonces",
+      "scripture_reading": "Lecture biblique",
+      "testimonies": "Témoignages",
+      "sermon": "Prédication",
+      "offering": "Offrande",
+      "communion": "Sainte cène",
+      "closing_prayer": "Prière finale",
+      "other": "Autre"
+    },
+    "roles": {
+      "preacher": "Prédicateur",
+      "worship_leader": "Conducteur de louange",
+      "musician": "Musicien",
+      "usher": "Accueil et protocole",
+      "prayer_leader": "Conducteur de prière",
+      "media": "Média et son",
+      "coordinator": "Coordinateur du culte",
+      "children": "Enfants",
+      "hospitality": "Hospitalité",
+      "security": "Sécurité",
+      "other": "Autre"
+    },
+    "answers": {
+      "assigned": "En attente de réponse",
+      "confirmed": "Confirmé",
+      "declined": "Décliné",
+      "substitute_requested": "Demande un remplaçant"
+    },
+    "details": {
+      "title": "Détails du culte",
+      "type": "Type de culte",
+      "venue": "Lieu",
+      "start": "Début",
+      "end": "Fin",
+      "leader": "Responsable du culte",
+      "expected": "Participation attendue"
+    },
+    "programme": {
+      "title": "Programme",
+      "none": "Aucun élément au programme.",
+      "minutes": "{count} min",
+      "add": "Ajouter un élément",
+      "addSubmit": "Ajouter",
+      "item": "Élément",
+      "itemTitle": "Titre",
+      "duration": "Durée (minutes)",
+      "who": "Confié à",
+      "template": "Modèle de programme",
+      "apply": "Appliquer le modèle",
+      "templateName": "Nom du nouveau modèle",
+      "saveTemplate": "Enregistrer comme modèle"
+    },
+    "team": {
+      "title": "Équipe de service",
+      "body": "Chaque personne voit son service dans son espace et répond : confirmer, décliner ou demander un remplaçant.",
+      "none": "Personne n’est encore affecté.",
+      "role": "Rôle",
+      "person": "Personne",
+      "assign": "Affecter",
+      "rules": "Refusé automatiquement : deux services aux horaires qui se chevauchent, ou un dépassement de la limite mensuelle du bénévole."
+    },
+    "children": {
+      "title": "Enfants : accueil et sortie",
+      "body": "Un enfant n’est remis qu’à un contact inscrit sur sa fiche comme « tuteur autorisé », sur présentation du code remis à l’arrivée. Chaque tentative est conservée.",
+      "closed": "La séance est clôturée : plus d’arrivée possible. Les sorties restent ouvertes.",
+      "child": "Enfant",
+      "droppedBy": "Déposé par",
+      "checkIn": "Enregistrer l’arrivée",
+      "codeTitle": "Code de sortie à remettre à l’adulte",
+      "codeBody": "Notez-le sur l’étiquette ou montrez-le : il ne sera plus affiché.",
+      "present": "Présent",
+      "released": "Remis à {name}",
+      "releasedOverride": "Remis à {name} (sans code, avec motif)",
+      "broughtBy": "Déposé par {name}",
+      "contact": "Personne qui vient chercher l’enfant",
+      "noContact": "Aucun tuteur autorisé n’est inscrit sur la fiche de cet enfant. Ajoutez-le dans « Famille et contacts » de sa fiche avant toute sortie.",
+      "code": "Code de sortie",
+      "release": "Remettre l’enfant",
+      "lostCode": "Code perdu ?",
+      "overrideReason": "Motif de la remise sans code",
+      "overrideHelper": "Vérifiez l’identité de l’adulte. Le motif est conservé avec votre nom.",
+      "overrideSubmit": "Remettre sans code",
+      "careTitle": "Allergies et soins",
+      "careEdit": "Soins et incidents",
+      "allergies": "Allergies",
+      "careNotes": "Consignes de soin",
+      "incident": "Signaler un incident",
+      "actionTaken": "Mesure prise",
+      "incidentSubmit": "Enregistrer l’incident",
+      "outcomes": {
+        "released": "Enfant remis. La sortie est enregistrée.",
+        "released_override": "Enfant remis sans code. Le motif est enregistré.",
+        "refused_not_authorized": "Refusé : cette personne n’est pas un tuteur autorisé de cet enfant.",
+        "refused_wrong_code": "Refusé : le code ne correspond pas.",
+        "refused_locked": "Refusé : trop de codes erronés. Utilisez « Code perdu » avec un motif."
+      }
+    },
+    "volunteers": {
+      "title": "Bénévoles",
+      "description": "Les personnes qui servent : leurs compétences, leurs disponibilités et leur limite mensuelle.",
+      "list": "Bénévoles ({count})",
+      "none": "Aucun bénévole enregistré.",
+      "served": "{count, plural, =0 {aucun service} one {# service} other {# services}}",
+      "limit": "{count} par mois au plus",
+      "noDetail": "Aucune précision",
+      "add": "Ajouter ou mettre à jour un bénévole",
+      "addBody": "Choisir une personne déjà au registre. Enregistrer de nouveau la même personne met sa fiche à jour.",
+      "person": "Personne",
+      "skills": "Compétences",
+      "skillsHelper": "Par exemple : accueil, sonorisation, guitare.",
+      "availability": "Disponibilités",
+      "availabilityHelper": "Par exemple : dimanches matin, pas en semaine.",
+      "max": "Services par mois au plus",
+      "maxHelper": "Au-delà, une nouvelle affectation est refusée."
+    },
+    "facilities": {
+      "title": "Salles et matériel",
+      "description": "Les salles, véhicules et équipements de l’église : état, réservations et entretien.",
+      "bookings": "Réservations à venir",
+      "bookingsBody": "Une demande devient réservation quand elle est approuvée. Deux réservations approuvées ne peuvent pas se chevaucher.",
+      "noBooking": "Aucune réservation à venir.",
+      "status": {
+        "requested": "Demandée",
+        "approved": "Approuvée"
+      },
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "rejectConfirm": "Refuser cette demande ?",
+      "cancel": "Annuler",
+      "cancelConfirm": "Annuler cette réservation ?",
+      "request": "Demander une réservation",
+      "requestSubmit": "Envoyer la demande",
+      "resource": "Salle ou matériel",
+      "date": "Date",
+      "from": "De",
+      "to": "À",
+      "purpose": "Motif",
+      "resources": "Inventaire ({count})",
+      "noResource": "Aucune salle ni matériel enregistré.",
+      "kinds": {
+        "room": "Salle",
+        "hall": "Grande salle",
+        "classroom": "Salle de classe",
+        "office": "Bureau",
+        "vehicle": "Véhicule",
+        "sound": "Sonorisation",
+        "instrument": "Instrument",
+        "furniture": "Mobilier",
+        "projector": "Projecteur",
+        "other": "Autre"
+      },
+      "conditions": {
+        "good": "Bon état",
+        "fair": "État moyen",
+        "poor": "Mauvais état",
+        "out_of_service": "Hors service"
+      },
+      "condition": "État",
+      "setCondition": "Mettre à jour l’état",
+      "add": "Ajouter une salle ou un matériel",
+      "addSubmit": "Ajouter",
+      "name": "Nom",
+      "kind": "Type",
+      "branch": "Église locale",
+      "responsible": "Responsable",
+      "owner": "Propriétaire",
+      "ownerHelper": "Si le bien n’appartient pas à l’église.",
+      "maintenance": "Entretien",
+      "noMaintenance": "Aucun entretien enregistré.",
+      "doneOn": "fait le {date}",
+      "dueOn": "prévu le {date}",
+      "noDate": "sans date",
+      "addMaintenance": "Enregistrer un entretien",
+      "work": "Travail à faire ou fait",
+      "due": "Prévu le",
+      "done": "Fait le",
+      "conditionAfter": "État après entretien"
+    },
+    "tasks": {
+      "title": "Tâches",
+      "description": "La préparation des cultes, le nettoyage, l’entretien, la sécurité, la technique, l’hospitalité et la logistique : qui fait quoi, pour quand.",
+      "list": "Tâches en cours ({count})",
+      "none": "Aucune tâche.",
+      "categories": {
+        "service_preparation": "Préparation du culte",
+        "cleaning": "Nettoyage",
+        "maintenance": "Entretien",
+        "security": "Sécurité",
+        "technical_setup": "Installation technique",
+        "hospitality": "Hospitalité",
+        "logistics": "Logistique",
+        "other": "Autre"
+      },
+      "unassigned": "non attribuée",
+      "due": "pour le {date}",
+      "open": "À faire",
+      "late": "En retard",
+      "done": "Faite",
+      "markDone": "Marquer comme faite",
+      "cancel": "Annuler",
+      "cancelConfirm": "Annuler cette tâche ?",
+      "reopen": "Rouvrir",
+      "add": "Nouvelle tâche",
+      "addSubmit": "Créer la tâche",
+      "what": "Tâche",
+      "category": "Catégorie",
+      "branch": "Église locale",
+      "who": "Confiée à",
+      "deadline": "Échéance",
+      "details": "Précisions"
+    },
+    "dashboard": {
+      "title": "Tableau de bord des opérations",
+      "description": "Les prochains cultes et leurs équipes, les présences récentes, les tâches, les réservations et l’accueil des enfants.",
+      "tasksOpen": "Tâches à faire",
+      "tasksLate": "dont {count} en retard",
+      "bookingsPending": "Réservations à approuver",
+      "facilityUse": "Réservations (30 jours)",
+      "facilityContext": "{resources} salles et matériels, {broken} hors service",
+      "children": "Enfants accueillis (30 jours)",
+      "upcoming": "Cultes des 14 prochains jours",
+      "noUpcoming": "Aucun culte prévu dans les 14 jours.",
+      "noTeam": "Aucune équipe",
+      "coverage": "{confirmed} confirmés sur {assigned}",
+      "substitutes": "{count, plural, one {# remplaçant à trouver} other {# remplaçants à trouver}}",
+      "recent": "Dernières présences",
+      "noRecent": "Aucune séance enregistrée.",
+      "attendance": "{named} nommés · {counted} comptés"
     }
   }
 }

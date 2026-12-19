@@ -1071,6 +1071,11 @@ export type Database = {
           count_first_time: number | null
           count_men: number | null
           count_women: number | null
+          ends_at: string | null
+          expected_attendance: number | null
+          leader_person_id: string | null
+          service_type: string | null
+          venue: string | null
           created_at: string
           created_by: string | null
           held_on: string
@@ -1093,6 +1098,11 @@ export type Database = {
           count_first_time?: number | null
           count_men?: number | null
           count_women?: number | null
+          ends_at?: string | null
+          expected_attendance?: number | null
+          leader_person_id?: string | null
+          service_type?: string | null
+          venue?: string | null
           created_at?: string
           created_by?: string | null
           held_on?: string
@@ -1115,6 +1125,11 @@ export type Database = {
           count_first_time?: number | null
           count_men?: number | null
           count_women?: number | null
+          ends_at?: string | null
+          expected_attendance?: number | null
+          leader_person_id?: string | null
+          service_type?: string | null
+          venue?: string | null
           created_at?: string
           created_by?: string | null
           held_on?: string
@@ -1424,6 +1439,564 @@ export type Database = {
           plan_id?: string | null
           read_at?: string | null
           sender_profile_id?: string | null
+        }
+        Relationships: []
+      }
+      service_items: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          duration_minutes: number | null
+          id: string
+          item_type: string
+          note: string | null
+          organization_id: string
+          person_id: string | null
+          session_id: string
+          sort_order: number
+          title: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number | null
+          id?: string
+          item_type: string
+          note?: string | null
+          organization_id: string
+          person_id?: string | null
+          session_id: string
+          sort_order?: number
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number | null
+          id?: string
+          item_type?: string
+          note?: string | null
+          organization_id?: string
+          person_id?: string | null
+          session_id?: string
+          sort_order?: number
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      service_assignments: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          person_id: string
+          responded_at: string | null
+          response_note: string | null
+          role: string
+          session_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          person_id: string
+          responded_at?: string | null
+          response_note?: string | null
+          role: string
+          session_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          person_id?: string
+          responded_at?: string | null
+          response_note?: string | null
+          role?: string
+          session_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      service_templates: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          items: Json
+          name: string
+          organization_id: string
+          roles: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          items?: Json
+          name: string
+          organization_id: string
+          roles?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          items?: Json
+          name?: string
+          organization_id?: string
+          roles?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      volunteer_profiles: {
+        Row: {
+          archived_at: string | null
+          availability: string | null
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          max_per_month: number | null
+          organization_id: string
+          person_id: string
+          skills: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          availability?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_per_month?: number | null
+          organization_id: string
+          person_id: string
+          skills?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          availability?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_per_month?: number | null
+          organization_id?: string
+          person_id?: string
+          skills?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      child_care_notes: {
+        Row: {
+          allergies: string | null
+          branch_id: string
+          care_notes: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          person_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          allergies?: string | null
+          branch_id?: string
+          care_notes?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          person_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allergies?: string | null
+          branch_id?: string
+          care_notes?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          person_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      child_checkins: {
+        Row: {
+          branch_id: string
+          checked_in_at: string
+          checked_in_by: string | null
+          child_person_id: string
+          code_hash: string
+          dropped_by_name: string | null
+          id: string
+          organization_id: string
+          release_method: string | null
+          released_at: string | null
+          released_by: string | null
+          released_to_name: string | null
+          released_to_relationship_id: string | null
+          session_id: string
+          status: string
+        }
+        Insert: {
+          branch_id: string
+          checked_in_at?: string
+          checked_in_by?: string | null
+          child_person_id: string
+          code_hash: string
+          dropped_by_name?: string | null
+          id?: string
+          organization_id: string
+          release_method?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          released_to_name?: string | null
+          released_to_relationship_id?: string | null
+          session_id: string
+          status?: string
+        }
+        Update: {
+          branch_id?: string
+          checked_in_at?: string
+          checked_in_by?: string | null
+          child_person_id?: string
+          code_hash?: string
+          dropped_by_name?: string | null
+          id?: string
+          organization_id?: string
+          release_method?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          released_to_name?: string | null
+          released_to_relationship_id?: string | null
+          session_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      child_pickup_attempts: {
+        Row: {
+          actor_profile_id: string | null
+          branch_id: string
+          checkin_id: string
+          collector_name: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          outcome: string
+          reason: string | null
+          relationship_id: string | null
+        }
+        Insert: {
+          actor_profile_id?: string | null
+          branch_id: string
+          checkin_id: string
+          collector_name?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          outcome: string
+          reason?: string | null
+          relationship_id?: string | null
+        }
+        Update: {
+          actor_profile_id?: string | null
+          branch_id?: string
+          checkin_id?: string
+          collector_name?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          outcome?: string
+          reason?: string | null
+          relationship_id?: string | null
+        }
+        Relationships: []
+      }
+      child_incidents: {
+        Row: {
+          action_taken: string | null
+          branch_id: string
+          child_person_id: string
+          created_at: string
+          description: string
+          id: string
+          occurred_on: string
+          organization_id: string
+          reported_by: string | null
+        }
+        Insert: {
+          action_taken?: string | null
+          branch_id?: string
+          child_person_id: string
+          created_at?: string
+          description: string
+          id?: string
+          occurred_on?: string
+          organization_id: string
+          reported_by?: string | null
+        }
+        Update: {
+          action_taken?: string | null
+          branch_id?: string
+          child_person_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          occurred_on?: string
+          organization_id?: string
+          reported_by?: string | null
+        }
+        Relationships: []
+      }
+      resources: {
+        Row: {
+          archived_at: string | null
+          branch_id: string
+          condition: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          name: string
+          note: string | null
+          organization_id: string
+          owner_note: string | null
+          responsible_person_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          branch_id: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          name: string
+          note?: string | null
+          organization_id: string
+          owner_note?: string | null
+          responsible_person_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          branch_id?: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          note?: string | null
+          organization_id?: string
+          owner_note?: string | null
+          responsible_person_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      resource_bookings: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          ends_at: string
+          id: string
+          organization_id: string
+          purpose: string
+          requested_by: string | null
+          resource_id: string
+          starts_at: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          ends_at: string
+          id?: string
+          organization_id: string
+          purpose: string
+          requested_by?: string | null
+          resource_id: string
+          starts_at: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          ends_at?: string
+          id?: string
+          organization_id?: string
+          purpose?: string
+          requested_by?: string | null
+          resource_id?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      maintenance_records: {
+        Row: {
+          branch_id: string
+          condition_after: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          done_on: string | null
+          due_on: string | null
+          id: string
+          organization_id: string
+          resource_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          condition_after?: string | null
+          created_at?: string
+          created_by?: string | null
+          description: string
+          done_on?: string | null
+          due_on?: string | null
+          id?: string
+          organization_id: string
+          resource_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          condition_after?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          done_on?: string | null
+          due_on?: string | null
+          id?: string
+          organization_id?: string
+          resource_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      operational_tasks: {
+        Row: {
+          assigned_person_id: string | null
+          branch_id: string
+          category: string
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string | null
+          details: string | null
+          due_on: string | null
+          id: string
+          organization_id: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          assigned_person_id?: string | null
+          branch_id: string
+          category?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: string | null
+          due_on?: string | null
+          id?: string
+          organization_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_person_id?: string | null
+          branch_id?: string
+          category?: string
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: string | null
+          due_on?: string | null
+          id?: string
+          organization_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -2604,6 +3177,38 @@ export type Database = {
           enrolled_on: string
           completed: number
           last_read_on: string | null
+        }[]
+      }
+      apply_service_template: {
+        Args: { p_session_id: string; p_template_id: string }
+        Returns: number
+      }
+      my_assignments: {
+        Args: { p_organization_id: string }
+        Returns: { assignment_id: string; role: string; status: string; title: string; held_on: string; starts_at: string | null; venue: string | null }[]
+      }
+      check_in_child: {
+        Args: { p_session_id: string; p_child_person_id: string; p_dropped_by_name?: string }
+        Returns: { checkin_id: string; pickup_code: string }[]
+      }
+      release_child: {
+        Args: { p_checkin_id: string; p_relationship_id: string; p_code?: string; p_override_reason?: string }
+        Returns: string
+      }
+      children_desk: {
+        Args: { p_session_id: string }
+        Returns: {
+          checkin_id: string
+          child_person_id: string
+          first_name: string
+          last_name: string
+          status: string
+          checked_in_at: string
+          released_at: string | null
+          released_to_name: string | null
+          release_method: string | null
+          dropped_by_name: string | null
+          contacts: Json
         }[]
       }
       my_household: {

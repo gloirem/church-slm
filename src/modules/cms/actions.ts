@@ -30,6 +30,7 @@ export type ActionError =
   | "slugTaken"
   | "duplicate"
   | "refused"
+  | "conflict"
   | "failed";
 export type ActionResult =
   | { ok: true; id?: string }

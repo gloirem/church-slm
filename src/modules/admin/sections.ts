@@ -48,6 +48,8 @@ export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
 /** Divisions 02 and 04: a list, and one record addressed by its id. */
 export const RECORD_SEGMENTS = ["attendance", "reading"];
+/** Screens of Division 02 below `/app/attendance`. */
+export const OPERATIONS_TOOLS = ["volunteers", "facilities", "tasks", "dashboard"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Sections that are still placeholders (the website manager and the members module have their own screens). */
 export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
@@ -93,6 +95,9 @@ export function isAdminRoute(church: Pick<Church, "packageId">, path: string): b
   if (segment === MEMBERS_SEGMENT) return enabled && isMembersRoute(deeper);
   // Visitors: the list, `new`, or one journey.
   if (segment === VISITORS_SEGMENT) return enabled && deeper.length <= 1 && isMembersRoute(deeper);
-  if (RECORD_SEGMENTS.includes(segment)) return enabled && (deeper.length === 0 || (deeper.length === 1 && UUID.test(deeper[0])));
+  if (RECORD_SEGMENTS.includes(segment)) {
+    const tool = segment === "attendance" && deeper.length === 1 && OPERATIONS_TOOLS.includes(deeper[0]);
+    return enabled && (deeper.length === 0 || tool || (deeper.length === 1 && UUID.test(deeper[0])));
+  }
   return deeper.length === 0 && (FIXED_SEGMENTS.includes(segment) || enabled);
 }

@@ -540,7 +540,8 @@
       "emailInvalid": "invalid email address",
       "fileRequired": "choose a file",
       "fileTooLarge": "file too large",
-      "fileType": "format not accepted (JPEG, PNG, WebP, AVIF or GIF)"
+      "fileType": "format not accepted (JPEG, PNG, WebP, AVIF or GIF)",
+      "conflict": "Refused: this overlaps a booking or a service already planned at those times."
     },
     "status": {
       "draft": "Draft",
@@ -1522,6 +1523,18 @@
       "submit": "I am here",
       "refused": "If the confirmation is refused, the session may be closed: ask at the welcome desk.",
       "back": "Back to my space"
+    },
+    "service": {
+      "title": "My service",
+      "body": "The services where you are expected to serve.",
+      "confirm": "I confirm",
+      "substitute": "I ask for a substitute",
+      "decline": "I cannot",
+      "declineConfirm": "Decline this service?"
+    },
+    "tasks": {
+      "title": "My tasks",
+      "done": "Done"
     }
   },
   "attendance": {
@@ -1607,6 +1620,20 @@
       "title": "Corrections",
       "added": "{name} added to those present",
       "removed": "{name} removed from those present"
+    },
+    "tools": "Operations tools",
+    "toolLinks": {
+      "dashboard": "Dashboard",
+      "volunteers": "Volunteers",
+      "facilities": "Rooms and equipment",
+      "tasks": "Tasks"
+    },
+    "import": {
+      "title": "Import attendance",
+      "body": "Paste the member numbers noted on paper or in another tool, one per line (for example SLM-00012). People already ticked are not counted twice.",
+      "numbers": "Member numbers",
+      "submit": "Import",
+      "unknown": "Unknown number: check the list. Nothing was imported."
     }
   },
   "reading": {
@@ -1695,6 +1722,257 @@
       "archive": "Archive the plan",
       "archiveConfirm": "Archive this plan?",
       "reopen": "Publish the plan again"
+    }
+  },
+  "operations": {
+    "preview": "Preview — not connected: this screen will appear once the database is connected.",
+    "failed": "The data could not be read.",
+    "optional": "(optional)",
+    "save": "Save",
+    "remove": "Remove",
+    "working": "Working…",
+    "back": "Back to sessions",
+    "types": {
+      "sunday": "Sunday service",
+      "midweek": "Midweek service",
+      "prayer": "Prayer meeting",
+      "special": "Special service",
+      "communion": "Communion service",
+      "baptism": "Baptism service",
+      "conference": "Conference",
+      "worship": "Worship gathering"
+    },
+    "items": {
+      "opening_prayer": "Opening prayer",
+      "praise_worship": "Praise and worship",
+      "announcements": "Announcements",
+      "scripture_reading": "Scripture reading",
+      "testimonies": "Testimonies",
+      "sermon": "Sermon",
+      "offering": "Offering",
+      "communion": "Communion",
+      "closing_prayer": "Closing prayer",
+      "other": "Other"
+    },
+    "roles": {
+      "preacher": "Preacher",
+      "worship_leader": "Worship leader",
+      "musician": "Musician",
+      "usher": "Usher",
+      "prayer_leader": "Prayer leader",
+      "media": "Media and sound",
+      "coordinator": "Service coordinator",
+      "children": "Children",
+      "hospitality": "Hospitality",
+      "security": "Security",
+      "other": "Other"
+    },
+    "answers": {
+      "assigned": "Awaiting an answer",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "substitute_requested": "Asks for a substitute"
+    },
+    "details": {
+      "title": "Service details",
+      "type": "Type of service",
+      "venue": "Venue",
+      "start": "Start",
+      "end": "End",
+      "leader": "Service leader",
+      "expected": "Expected attendance"
+    },
+    "programme": {
+      "title": "Programme",
+      "none": "Nothing on the programme yet.",
+      "minutes": "{count} min",
+      "add": "Add an item",
+      "addSubmit": "Add",
+      "item": "Item",
+      "itemTitle": "Title",
+      "duration": "Duration (minutes)",
+      "who": "Led by",
+      "template": "Programme template",
+      "apply": "Apply the template",
+      "templateName": "Name of the new template",
+      "saveTemplate": "Save as a template"
+    },
+    "team": {
+      "title": "Service team",
+      "body": "Each person sees their service in their own space and answers: confirm, decline or ask for a substitute.",
+      "none": "Nobody is assigned yet.",
+      "role": "Role",
+      "person": "Person",
+      "assign": "Assign",
+      "rules": "Refused automatically: two services whose times overlap, or going beyond the volunteer’s monthly limit."
+    },
+    "children": {
+      "title": "Children: check-in and pickup",
+      "body": "A child is released only to a contact recorded on their record as “authorised guardian”, on presentation of the code given at check-in. Every attempt is kept.",
+      "closed": "The session is closed: no more arrivals. Pickups remain open.",
+      "child": "Child",
+      "droppedBy": "Brought by",
+      "checkIn": "Check in",
+      "codeTitle": "Pickup code to give to the adult",
+      "codeBody": "Write it on the label or show it: it will not be displayed again.",
+      "present": "Present",
+      "released": "Released to {name}",
+      "releasedOverride": "Released to {name} (no code, with a reason)",
+      "broughtBy": "Brought by {name}",
+      "contact": "Person collecting the child",
+      "noContact": "No authorised guardian is recorded for this child. Add one under “Family and contacts” on the child’s record before any pickup.",
+      "code": "Pickup code",
+      "release": "Release the child",
+      "lostCode": "Lost code?",
+      "overrideReason": "Reason for releasing without the code",
+      "overrideHelper": "Check the adult’s identity. The reason is kept with your name.",
+      "overrideSubmit": "Release without the code",
+      "careTitle": "Allergies and care",
+      "careEdit": "Care and incidents",
+      "allergies": "Allergies",
+      "careNotes": "Care instructions",
+      "incident": "Report an incident",
+      "actionTaken": "Action taken",
+      "incidentSubmit": "Save the incident",
+      "outcomes": {
+        "released": "Child released. The pickup is recorded.",
+        "released_override": "Child released without the code. The reason is recorded.",
+        "refused_not_authorized": "Refused: this person is not an authorised guardian of this child.",
+        "refused_wrong_code": "Refused: the code does not match.",
+        "refused_locked": "Refused: too many wrong codes. Use “Lost code” with a reason."
+      }
+    },
+    "volunteers": {
+      "title": "Volunteers",
+      "description": "The people who serve: their skills, availability and monthly limit.",
+      "list": "Volunteers ({count})",
+      "none": "No volunteer recorded.",
+      "served": "{count, plural, =0 {never served} one {served # time} other {served # times}}",
+      "limit": "{count} a month at most",
+      "noDetail": "No detail",
+      "add": "Add or update a volunteer",
+      "addBody": "Choose a person already on the register. Saving the same person again updates their profile.",
+      "person": "Person",
+      "skills": "Skills",
+      "skillsHelper": "For example: welcome, sound, guitar.",
+      "availability": "Availability",
+      "availabilityHelper": "For example: Sunday mornings, not on weekdays.",
+      "max": "Services a month at most",
+      "maxHelper": "Beyond this, a new assignment is refused."
+    },
+    "facilities": {
+      "title": "Rooms and equipment",
+      "description": "The church’s rooms, vehicles and equipment: condition, bookings and maintenance.",
+      "bookings": "Coming bookings",
+      "bookingsBody": "A request becomes a booking when it is approved. Two approved bookings cannot overlap.",
+      "noBooking": "No coming booking.",
+      "status": {
+        "requested": "Requested",
+        "approved": "Approved"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectConfirm": "Reject this request?",
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel this booking?",
+      "request": "Request a booking",
+      "requestSubmit": "Send the request",
+      "resource": "Room or equipment",
+      "date": "Date",
+      "from": "From",
+      "to": "To",
+      "purpose": "Purpose",
+      "resources": "Inventory ({count})",
+      "noResource": "No room or equipment recorded.",
+      "kinds": {
+        "room": "Room",
+        "hall": "Hall",
+        "classroom": "Classroom",
+        "office": "Office",
+        "vehicle": "Vehicle",
+        "sound": "Sound equipment",
+        "instrument": "Instrument",
+        "furniture": "Furniture",
+        "projector": "Projector",
+        "other": "Other"
+      },
+      "conditions": {
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor",
+        "out_of_service": "Out of service"
+      },
+      "condition": "Condition",
+      "setCondition": "Update the condition",
+      "add": "Add a room or equipment",
+      "addSubmit": "Add",
+      "name": "Name",
+      "kind": "Type",
+      "branch": "Local church",
+      "responsible": "Responsible person",
+      "owner": "Owner",
+      "ownerHelper": "If it does not belong to the church.",
+      "maintenance": "Maintenance",
+      "noMaintenance": "No maintenance recorded.",
+      "doneOn": "done on {date}",
+      "dueOn": "due on {date}",
+      "noDate": "no date",
+      "addMaintenance": "Record maintenance",
+      "work": "Work to do or done",
+      "due": "Due on",
+      "done": "Done on",
+      "conditionAfter": "Condition afterwards"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "description": "Service preparation, cleaning, maintenance, security, technical setup, hospitality and logistics: who does what, by when.",
+      "list": "Open tasks ({count})",
+      "none": "No task.",
+      "categories": {
+        "service_preparation": "Service preparation",
+        "cleaning": "Cleaning",
+        "maintenance": "Maintenance",
+        "security": "Security",
+        "technical_setup": "Technical setup",
+        "hospitality": "Hospitality",
+        "logistics": "Logistics",
+        "other": "Other"
+      },
+      "unassigned": "unassigned",
+      "due": "by {date}",
+      "open": "To do",
+      "late": "Late",
+      "done": "Done",
+      "markDone": "Mark as done",
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel this task?",
+      "reopen": "Reopen",
+      "add": "New task",
+      "addSubmit": "Create the task",
+      "what": "Task",
+      "category": "Category",
+      "branch": "Local church",
+      "who": "Assigned to",
+      "deadline": "Deadline",
+      "details": "Details"
+    },
+    "dashboard": {
+      "title": "Operations dashboard",
+      "description": "Coming services and their teams, recent attendance, tasks, bookings and children’s check-in.",
+      "tasksOpen": "Tasks to do",
+      "tasksLate": "of which {count} late",
+      "bookingsPending": "Bookings to approve",
+      "facilityUse": "Bookings (30 days)",
+      "facilityContext": "{resources} rooms and items, {broken} out of service",
+      "children": "Children checked in (30 days)",
+      "upcoming": "Services in the next 14 days",
+      "noUpcoming": "No service planned in the next 14 days.",
+      "noTeam": "No team",
+      "coverage": "{confirmed} confirmed of {assigned}",
+      "substitutes": "{count, plural, one {# substitute to find} other {# substitutes to find}}",
+      "recent": "Latest attendance",
+      "noRecent": "No session recorded.",
+      "attendance": "{named} by name · {counted} counted"
     }
   }
 }

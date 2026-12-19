@@ -13,6 +13,7 @@ export function failure(error: { code?: string; message?: string }): Failure {
   console.error("[people]", error.code, error.message);
   if (error.code === "23505") return fail("duplicate");
   if (error.code === "42501" || error.code === "PGRST301") return fail("notAllowed");
+  if (error.code === "23P01") return fail("conflict");
   if (error.code === "23514" || error.code === "22023" || error.code === "23503") return fail("refused");
   return fail("failed");
 }

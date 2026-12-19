@@ -32,6 +32,13 @@ export const MEMBER_PERMISSIONS = [
   "reading.manage",
   "reading.view",
   "reading.encourage",
+  "services.plan",
+  "children.checkin",
+  "children.care",
+  "facilities.view",
+  "facilities.book",
+  "facilities.manage",
+  "tasks.manage",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

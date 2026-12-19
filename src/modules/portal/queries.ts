@@ -37,7 +37,7 @@ export async function loadPortal(churchSlug: string) {
   if (error) return { state: "failed" } as const;
   if (!person) return { state: "noRecord", staff } as const;
 
-  const [{ data: member }, { data: branch }, { data: housemates }, { data: relationships }, { data: baptism }, { data: application }, { data: attendance }] = await Promise.all([
+  const [{ data: member }, { data: branch }, { data: housemates }, { data: relationships }, { data: baptism }, { data: application }, { data: attendance }, { data: assignments }, { data: tasks }] = await Promise.all([
     supabase
       .from("members")
       .select("member_number, status, joined_on, branch_id")
@@ -50,6 +50,8 @@ export async function loadPortal(churchSlug: string) {
     supabase.from("baptisms").select("baptized_on, place").eq("person_id", person.id).is("archived_at", null).maybeSingle(),
     supabase.from("membership_applications").select("id, applied_on").eq("person_id", person.id).eq("status", "pending").maybeSingle(),
     supabase.rpc("my_attendance", { p_organization_id: organizationId }),
+    supabase.rpc("my_assignments", { p_organization_id: organizationId }),
+    supabase.from("operational_tasks").select("id, title, due_on").eq("assigned_person_id", person.id).eq("status", "open").order("due_on").limit(20),
   ]);
 
   const household = housemates?.[0]
@@ -79,7 +81,7 @@ export async function loadPortal(churchSlug: string) {
     }),
   );
 
-  return { state: "ready", staff, person, member, branchName: branch?.name ?? null, household, links, baptism, application, attendance: attendance ?? [] } as const;
+  return { state: "ready", staff, person, member, branchName: branch?.name ?? null, household, links, baptism, application, attendance: attendance ?? [], assignments: assignments ?? [], tasks: tasks ?? [] } as const;
 }
 
 /**

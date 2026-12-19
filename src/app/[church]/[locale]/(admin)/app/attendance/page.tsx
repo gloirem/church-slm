@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/field";
@@ -41,6 +42,13 @@ export default async function AttendancePage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
+      <nav aria-label={t("tools")} className="flex flex-wrap gap-2">
+        {(["dashboard", "volunteers", "facilities", "tasks"] as const).map((tool) => (
+          <Link key={tool} href={`/app/attendance/${tool}`} className={buttonClasses("secondary")}>
+            {t(`toolLinks.${tool}`)}
+          </Link>
+        ))}
+      </nav>
       {recordIn.length > 0 && (
         <Panel title={t("new.title")} description={t("new.body")}>
           <ActionForm action={createSession} labels={formLabels} submitLabel={t("new.submit")} connected redirectTo="/app/attendance/{id}">
