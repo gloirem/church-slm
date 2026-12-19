@@ -8,7 +8,7 @@ export interface MediaImage {
 }
 
 /** Public links of a church, keyed by network. Only `https://` values are kept. */
-export type SocialLinks = Partial<Record<"facebook" | "youtube" | "instagram" | "whatsappChannel", string>>;
+export type SocialLinks = Partial<Record<"facebook" | "youtube" | "instagram" | "whatsappChannel" | "maps", string>>;
 
 export interface PublicProfile {
   welcomeHeadline: string | null;
@@ -39,6 +39,8 @@ export interface ServiceSlot {
   /** Local time "HH:MM"; `null` when the church gave no end. */
   endTime: string | null;
   label: string | null;
+  /** False for the other weekly gatherings (prayer, teaching, youth…): not announced as the "next service". */
+  isMain: boolean;
 }
 
 export interface NextService {
@@ -102,6 +104,8 @@ export interface EventItem {
   endsAt: string | null;
   /** The church gave days, not hours: times are not shown. */
   allDay: boolean;
+  /** Poster or photo. */
+  image: MediaImage | null;
   registrationOpen: boolean;
   updatedAt: string;
   translated: boolean;
@@ -117,6 +121,8 @@ export interface PageItem {
   body: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Lead image (the page's sharing image). */
+  image: MediaImage | null;
   noindex: boolean;
   publishedAt: string | null;
   updatedAt: string;

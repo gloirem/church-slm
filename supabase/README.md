@@ -18,8 +18,9 @@ supabase/
   seed/         reference data (permissions, roles, plans) + SLM pilot organization
   storage/      storage_policies.NOT_APPLIED.sql — intended bucket policies, never run
   types/        database.ts — hand-written stand-in for the generated TypeScript types
-  tests/        run.sh + SQL: Supabase stand-in, fixtures, 499 assertions
-                (rls.test.sql = Phase 1, cms.test.sql = Phase 2, gaps.test.sql = Phase 2 gaps)
+  tests/        run.sh + SQL: Supabase stand-in, fixtures, 535 assertions
+                (rls.test.sql = Phase 1, cms.test.sql = Phase 2, gaps.test.sql = Phase 2 gaps,
+                images.test.sql = Phase 2b)
 ```
 
 Now **31 tables**, all with RLS, **90 policies** (46 Phase 1 + 40 Phase 2 + 4 on
@@ -333,6 +334,41 @@ users and organizations, which were not created there); a draft staying hidden
 locally by sections N, S and T); anything through the Data API or the app,
 which is not connected. Security advisor findings are listed in
 `DEVELOPMENT_STATUS.md`.
+
+## Phase 2b — static media paths, event images, main services (19 December 2026)
+
+Migration `20261219130000_media_static_paths_event_images_gatherings.sql` (17 migrations now; no new
+table, policy or grant):
+
+- **`media_assets.static_path`** — INTERIM home of a file while Storage is not live: a path below
+  `/churches/<organization slug>/` among the static files deployed with the site. Checked shape (no
+  scheme, no `..`, no query string, image or PDF extension); a trigger refuses another church's folder
+  and refuses any API user who sets or changes it (back office only; staff may clear it).
+- **`events.image_media_id`** — poster or photo, composite foreign key to the same organization's media.
+- **`service_schedules.is_main`** (default true) — false for weekly gatherings that are not main services.
+
+Tests: `tests/images.test.sql` (W01–W24, X01–X12), fixtures `tests/sql/05_images_fixtures.sql`:
+535 assertions in all. `types/database.ts` carries the three columns.
+
+**Import.** `import/slm_content.sql` is now generated from three files (`content/slm/site-content.json`,
+`archive-content.json`, `media.json`) through `scripts/slm-rows.mjs`, the mapping the site itself uses
+without a database. It loads 25 media rows, the profile with logo and homepage photo, 11 schedules,
+10 sections, 2 series, 4 messages, 5 events, 11 pages, and archives the superseded one-line message
+(history row `archive`). Run twice locally: the second run changes no row and writes no audit line.
+
+**Applied to `slm-eglise`** the same day: the migration unchanged (`media_static_paths_event_images_gatherings`),
+then the import, sent statement by statement through the SQL tool (the file is 96 kB; the four section
+rows that had not changed were not re-sent). Checked there:
+
+- md5 fingerprints of every imported column, table by table (media, profile, schedules, sections,
+  series, sermons, events, pages, revisions), are identical to a local database loaded from the file.
+- As `anon`, in a rolled-back transaction: 25 media rows, the profile with logo and photo resolved,
+  11 schedules (2 main, 9 other), 10 sections, 2 series, 4 sermons (the archived one is not visible),
+  5 events (4 with an image), 11 pages are readable; the 21 non-public tables answer "permission
+  denied"; `my_permissions` is not executable; an update of `media_assets` is refused.
+
+Not done there: the security and performance advisors were not re-run after this migration; the
+535-test suite itself runs locally only.
 
 ## Applying to another project
 

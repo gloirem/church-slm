@@ -1,87 +1,54 @@
+import archive from "../../../../content/slm/archive-content.json";
+import media from "../../../../content/slm/media.json";
 import content from "../../../../content/slm/site-content.json";
-import type { SectionCode, SectionContent } from "../sections";
-import { EMPTY_DATASET, fileId, rowBuilder, slugify } from "./build";
+import { buildImportData } from "../../../../scripts/slm-rows.mjs";
+import { EMPTY_DATASET, fileId, rowBuilder } from "./build";
 import type { Dataset } from "./types";
 
 /**
- * Pilot church content, copied from its live website on 19 December 2026 and
- * served while no database is configured. Nothing here is invented: a field
- * the file does not contain stays empty.
+ * Pilot church content, served while no database is configured: what was
+ * copied from its live website on 19 December 2026, and what the source of its
+ * former website (supplied by the owner) adds — photos, the weekly programme,
+ * messages, events, department pages, the about page, the gallery. Nothing here
+ * is invented: a field the files do not contain stays empty.
  *
- * The rows have the shape of the database rows, and the mapping is the one
- * `scripts/build-slm-import.mjs` uses to load the same file into the database
- * (a unit test compares the two), so the site looks the same before and after
- * the database is connected.
+ * The rows come from `scripts/slm-rows.mjs`, the mapping that
+ * `scripts/build-slm-import.mjs` loads into the database, so the site looks
+ * the same before and after the database is connected.
  */
 const COPIED_AT = "2026-12-19T00:00:00+02:00";
 const ORGANIZATION_ID = fileId(0, 1);
 const build = rowBuilder(ORGANIZATION_ID, COPIED_AT);
+const data = buildImportData(content, archive, media);
 
-const [messageStart] = content.latest_message.dates.split(" to ");
-
-/** Homepage sections in display order: the position is the index. */
-const SECTIONS: { [Code in SectionCode]: SectionContent[Code] } = {
-  hero: { eyebrow: content.hero.eyebrow, actions: content.hero.actions },
-  about: { church_description: content.pastors.church_description },
-  vision: content.vision,
-  mission: content.mission,
-  departments: content.departments,
-  magazine: content.magazine,
-  closing_call: content.closing_call,
-  footer: {
-    tagline: content.organization.tagline,
-    verse: content.organization.footer_verse,
-    city: content.organization.city,
-  },
-};
+const series = data.series.map((item, index) => build.series(fileId(4, index + 1), item.slug, item.title));
 
 export const SLM_DATASET: Dataset = {
   ...EMPTY_DATASET,
-  profile: build.profile({
-    welcome_headline: content.hero.headline,
-    welcome_message: content.hero.message,
-    pastor_name: content.pastors.names.fr,
-    pastor_name_i18n: content.pastors.names,
-    pastor_title: content.pastors.title,
-    address: content.location.address.fr,
-    address_i18n: content.location.address,
-    landmark: content.location.landmark,
-    phone: content.contact.phone,
-    whatsapp: content.contact.whatsapp,
-    email: content.contact.email,
-    social: {
-      facebook: content.contact.facebook,
-      youtube: content.contact.youtube,
-      whatsapp_channel: content.contact.whatsapp_channel,
-    },
-  }),
-  schedules: content.service_times.map((service, index) =>
-    build.schedule(fileId(1, index + 1), service.weekday, service.start, service.label, index, service.end),
+  // INTERIM: the images are static files under public/churches/slm until Supabase Storage is live.
+  media: data.media.map((image) =>
+    build.media(image.id, `site/${image.file}`, image.mime_type, image.bytes, image.alt, {
+      path: image.static_path,
+      width: image.width,
+      height: image.height,
+    }),
   ),
-  sections: (Object.keys(SECTIONS) as SectionCode[]).map((code, index) =>
-    build.section(fileId(11, index + 1), code, SECTIONS[code], index),
-  ),
+  profile: build.profile(data.profile),
+  schedules: data.schedules.map((slot, index) => ({
+    ...build.schedule(fileId(1, index + 1), slot.weekday, slot.start_time.slice(0, 5), slot.label, slot.position, slot.end_time.slice(0, 5), slot.is_main),
+  })),
+  sections: data.sections.map((section, index) => build.section(fileId(11, index + 1), section.code, section.content, section.position)),
   // The seeded headquarters branch has a placeholder name and no address yet.
   branches: [{ id: fileId(12, 1), name: content.organization.name, is_headquarters: true, address: null, service_times: null }],
-  sermons: [
+  series,
+  sermons: data.sermons.map(({ series: seriesSlug, thumbnail, ...sermon }, index) =>
     build.sermon({
-      id: fileId(2, 1),
-      slug: slugify(content.latest_message.title.fr.split(/\s:\s/)[0]),
-      title: content.latest_message.title,
-      speaker_name: content.latest_message.speaker,
-      preached_on: messageStart,
+      ...sermon,
+      id: fileId(2, index + 1),
+      series_id: series.find((item) => item.slug === seriesSlug)?.id ?? null,
+      thumbnail_media_id: thumbnail,
     }),
-  ],
-  events: [
-    build.event({
-      id: fileId(3, 1),
-      slug: slugify(content.current_event.title.fr),
-      title: content.current_event.title,
-      description: content.current_event.theme,
-      // The source gives days without hours.
-      starts_at: `${content.current_event.starts_on}T00:00:00+02:00`,
-      ends_at: `${content.current_event.ends_on}T23:59:00+02:00`,
-      is_all_day: true,
-    }),
-  ],
+  ),
+  events: data.events.map(({ image, ...event }, index) => build.event({ ...event, id: fileId(3, index + 1), image_media_id: image })),
+  pages: data.pages.map(({ image, ...page }, index) => build.page({ ...page, id: fileId(6, index + 1), og_image_media_id: image })),
 };

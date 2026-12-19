@@ -1,6 +1,6 @@
 import type { I18nText } from "@/lib/i18n-text";
 import type { ContentStatus } from "@/services/supabase/types";
-import type { SectionCode, SectionContent } from "../sections";
+import type { SectionCode, SectionInput } from "../sections";
 import { EMPTY_DATASET, fileId, rowBuilder } from "./build";
 import type { Dataset } from "./types";
 
@@ -11,7 +11,7 @@ import type { Dataset } from "./types";
 const t = (fr: string, en: string): I18nText => ({ fr: `[${fr}]`, en: `[${en}]` });
 
 /** Homepage sections in display order: the position is the index. */
-const SECTIONS: { [Code in SectionCode]: SectionContent[Code] } = {
+const SECTIONS: { [Code in SectionCode]: SectionInput[Code] } = {
   hero: {
     eyebrow: t("Accroche", "Eyebrow"),
     actions: [t("Préparer votre visite", "Plan your visit"), t("Rendez-vous", "Appointment"), t("Suivre en ligne", "Watch online")],

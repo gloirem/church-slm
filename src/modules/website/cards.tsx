@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatEventWhen, formatLongDate } from "@/lib/format";
 import { markdownExcerpt } from "@/lib/markdown";
-import type { EventItem, PageItem, SermonItem } from "./types";
+import type { EventItem, MediaImage, PageItem, SermonItem } from "./types";
 
 const CARD_LINK =
   "after:absolute after:inset-0 after:rounded-lg hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand";
@@ -64,7 +64,18 @@ export function EventCard({
 }) {
   const when = formatEventWhen(event, locale, timeZone);
   return (
-    <article className={`${CARD} flex-col gap-2`}>
+    <article className={CARD}>
+      {event.image && (
+        <Image
+          src={event.image.src}
+          alt=""
+          width={event.image.width ?? 96}
+          height={event.image.height ?? 120}
+          sizes="96px"
+          className="h-28 w-20 shrink-0 rounded-md object-cover object-top sm:h-32 sm:w-24"
+        />
+      )}
+      <div className="flex min-w-0 flex-col gap-2">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-semibold text-accent">
         <time dateTime={event.startsAt} className="first-letter:uppercase">
           {when.date}
@@ -79,6 +90,7 @@ export function EventCard({
       </h3>
       {event.venue && <p className="text-body-sm text-neutral-600">{event.venue}</p>}
       {event.description && <p className="text-body text-neutral-600">{markdownExcerpt(event.description, 140)}</p>}
+      </div>
     </article>
   );
 }
@@ -99,6 +111,61 @@ export function ArticleCard({ article, locale, timeZone }: { article: PageItem; 
       {(article.excerpt ?? article.body) && (
         <p className="text-body text-neutral-600">{article.excerpt ?? markdownExcerpt(article.body, 160)}</p>
       )}
+    </article>
+  );
+}
+
+/**
+ * A department (ministry) with its photo. The whole card is a link when the
+ * church published a page for it. Without a photo the card shows its number
+ * on a tinted panel instead.
+ */
+export function DepartmentCard({
+  name,
+  text,
+  kind,
+  href,
+  image,
+  number,
+}: {
+  name: string;
+  text: string | null;
+  kind: string | null;
+  href: string | null;
+  image: MediaImage | null;
+  number: number;
+}) {
+  return (
+    <article className="relative flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 transition-colors hover:border-neutral-400">
+      {image ? (
+        <Image
+          src={image.src}
+          alt={image.alt}
+          width={image.width ?? 640}
+          height={image.height ?? 480}
+          sizes="(min-width: 1152px) 360px, (min-width: 640px) 50vw, 100vw"
+          className="aspect-[3/2] w-full object-cover object-[center_15%]"
+        />
+      ) : (
+        <div aria-hidden="true" className="flex aspect-[3/2] w-full items-center justify-center bg-brand-soft">
+          <span className="font-serif text-display font-semibold text-brand/40 tabular-nums">
+            {String(number).padStart(2, "0")}
+          </span>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        {kind && <p className="eyebrow text-accent">{kind}</p>}
+        <h3 className="font-serif text-h2 font-semibold text-balance">
+          {href ? (
+            <Link href={href} className={CARD_LINK}>
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
+        </h3>
+        {text && <p className="text-body text-neutral-600">{text}</p>}
+      </div>
     </article>
   );
 }

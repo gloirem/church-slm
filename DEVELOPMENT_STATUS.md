@@ -143,6 +143,79 @@ Security advisor on `slm-eglise` after these changes (19 Dec 2026):
 - Storage paths: the policies expect `{organization}/hq/{file}`; the app follows
   that. Storage policies are still not applied.
 
+## Phase 2b — Photos and information from the church's former website (19 December 2026)
+
+The owner supplied the source of SLM's former website. It was read as data only (no script executed).
+
+### INTERIM: images are static files, not Supabase Storage
+
+**Supabase Storage is still not set up.** The 25 optimised images (WebP, 795 kB in total; hero 54 kB,
+cards ≤ 40 kB) are committed under `public/churches/slm/` and deployed with the site. Each has a
+`media_assets` row whose new `static_path` column points at the file; `storage_path` already holds
+the place the file will take in the public bucket (`{organization}/hq/site/{file}`). **To finish when
+Storage is live:** apply the storage policies, upload the files to those paths, set `static_path` to
+null, delete `public/churches/slm/`. Nothing else changes: every reference is a media id. Originals
+are not in the repository. Rebuild: `node scripts/optimize-slm-images.mjs <unpacked old site>`.
+
+### What was added
+
+| Area | Content |
+|---|---|
+| Images | Logo, homepage photo, pastors' portrait, 8 department photos, 2 NURU covers, 12 gallery photos (4 shared with other uses), 4 event posters, a message thumbnail. Bilingual alt text; people named only where the old site names them |
+| About page | Who we are, story, covenant verse, six beliefs, three values, pastors (section `about_page`) |
+| Weekly programme | 9 gatherings besides the 2 main services (`service_schedules.is_main`): shown on Visit; "next service" uses main services only |
+| Messages | 2 series, 4 messages with outline, video link (Facebook) and scripture; the earlier one-line "latest message" is archived, not deleted |
+| Events | 4 events with poster, programme, speakers (plus the prayer marathon already there) |
+| Departments | Photo cards and one published page each (9), with vision, activities and annual programmes |
+| NURU | Covers, subtitles, summaries, WhatsApp channel link. **No PDF**: the archive holds no magazine PDF |
+| Gallery | New `/gallery` page, 3 albums (section `gallery`) |
+| Giving, appointments | Published pages `giving` (information only, nothing collected) and `appointment` |
+| Links | Google Maps link of the church (`social.maps`) |
+
+Evidence: 535 of 535 database tests locally (36 new: W, X); `npm run check` (lint 0 problems, type
+check clean, 150 of 150 unit tests, build); import run twice locally with no change on the second
+run; on `slm-eglise`, row fingerprints identical to the local database and anonymous read checked
+(details in `supabase/README.md`). Screens: `screens/phase2b/` (390 and 1440 px, production build
+connected to the database).
+
+Deployed to Netlify the same day (deploy `6b26a182a5f0d9d607f031d2`, state ready, Next.js plugin
+success, server handler function present). The address answered without a login from the build
+machine: pages 200, unknown page 404, images served through `/_next/image`. Not checked in a real
+browser on the live address, nor on a phone.
+
+### Left out, and why
+
+- **Photos not used** — could not be told apart from stock or generated imagery: `d/ecodim-ecriture`,
+  `d/ecodim` (Sunday school, which therefore has no photo), `d/intercession-priere`, `d/social-mains`,
+  `d/moi-hommes-influence`, `d/moi-cafe-entrepreneurs`, `d/unis-alliance`, `d/elearning-tablette`.
+  Not selected: other department photos and posters, the pastors' other portraits, the "welcome" poster.
+- **Other organisations** — the six company brochures (`docs/`), their cover images, the Eyano logo, the
+  Entrepreneurs' Café business list and fundraising pages.
+- **Old-site features** — forms (prayer, membership, registration), the appointment booking demo,
+  e-learning, the Bible reader, the baptism course (`formation-bapteme.html`), the FAQ (its answers
+  describe those features), department fields the old site did not display (`impact`).
+- **Personal data** — none published beyond what the public site shows; the archive's scripts hold
+  only the church's own public phone, WhatsApp and e-mail. An API key of the old e-learning backend
+  in `js/learn.js` was neither copied nor used.
+- **Colours** — the old site's palette (crimson `#A61C33`, charcoal) is NOT applied: brand colours
+  are an owner decision within Warm Paper.
+
+### Open after this step
+
+- The sections `about_page` and `gallery` have no editor in the CMS (loaded by the import only). The
+  departments and magazine editors gained fields for page slug, image id, kind, meeting time, subtitle.
+- One message has no date (the source gives a month only). `sermons.topics` and `events.venue` hold
+  French only. An event with several sessions shows its first start time; the sessions are in its text.
+- Three imported texts mention things the new site does not have yet: "fill in the form" (evangelism
+  page), online payment "will be switched on" (giving), "available in the message library" (prayer week).
+  They are the church's own words; the owner may want them reworded.
+- Wording added by us, to confirm: the English title "Giving", the headings "How to give" and
+  "Request an appointment", and the line sending appointment requests to the contact page.
+- Build note: build from a clean `.next` (`rm -rf .next`). A rebuild over an older build served
+  prerendered pages that pointed at a stylesheet that no longer existed.
+- The header above ("Database … the app is not connected to it yet", "Netlify deployment untested")
+  predates the connection and the first deployment; those lists were not re-audited in this step.
+
 ## Next tasks
 
 1. Owner: supply logo and photos; decide who the first administrators are; confirm the name and address of the headquarters branch.

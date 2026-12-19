@@ -85,11 +85,13 @@ quiet run_sql "$ADMIN" "$HERE/sql/01_test_helpers.sql"
 quiet run_sql "$ADMIN" "$HERE/sql/02_fixtures.sql"
 quiet run_sql "$ADMIN" "$HERE/sql/03_cms_fixtures.sql"
 quiet run_sql "$ADMIN" "$HERE/sql/04_gaps_fixtures.sql"
+quiet run_sql "$ADMIN" "$HERE/sql/05_images_fixtures.sql"
 
 # --- 5. tests ------------------------------------------------------------------
 # rls.test.sql = Phase 1 foundation, cms.test.sql = Phase 2 website and CMS.
 # gaps.test.sql = Phase 2 gaps: homepage sections, end times, public branches, my_permissions.
-TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql" "$HERE/gaps.test.sql")
+# images.test.sql = Phase 2b: static media paths, event images, main services.
+TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql" "$HERE/gaps.test.sql" "$HERE/images.test.sql")
 OUT="$WORK/results.txt"
 : >"$OUT"
 PSQL_EXIT=0

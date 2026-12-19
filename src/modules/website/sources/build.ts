@@ -1,6 +1,6 @@
 import type { I18nText } from "@/lib/i18n-text";
 import type { ContentStatus } from "@/services/supabase/types";
-import type { SectionCode, SectionContent } from "../sections";
+import type { Json } from "@/services/supabase/types";
 import type { Dataset, Row } from "./types";
 
 /** Helpers that turn plain content into complete database-shaped rows. */
@@ -75,6 +75,7 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       label: I18nText | null,
       position: number,
       end: string | null = null,
+      isMain = true,
     ): Row<"schedule"> => ({
       ...base,
       id,
@@ -85,6 +86,7 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       label,
       position,
       is_active: true,
+      is_main: isMain,
     }),
     nav: (id: string, location: "header" | "footer", label: I18nText, href: string, position: number): Row<"nav"> => ({
       ...base,
@@ -133,6 +135,7 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       venue: null,
       ends_at: null,
       is_all_day: false,
+      image_media_id: null,
       is_public: true,
       capacity: null,
       registration_open: false,
@@ -167,11 +170,11 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       ends_at: null,
       ...values,
     }),
-    section: (id: string, code: SectionCode, content: SectionContent[SectionCode], position: number): Row<"section"> => ({
+    section: (id: string, code: string, content: object, position: number): Row<"section"> => ({
       ...base,
       id,
       code,
-      content,
+      content: content as Json,
       position,
       is_visible: true,
     }),
@@ -187,15 +190,24 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       handled_by: null,
       ...values,
     }),
-    media: (id: string, fileName: string, mimeType: string, bytes: number, alt: I18nText | null): Row<"media"> => ({
+    media: (
+      id: string,
+      fileName: string,
+      mimeType: string,
+      bytes: number,
+      alt: I18nText | null,
+      /** Interim static file (`/churches/{slug}/…`) and its pixel size, while Storage is not live. */
+      still: { path: string; width: number; height: number } | null = null,
+    ): Row<"media"> => ({
       ...base,
       id,
       branch_id: null,
       storage_path: `${organizationId}/hq/${fileName}`,
+      static_path: still?.path ?? null,
       mime_type: mimeType,
       alt,
-      width: null,
-      height: null,
+      width: still?.width ?? null,
+      height: still?.height ?? null,
       bytes,
       is_public: true,
       archived_at: null,

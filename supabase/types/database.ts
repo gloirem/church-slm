@@ -390,6 +390,7 @@ export type Database = {
           description: Json | null
           ends_at: string | null
           id: string
+          image_media_id: string | null
           is_all_day: boolean
           is_public: boolean
           organization_id: string
@@ -412,6 +413,7 @@ export type Database = {
           description?: Json | null
           ends_at?: string | null
           id?: string
+          image_media_id?: string | null
           is_all_day?: boolean
           is_public?: boolean
           organization_id: string
@@ -434,6 +436,7 @@ export type Database = {
           description?: Json | null
           ends_at?: string | null
           id?: string
+          image_media_id?: string | null
           is_all_day?: boolean
           is_public?: boolean
           organization_id?: string
@@ -525,6 +528,7 @@ export type Database = {
           is_public: boolean
           mime_type: string
           organization_id: string
+          static_path: string | null
           storage_path: string
           updated_at: string
           updated_by: string | null
@@ -542,6 +546,7 @@ export type Database = {
           is_public?: boolean
           mime_type: string
           organization_id: string
+          static_path?: string | null
           storage_path: string
           updated_at?: string
           updated_by?: string | null
@@ -559,6 +564,7 @@ export type Database = {
           is_public?: boolean
           mime_type?: string
           organization_id?: string
+          static_path?: string | null
           storage_path?: string
           updated_at?: string
           updated_by?: string | null
@@ -1225,6 +1231,7 @@ export type Database = {
           end_time: string | null
           id: string
           is_active: boolean
+          is_main: boolean
           label: Json | null
           organization_id: string
           position: number
@@ -1240,6 +1247,7 @@ export type Database = {
           end_time?: string | null
           id?: string
           is_active?: boolean
+          is_main?: boolean
           label?: Json | null
           organization_id: string
           position?: number
@@ -1255,6 +1263,7 @@ export type Database = {
           end_time?: string | null
           id?: string
           is_active?: boolean
+          is_main?: boolean
           label?: Json | null
           organization_id?: string
           position?: number

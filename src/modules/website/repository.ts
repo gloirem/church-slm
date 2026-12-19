@@ -27,6 +27,7 @@ import type {
   AnnouncementItem,
   BranchItem,
   EventItem,
+  MediaImage,
   NavItem,
   NextService,
   PageItem,
@@ -106,6 +107,34 @@ export async function getSections(churchSlug: string): Promise<SiteSections> {
   return mapSections(await (await publicSource(churchSlug)).sections());
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Images that sections refer to by media id (department photos, magazine
+ * covers, gallery…), keyed by id. An id that is unknown, not public or not an
+ * image is simply absent.
+ */
+export async function getImages(
+  churchSlug: string,
+  locale: Locale,
+  ids: readonly (string | null | undefined)[],
+): Promise<Record<string, MediaImage>> {
+  "use cache";
+  cacheTag(siteTag(churchSlug));
+  cacheLife(CONTENT_LIFE);
+
+  const wanted = [...new Set(ids.filter((id): id is string => typeof id === "string" && UUID.test(id)))].sort();
+  if (wanted.length === 0) return {};
+  const source = await publicSource(churchSlug);
+  const media = await mediaLookup(source, locale, wanted);
+  const images: Record<string, MediaImage> = {};
+  for (const id of wanted) {
+    const image = media(id);
+    if (image) images[id] = image;
+  }
+  return images;
+}
+
 /** Active places of worship, headquarters first. */
 export async function getBranches(churchSlug: string): Promise<BranchItem[]> {
   "use cache";
@@ -120,7 +149,9 @@ export async function getNextService(churchSlug: string, locale: Locale, timeZon
   cacheTag(siteTag(churchSlug));
   cacheLife(CONTENT_LIFE);
 
-  return nextService(await getServiceSlots(churchSlug, locale), new Date(), timeZone);
+  // The weekly programme also lists prayer meetings and other gatherings: only main services are announced.
+  const slots = await getServiceSlots(churchSlug, locale);
+  return nextService(slots.filter((slot) => slot.isMain), new Date(), timeZone);
 }
 
 export async function getNavigation(
@@ -209,7 +240,10 @@ export async function getEvents(churchSlug: string, locale: Locale): Promise<Eve
   cacheLife(CONTENT_LIFE);
 
   const now = Date.now();
-  const events = (await (await publicSource(churchSlug)).events()).map((row) => mapEvent(row, locale));
+  const source = await publicSource(churchSlug);
+  const rows = await source.events();
+  const media = await mediaLookup(source, locale, rows.map((row) => row.image_media_id));
+  const events = rows.map((row) => mapEvent(row, locale, media));
   const start = (event: EventItem) => new Date(event.startsAt).getTime();
   // An event without an end is over at the end of the day it started.
   const end = (event: EventItem) => (event.endsAt ? new Date(event.endsAt).getTime() : start(event) + 12 * 3_600_000);
@@ -225,8 +259,9 @@ export async function getEvent(churchSlug: string, locale: Locale, eventSlug: st
   cacheTag(siteTag(churchSlug));
   cacheLife(CONTENT_LIFE);
 
-  const row = await (await publicSource(churchSlug)).eventBySlug(eventSlug);
-  return row ? mapEvent(row, locale) : null;
+  const source = await publicSource(churchSlug);
+  const row = await source.eventBySlug(eventSlug);
+  return row ? mapEvent(row, locale, await mediaLookup(source, locale, [row.image_media_id])) : null;
 }
 
 export async function listArticles(churchSlug: string, locale: Locale, page: number): Promise<Paged<PageItem>> {
@@ -249,8 +284,9 @@ export async function getPage(churchSlug: string, locale: Locale, pageSlug: stri
   cacheTag(siteTag(churchSlug));
   cacheLife(CONTENT_LIFE);
 
-  const row = await (await publicSource(churchSlug)).pageBySlug(pageSlug);
-  return row ? mapPage(row, locale) : null;
+  const source = await publicSource(churchSlug);
+  const row = await source.pageBySlug(pageSlug);
+  return row ? mapPage(row, locale, await mediaLookup(source, locale, [row.og_image_media_id])) : null;
 }
 
 export interface SiteIndex {

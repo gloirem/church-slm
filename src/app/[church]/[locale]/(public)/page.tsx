@@ -11,11 +11,14 @@ import { localize } from "@/lib/i18n-text";
 import { markdownExcerpt } from "@/lib/markdown";
 import { absoluteUrl, buildMetadata, churchJsonLd, siteOrigin } from "@/lib/seo";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { DepartmentCard } from "@/modules/website/cards";
 import { ArrowLink, JsonLd, NotPublished, SectionIntro } from "@/modules/website/public-page";
 import {
   getAnnouncements,
   getEvents,
+  getImages,
   getNextService,
+  getPage,
   getProfile,
   getSections,
   getServiceSlots,
@@ -61,8 +64,20 @@ export default async function HomePage() {
     getAnnouncements(church.slug, locale),
     getSections(church.slug),
   ]);
-  const { hero, about, vision, mission, departments, magazine, closing_call: closing } = sections;
+  const { hero, about, vision, mission, departments, magazine, closing_call: closing, about_page: aboutPage } = sections;
   const text = (value: unknown) => localize(value, locale)?.text ?? null;
+  const [images, appointmentPage] = await Promise.all([
+    getImages(church.slug, locale, [
+      aboutPage?.image,
+      ...(departments?.items.map((item) => item.image) ?? []),
+      ...(magazine?.issues.map((issue) => issue.image) ?? []),
+    ]),
+    getPage(church.slug, locale, "appointment"),
+  ]);
+  const image = (id: string | null | undefined) => (id ? (images[id] ?? null) : null);
+  const pastorsPhoto = image(aboutPage?.image);
+  const mainSlots = slots.filter((slot) => slot.isMain);
+  const directions = profile.social.maps;
 
   const { address, landmark } = profile;
   const [visitLabel, appointmentLabel, watchLabel] = hero?.actions.map(text) ?? [];
@@ -127,7 +142,7 @@ export default async function HomePage() {
               <Link href="/visit" className={buttonClasses("primary")}>
                 {visitLabel ?? t("hero.visit")}
               </Link>
-              <Link href="/contact" className={buttonClasses("secondary")}>
+              <Link href={appointmentPage ? "/appointment" : "/contact"} className={buttonClasses("secondary")}>
                 {appointmentLabel ?? t("hero.appointment")}
               </Link>
               <Link href="/live" className={buttonClasses("ghost")}>
@@ -187,9 +202,10 @@ export default async function HomePage() {
               alt={profile.hero.alt}
               width={profile.hero.width ?? 1200}
               height={profile.hero.height ?? 675}
-              priority
+              preload
+              fetchPriority="high"
               sizes="(min-width: 1152px) 1120px, 100vw"
-              className="aspect-[16/9] w-full rounded-lg object-cover"
+              className="aspect-[4/3] w-full rounded-lg object-cover sm:aspect-[16/9] lg:aspect-[21/10]"
             />
           </div>
         )}
@@ -252,15 +268,27 @@ export default async function HomePage() {
       {/* Pastors */}
       {pastors.names && (
         <section aria-labelledby="pastors" className="border-b border-neutral-200 bg-brand-soft">
-          <div className={`${SECTION} grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20`}>
-            <div className="flex flex-col gap-4">
+          <div
+            className={`${SECTION} grid items-center gap-8 lg:gap-20 ${
+              pastorsPhoto ? "md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]" : "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+            }`}
+          >
+            {pastorsPhoto && (
+              <Image
+                src={pastorsPhoto.src}
+                alt={pastorsPhoto.alt}
+                width={pastorsPhoto.width ?? 800}
+                height={pastorsPhoto.height ?? 1000}
+                sizes="(min-width: 1152px) 440px, (min-width: 768px) 40vw, 100vw"
+                className="aspect-[4/5] w-full max-w-md rounded-lg object-cover object-top shadow-elev-1"
+              />
+            )}
+            <div className="flex flex-col items-start gap-4">
               <span aria-hidden="true" className="h-0.5 w-12 bg-accent" />
               <p className="eyebrow text-accent">{pastors.title ?? t("pastors.eyebrow")}</p>
               <h2 id="pastors" className="font-serif text-display-sm font-semibold text-balance md:text-display">
                 {pastors.names}
               </h2>
-            </div>
-            <div className="flex flex-col items-start gap-4">
               {pastors.description && <p className="text-body-lg text-neutral-700">{pastors.description}</p>}
               <ArrowLink href="/leadership">{t("pastors.link")}</ArrowLink>
             </div>
@@ -282,11 +310,17 @@ export default async function HomePage() {
                 {t("departments.link")}
               </ArrowLink>
             </div>
-            <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {departments.items.map((item, index) => (
-                <li key={index} className="flex flex-col gap-1 border-t border-neutral-200 py-5">
-                  <h3 className="text-h3 font-semibold">{text(item.name)}</h3>
-                  <p className="text-body text-neutral-600">{text(item.text)}</p>
+                <li key={index} className="grid">
+                  <DepartmentCard
+                    name={text(item.name) ?? ""}
+                    text={text(item.text)}
+                    kind={text(item.kind)}
+                    href={item.page ? `/${item.page}` : null}
+                    image={image(item.image)}
+                    number={index + 1}
+                  />
                 </li>
               ))}
             </ul>
@@ -304,6 +338,17 @@ export default async function HomePage() {
             </h2>
             {latestSermon ? (
               <>
+                {latestSermon.thumbnail && (
+                  <Image
+                    src={latestSermon.thumbnail.src}
+                    alt={latestSermon.thumbnail.alt}
+                    width={latestSermon.thumbnail.width ?? 960}
+                    height={latestSermon.thumbnail.height ?? 505}
+                    sizes="(min-width: 1152px) 500px, (min-width: 1024px) 45vw, 100vw"
+                    className="aspect-[16/9] w-full rounded-md object-cover"
+                  />
+                )}
+                {latestSermon.series && <p className="text-body-sm font-semibold text-neutral-600">{latestSermon.series.title}</p>}
                 <p className="font-serif text-h1 font-semibold text-balance">{latestSermon.title}</p>
                 <p className="text-body text-neutral-600">
                   {[
@@ -332,6 +377,16 @@ export default async function HomePage() {
             </h2>
             {featuredEvent && eventWhen ? (
               <>
+                {featuredEvent.image && (
+                  <Image
+                    src={featuredEvent.image.src}
+                    alt={featuredEvent.image.alt}
+                    width={featuredEvent.image.width ?? 600}
+                    height={featuredEvent.image.height ?? 750}
+                    sizes="(min-width: 1152px) 500px, (min-width: 1024px) 45vw, 100vw"
+                    className="aspect-[16/9] w-full rounded-md object-cover object-top"
+                  />
+                )}
                 <p className="font-serif text-h1 font-semibold text-balance">{featuredEvent.title}</p>
                 <p className="text-body font-medium text-neutral-900 first-letter:uppercase">
                   <time dateTime={featuredEvent.startsAt}>{eventWhen.date}</time>
@@ -365,16 +420,44 @@ export default async function HomePage() {
                 {magazine.name}
               </h2>
               <p className="max-w-xl text-body-lg text-white/85">{text(magazine.description)}</p>
+              {text(magazine.note) && <p className="max-w-xl text-body text-white/75">{text(magazine.note)}</p>}
+              {profile.social.whatsappChannel && (
+                <a
+                  href={profile.social.whatsappChannel}
+                  rel="noopener noreferrer"
+                  className={buttonClasses("inverse", "mt-2 self-start")}
+                >
+                  <Icon name="chat" className="size-4" />
+                  {t("magazine.channel")}
+                </a>
+              )}
             </div>
-            <ol className="flex flex-col self-end">
-              {magazine.issues.map((issue) => (
-                <li key={issue.number} className="flex flex-col gap-1 border-t border-white/25 py-5 last:border-b">
-                  <p className="eyebrow text-white/80">
-                    {t("magazine.issue", { number: issue.number })} · {formatMonthYear(issue.date, locale)}
-                  </p>
-                  <p className="font-serif text-h2 font-semibold">{text(issue.title)}</p>
-                </li>
-              ))}
+            <ol className={magazine.issues.some((issue) => image(issue.image)) ? "grid grid-cols-2 gap-5 self-start" : "flex flex-col self-end"}>
+              {magazine.issues.map((issue) => {
+                const cover = image(issue.image);
+                return (
+                  <li
+                    key={issue.number}
+                    className={cover ? "flex flex-col gap-3" : "flex flex-col gap-1 border-t border-white/25 py-5 last:border-b"}
+                  >
+                    {cover && (
+                      <Image
+                        src={cover.src}
+                        alt={cover.alt}
+                        width={cover.width ?? 600}
+                        height={cover.height ?? 849}
+                        sizes="(min-width: 1152px) 260px, (min-width: 1024px) 22vw, 45vw"
+                        className="w-full rounded-md border border-white/15"
+                      />
+                    )}
+                    <p className="eyebrow text-white/80">
+                      {t("magazine.issue", { number: issue.number })} · {formatMonthYear(issue.date, locale)}
+                    </p>
+                    <p className="font-serif text-h3 font-semibold md:text-h2">{text(issue.title)}</p>
+                    {text(issue.subtitle) && <p className="text-body-sm text-white/75">{text(issue.subtitle)}</p>}
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>
@@ -392,7 +475,7 @@ export default async function HomePage() {
                   <p className="text-body-lg font-medium">{address}</p>
                   {landmark && <p className="text-body text-neutral-600">{landmark}</p>}
                   <ArrowLink
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                    href={directions ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
                     external
                     className="mt-auto"
                   >
@@ -405,7 +488,12 @@ export default async function HomePage() {
             </Card>
             <Card className="flex flex-col gap-3 p-6">
               <h3 className="eyebrow text-neutral-600">{t("practical.times")}</h3>
-              <ServiceTimes slots={slots} locale={locale} emptyLabel={t("nextService.empty")} />
+              <ServiceTimes slots={mainSlots} locale={locale} emptyLabel={t("nextService.empty")} />
+              {mainSlots.length < slots.length && (
+                <ArrowLink href="/visit" className="mt-auto">
+                  {t("practical.week")}
+                </ArrowLink>
+              )}
             </Card>
             <Card className="flex flex-col gap-1 p-6">
               <h3 className="eyebrow pb-2 text-neutral-600">{t("practical.contact")}</h3>

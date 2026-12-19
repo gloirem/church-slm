@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
+    // Interim: church photos are static files under public/churches/ until Supabase Storage is live.
+    localPatterns: [{ pathname: "/churches/**", search: "" }],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],

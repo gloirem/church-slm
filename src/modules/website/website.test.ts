@@ -7,7 +7,7 @@ import type { ServiceSlot } from "./types";
 import { videoSource, youtubeId } from "./video";
 
 const ZONE = "Africa/Lubumbashi";
-const slot = (id: string, weekday: number, time: string, endTime: string | null = null): ServiceSlot => ({ id, weekday, time, endTime, label: null });
+const slot = (id: string, weekday: number, time: string, endTime: string | null = null): ServiceSlot => ({ id, weekday, time, endTime, label: null, isMain: true });
 const SUNDAY = [slot("a", 0, "07:30", "09:45"), slot("b", 0, "10:00", "12:30")];
 
 describe("next service", () => {

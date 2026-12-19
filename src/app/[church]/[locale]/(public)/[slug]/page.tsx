@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { markdownExcerpt } from "@/lib/markdown";
 import { buildMetadata } from "@/lib/seo";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { COMING_SOON, LEGAL_NAV, RESERVED_SLUGS, type ComingSoonSlug } from "@/modules/website/navigation";
-import { NotPublished, Prose, PublicPage, TranslationNotice } from "@/modules/website/public-page";
-import { getPage, getSiteIndex } from "@/modules/website/repository";
+import { ArrowLink, NotPublished, Prose, PublicPage, TranslationNotice } from "@/modules/website/public-page";
+import { localize } from "@/lib/i18n-text";
+import { getPage, getSections, getSiteIndex } from "@/modules/website/repository";
 
 type Props = PageProps<"/[church]/[locale]/[slug]">;
 type LegalSlug = (typeof LEGAL_NAV)[number];
@@ -32,11 +35,12 @@ export async function generateStaticParams({ params }: { params: { church: strin
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ slug }, church, locale] = await Promise.all([params, getCurrentChurch(), getCurrentLocale()]);
-  if (isComingSoon(slug)) {
+  const page = await getPage(church.slug, locale, slug);
+  // A "coming soon" section keeps its notice until the church publishes a page of information for it.
+  if (isComingSoon(slug) && page?.type !== "page") {
     const t = await getTranslations("pages.comingSoon");
     return buildMetadata({ church, locale, path: `/${slug}`, title: t(`${COMING_SOON[slug]}.title`), noindex: true });
   }
-  const page = await getPage(church.slug, locale, slug);
   if (!page || page.type !== "page") {
     if (!isLegal(slug)) return {};
     const t = await getTranslations("nav");
@@ -48,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/${slug}`,
     title: page.seoTitle ?? page.title,
     description: page.seoDescription ?? page.excerpt ?? markdownExcerpt(page.body),
+    image: page.image?.src,
     noindex: page.noindex,
   });
 }
@@ -64,7 +69,9 @@ export default async function SlugPage({ params }: Props) {
     getTranslations("common"),
   ]);
 
-  if (isComingSoon(slug)) {
+  const published = (RESERVED_SLUGS as readonly string[]).includes(slug) && !isComingSoon(slug) ? null : await getPage(church.slug, locale, slug);
+
+  if (isComingSoon(slug) && published?.type !== "page") {
     const t = await getTranslations("pages.comingSoon");
     return (
       <PublicPage
@@ -85,8 +92,8 @@ export default async function SlugPage({ params }: Props) {
     );
   }
 
-  if ((RESERVED_SLUGS as readonly string[]).includes(slug)) notFound();
-  const page = await getPage(church.slug, locale, slug);
+  if ((RESERVED_SLUGS as readonly string[]).includes(slug) && !isComingSoon(slug)) notFound();
+  const page = published;
 
   if (!page || page.type !== "page") {
     if (!isLegal(slug)) notFound();
@@ -101,11 +108,45 @@ export default async function SlugPage({ params }: Props) {
     );
   }
 
-  const site = await getTranslations("site");
+  const [site, ministries, { departments }] = await Promise.all([
+    getTranslations("site"),
+    getTranslations("pages.ministries"),
+    getSections(church.slug),
+  ]);
+  // A page that a department card points at is that department's page.
+  const department = departments?.items.find((item) => item.page === slug);
+  const kind = department ? localize(department.kind, locale)?.text : null;
   return (
-    <PublicPage title={page.title} intro={page.excerpt}>
+    <PublicPage title={page.title} intro={page.excerpt} eyebrow={kind ?? (department ? ministries("title") : undefined)}>
       {!page.translated && <TranslationNotice>{site("translationNotice")}</TranslationNotice>}
+      {page.image && (
+        <Image
+          src={page.image.src}
+          alt={page.image.alt}
+          width={page.image.width ?? 640}
+          height={page.image.height ?? 480}
+          preload
+          sizes="(min-width: 768px) 720px, 100vw"
+          className={
+            (page.image.height ?? 0) > (page.image.width ?? 1)
+              ? "max-h-[32rem] w-auto max-w-full self-start rounded-lg"
+              : "aspect-[16/9] w-full rounded-lg object-cover object-[center_25%]"
+          }
+        />
+      )}
       {page.body ? <Prose markdown={page.body} /> : <NotPublished>{common("notPublished")}</NotPublished>}
+      {department && (
+        <div className="flex flex-col items-start gap-2 rounded-lg bg-brand-soft p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <p className="font-serif text-h2 font-semibold">{ministries("join")}</p>
+          <ArrowLink href="/contact">{ministries("joinLink")}</ArrowLink>
+        </div>
+      )}
+      {department && (
+        <Link href="/ministries" className="flex min-h-11 items-center gap-1 self-start text-body font-semibold text-brand hover:underline">
+          <Icon name="chevron" className="size-4 rotate-180" />
+          {ministries("back")}
+        </Link>
+      )}
     </PublicPage>
   );
 }

@@ -17,6 +17,8 @@ import { SECTION_SCHEMAS, type SectionCode, type SectionContent } from "@/module
 export type ItemField =
   | { name: string; kind: "text"; max: number; long?: boolean }
   | { name: string; kind: "number" }
+  /** A short technical value kept as typed: a page slug or a media id. Optional. */
+  | { name: string; kind: "plain"; max: number }
   /** A month, "YYYY-MM". */
   | { name: string; kind: "month" };
 
@@ -59,6 +61,10 @@ export const SECTION_FORMS: Record<SectionCode, SectionField[]> = {
       item: [
         { name: "name", kind: "text", max: 80 },
         { name: "text", kind: "text", max: 300, long: true },
+        { name: "kind", kind: "text", max: 80 },
+        { name: "when", kind: "text", max: 120 },
+        { name: "page", kind: "plain", max: 120 },
+        { name: "image", kind: "plain", max: 36 },
       ],
     },
   ],
@@ -73,8 +79,12 @@ export const SECTION_FORMS: Record<SectionCode, SectionField[]> = {
         { name: "number", kind: "number" },
         { name: "date", kind: "month" },
         { name: "title", kind: "text", max: 160 },
+        { name: "subtitle", kind: "text", max: 240 },
+        { name: "summary", kind: "text", max: 600, long: true },
+        { name: "image", kind: "plain", max: 36 },
       ],
     },
+    { name: "note", kind: "text", max: 300, long: true },
   ],
   closing_call: [eyebrow, headline],
   footer: [
@@ -200,7 +210,10 @@ export function parseSectionForm<Code extends SectionCode>(code: Code, input: Va
             }
             const value = (input[name] ?? "").trim();
             if (value) empty = false;
-            if (sub.kind === "number") {
+            if (sub.kind === "plain") {
+              if (value.length > sub.max) problems[name] = "tooLong";
+              row[sub.name] = value;
+            } else if (sub.kind === "number") {
               if (!/^[1-9]\d{0,5}$/.test(value)) problems[name] = "numberInvalid";
               row[sub.name] = Number(value);
             } else {

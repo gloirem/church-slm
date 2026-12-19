@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/events/${event.slug}`,
     title: event.title,
     description: markdownExcerpt(event.description) ?? when.date,
+    image: event.image?.src,
   });
 }
 
@@ -87,7 +89,21 @@ export default async function EventPage({ params }: Props) {
         ))}
       </dl>
 
-      <Prose markdown={event.description} />
+      {event.image ? (
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+          <Prose markdown={event.description} />
+          <Image
+            src={event.image.src}
+            alt={event.image.alt}
+            width={event.image.width ?? 600}
+            height={event.image.height ?? 750}
+            sizes="(min-width: 768px) 260px, 100vw"
+            className="w-full max-w-sm self-start rounded-lg border border-neutral-200 md:order-last"
+          />
+        </div>
+      ) : (
+        <Prose markdown={event.description} />
+      )}
 
       {event.registrationOpen && (
         <div className="flex flex-col items-start gap-3 rounded-lg bg-brand-soft p-6">

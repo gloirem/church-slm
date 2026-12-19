@@ -14,7 +14,8 @@ describe("content addressed by a slug", () => {
 
   // No database is configured in tests: the content file answers.
   it("finds what the pilot church published and nothing else", async () => {
-    expect(await contentExists("slm", { kind: "sermon", slug: "les-batailles-spirituelles" })).toBe(true);
+    expect(await contentExists("slm", { kind: "sermon", slug: "les-armes-spirituelles" })).toBe(true);
+    expect(await contentExists("slm", { kind: "page", slug: "men-of-impact" })).toBe(true);
     expect(await contentExists("slm", { kind: "event", slug: "marathon-de-priere" })).toBe(true);
     expect(await contentExists("slm", { kind: "event", slug: "les-batailles-spirituelles" })).toBe(false);
     expect(await contentExists("slm", { kind: "page", slug: "page-inconnue" })).toBe(false);

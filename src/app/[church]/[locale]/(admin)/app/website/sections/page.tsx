@@ -62,7 +62,7 @@ export default async function SectionsPage() {
         label={fieldLabel(sub.name)}
         defaultValue={values[name] ?? ""}
         placeholder={sub.kind === "month" ? "2026-11" : undefined}
-        maxLength={sub.kind === "number" ? 6 : 7}
+        maxLength={sub.kind === "plain" ? sub.max : sub.kind === "number" ? 6 : 7}
         readOnly={!canWrite}
       />
     );

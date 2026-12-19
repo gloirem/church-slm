@@ -86,3 +86,14 @@ Shape of `website_sections.content` per code (bilingual texts are `{"fr", "en"}`
 | `footer` | `tagline`, `verse`, `city` |
 
 Pastors' names and title are on the public profile (`pastor_name_i18n`, `pastor_title`).
+
+## Phase 2b additions (19 December 2026, migration `20261219130000`)
+
+| Object | What was added |
+|---|---|
+| `media_assets` | `static_path text` — interim: a file under `/churches/{slug}/` deployed with the site; when set, the site serves it instead of the Storage URL. Back office only. |
+| `events` | `image_media_id uuid` (poster or photo). |
+| `service_schedules` | `is_main bool` (default true): false for weekly gatherings that are not main services. |
+| `website_sections` codes | `about_page` and `gallery` (no CMS editor yet). `departments.items[]` gain `kind`, `when`, `page` (slug of a published page), `image` (media id); `magazine.issues[]` gain `subtitle`, `summary`, `image`; `magazine.note`. Shapes: `src/modules/website/sections.ts`. |
+| `organization_public_profiles.social` | key `maps` (link used for directions). |
+| Routes | `/gallery`. `/giving` shows a published page with that slug (information only) instead of "coming soon". A page whose slug a department card points at is shown as that department's page. |

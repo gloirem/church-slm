@@ -4,7 +4,8 @@ import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { CmsBody } from "@/modules/website/cms-body";
 import { ArrowLink, NotPublished, PublicPage } from "@/modules/website/public-page";
-import { getPage, getSections } from "@/modules/website/repository";
+import { DepartmentCard } from "@/modules/website/cards";
+import { getImages, getPage, getSections } from "@/modules/website/repository";
 import { routeMetadata } from "@/modules/website/route-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,6 +26,7 @@ export default async function MinistriesPage() {
   ]);
   const [page, { departments }] = await Promise.all([getPage(church.slug, locale, "ministries"), getSections(church.slug)]);
   const text = (value: unknown) => localize(value, locale)?.text ?? null;
+  const images = await getImages(church.slug, locale, departments?.items.map((item) => item.image) ?? []);
 
   return (
     <PublicPage
@@ -34,19 +36,20 @@ export default async function MinistriesPage() {
       intro={text(departments?.intro) ?? t("intro", { church: church.name })}
     >
       {departments ? (
-        <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {departments.items.map((item, index) => (
-            <li key={index} className="flex gap-5 border-t border-neutral-200 py-6">
-              <span aria-hidden="true" className="w-8 shrink-0 font-serif text-h2 font-semibold text-accent tabular-nums">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="flex flex-col gap-2">
-                <h2 className="font-serif text-h2 font-semibold text-balance">{text(item.name)}</h2>
-                <p className="text-body text-neutral-600">{text(item.text)}</p>
-              </div>
+            <li key={index} className="grid">
+              <DepartmentCard
+                name={text(item.name) ?? ""}
+                text={text(item.text)}
+                kind={[text(item.kind), text(item.when)].filter(Boolean).join(" · ") || null}
+                href={item.page ? `/${item.page}` : null}
+                image={item.image ? (images[item.image] ?? null) : null}
+                number={index + 1}
+              />
             </li>
           ))}
-        </ol>
+        </ul>
       ) : (
         !page?.body && <NotPublished>{t("empty")}</NotPublished>
       )}

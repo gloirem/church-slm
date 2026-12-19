@@ -32,7 +32,8 @@
     "live": "Suivre en ligne",
     "news": "Actualités",
     "privacy": "Confidentialité",
-    "terms": "Mentions légales"
+    "terms": "Mentions légales",
+    "gallery": "Galerie"
   },
   "home": {
     "welcome": "Bienvenue à <name>{church}</name>",
@@ -76,7 +77,8 @@
     },
     "magazine": {
       "eyebrow": "Le magazine de l’église",
-      "issue": "N° {number}"
+      "issue": "N° {number}",
+      "channel": "Recevoir sur WhatsApp"
     },
     "practical": {
       "eyebrow": "Nous trouver",
@@ -87,7 +89,8 @@
       "times": "Horaires des cultes",
       "contact": "Nous joindre",
       "whatsapp": "Écrire sur WhatsApp",
-      "contactEmpty": "Coordonnées non encore publiées"
+      "contactEmpty": "Coordonnées non encore publiées",
+      "week": "Tout le programme de la semaine"
     }
   },
   "pages": {
@@ -101,7 +104,9 @@
       "empty": "La présentation de l’église n’est pas encore publiée.",
       "values": "Nos valeurs",
       "leadershipLink": "Rencontrer nos pasteurs",
-      "ministriesLink": "Découvrir les départements"
+      "ministriesLink": "Découvrir les départements",
+      "galleryLink": "Voir la galerie photo",
+      "visitLink": "Préparer votre visite"
     },
     "leadership": {
       "title": "Nos pasteurs",
@@ -114,7 +119,8 @@
       "intro": "Les départements de {church}.",
       "empty": "Les départements ne sont pas encore publiés.",
       "join": "Envie de servir ou de rejoindre un département ?",
-      "joinLink": "Nous écrire"
+      "joinLink": "Nous écrire",
+      "back": "Tous les départements"
     },
     "branches": {
       "title": "Nos églises",
@@ -246,6 +252,12 @@
     "legal": {
       "empty": "{church} n’a pas encore publié ce document.",
       "contact": "Nous contacter"
+    },
+    "gallery": {
+      "title": "Galerie photo",
+      "intro": "La vie de {church} en images.",
+      "empty": "Aucune photo n’est encore publiée.",
+      "count": "{count, plural, one {# photo} other {# photos}}"
     }
   },
   "footer": {
@@ -746,7 +758,14 @@
         "date": "Mois de parution",
         "tagline": "Devise",
         "verse": "Verset",
-        "city": "Ville et pays"
+        "city": "Ville et pays",
+        "kind": "Type de département",
+        "when": "Jour et heure des rencontres",
+        "page": "Page du département (identifiant de la page)",
+        "image": "Image (identifiant du média)",
+        "subtitle": "Sous-titre",
+        "summary": "Résumé",
+        "note": "Où trouver le magazine"
       }
     },
     "navigation": {

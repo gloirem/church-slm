@@ -69,7 +69,7 @@ describe("content mappers", () => {
 
   it("maps service times to HH:MM with an optional end", () => {
     const row = build.schedule(fileId(1, 1), 0, "07:30", { fr: "Premier culte", en: "First service" }, 0, "09:45");
-    expect(mapServiceSlot(row, "fr")).toEqual({ id: row.id, weekday: 0, time: "07:30", endTime: "09:45", label: "Premier culte" });
+    expect(mapServiceSlot(row, "fr")).toEqual({ id: row.id, weekday: 0, time: "07:30", endTime: "09:45", label: "Premier culte", isMain: true });
     expect(mapServiceSlot({ ...row, end_time: null }, "en").endTime).toBeNull();
   });
 

@@ -32,7 +32,8 @@
     "live": "Watch online",
     "news": "News",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "gallery": "Gallery"
   },
   "home": {
     "welcome": "Welcome to <name>{church}</name>",
@@ -76,7 +77,8 @@
     },
     "magazine": {
       "eyebrow": "The church magazine",
-      "issue": "No. {number}"
+      "issue": "No. {number}",
+      "channel": "Get it on WhatsApp"
     },
     "practical": {
       "eyebrow": "Find us",
@@ -87,7 +89,8 @@
       "times": "Service times",
       "contact": "Reach us",
       "whatsapp": "Message us on WhatsApp",
-      "contactEmpty": "Contact details not yet published"
+      "contactEmpty": "Contact details not yet published",
+      "week": "The whole weekly programme"
     }
   },
   "pages": {
@@ -101,7 +104,9 @@
       "empty": "The church’s presentation is not yet published.",
       "values": "Our values",
       "leadershipLink": "Meet our pastors",
-      "ministriesLink": "Explore the ministries"
+      "ministriesLink": "Explore the ministries",
+      "galleryLink": "See the photo gallery",
+      "visitLink": "Plan your visit"
     },
     "leadership": {
       "title": "Our pastors",
@@ -114,7 +119,8 @@
       "intro": "The ministries of {church}.",
       "empty": "The ministries are not yet published.",
       "join": "Would you like to serve or join a ministry?",
-      "joinLink": "Write to us"
+      "joinLink": "Write to us",
+      "back": "All ministries"
     },
     "branches": {
       "title": "Our churches",
@@ -246,6 +252,12 @@
     "legal": {
       "empty": "{church} has not published this document yet.",
       "contact": "Contact us"
+    },
+    "gallery": {
+      "title": "Photo gallery",
+      "intro": "The life of {church} in pictures.",
+      "empty": "No photo published yet.",
+      "count": "{count, plural, one {# photo} other {# photos}}"
     }
   },
   "footer": {
@@ -746,7 +758,14 @@
         "date": "Month of publication",
         "tagline": "Motto",
         "verse": "Verse",
-        "city": "City and country"
+        "city": "City and country",
+        "kind": "Kind of ministry",
+        "when": "Day and time of the gatherings",
+        "page": "Ministry page (page slug)",
+        "image": "Image (media id)",
+        "subtitle": "Subtitle",
+        "summary": "Summary",
+        "note": "Where to get the magazine"
       }
     },
     "navigation": {

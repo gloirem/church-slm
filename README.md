@@ -70,7 +70,9 @@ src/
   lib/                     tenant, formatting, Markdown, SEO, bilingual text, time zones
   config/platform.ts       platform working title
 content/slm/               pilot church content copied from its live site
-scripts/                   build-slm-import.mjs: content file → supabase/import/slm_content.sql
+scripts/                   slm-rows.mjs (content files → database-shaped rows), build-slm-import.mjs (→ supabase/import/slm_content.sql),
+                           extract-slm-archive.mjs and optimize-slm-images.mjs (former site → content files and images)
+public/churches/slm/       INTERIM: the pilot's optimised photos, until Supabase Storage is live (DEVELOPMENT_STATUS.md)
 docs/phase-2-contract.md   contract shared with the database workstream
 supabase/                  database (owned by the database workstream)
 ```

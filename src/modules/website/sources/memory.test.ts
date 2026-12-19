@@ -1,8 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import archive from "../../../../content/slm/archive-content.json";
+import media from "../../../../content/slm/media.json";
 import content from "../../../../content/slm/site-content.json";
-import { buildImportData, buildImportSql, OUTPUT_FILE } from "../../../../scripts/build-slm-import.mjs";
-import { isSectionCode, mapSections, parseSection, type SectionCode } from "../sections";
+import { buildImportSql, OUTPUT_FILE } from "../../../../scripts/build-slm-import.mjs";
+import { buildImportData } from "../../../../scripts/slm-rows.mjs";
+import { mapMedia } from "../mappers";
+import { existsSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { isSectionCode, mapSections, PAGE_SECTION_SCHEMAS, parseSection, type PageSectionCode } from "../sections";
 import type { SermonQuery } from "../types";
 import { EMPTY_DATASET, rowBuilder, slugify } from "./build";
 import { DEMO_DATASET } from "./demo";
@@ -83,17 +89,23 @@ describe("staff view", () => {
 });
 
 describe("pilot church dataset", () => {
-  it("contains exactly what the content file contains", async () => {
+  it("contains exactly what the content files contain", async () => {
     const source = visitor(SLM_DATASET);
     const profile = (await source.profile())!;
     expect(profile.welcome_headline).toEqual(content.hero.headline);
     expect(profile.phone).toBe(content.contact.phone);
     expect(profile.brand_primary).toBeNull();
-    expect(profile.logo_media_id).toBeNull();
+    expect(profile.logo_media_id).toBe(archive.images.logo);
+    expect(profile.hero_media_id).toBe(archive.images.hero);
+    expect(profile.social).toMatchObject({ maps: archive.links.maps });
 
     const slots = await source.serviceSchedules();
-    expect(slots.map((slot) => [slot.weekday, slot.start_time])).toEqual([[0, "07:30:00"], [0, "10:00:00"]]);
-    expect(slots.map((slot) => slot.end_time)).toEqual(["09:45:00", "12:30:00"]);
+    expect(slots.filter((slot) => slot.is_main).map((slot) => [slot.weekday, slot.start_time, slot.end_time])).toEqual([
+      [0, "07:30:00", "09:45:00"],
+      [0, "10:00:00", "12:30:00"],
+    ]);
+    // Youth service, five mornings of intercession, teaching, sisters' meeting, fasting and prayer.
+    expect(slots.filter((slot) => !slot.is_main)).toHaveLength(9);
     expect(profile).toMatchObject({
       address_i18n: content.location.address,
       landmark: content.location.landmark,
@@ -102,28 +114,95 @@ describe("pilot church dataset", () => {
     });
 
     const sermons = await source.sermons(all, 20);
-    expect(sermons.rows.map((row) => [row.slug, row.speaker_name, row.preached_on, row.video_url, row.audio_url])).toEqual([
-      ["les-batailles-spirituelles", "Pasteur Jacques Cremer", "2026-10-28", null, null],
+    expect(sermons.rows.map((row) => [row.slug, row.speaker_name, row.preached_on])).toEqual([
+      ["les-armes-spirituelles", "Pasteur Jacques Cremer", "2026-10-30"],
+      ["les-quatre-types-de-batailles", "Pasteur Jacques Cremer", "2026-10-29"],
+      ["ce-que-tu-vois-n-est-pas-tout", "Pasteur Jacques Cremer", "2026-10-28"],
+      // The source gives only a month for this one: no day is invented.
+      ["le-leadership-des-ouvriers-dans-une-eglise-locale", "Pasteur Jacques Cremer", null],
     ]);
-    const [event] = await source.events();
-    expect(event).toMatchObject({ slug: "marathon-de-priere", title: { fr: "Marathon de prière" }, venue: null, is_all_day: true });
-    expect((await source.pages("page", 1, 50)).total).toBe(0);
+    expect(sermons.rows.every((row) => row.audio_url === null)).toBe(true);
+    expect((await source.series()).map((row) => row.slug)).toEqual(["les-batailles-spirituelles", "servir-dans-la-vision-du-pere"]);
+    expect((await source.sermons({ ...all, series: "les-batailles-spirituelles" }, 20)).total).toBe(3);
+
+    const events = await source.events();
+    expect(events.map((event) => event.slug)).toEqual([
+      "semaine-speciale-de-priere",
+      "seminaire-eschatologique",
+      "men-of-impact-sans-tabou",
+      "culte-des-familles",
+      "marathon-de-priere",
+    ]);
+    expect(events.at(-1)).toMatchObject({ title: { fr: "Marathon de prière" }, venue: null, is_all_day: true, image_media_id: null });
+
+    const pages = await source.pages("page", 1, 50);
+    expect(pages.rows.map((page) => page.slug).sort()).toEqual(
+      [...archive.sections.departments_items.map((item) => item.page), "appointment", "giving"].sort(),
+    );
     expect(await source.navigation()).toEqual([]);
+  });
+
+  it("serves every image from a small static file that exists, with alt text in both languages", async () => {
+    const assets = await visitor(SLM_DATASET).media(SLM_DATASET.media.map((asset) => asset.id));
+    expect(assets).toHaveLength(media.images.length);
+    const budget: Record<string, number> = { hero: 120_000, card: 40_000, cover: 40_000 };
+    for (const image of media.images) {
+      const file = resolve(process.cwd(), "public", image.static_path.slice(1));
+      expect(existsSync(file), image.static_path).toBe(true);
+      expect(statSync(file).size).toBe(image.bytes);
+      expect(image.bytes).toBeLessThanOrEqual(budget[image.kind] ?? 70_000);
+      expect(image.alt.fr.length).toBeGreaterThan(10);
+      expect(image.alt.en.length).toBeGreaterThan(10);
+    }
+    const hero = assets.find((asset) => asset.id === archive.images.hero)!;
+    expect(mapMedia(hero, "en", null)).toMatchObject({ src: "/churches/slm/hero.webp", width: 1400, height: 737 });
+  });
+
+  it("refers only to images, series and pages that exist", () => {
+    const ids = new Set(SLM_DATASET.media.map((asset) => asset.id));
+    const used = [
+      ...SLM_DATASET.sermons.map((row) => row.thumbnail_media_id),
+      ...SLM_DATASET.events.map((row) => row.image_media_id),
+      ...SLM_DATASET.pages.map((row) => row.og_image_media_id),
+      ...archive.sections.departments_items.map((item) => item.image || null),
+      ...archive.sections.magazine.issues.map((issue) => issue.image),
+      ...archive.sections.gallery.albums.flatMap((album) => album.photos.map((photo) => photo.image)),
+      archive.sections.about_page.image,
+      archive.sections.about_page.leadership.image,
+    ].filter((id): id is string => id !== null);
+    expect(used.filter((id) => !ids.has(id))).toEqual([]);
+    expect(SLM_DATASET.sermons.every((row) => row.series_id !== null)).toBe(true);
+    const slugs = new Set(SLM_DATASET.pages.map((page) => page.slug));
+    expect(archive.sections.departments_items.filter((item) => !slugs.has(item.page))).toEqual([]);
+  });
+
+  it("keeps giving information-only: no account, wallet or card number", () => {
+    const giving = SLM_DATASET.pages.find((page) => page.slug === "giving")!;
+    const body = Object.values(giving.body as Record<string, string>).join(" ");
+    // The only digits are the church office's public phone number and the verse reference.
+    expect(body.replace(/\+?243[\d ]+/g, "").match(/\d{6,}/g)).toBeNull();
+    expect(body).not.toMatch(/iban|swift|rib\b/i);
   });
 });
 
 describe("homepage sections", () => {
-  it("gives the pilot church its eight sections, exactly as in the content file", async () => {
+  it("gives the pilot church its sections, exactly as in the content files", async () => {
     const sections = mapSections(await visitor(SLM_DATASET).sections());
     expect(sections.hero).toEqual({ eyebrow: content.hero.eyebrow, actions: content.hero.actions });
     expect(sections.about).toEqual({ church_description: content.pastors.church_description });
     expect(sections.vision).toEqual(content.vision);
     expect(sections.mission).toEqual(content.mission);
     expect(sections.mission?.pillars).toHaveLength(4);
-    expect(sections.departments).toEqual(content.departments);
+    expect(sections.departments).toMatchObject(content.departments);
     expect(sections.departments?.items).toHaveLength(9);
-    expect(sections.magazine).toEqual(content.magazine);
+    expect(sections.departments?.items.map((item) => item.page)).toContain("men-of-impact");
+    // One department has no photo: its picture in the source could not be told apart from stock imagery.
+    expect(sections.departments?.items.filter((item) => !item.image).map((item) => item.page)).toEqual(["ecole-du-dimanche"]);
+    expect(sections.magazine).toMatchObject(content.magazine);
     expect(sections.magazine?.issues.map((issue) => issue.number)).toEqual([2, 1]);
+    expect(sections.about_page?.beliefs?.items).toHaveLength(6);
+    expect(sections.about_page?.covenant?.reference).toEqual({ fr: "Psaume 84 : 7", en: "Psalm 84:6" });
+    expect(sections.gallery?.albums.map((album) => album.photos.length)).toEqual([5, 5, 2]);
     expect(sections.closing_call).toEqual(content.closing_call);
     expect(sections.footer).toEqual({
       tagline: content.organization.tagline,
@@ -156,32 +235,49 @@ describe("homepage sections", () => {
 });
 
 describe("database import of the pilot church", () => {
-  const data = buildImportData(content);
+  const data = buildImportData(content, archive, media);
+  const pick = <T extends object>(row: T, like: object) => Object.fromEntries(Object.keys(like).map((key) => [key, (row as Record<string, unknown>)[key]]));
 
   it("loads the same rows the site serves without a database", () => {
-    const { profile, schedules, sections, sermons, events } = SLM_DATASET;
+    const { profile, schedules, sections, series, sermons, events, pages } = SLM_DATASET;
     expect(profile).toMatchObject(data.profile);
-    expect(schedules.map(({ weekday, start_time, end_time, label, position }) => ({ weekday, start_time, end_time, label, position }))).toEqual(data.schedules);
+    expect(schedules.map((row) => pick(row, data.schedules[0]))).toEqual(data.schedules);
     expect(sections.map(({ code, content: body, position }) => ({ code, content: body, position }))).toEqual(data.sections);
-    expect(sermons).toHaveLength(1);
-    expect(sermons[0]).toMatchObject(data.sermon);
-    expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject(data.event);
+    expect(series.map(({ slug, title }) => ({ slug, title }))).toEqual(data.series);
+    expect(sermons).toHaveLength(data.sermons.length);
+    sermons.forEach((row, index) => {
+      const { series: seriesSlug, thumbnail, ...rest } = data.sermons[index];
+      expect(row).toMatchObject({ ...rest, thumbnail_media_id: thumbnail });
+      expect(series.find((item) => item.id === row.series_id)?.slug).toBe(seriesSlug);
+    });
+    expect(events).toHaveLength(data.events.length);
+    events.forEach((row, index) => {
+      const { image, ...rest } = data.events[index];
+      expect(row).toMatchObject({ ...rest, image_media_id: image });
+    });
+    expect(pages).toHaveLength(data.pages.length);
+    pages.forEach((row, index) => {
+      const { image, ...rest } = data.pages[index];
+      expect(row).toMatchObject({ ...rest, og_image_media_id: image, page_type: "page", status: "published" });
+    });
+    expect(sermons.map((row) => row.slug)).not.toContain(data.superseded_sermons[0]);
   });
 
   it("stores sections the app can read back unchanged", () => {
     for (const section of data.sections) {
-      expect(isSectionCode(section.code)).toBe(true);
-      expect(parseSection(section.code as SectionCode, section.content)).toEqual(section.content);
+      const parsed = isSectionCode(section.code)
+        ? parseSection(section.code, section.content)
+        : PAGE_SECTION_SCHEMAS[section.code as PageSectionCode].parse(section.content);
+      expect(parsed, section.code).toEqual(section.content);
     }
   });
 
   it("is up to date: the committed SQL file is what the script generates", () => {
-    expect(readFileSync(OUTPUT_FILE, "utf8")).toBe(buildImportSql(content));
+    expect(readFileSync(OUTPUT_FILE, "utf8")).toBe(buildImportSql(data));
   });
 
   it("writes every French and English text of the file into the SQL", () => {
-    const sql = buildImportSql(content);
+    const sql = buildImportSql(data);
     const texts: string[] = [];
     const collect = (value: unknown, key = "") => {
       if (key === "_source" || key === "existing_site_sections") return;
@@ -190,8 +286,18 @@ describe("database import of the pilot church", () => {
       else if (typeof value === "object" && value !== null) Object.entries(value).forEach(([name, item]) => collect(item, name));
     };
     collect(content);
-    // Dates are stored as dates, the first day of the message only (see the SQL header).
-    const stored = texts.filter((value) => !/^\d{4}-\d{2}-\d{2}( to \d{4}-\d{2}-\d{2})?$/.test(value) && value !== content.organization.name);
+    collect(archive.sections);
+    collect(archive.pages);
+    collect(archive.sermons);
+    collect(archive.events);
+    // Dates are stored as dates. The homepage's one-line "latest message" is superseded by the messages of its series.
+    const superseded: string[] = [...Object.values(content.latest_message.title), content.latest_message.speaker];
+    const stored = texts.filter(
+      (value) =>
+        !/^\d{4}-\d{2}-\d{2}(T[\d:+]+)?( to \d{4}-\d{2}-\d{2})?$/.test(value) &&
+        value !== content.organization.name &&
+        (!superseded.includes(value) || value === content.latest_message.speaker),
+    );
     const missing = stored.filter((value) => !sql.includes(JSON.stringify(value).slice(1, -1).replaceAll("'", "''")) && !sql.includes(value.replaceAll("'", "''")));
     expect(missing).toEqual([]);
   });

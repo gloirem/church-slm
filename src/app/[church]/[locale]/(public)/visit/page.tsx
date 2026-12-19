@@ -58,7 +58,10 @@ export default async function VisitPage() {
               <>
                 <p className="text-body-lg font-medium">{address}</p>
                 {landmark && <p className="text-body text-neutral-600">{landmark}</p>}
-                <ArrowLink href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} external>
+                <ArrowLink
+                  href={profile.social.maps ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                  external
+                >
                   {home("practical.directions")}
                 </ArrowLink>
               </>

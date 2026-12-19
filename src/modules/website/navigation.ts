@@ -10,6 +10,7 @@ export const DEFAULT_FOOTER_NAV = [
   "live",
   "events",
   "news",
+  "gallery",
   "visit",
   "contact",
 ] as const;
@@ -42,6 +43,7 @@ export const RESERVED_SLUGS = [
   "live",
   "events",
   "news",
+  "gallery",
   "visit",
   "contact",
   "sign-in",
