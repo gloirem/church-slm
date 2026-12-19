@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { GENDERS, MEMBER_STATUSES } from "./model";
+import { GENDERS, HOUSEHOLD_ROLES, MEMBER_STATUSES, RELATIONSHIP_KINDS } from "./model";
 
 /** Error messages are keys under `cms.errors` (shared form vocabulary). */
 const text = (max: number) => z.string().trim().max(max, "tooLong").default("");
@@ -89,3 +89,31 @@ export const convertPersonSchema = z.object({
   joined_on: date,
 });
 
+
+const flag = z
+  .string()
+  .optional()
+  .transform((value) => value === "on");
+
+export const householdSchema = z.object({ name: required(120), address: optional(300), branch_id: uuid });
+export const householdEditSchema = z.object({ name: required(120), address: optional(300) });
+export const householdMemberSchema = z.object({ person_id: uuid, household_role: z.enum(HOUSEHOLD_ROLES, "optionInvalid") });
+
+/** The other party is a person of the church (`related_person_id`) or a name, with a phone, for someone outside it. */
+export const relationshipSchema = z
+  .object({
+    related_person_id: z
+      .string()
+      .default("")
+      .pipe(z.string().refine((value) => value === "" || UUID_SCHEMA.safeParse(value).success, "optionInvalid"))
+      .transform((value) => value || null),
+    related_name: optional(160),
+    related_phone: text(32)
+      .pipe(z.string().regex(/^(\+?[0-9][0-9 ().-]{5,30})?$/, "phoneInvalid"))
+      .transform((value) => value || null),
+    kind: z.enum(RELATIONSHIP_KINDS, "optionInvalid"),
+    is_emergency_contact: flag,
+    is_authorized_guardian: flag,
+    note: optional(300),
+  })
+  .refine((values) => Boolean(values.related_person_id) !== Boolean(values.related_name), { message: "required", path: ["related_name"] });

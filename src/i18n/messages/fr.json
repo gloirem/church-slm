@@ -1115,5 +1115,95 @@
       "closed": "Parcours clos",
       "on": "le {date}"
     }
+  },
+  "households": {
+    "title": "Foyers",
+    "description": "Les familles de l’église : qui vit ensemble, et le rôle de chacun dans le foyer.",
+    "link": "Foyers",
+    "new": "Nouveau foyer",
+    "back": "Retour aux foyers",
+    "backMembers": "Retour aux membres",
+    "search": "Rechercher un foyer",
+    "searchPlaceholder": "Nom du foyer",
+    "apply": "Rechercher",
+    "list": {
+      "empty": "Aucun foyer enregistré",
+      "emptyBody": "Créez un foyer, puis ajoutez-y les personnes de la famille.",
+      "noMatch": "Aucun foyer ne correspond",
+      "failed": "Les foyers n’ont pas pu être lus",
+      "people": "{count, plural, =0 {Aucune personne} one {# personne} other {# personnes}}",
+      "count": "{count, plural, =0 {Aucun foyer} one {# foyer} other {# foyers}}",
+      "preview": "Aperçu — non connecté : les foyers s’afficheront ici dès que la base de données sera reliée."
+    },
+    "fields": {
+      "name": "Nom du foyer",
+      "nameHelper": "Par exemple : Famille Kabila.",
+      "address": "Adresse",
+      "branch": "Église locale",
+      "optional": "(facultatif)"
+    },
+    "create": {
+      "title": "Nouveau foyer",
+      "submit": "Créer le foyer"
+    },
+    "detail": {
+      "details": "Le foyer",
+      "save": "Enregistrer",
+      "people": "Personnes du foyer",
+      "peopleEmpty": "Personne n’est encore rattaché à ce foyer.",
+      "role": "Rôle dans le foyer",
+      "saveRole": "Enregistrer le rôle",
+      "remove": "Retirer du foyer",
+      "removeConfirm": "Retirer cette personne du foyer ? Sa fiche n’est pas supprimée.",
+      "member": "Membre {number}",
+      "openRecord": "Ouvrir la fiche",
+      "add": "Ajouter une personne",
+      "addBody": "Cherchez une personne déjà enregistrée (membre ou visiteur).",
+      "find": "Nom ou téléphone",
+      "findSubmit": "Chercher",
+      "noResult": "Aucune personne trouvée. Enregistrez-la d’abord comme membre ou visiteur.",
+      "elsewhere": "Déjà dans un autre foyer : l’ajouter ici la déplace.",
+      "addSubmit": "Ajouter"
+    },
+    "roles": {
+      "head": "Chef de famille",
+      "spouse": "Conjoint(e)",
+      "child": "Enfant",
+      "relative": "Parent proche",
+      "other": "Autre"
+    },
+    "family": {
+      "title": "Famille et contacts",
+      "body": "Foyer, liens de famille, tuteurs autorisés et personnes à prévenir.",
+      "household": "Foyer",
+      "noHousehold": "Aucun foyer",
+      "links": "Liens",
+      "none": "Aucun lien enregistré.",
+      "emergency": "À prévenir en cas d’urgence",
+      "guardian": "Tuteur autorisé",
+      "unknown": "Personne d’une autre église locale",
+      "archive": "Retirer",
+      "archiveConfirm": "Retirer ce lien ?",
+      "add": "Ajouter un lien",
+      "who": "Personne du foyer",
+      "outside": "— Quelqu’un d’extérieur —",
+      "outsideName": "Nom (si extérieur à l’église)",
+      "outsidePhone": "Téléphone",
+      "kind": "Cette personne est son / sa…",
+      "isEmergency": "À prévenir en cas d’urgence",
+      "isGuardian": "Tuteur autorisé (peut venir chercher l’enfant)",
+      "note": "Note",
+      "submit": "Ajouter le lien"
+    },
+    "kinds": {
+      "spouse": "Conjoint(e)",
+      "parent": "Parent",
+      "child": "Enfant",
+      "guardian": "Tuteur",
+      "sibling": "Frère ou sœur",
+      "relative": "Parent proche",
+      "other": "Autre",
+      "ward": "Enfant sous tutelle"
+    }
   }
 }

@@ -91,9 +91,27 @@ export function directoryHref(query: DirectoryQuery, page: number): string {
 
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-/** Route below `/app/members`: the list, `new`, or one member (`<uuid>` and `<uuid>/edit`). */
+/** Route below `/app/members`: the list, `new`, one member (`<uuid>` and `<uuid>/edit`), or `households/…`. */
 export function isMembersRoute(parts: readonly string[]): boolean {
   if (parts.length === 0) return true;
+  // Households live under the members module: the list, `new`, or one household.
+  if (parts[0] === "households") return parts.length === 1 || (parts.length === 2 && (parts[1] === "new" || UUID.test(parts[1])));
   if (parts.length === 1) return parts[0] === "new" || UUID.test(parts[0]);
   return parts.length === 2 && UUID.test(parts[0]) && parts[1] === "edit";
 }
+
+/** Same lists as the database checks (migration `households_relationships`). */
+export const HOUSEHOLD_ROLES = ["head", "spouse", "child", "relative", "other"] as const;
+export const RELATIONSHIP_KINDS = ["spouse", "parent", "child", "guardian", "sibling", "relative", "other"] as const;
+export type RelationshipKind = (typeof RELATIONSHIP_KINDS)[number];
+
+/** Seen from the other party: if X is the person's parent, the person is X's child. */
+export const INVERSE_KIND: Record<RelationshipKind, RelationshipKind | "ward"> = {
+  spouse: "spouse",
+  parent: "child",
+  child: "parent",
+  guardian: "ward",
+  sibling: "sibling",
+  relative: "relative",
+  other: "other",
+};

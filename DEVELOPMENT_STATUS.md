@@ -50,6 +50,18 @@ Not built in this increment: public QR visitor form (needs consent wording appro
 
 Chosen by engineers, awaiting confirmation: the delays between stages (2, 7, 14, 14, 30, 14, 30 days) and the closing reasons (integrated, declined, unreachable, moved, other).
 
+### Households and family relationships — Division 01, increment B (19 Dec 2026, night)
+
+Built, applied and deployed; **not yet used by a signed-in person.**
+
+| Area | Evidence |
+|---|---|
+| Database: `persons.household_role`, `person_relationships` (to a person of the church or to a name and phone outside it; emergency contact and authorized guardian flags; archived, never deleted; filed in its person's branch by trigger), `search_persons`, `search_households` | Migration `20261220110000_households_relationships.sql`; 36 new database tests (`households.test.sql`), **764 of 764** in total locally; applied to `slm-eglise` with matching function fingerprint |
+| Screens: `/app/members/households` (list, new, one household: people and roles, add a person by search, edit); "Family and contacts" panel on the member record (household, links in both directions, add and remove a link) | `npm run check` passes (180 unit tests, build). **None of these screens has been rendered with data.** |
+
+Not built: family attendance history (needs Division 02), a link picker beyond the person's own household, household archive button.
+Chosen by engineers, awaiting confirmation: household roles (head, spouse, child, relative, other) and kinds of link (spouse, parent, child, guardian, sibling, relative, other).
+
 ### Rules chosen by engineers, awaiting owner confirmation
 
 - A lapsed subscription keeps only core modules; "past due" counts as lapsed.

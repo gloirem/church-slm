@@ -79,6 +79,10 @@ describe("member directory helpers", () => {
     expect(isMembersRoute([BRANCH])).toBe(true);
     expect(isMembersRoute([BRANCH, "edit"])).toBe(true);
     expect(isMembersRoute(["export"])).toBe(false);
+    expect(isMembersRoute(["households"])).toBe(true);
+    expect(isMembersRoute(["households", "new"])).toBe(true);
+    expect(isMembersRoute(["households", BRANCH])).toBe(true);
+    expect(isMembersRoute(["households", BRANCH, "edit"])).toBe(false);
     expect(isMembersRoute([BRANCH, "edit", "x"])).toBe(false);
   });
 });

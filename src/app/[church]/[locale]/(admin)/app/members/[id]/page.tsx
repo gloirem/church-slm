@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
+import { Badge } from "@/components/ui/status-chip";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,7 +15,9 @@ import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { changeMemberStatus, setMemberArchived, transferMember } from "@/modules/members/actions";
-import { displayName, isMemberStatus, MEMBER_STATUSES } from "@/modules/members/model";
+import { displayName, INVERSE_KIND, isMemberStatus, MEMBER_STATUSES, RELATIONSHIP_KINDS, type RelationshipKind } from "@/modules/members/model";
+import { addRelationship, archiveRelationship } from "@/modules/members/family-actions";
+import { loadFamily } from "@/modules/members/family-queries";
 import { loadMember } from "@/modules/members/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
 
@@ -30,11 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** One member: record, contact details, status, transfer, history. */
 export default async function MemberPage({ params }: Props) {
-  const [{ id }, church, locale, t, formLabels, statusLabels] = await Promise.all([
+  const [{ id }, church, locale, t, h, formLabels, statusLabels] = await Promise.all([
     params,
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("members"),
+    getTranslations("households"),
     getFormLabels(),
     getMemberStatusLabels(),
   ]);
@@ -47,6 +51,11 @@ export default async function MemberPage({ params }: Props) {
   const record = await loadMember(access, id);
   if (!record) notFound();
   const { member, person, history } = record;
+  const family = await loadFamily(access, person.id, person.household_id);
+  const kindLabel = (kind: string, own: boolean) => {
+    const known = (RELATIONSHIP_KINDS as readonly string[]).includes(kind) ? (kind as RelationshipKind) : "other";
+    return h(`kinds.${own ? known : INVERSE_KIND[known]}`);
+  };
   const status = isMemberStatus(member.status) ? member.status : "inactive";
   const today = new Date().toISOString().slice(0, 10);
   const date = (value: string | null) => (value ? formatLongDate(value, locale, "UTC") : null);
@@ -132,6 +141,96 @@ export default async function MemberPage({ params }: Props) {
           </dl>
         </Panel>
       </div>
+
+      <Panel title={h("family.title")} description={h("family.body")}>
+        <dl className="grid gap-y-4">
+          <div className={FACT}>
+            <dt className={TERM}>{h("family.household")}</dt>
+            <dd className={family.household ? VALUE : MISSING}>
+              {family.household ? (
+                <Link href={`/app/members/households/${family.household.id}`} className="text-link underline underline-offset-4">
+                  {family.household.name}
+                </Link>
+              ) : (
+                h("family.noHousehold")
+              )}
+            </dd>
+          </div>
+        </dl>
+        {family.links.length === 0 ? (
+          <p className="mt-4 text-body-sm text-neutral-600">{h("family.none")}</p>
+        ) : (
+          <ul className="mt-4 flex flex-col divide-y divide-neutral-200">
+            {family.links.map((link) => (
+              <li key={link.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <p className="text-body font-medium text-neutral-900">
+                    {link.name ?? h("family.unknown")} · {kindLabel(link.kind, link.own)}
+                  </p>
+                  {(link.phone || link.note) && (
+                    <p className="text-body-sm text-neutral-600">{[link.phone, link.note].filter(Boolean).join(" · ")}</p>
+                  )}
+                </div>
+                {link.emergency && (
+                  <Badge tone="warning" icon="phone">
+                    {h("family.emergency")}
+                  </Badge>
+                )}
+                {link.guardian && (
+                  <Badge tone="info" icon="check">
+                    {h("family.guardian")}
+                  </Badge>
+                )}
+                {canEdit && link.own && (
+                  <ActionForm
+                    action={archiveRelationship.bind(null, link.id)}
+                    labels={formLabels}
+                    submitLabel={h("family.archive")}
+                    variant="ghost"
+                    confirm={h("family.archiveConfirm")}
+                    connected
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canEdit && (
+          <details className="mt-4 rounded-md border border-neutral-200 p-4">
+            <summary className="cursor-pointer text-body font-semibold text-neutral-900">{h("family.add")}</summary>
+            <div className="mt-4">
+              <ActionForm action={addRelationship.bind(null, person.id)} labels={formLabels} submitLabel={h("family.submit")} connected resetOnSuccess>
+                <Select id="related_person_id" name="related_person_id" label={h("family.who")} defaultValue="">
+                  <option value="">{h("family.outside")}</option>
+                  {family.housemates.map((mate) => (
+                    <option key={mate.id} value={mate.id}>
+                      {mate.name}
+                    </option>
+                  ))}
+                </Select>
+                <Input id="related_name" name="related_name" label={h("family.outsideName")} optionalLabel={t("fields.optional")} maxLength={160} autoComplete="off" />
+                <Input id="related_phone" name="related_phone" type="tel" label={h("family.outsidePhone")} optionalLabel={t("fields.optional")} maxLength={32} autoComplete="off" />
+                <Select id="kind" name="kind" label={h("family.kind")} defaultValue="spouse" required>
+                  {RELATIONSHIP_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {h(`kinds.${kind}`)}
+                    </option>
+                  ))}
+                </Select>
+                <label htmlFor="is_emergency_contact" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900">
+                  <input id="is_emergency_contact" name="is_emergency_contact" type="checkbox" className="size-5 shrink-0 accent-(--brand-primary)" />
+                  {h("family.isEmergency")}
+                </label>
+                <label htmlFor="is_authorized_guardian" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900">
+                  <input id="is_authorized_guardian" name="is_authorized_guardian" type="checkbox" className="size-5 shrink-0 accent-(--brand-primary)" />
+                  {h("family.isGuardian")}
+                </label>
+                <Input id="relationship_note" name="note" label={h("family.note")} optionalLabel={t("fields.optional")} maxLength={300} />
+              </ActionForm>
+            </div>
+          </details>
+        )}
+      </Panel>
 
       {canEdit && (
         <div className="grid gap-6 lg:grid-cols-2">

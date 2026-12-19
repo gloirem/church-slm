@@ -1061,6 +1061,66 @@ export type Database = {
         }
         Relationships: []
       }
+      person_relationships: {
+        Row: {
+          archived_at: string | null
+          archived_by: string | null
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_authorized_guardian: boolean
+          is_emergency_contact: boolean
+          kind: string
+          note: string | null
+          organization_id: string
+          person_id: string
+          related_name: string | null
+          related_person_id: string | null
+          related_phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_authorized_guardian?: boolean
+          is_emergency_contact?: boolean
+          kind: string
+          note?: string | null
+          organization_id: string
+          person_id: string
+          related_name?: string | null
+          related_person_id?: string | null
+          related_phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          archived_by?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_authorized_guardian?: boolean
+          is_emergency_contact?: boolean
+          kind?: string
+          note?: string | null
+          organization_id?: string
+          person_id?: string
+          related_name?: string | null
+          related_person_id?: string | null
+          related_phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       persons: {
         Row: {
           address: string | null
@@ -1073,6 +1133,7 @@ export type Database = {
           first_name: string
           gender: string | null
           household_id: string | null
+          household_role: string | null
           id: string
           last_name: string
           organization_id: string
@@ -1096,6 +1157,7 @@ export type Database = {
           first_name: string
           gender?: string | null
           household_id?: string | null
+          household_role?: string | null
           id?: string
           last_name: string
           organization_id: string
@@ -1119,6 +1181,7 @@ export type Database = {
           first_name?: string
           gender?: string | null
           household_id?: string | null
+          household_role?: string | null
           id?: string
           last_name?: string
           organization_id?: string
@@ -1910,6 +1973,19 @@ export type Database = {
           total_count: number
         }[]
       }
+      search_households: {
+        Args: { p_organization_id: string; p_search?: string; p_limit?: number; p_offset?: number }
+        Returns: {
+          household_id: string
+          name: string
+          address: string | null
+          branch_id: string
+          branch_name: string
+          people: number
+          archived_at: string | null
+          total_count: number
+        }[]
+      }
       search_members: {
         Args: {
           p_organization_id: string
@@ -1936,6 +2012,19 @@ export type Database = {
           joined_on: string | null
           archived_at: string | null
           total_count: number
+        }[]
+      }
+      search_persons: {
+        Args: { p_organization_id: string; p_search: string; p_limit?: number }
+        Returns: {
+          person_id: string
+          first_name: string
+          last_name: string
+          other_names: string | null
+          phone: string | null
+          person_type: string
+          branch_id: string
+          household_id: string | null
         }[]
       }
       set_content_status: {

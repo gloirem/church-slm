@@ -27,11 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The membership register: counts, filters, one alphabetical page of members. */
 export default async function MembersPage({ searchParams }: Props) {
-  const [params, church, locale, t, statusLabels] = await Promise.all([
+  const [params, church, locale, t, h, statusLabels] = await Promise.all([
     searchParams,
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("members"),
+    getTranslations("households"),
     getMemberStatusLabels(),
   ]);
   const access = await getMembersAccess(church.slug);
@@ -48,12 +49,18 @@ export default async function MembersPage({ searchParams }: Props) {
         title={t("title")}
         description={t("description")}
         actions={
-          access.can("persons.create") && (
-            <Link href="/app/members/new" className={buttonClasses("primary")}>
-              <Icon name="plus" className="size-4" />
-              {t("register")}
+          <>
+            <Link href="/app/members/households" className={buttonClasses("secondary")}>
+              <Icon name="users" className="size-4" />
+              {h("link")}
             </Link>
-          )
+            {access.can("persons.create") && (
+              <Link href="/app/members/new" className={buttonClasses("primary")}>
+                <Icon name="plus" className="size-4" />
+                {t("register")}
+              </Link>
+            )}
+          </>
         }
       />
 

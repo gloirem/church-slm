@@ -1115,5 +1115,95 @@
       "closed": "Journey closed",
       "on": "on {date}"
     }
+  },
+  "households": {
+    "title": "Households",
+    "description": "The families of the church: who lives together, and each person's role in the household.",
+    "link": "Households",
+    "new": "New household",
+    "back": "Back to households",
+    "backMembers": "Back to members",
+    "search": "Search a household",
+    "searchPlaceholder": "Household name",
+    "apply": "Search",
+    "list": {
+      "empty": "No household yet",
+      "emptyBody": "Create a household, then add the family's people to it.",
+      "noMatch": "No household matches",
+      "failed": "The households could not be read",
+      "people": "{count, plural, =0 {No one} one {# person} other {# people}}",
+      "count": "{count, plural, =0 {No households} one {# household} other {# households}}",
+      "preview": "Preview — not connected: households will show here once the database is linked."
+    },
+    "fields": {
+      "name": "Household name",
+      "nameHelper": "For example: Kabila family.",
+      "address": "Address",
+      "branch": "Local church",
+      "optional": "(optional)"
+    },
+    "create": {
+      "title": "New household",
+      "submit": "Create the household"
+    },
+    "detail": {
+      "details": "The household",
+      "save": "Save",
+      "people": "People in the household",
+      "peopleEmpty": "Nobody is attached to this household yet.",
+      "role": "Role in the household",
+      "saveRole": "Save the role",
+      "remove": "Remove from the household",
+      "removeConfirm": "Remove this person from the household? Their record is not deleted.",
+      "member": "Member {number}",
+      "openRecord": "Open the record",
+      "add": "Add a person",
+      "addBody": "Search for a person already on file (member or visitor).",
+      "find": "Name or phone",
+      "findSubmit": "Search",
+      "noResult": "No person found. Register them first as a member or a visitor.",
+      "elsewhere": "Already in another household: adding them here moves them.",
+      "addSubmit": "Add"
+    },
+    "roles": {
+      "head": "Head of family",
+      "spouse": "Spouse",
+      "child": "Child",
+      "relative": "Close relative",
+      "other": "Other"
+    },
+    "family": {
+      "title": "Family and contacts",
+      "body": "Household, family links, authorised guardians and emergency contacts.",
+      "household": "Household",
+      "noHousehold": "No household",
+      "links": "Links",
+      "none": "No link recorded.",
+      "emergency": "Emergency contact",
+      "guardian": "Authorised guardian",
+      "unknown": "A person of another local church",
+      "archive": "Remove",
+      "archiveConfirm": "Remove this link?",
+      "add": "Add a link",
+      "who": "Person of the household",
+      "outside": "— Someone outside —",
+      "outsideName": "Name (if outside the church)",
+      "outsidePhone": "Phone",
+      "kind": "This person is their…",
+      "isEmergency": "Emergency contact",
+      "isGuardian": "Authorised guardian (may collect the child)",
+      "note": "Note",
+      "submit": "Add the link"
+    },
+    "kinds": {
+      "spouse": "Spouse",
+      "parent": "Parent",
+      "child": "Child",
+      "guardian": "Guardian",
+      "sibling": "Brother or sister",
+      "relative": "Close relative",
+      "other": "Other",
+      "ward": "Child in their care"
+    }
   }
 }
