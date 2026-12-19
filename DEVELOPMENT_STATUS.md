@@ -93,7 +93,7 @@ Chosen by engineers, awaiting confirmation: a member may change phone, e-mail, a
 Not built in Division 01: photos (needs Supabase Storage), the public visitor form with QR code (needs the owner's consent wording), a screen to edit the newcomer stages, ministry and small-group filters (those divisions do not exist yet), announcements and communication preferences in the member's space, sign-in by phone, browser walkthroughs of the acceptance tests with a real session (no test account; proven at database level only), import of Excel files (CSV only).
 Chosen by engineers, awaiting confirmation: application statuses; one baptism record per person; restoration from inactive or moved; a branch administrator may export their own branch (existing role matrix); import refuses any line that matches an existing e-mail, phone or full name.
 
-### Division 01 release (19 Dec 2026, about 23:30 Africa/Johannesburg)
+### Division 01 release (19 Dec 2026, about 22:55 Africa/Johannesburg)
 
 The owner asked for one publication at the end of the division. Done at commit `67d7d57`:
 - migrations `member_portal`, `lifecycle`, `people_insights`, `custom_fields_and_import` applied to `slm-eglise`;
