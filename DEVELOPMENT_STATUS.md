@@ -64,7 +64,7 @@ Chosen by engineers, awaiting confirmation: household roles (head, spouse, child
 
 ### Member portal — Division 01, increment C (19 Dec 2026, night)
 
-Built and pushed. **Not applied to the `slm-eglise` database and not deployed**: the owner asked on 19 Dec that the Netlify site be published only when Division 01 is finished; the database migration waits with it so that the live site and its database stay in step.
+Released with the rest of Division 01 on 19 Dec 2026 (see "Division 01 release" below).
 
 | Area | Evidence |
 |---|---|
@@ -92,6 +92,15 @@ Chosen by engineers, awaiting confirmation: a member may change phone, e-mail, a
 
 Not built in Division 01: photos (needs Supabase Storage), the public visitor form with QR code (needs the owner's consent wording), a screen to edit the newcomer stages, ministry and small-group filters (those divisions do not exist yet), announcements and communication preferences in the member's space, sign-in by phone, browser walkthroughs of the acceptance tests with a real session (no test account; proven at database level only), import of Excel files (CSV only).
 Chosen by engineers, awaiting confirmation: application statuses; one baptism record per person; restoration from inactive or moved; a branch administrator may export their own branch (existing role matrix); import refuses any line that matches an existing e-mail, phone or full name.
+
+### Division 01 release (19 Dec 2026, about 23:30 Africa/Johannesburg)
+
+The owner asked for one publication at the end of the division. Done at commit `67d7d57`:
+- migrations `member_portal`, `lifecycle`, `people_insights`, `custom_fields_and_import` applied to `slm-eglise`;
+- live database compared with a freshly tested local one: 86 functions (identical once comment lines are ignored), 112 policies, columns, constraints and triggers identical; 41 tables, none without row-level security; anonymous visitors can still execute exactly 4 functions; 185 indexes, same names (one differs in text only, `persons_name_trgm_idx`, since Phase 1: the extension's schema);
+- Netlify deploy `6b26ef7ebaf57279dab9c9f5`; public pages answer 200, `/me` and every `/app/members/…` address redirect to sign-in when signed out, a malformed invitation address answers 404.
+
+**Still true:** apart from the owner registering one member, nothing in Division 01 has been used by a signed-in person, and no e-mail can reach a member until the Supabase settings listed under "Member portal" are made.
 
 ### Rules chosen by engineers, awaiting owner confirmation
 
