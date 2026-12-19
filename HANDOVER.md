@@ -37,6 +37,12 @@ Read this first in a new session, then `DEVELOPMENT_STATUS.md`, then `docs/`.
 - Netlify is not linked to GitHub: deploys are uploaded from the workspace.
 - AI features: designed only (document 07), nothing built.
 
+## Owner's instructions for the next session (19 Dec, 18:36)
+
+1. **Continue with the specifications for the management app.** Build the modules properly, as documents 01 and 02 require — not as a clickable prototype. The EYANO 360 prototype method was considered and rejected for this project.
+2. **The owner wants a "wow" result.**
+3. **The website design still does not convince him**, after the pale version and the dark cinematic restyle. Do not restyle blind a third time. Open the next session by building two or three visibly different homepage designs for him to choose from, side by side, before touching the rest of the site.
+
 ## Immediate next steps
 
 1. Owner creates an account in Supabase (Authentication → Users → Add user) for `gloiremaole6@gmail.com` with his own password. Then grant it SLM's Organization Administrator role and test the full cycle: sign in, edit a page, publish, see it live.
