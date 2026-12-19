@@ -19,6 +19,8 @@ import { displayName, INVERSE_KIND, isMemberStatus, MEMBER_STATUSES, RELATIONSHI
 import { addRelationship, archiveRelationship } from "@/modules/members/family-actions";
 import { loadFamily } from "@/modules/members/family-queries";
 import { loadMember } from "@/modules/members/queries";
+import { InvitePanel } from "@/modules/portal/invite-panel";
+import { loadPortalAccess } from "@/modules/portal/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
 
 type Props = PageProps<"/[church]/[locale]/app/members/[id]">;
@@ -51,7 +53,10 @@ export default async function MemberPage({ params }: Props) {
   const record = await loadMember(access, id);
   if (!record) notFound();
   const { member, person, history } = record;
-  const family = await loadFamily(access, person.id, person.household_id);
+  const [family, online] = await Promise.all([
+    loadFamily(access, person.id, person.household_id),
+    loadPortalAccess(access, person.id),
+  ]);
   const kindLabel = (kind: string, own: boolean) => {
     const known = (RELATIONSHIP_KINDS as readonly string[]).includes(kind) ? (kind as RelationshipKind) : "other";
     return h(`kinds.${own ? known : INVERSE_KIND[known]}`);
@@ -162,8 +167,8 @@ export default async function MemberPage({ params }: Props) {
         ) : (
           <ul className="mt-4 flex flex-col divide-y divide-neutral-200">
             {family.links.map((link) => (
-              <li key={link.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <li key={link.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+                <div className="flex min-w-0 flex-col gap-1 sm:flex-1">
                   <p className="text-body font-medium text-neutral-900">
                     {link.name ?? h("family.unknown")} · {kindLabel(link.kind, link.own)}
                   </p>
@@ -229,6 +234,47 @@ export default async function MemberPage({ params }: Props) {
               </ActionForm>
             </div>
           </details>
+        )}
+      </Panel>
+
+      <Panel title={t("online.title")} description={t("online.body")}>
+        {online.hasLogin ? (
+          <div>
+            <Badge tone="success" icon="check">
+              {t("online.active")}
+            </Badge>
+          </div>
+        ) : !online.canInvite ? (
+          <p className="text-body-sm text-neutral-600">{t("online.noneCannotInvite")}</p>
+        ) : member.archived_at ? (
+          <p className="text-body-sm text-neutral-600">{t("online.archived")}</p>
+        ) : (
+          <InvitePanel
+            personId={person.id}
+            defaultEmail={person.email ?? ""}
+            pending={online.pending ? { id: online.pending.id, email: online.pending.email } : null}
+            labels={{
+              email: t("online.email"),
+              emailHelper: t("online.emailHelper"),
+              send: t("online.send"),
+              sending: t("online.sending"),
+              renew: t("online.renew"),
+              pending: online.pending
+                ? t("online.pending", {
+                    email: online.pending.email,
+                    date: formatLongDate(online.pending.expiresAt.slice(0, 10), locale, "UTC"),
+                  })
+                : "",
+              revoke: t("online.revoke"),
+              revokeConfirm: t("online.revokeConfirm"),
+              linkTitle: t("online.linkTitle"),
+              linkBody: t("online.linkBody", { email: "{email}" }),
+              linkField: t("online.linkField"),
+              copy: t("online.copy"),
+              copied: t("online.copied"),
+              errors: { ...formLabels.errors, ...formLabels.fields },
+            }}
+          />
         )}
       </Panel>
 

@@ -294,7 +294,56 @@
       "emailInvalid": "Cette adresse e-mail n’est pas valide.",
       "passwordRequired": "Saisissez votre mot de passe.",
       "invalidCredentials": "E-mail ou mot de passe incorrect.",
-      "network": "Connexion impossible. Vérifiez votre réseau puis réessayez : votre saisie est conservée."
+      "network": "Connexion impossible. Vérifiez votre réseau puis réessayez : votre saisie est conservée.",
+      "passwordShort": "Au moins {min} caractères.",
+      "passwordLong": "72 caractères au plus.",
+      "passwordMismatch": "Les deux mots de passe sont différents.",
+      "invalid": "Certaines informations ne sont pas acceptées.",
+      "tooMany": "Trop de demandes en peu de temps. Patientez quelques minutes puis réessayez.",
+      "emailNotSent": "L’e-mail n’a pas pu partir : l’envoi d’e-mails de l’église n’est pas encore configuré pour cette adresse. Contactez le secrétariat.",
+      "passwordWeak": "Ce mot de passe est trop simple. Choisissez-en un plus long ou moins courant.",
+      "samePassword": "C’est déjà votre mot de passe actuel. Choisissez-en un autre.",
+      "linkExpired": "Le lien n’est plus valable. Demandez-en un nouveau depuis « Mot de passe oublié ».",
+      "invitationInvalid": "Cette invitation n’est plus valable, ou elle a été envoyée à une autre adresse e-mail que celle de votre compte. Demandez un nouveau lien au secrétariat.",
+      "failed": "La demande a échoué. Réessayez dans un instant."
+    },
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez le mot de passe",
+    "passwordHelper": "Au moins {min} caractères.",
+    "backToSignIn": "Retour à la connexion",
+    "forgot": {
+      "link": "Mot de passe oublié ?",
+      "title": "Mot de passe oublié",
+      "intro": "Saisissez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
+      "submit": "Envoyer le lien",
+      "submitting": "Envoi…"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "intro": "Choisissez le mot de passe que vous utiliserez désormais pour vous connecter.",
+      "submit": "Enregistrer le mot de passe",
+      "submitting": "Enregistrement…"
+    },
+    "expired": {
+      "title": "Ce lien n’est plus valable",
+      "body": "Il a déjà servi, il est trop ancien, ou il a été ouvert dans un autre navigateur que celui de la demande. Connectez-vous, ou demandez un nouveau lien."
+    },
+    "invitation": {
+      "title": "Votre espace personnel",
+      "intro": "{church} vous invite à ouvrir votre espace personnel : votre fiche, vos coordonnées et votre foyer.",
+      "sameEmail": "Créez votre compte avec l’adresse e-mail à laquelle l’église vous a invité(e). Une autre adresse sera refusée.",
+      "create": "Créer mon compte",
+      "creating": "Création…",
+      "haveAccount": "J’ai déjà un compte",
+      "signedInAs": "Vous êtes connecté(e) avec {email}.",
+      "accept": "Ouvrir mon espace",
+      "accepting": "Ouverture…",
+      "wrongAccount": "Ce n’est pas l’adresse à laquelle vous avez été invité(e) ?",
+      "signOut": "Me déconnecter"
+    },
+    "notices": {
+      "sent": "Si un compte existe pour cette adresse, un e-mail vient de partir. Ouvrez-le sur cet appareil et suivez le lien. Pensez à regarder dans les indésirables.",
+      "checkEmail": "Votre compte est créé. Un e-mail de confirmation vient de partir : ouvrez-le et suivez le lien pour entrer dans votre espace."
     }
   },
   "admin": {
@@ -981,6 +1030,26 @@
       "title": "Modifier la fiche",
       "description": "Le statut et l’église locale se changent depuis la fiche du membre.",
       "submit": "Enregistrer"
+    },
+    "online": {
+      "title": "Accès en ligne",
+      "body": "L’espace personnel du membre : sa fiche, ses coordonnées, son foyer. Il n’y voit personne d’autre.",
+      "active": "Cette personne a un compte relié à sa fiche",
+      "noneCannotInvite": "Pas de compte. Seul l’administrateur de l’église peut envoyer une invitation.",
+      "archived": "Fiche archivée : aucune invitation possible.",
+      "email": "Adresse e-mail de la personne",
+      "emailHelper": "Elle devra créer son compte avec cette adresse exacte.",
+      "send": "Créer le lien d’invitation",
+      "sending": "Création…",
+      "renew": "Créer un nouveau lien",
+      "pending": "Une invitation est ouverte pour {email}, valable jusqu’au {date}. Le lien ne peut pas être affiché une seconde fois : créez-en un nouveau si besoin, l’ancien cessera de fonctionner.",
+      "revoke": "Annuler l’invitation",
+      "revokeConfirm": "Annuler cette invitation ? Son lien cessera de fonctionner.",
+      "linkTitle": "Lien créé : transmettez-le maintenant",
+      "linkBody": "Envoyez ce lien à la personne (WhatsApp, SMS ou e-mail). Il est valable 7 jours, ne sert qu’une fois, et ne fonctionne qu’avec l’adresse {email}. Il ne sera plus affiché après avoir quitté cette page.",
+      "linkField": "Lien d’invitation",
+      "copy": "Copier le lien",
+      "copied": "Lien copié"
     }
   },
   "visitors": {
@@ -1204,6 +1273,47 @@
       "relative": "Parent proche",
       "other": "Autre",
       "ward": "Enfant sous tutelle"
+    }
+  },
+  "portal": {
+    "title": "Mon espace",
+    "space": "Mon espace",
+    "preview": "Cet écran montre la structure de l’espace personnel. Aucune donnée réelle n’est chargée tant que la base de données n’est pas reliée.",
+    "staffLink": "Espace de gestion",
+    "failed": "Votre fiche n’a pas pu être lue. Réessayez dans un instant.",
+    "notMember": "Pas encore membre",
+    "noRecord": {
+      "title": "Votre compte n’est pas encore relié à une fiche",
+      "body": "Demandez au secrétariat de {church} de vous envoyer une invitation : elle relie votre compte à votre fiche.",
+      "staff": "Votre compte sert à l’espace de gestion. Il n’est relié à aucune fiche de personne."
+    },
+    "record": {
+      "title": "Ma fiche",
+      "body": "Ce que l’église a enregistré à votre sujet."
+    },
+    "contact": {
+      "title": "Mes coordonnées",
+      "body": "Vous pouvez les mettre à jour vous-même.",
+      "edit": "Modifier mes coordonnées"
+    },
+    "household": {
+      "title": "Mon foyer",
+      "none": "Vous n’êtes rattaché(e) à aucun foyer pour l’instant.",
+      "me": "vous"
+    },
+    "family": {
+      "title": "Mes proches",
+      "body": "Liens de famille, tuteurs autorisés et personnes à prévenir enregistrés par l’église.",
+      "youAreEmergency": "Vous êtes sa personne à prévenir",
+      "youAreGuardian": "Vous êtes son tuteur autorisé"
+    },
+    "correction": "Une erreur dans votre nom, votre date de naissance, votre foyer ou vos proches ? Ces informations sont corrigées par le secrétariat de {church}.",
+    "edit": {
+      "title": "Mes coordonnées",
+      "description": "Téléphone, e-mail, adresse et langue. Le reste de votre fiche est tenu par le secrétariat.",
+      "back": "Retour à mon espace",
+      "submit": "Enregistrer",
+      "emailHelper": "Adresse où l’église peut vous écrire. Elle ne change pas l’adresse avec laquelle vous vous connectez."
     }
   }
 }

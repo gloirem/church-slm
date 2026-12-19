@@ -3,6 +3,7 @@ import { isLocale } from "@/i18n/config";
 import { isAdminPath, splitLocale } from "@/lib/routing";
 import { churchForHost } from "@/lib/tenant/host";
 import { isAdminRoute } from "@/modules/admin/sections";
+import { isInvitationToken, isMemberPath } from "@/modules/portal/model";
 import { contentExists, contentTarget } from "@/modules/website/content-lookup";
 import { getSupabaseConfig } from "@/services/supabase/config";
 import { refreshSession } from "@/services/supabase/session";
@@ -18,6 +19,8 @@ const UNKNOWN_HOST_HTML = `<!doctype html><html lang="fr"><meta charset="utf-8">
  *    (`/{slug}`, `/sermons/{slug}`, `/events/{slug}`, `/news/{slug}`).
  * 5. For the staff area, answers 404 for routes outside the church's package,
  *    refreshes the session and redirects anonymous users to sign-in.
+ * 6. For the member's own space (`/me`), refreshes the session and redirects
+ *    anonymous users to sign-in.
  */
 export async function proxy(request: NextRequest) {
   const church = churchForHost(request.headers.get("host"));
@@ -45,16 +48,20 @@ export async function proxy(request: NextRequest) {
   // a path no page matches: the status must be a real 404, and a page that has
   // started to stream can no longer set it.
   const target = admin ? null : contentTarget(rest);
+  // An invitation address that cannot be a token is a 404 before the page starts.
+  const invitation = /^\/invitation\/([^/]*)\/?$/.exec(rest);
   const missing = admin
     ? !isAdminRoute(church, rest.replace(/\/$/, ""))
-    : target !== null && !(await contentExists(church.slug, target));
+    : invitation
+      ? !isInvitationToken(invitation[1])
+      : target !== null && !(await contentExists(church.slug, target));
   rewriteTarget.pathname = missing
     ? `/${church.slug}/${locale}/not-found/${admin ? "app" : "content"}`
     : `/${church.slug}${pathname}`;
   const rewrite = () => NextResponse.rewrite(rewriteTarget, { request: { headers: request.headers } });
 
   const supabase = getSupabaseConfig();
-  if (!supabase || !admin) return rewrite();
+  if (!supabase || !(admin || isMemberPath(rest.replace(/\/$/, "")))) return rewrite();
 
   const { response, signedIn } = await refreshSession(request, supabase, rewrite);
   if (signedIn) return response;

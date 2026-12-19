@@ -62,6 +62,25 @@ Built, applied and deployed; **not yet used by a signed-in person.**
 Not built: family attendance history (needs Division 02), a link picker beyond the person's own household, household archive button.
 Chosen by engineers, awaiting confirmation: household roles (head, spouse, child, relative, other) and kinds of link (spouse, parent, child, guardian, sibling, relative, other).
 
+### Member portal — Division 01, increment C (19 Dec 2026, night)
+
+Built and pushed. **Not applied to the `slm-eglise` database and not deployed**: the owner asked on 19 Dec that the Netlify site be published only when Division 01 is finished; the database migration waits with it so that the live site and its database stay in step.
+
+| Area | Evidence |
+|---|---|
+| Database: a person's own record may change contact details only (phone, e-mail, address, language); `my_household`, `my_relationships` (names only); one open invitation per person | Migration `20261220120000_member_portal.sql`; 52 new database tests (`portal.test.sql`), **816 of 816** in total locally. No new access for anonymous visitors (A06 unchanged). |
+| Member's own space `/me` and `/me/edit`: record, member number and status, contact details (editable), household, family links | `npm run check` passes (195 unit tests, build). Layout checked in a browser at 390 and 1280 px **with sample data, not with a real session**. |
+| Sign-in: staff land in `/app`, everybody else in `/me`; "forgot my password" (`/forgot-password`, `/reset-password`); e-mail link landing `/auth/confirm` (accepts `token_hash` and `code`) | Form validation exercised in a browser. **No e-mail has been sent and no link followed**: needs the settings below. |
+| Invitation: "Online access" panel on the member record (church administrator only) creates a 7-day, single-use link shown once; `/invitation/{token}` lets the person create their login or sign in, then the database accepts or refuses | Database path tested end to end (PC01–PC20). The screens have not been used against a real authentication service. |
+
+**Needed before this works on the live site** (Supabase dashboard, owner):
+1. Authentication → URL configuration: Site URL and redirect URLs set to the site's address (otherwise e-mail links go to `localhost`).
+2. An e-mail sending service (custom SMTP). Supabase's built-in sender only delivers to the project's own team addresses, so members would receive nothing.
+3. Recommended: e-mail templates that link to `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` (and `type=recovery`), so that a link opened on another device still works.
+
+Not built: sign-in by phone number (many members have no e-mail address); a member changing their own login e-mail; status history in the member's space; invitations sent by the system itself.
+Chosen by engineers, awaiting confirmation: a member may change phone, e-mail, address and language, and nothing else; passwords of at least 10 characters; only the church administrator invites.
+
 ### Rules chosen by engineers, awaiting owner confirmation
 
 - A lapsed subscription keeps only core modules; "past due" counts as lapsed.

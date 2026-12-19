@@ -47,6 +47,11 @@ export const RESERVED_SLUGS = [
   "visit",
   "contact",
   "sign-in",
+  "forgot-password",
+  "reset-password",
+  "invitation",
+  "auth",
+  "me",
   "app",
   ...Object.keys(COMING_SOON),
 ] as const;

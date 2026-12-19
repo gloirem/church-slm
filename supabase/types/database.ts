@@ -1973,6 +1973,33 @@ export type Database = {
           total_count: number
         }[]
       }
+      my_household: {
+        Args: { p_organization_id: string }
+        Returns: {
+          household_id: string
+          household_name: string
+          address: string | null
+          person_id: string
+          first_name: string
+          last_name: string
+          household_role: string | null
+          is_me: boolean
+        }[]
+      }
+      my_relationships: {
+        Args: { p_organization_id: string }
+        Returns: {
+          relationship_id: string
+          kind: string
+          recorded_on_me: boolean
+          first_name: string | null
+          last_name: string | null
+          outside_name: string | null
+          outside_phone: string | null
+          is_emergency_contact: boolean
+          is_authorized_guardian: boolean
+        }[]
+      }
       search_households: {
         Args: { p_organization_id: string; p_search?: string; p_limit?: number; p_offset?: number }
         Returns: {

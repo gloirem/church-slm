@@ -18,7 +18,8 @@ export interface SignInLabels {
   errors: Record<SignInFieldError | SignInError, string>;
 }
 
-export function SignInForm({ labels }: { labels: SignInLabels }) {
+/** `next`: path of the application to open after sign-in (checked again on the server). */
+export function SignInForm({ labels, next }: { labels: SignInLabels; next?: string }) {
   const { locale } = useAppPath();
   const [submitError, setSubmitError] = useState<SignInError | null>(null);
   const {
@@ -34,7 +35,7 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
     setSubmitError(null);
     try {
       // Redirects to the workspace on success; otherwise returns an error key.
-      const result = await signIn(locale, values);
+      const result = await signIn(locale, values, next);
       if (result) setSubmitError(result.error);
     } catch {
       setSubmitError("network");
@@ -45,7 +46,7 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       {submitError && <Notice tone="error">{labels.errors[submitError]}</Notice>}
       <Input
-        id="email"
+        id="sign-in-email"
         type="email"
         label={labels.email}
         autoComplete="email"
@@ -56,7 +57,7 @@ export function SignInForm({ labels }: { labels: SignInLabels }) {
         {...register("email")}
       />
       <Input
-        id="password"
+        id="sign-in-password"
         type="password"
         label={labels.password}
         autoComplete="current-password"

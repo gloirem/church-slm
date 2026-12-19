@@ -1,0 +1,89 @@
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Suspense, type ReactNode } from "react";
+import { ChurchLogo } from "@/components/layout/church-logo";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { Skeleton } from "@/components/ui/skeleton";
+import { localizePath } from "@/lib/routing";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { signOut } from "@/modules/auth/actions";
+import { getProfile } from "@/modules/website/repository";
+import { isSupabaseConfigured } from "@/services/supabase/config";
+import { getSessionUserId } from "@/services/supabase/server";
+
+export const metadata = { robots: { index: false } };
+
+/**
+ * Server-side gate, as in the staff area: content renders only for a verified
+ * session (the proxy also redirects anonymous requests). Row-level security
+ * remains the real authority over data.
+ */
+async function SessionGate({ children }: { children: ReactNode }) {
+  if (!(await getSessionUserId())) {
+    redirect(localizePath(await getCurrentLocale(), "/sign-in"));
+  }
+  return children;
+}
+
+/** The member's own space: one column, readable on a phone. */
+export default async function MemberLayout({ children }: { children: ReactNode }) {
+  const [church, locale, t, admin, common] = await Promise.all([
+    getCurrentChurch(),
+    getCurrentLocale(),
+    getTranslations("portal"),
+    getTranslations("admin"),
+    getTranslations("common"),
+  ]);
+  const { logo } = await getProfile(church.slug, locale);
+  const connected = isSupabaseConfigured();
+
+  return (
+    <div className="flex flex-1 flex-col bg-neutral-50">
+      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1">
+        <div className="mx-auto flex min-h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <ChurchLogo logo={logo} shortName={church.shortName} />
+            <p className="flex min-w-0 flex-col">
+              <span className="text-caption font-medium text-neutral-600">{t("space")}</span>
+              <span className="truncate text-body-sm font-semibold">{church.name}</span>
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSwitcher
+              label={common("language")}
+              names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
+            />
+            {connected && (
+              <form action={signOut}>
+                <input type="hidden" name="locale" value={locale} />
+                <Button type="submit" variant="ghost" className="px-3 text-body-sm">
+                  {admin("signOut")}
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-6 pb-10">
+        {!connected && (
+          <Notice tone="pending" title={admin("previewTitle")}>
+            {t("preview")}
+          </Notice>
+        )}
+        <Suspense
+          fallback={
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-9 w-56" />
+              <Skeleton className="h-40" />
+              <Skeleton className="h-32" />
+            </div>
+          }
+        >
+          {connected ? <SessionGate>{children}</SessionGate> : children}
+        </Suspense>
+      </main>
+    </div>
+  );
+}

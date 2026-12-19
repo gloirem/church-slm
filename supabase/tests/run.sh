@@ -93,7 +93,7 @@ quiet run_sql "$ADMIN" "$HERE/sql/06_membership_fixtures.sql"
 # gaps.test.sql = Phase 2 gaps: homepage sections, end times, public branches, my_permissions.
 # images.test.sql = Phase 2b: static media paths, event images, main services.
 # membership.test.sql = Phase 3: households, members, history, registration, status, transfer, directory.
-TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql" "$HERE/gaps.test.sql" "$HERE/images.test.sql" "$HERE/membership.test.sql" "$HERE/followup.test.sql" "$HERE/households.test.sql")
+TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql" "$HERE/gaps.test.sql" "$HERE/images.test.sql" "$HERE/membership.test.sql" "$HERE/followup.test.sql" "$HERE/households.test.sql" "$HERE/portal.test.sql")
 OUT="$WORK/results.txt"
 : >"$OUT"
 PSQL_EXIT=0

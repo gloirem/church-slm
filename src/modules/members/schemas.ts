@@ -47,6 +47,24 @@ const personFields = {
     .transform((value) => value || null),
 };
 
+/** What a person may change on their own record (the database enforces the same list). */
+export const myContactSchema = z.object({
+  phone: personFields.phone,
+  email: personFields.email,
+  address: personFields.address,
+  preferred_locale: personFields.preferred_locale,
+});
+
+/** Address an invitation is sent to: stored in lower case, as the database requires. */
+export const inviteSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.string().min(1, "required"))
+    .pipe(z.email("emailInvalid")),
+});
+
 const memberDates = { joined_on: date, first_visit_on: date };
 
 const datesInOrder = (values: { joined_on: string | null; first_visit_on: string | null }) =>

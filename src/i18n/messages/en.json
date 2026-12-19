@@ -294,7 +294,56 @@
       "emailInvalid": "This email address is not valid.",
       "passwordRequired": "Enter your password.",
       "invalidCredentials": "Incorrect email or password.",
-      "network": "Could not sign in. Check your network and try again: what you typed is kept."
+      "network": "Could not sign in. Check your network and try again: what you typed is kept.",
+      "passwordShort": "At least {min} characters.",
+      "passwordLong": "72 characters at most.",
+      "passwordMismatch": "The two passwords are different.",
+      "invalid": "Some of this information is not accepted.",
+      "tooMany": "Too many requests in a short time. Wait a few minutes and try again.",
+      "emailNotSent": "The e-mail could not be sent: the church’s e-mail service is not yet set up for this address. Contact the church office.",
+      "passwordWeak": "This password is too simple. Choose a longer or less common one.",
+      "samePassword": "This is already your current password. Choose another one.",
+      "linkExpired": "The link is no longer valid. Ask for a new one from “Forgot your password”.",
+      "invitationInvalid": "This invitation is no longer valid, or it was sent to a different e-mail address from the one of your account. Ask the church office for a new link.",
+      "failed": "The request failed. Try again in a moment."
+    },
+    "newPassword": "New password",
+    "confirmPassword": "Confirm the password",
+    "passwordHelper": "At least {min} characters.",
+    "backToSignIn": "Back to sign-in",
+    "forgot": {
+      "link": "Forgot your password?",
+      "title": "Forgot your password",
+      "intro": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
+      "submit": "Send the link",
+      "submitting": "Sending…"
+    },
+    "reset": {
+      "title": "New password",
+      "intro": "Choose the password you will use to sign in from now on.",
+      "submit": "Save the password",
+      "submitting": "Saving…"
+    },
+    "expired": {
+      "title": "This link is no longer valid",
+      "body": "It has already been used, it is too old, or it was opened in a different browser from the one the request came from. Sign in, or ask for a new link."
+    },
+    "invitation": {
+      "title": "Your personal space",
+      "intro": "{church} invites you to open your personal space: your record, your contact details and your household.",
+      "sameEmail": "Create your account with the e-mail address the church invited you at. Any other address will be refused.",
+      "create": "Create my account",
+      "creating": "Creating…",
+      "haveAccount": "I already have an account",
+      "signedInAs": "You are signed in as {email}.",
+      "accept": "Open my space",
+      "accepting": "Opening…",
+      "wrongAccount": "Not the address you were invited at?",
+      "signOut": "Sign out"
+    },
+    "notices": {
+      "sent": "If an account exists for this address, an e-mail has just been sent. Open it on this device and follow the link. Check your spam folder too.",
+      "checkEmail": "Your account is created. A confirmation e-mail has just been sent: open it and follow the link to enter your space."
     }
   },
   "admin": {
@@ -981,6 +1030,26 @@
       "title": "Edit the record",
       "description": "Status and local church are changed from the member's record.",
       "submit": "Save"
+    },
+    "online": {
+      "title": "Online access",
+      "body": "The member’s personal space: their record, contact details and household. They see nobody else there.",
+      "active": "This person has an account linked to their record",
+      "noneCannotInvite": "No account. Only the church administrator can send an invitation.",
+      "archived": "Archived record: no invitation possible.",
+      "email": "The person’s e-mail address",
+      "emailHelper": "They will have to create their account with this exact address.",
+      "send": "Create the invitation link",
+      "sending": "Creating…",
+      "renew": "Create a new link",
+      "pending": "An invitation is open for {email}, valid until {date}. The link cannot be shown a second time: create a new one if needed, and the old one will stop working.",
+      "revoke": "Cancel the invitation",
+      "revokeConfirm": "Cancel this invitation? Its link will stop working.",
+      "linkTitle": "Link created: pass it on now",
+      "linkBody": "Send this link to the person (WhatsApp, SMS or e-mail). It is valid for 7 days, works once, and only with the address {email}. It will not be shown again after you leave this page.",
+      "linkField": "Invitation link",
+      "copy": "Copy the link",
+      "copied": "Link copied"
     }
   },
   "visitors": {
@@ -1204,6 +1273,47 @@
       "relative": "Close relative",
       "other": "Other",
       "ward": "Child in their care"
+    }
+  },
+  "portal": {
+    "title": "My space",
+    "space": "My space",
+    "preview": "This screen shows the structure of the personal space. No real data is loaded until the database is connected.",
+    "staffLink": "Management area",
+    "failed": "Your record could not be read. Try again in a moment.",
+    "notMember": "Not a member yet",
+    "noRecord": {
+      "title": "Your account is not linked to a record yet",
+      "body": "Ask the office of {church} to send you an invitation: it links your account to your record.",
+      "staff": "Your account is used for the management area. It is not linked to any person’s record."
+    },
+    "record": {
+      "title": "My record",
+      "body": "What the church has on record about you."
+    },
+    "contact": {
+      "title": "My contact details",
+      "body": "You can update them yourself.",
+      "edit": "Edit my contact details"
+    },
+    "household": {
+      "title": "My household",
+      "none": "You are not attached to any household yet.",
+      "me": "you"
+    },
+    "family": {
+      "title": "My family and contacts",
+      "body": "Family links, authorised guardians and emergency contacts recorded by the church.",
+      "youAreEmergency": "You are their emergency contact",
+      "youAreGuardian": "You are their authorised guardian"
+    },
+    "correction": "A mistake in your name, date of birth, household or family links? This information is corrected by the office of {church}.",
+    "edit": {
+      "title": "My contact details",
+      "description": "Phone, e-mail, address and language. The rest of your record is kept by the church office.",
+      "back": "Back to my space",
+      "submit": "Save",
+      "emailHelper": "Address where the church can write to you. It does not change the address you sign in with."
     }
   }
 }

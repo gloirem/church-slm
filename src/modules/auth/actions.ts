@@ -1,22 +1,70 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { localizePath } from "@/lib/routing";
+import { churchForHost } from "@/lib/tenant/host";
+import { isInvitationToken, landingPath, MEMBER_HOME, safeNextPath, STAFF_HOME } from "@/modules/portal/model";
+import { requestOrigin } from "@/modules/website/site-files";
 import { createSupabaseServerClient } from "@/services/supabase/server";
+import { forgotSchema, resetSchema, signUpSchema, type AuthFormError, type AuthFormResult } from "./schemas";
 import { signInSchema } from "./sign-in-schema";
 
 export type SignInError = "notConfigured" | "invalidCredentials" | "network";
+type Client = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
 
 function localized(locale: unknown, path: string): string {
   return localizePath(isLocale(locale) ? locale : "fr", path);
 }
 
+/** Church of the request host. The host decides, never the form. */
+async function requestChurch() {
+  const host = (await headers()).get("host");
+  const church = churchForHost(host);
+  return church ? { church, origin: requestOrigin(church, host) } : null;
+}
+
+/** Staff land in the workspace, members in their own space. When in doubt: the workspace, as before. */
+async function landing(supabase: Client): Promise<string> {
+  const request = await requestChurch();
+  if (!request) return STAFF_HOME;
+  const { data: organizations } = await supabase.rpc("resolve_organization", { p_slug: request.church.slug });
+  const organizationId = organizations?.[0]?.id;
+  if (!organizationId) return STAFF_HOME;
+  const { data, error } = await supabase.rpc("my_permissions", { org_id: organizationId });
+  return error ? STAFF_HOME : landingPath(data?.length ?? 0);
+}
+
+/** Address the authentication service sends the person back to from an e-mail. */
+async function confirmUrl(locale: string, next: string): Promise<string | null> {
+  const request = await requestChurch();
+  if (!request) return null;
+  return `${request.origin}${localized(locale, "/auth/confirm")}?next=${encodeURIComponent(next)}`;
+}
+
+/** Maps the authentication service's answer to a message key. Details stay on the server. */
+function authError(error: { code?: string; status?: number; message?: string }): AuthFormError {
+  console.error("[auth]", error.code, error.status);
+  if (error.code === "weak_password") return "passwordWeak";
+  if (error.code === "same_password") return "samePassword";
+  if (error.code === "email_address_not_authorized") return "emailNotSent";
+  if (error.status === 429 || error.code?.startsWith("over_")) return "tooMany";
+  if (error.code === "session_not_found" || error.code === "reauthentication_needed") return "linkExpired";
+  return !error.status || error.status >= 500 ? "network" : "failed";
+}
+
 /**
- * Signs in with email and password. Returns an error key, or redirects to the
- * workspace on success. Never reports success without Supabase's confirmation.
+ * Signs in with email and password. Returns an error key, or redirects on
+ * success: to `next` when it is a known path of the application, otherwise to
+ * the workspace (staff) or the member's own space. Never reports success
+ * without Supabase's confirmation.
  */
-export async function signIn(locale: string, values: unknown): Promise<{ error: SignInError } | undefined> {
+export async function signIn(
+  locale: string,
+  values: unknown,
+  next?: string,
+): Promise<{ error: SignInError } | undefined> {
   const parsed = signInSchema.safeParse(values);
   if (!parsed.success) return { error: "invalidCredentials" };
 
@@ -29,11 +77,103 @@ export async function signIn(locale: string, values: unknown): Promise<{ error: 
   } catch {
     return { error: "network" };
   }
-  redirect(localized(locale, "/app"));
+  redirect(localized(locale, safeNextPath(next) ?? (await landing(supabase))));
 }
 
 export async function signOut(formData: FormData): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await supabase?.auth.signOut();
   redirect(localized(formData.get("locale"), "/sign-in"));
+}
+
+/**
+ * Sends the "choose a new password" e-mail. The answer is the same whether or
+ * not an account exists for the address.
+ */
+export async function requestPasswordReset(locale: string, values: unknown): Promise<AuthFormResult> {
+  const parsed = forgotSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "notConfigured" };
+  const redirectTo = await confirmUrl(locale, "/reset-password");
+  if (!redirectTo) return { error: "failed" };
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo });
+    if (error) {
+      const key = authError(error);
+      if (key === "tooMany" || key === "emailNotSent" || key === "network") return { error: key };
+    }
+  } catch {
+    return { error: "network" };
+  }
+  return { notice: "sent" };
+}
+
+/** Sets a new password for the signed-in person (the e-mail link signs them in first). */
+export async function updatePassword(locale: string, values: unknown): Promise<AuthFormResult> {
+  const parsed = resetSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "notConfigured" };
+
+  try {
+    const { data: claims } = await supabase.auth.getClaims();
+    if (!claims?.claims.sub) return { error: "linkExpired" };
+    const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+    if (error) return { error: authError(error) };
+  } catch {
+    return { error: "network" };
+  }
+  redirect(localized(locale, await landing(supabase)));
+}
+
+/**
+ * Creates the login of an invited person. The invitation itself is redeemed by
+ * the database (`accept_invitation`) once the e-mail address is confirmed: right
+ * away when the service confirms on sign-up, otherwise after the e-mail link.
+ */
+export async function signUpForInvitation(locale: string, token: string, values: unknown): Promise<AuthFormResult> {
+  if (!isInvitationToken(token)) return { error: "invitationInvalid" };
+  const parsed = signUpSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "notConfigured" };
+  const emailRedirectTo = await confirmUrl(locale, `/invitation/${token}`);
+  if (!emailRedirectTo) return { error: "failed" };
+
+  let signedIn = false;
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: { emailRedirectTo },
+    });
+    if (error) return { error: authError(error) };
+    signedIn = Boolean(data.session);
+  } catch {
+    return { error: "network" };
+  }
+  if (!signedIn) return { notice: "checkEmail" };
+
+  const { error } = await supabase.rpc("accept_invitation", { p_token: token });
+  if (error) return { error: "invitationInvalid" };
+  redirect(localized(locale, MEMBER_HOME));
+}
+
+/** Redeems an invitation for the signed-in person. The database checks the token, the e-mail address and the expiry. */
+export async function acceptInvitation(locale: string, token: string): Promise<AuthFormResult> {
+  if (!isInvitationToken(token)) return { error: "invitationInvalid" };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "notConfigured" };
+  try {
+    const { error } = await supabase.rpc("accept_invitation", { p_token: token });
+    if (error) {
+      console.error("[auth] accept_invitation", error.code);
+      return { error: "invitationInvalid" };
+    }
+  } catch {
+    return { error: "network" };
+  }
+  redirect(localized(locale, await landing(supabase)));
 }
