@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { isAdminPath, splitLocale } from "@/lib/routing";
-import { getChurches, PILOT_CHURCH_SLUG } from "@/lib/tenant/churches";
-import { resolveChurchSlug } from "@/lib/tenant/resolve";
+import { churchForHost } from "@/lib/tenant/host";
 import { isAdminRoute } from "@/modules/admin/sections";
 import { getSupabaseConfig } from "@/services/supabase/config";
 import { refreshSession } from "@/services/supabase/session";
@@ -18,13 +17,7 @@ const UNKNOWN_HOST_HTML = `<!doctype html><html lang="fr"><meta charset="utf-8">
  *    refreshes the session and redirects anonymous users to sign-in.
  */
 export async function proxy(request: NextRequest) {
-  const churches = getChurches();
-  const slug = resolveChurchSlug(request.headers.get("host"), churches, {
-    rootDomain: process.env.PLATFORM_ROOT_DOMAIN,
-    fallbackSlug: process.env.DEFAULT_CHURCH_SLUG,
-    localSlug: process.env.DEFAULT_CHURCH_SLUG ?? PILOT_CHURCH_SLUG,
-  });
-  const church = churches.find((candidate) => candidate.slug === slug);
+  const church = churchForHost(request.headers.get("host"));
 
   if (!church) {
     return new NextResponse(UNKNOWN_HOST_HTML, {

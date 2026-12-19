@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   formatClockTime,
+  formatDateRange,
+  formatDayAndMonth,
+  formatEventWhen,
   formatLongDate,
   formatMoney,
+  formatMonthYear,
   formatNumber,
   formatShortDate,
   formatTime,
@@ -63,5 +67,33 @@ describe("dates and times", () => {
   it("names weekdays from 0 = Sunday", () => {
     expect(formatWeekday(0, "fr")).toBe("dimanche");
     expect(formatWeekday(3, "en")).toBe("Wednesday");
+  });
+});
+
+describe("public site dates", () => {
+  const zone = "Africa/Lubumbashi";
+
+  it("writes the day of a service and the month of a magazine issue", () => {
+    expect(formatDayAndMonth("2026-12-20", "fr")).toBe("dimanche 20 décembre");
+    expect(formatDayAndMonth("2026-12-20", "en")).toBe("Sunday 20 December");
+    expect(formatMonthYear("2026-11", "fr")).toBe("novembre 2026");
+    expect(formatMonthYear("2026-11", "en")).toBe("November 2026");
+  });
+
+  it("writes a date range", () => {
+    expect(plain(formatDateRange("2026-12-02T00:00:00+02:00", "2026-12-20T23:59:00+02:00", "fr", zone))).toBe("2–20 décembre 2026");
+    expect(plain(formatDateRange("2026-12-02T00:00:00+02:00", "2026-12-20T23:59:00+02:00", "en", zone))).toBe("2–20 December 2026");
+  });
+
+  it("treats an event starting at midnight as date-only", () => {
+    expect(formatEventWhen("2026-12-02T00:00:00+02:00", "2026-12-20T23:59:00+02:00", "fr", zone)).toMatchObject({ time: null });
+    expect(formatEventWhen("2026-12-02T00:00:00+02:00", null, "en", zone)).toEqual({ date: "Wednesday 2 December 2026", time: null });
+  });
+
+  it("gives start and end times for an event within one day", () => {
+    const when = formatEventWhen("2027-01-10T09:00:00+02:00", "2027-01-10T12:30:00+02:00", "fr", zone);
+    expect(when.date).toBe("dimanche 10 janvier 2027");
+    expect(plain(when.time!)).toBe("09 h 00 – 12 h 30");
+    expect(formatEventWhen("2027-01-10T09:00:00+02:00", null, "en", zone).time).toBe("09:00");
   });
 });

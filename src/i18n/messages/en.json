@@ -6,12 +6,14 @@
   "common": {
     "skipToContent": "Skip to content",
     "notPublished": "Not yet published",
-    "seeAll": "See all",
     "comingSoon": "Coming soon",
     "noData": "No data",
     "optional": "(optional)",
     "language": "Language",
-    "languageNames": { "fr": "Français", "en": "English" }
+    "languageNames": {
+      "fr": "Français",
+      "en": "English"
+    }
   },
   "nav": {
     "main": "Main navigation",
@@ -23,89 +25,234 @@
     "contact": "Contact",
     "signIn": "Member login",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "leadership": "Our pastors",
+    "ministries": "Ministries",
+    "branches": "Our churches",
+    "live": "Watch online",
+    "news": "News",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "home": {
     "welcome": "Welcome to <name>{church}</name>",
     "welcomeFallback": "We will be glad to welcome you.",
-    "visitCta": "Visit us",
-    "liveCta": "Watch the service live",
-    "sermonsCta": "Listen to sermons",
-    "serviceTimes": {
-      "title": "Service times",
-      "empty": "Service times not yet published"
-    },
-    "pastorWord": {
-      "title": "A word from the pastor",
-      "readMore": "Read more"
-    },
-    "events": {
-      "title": "Upcoming events",
-      "empty": "No events published yet"
-    },
-    "sermons": {
-      "title": "Latest sermons",
-      "empty": "No sermons published yet",
-      "formats": { "audio": "Audio", "video": "Video", "text": "Text" }
-    },
-    "reading": {
-      "title": "Bible reading journey",
-      "join": "Join"
-    },
-    "explore": {
-      "title": "Explore",
-      "academy": "Academy",
-      "ministries": "Ministries",
-      "branches": "Our churches",
-      "pending": "Coming soon"
-    },
     "closing": {
       "title": "A question, or planning a visit?",
       "body": "Write to us or come and meet us: you are welcome.",
       "contact": "Contact us"
+    },
+    "announcement": "Announcement",
+    "hero": {
+      "visit": "Plan your visit",
+      "appointment": "Book an appointment",
+      "watch": "Watch online"
+    },
+    "nextService": {
+      "title": "Next service",
+      "today": "Today",
+      "empty": "Service times not yet published"
+    },
+    "values": "Our values",
+    "pastors": {
+      "eyebrow": "Our pastors",
+      "link": "Meet our pastors"
+    },
+    "departments": {
+      "link": "Explore the ministries"
+    },
+    "message": {
+      "eyebrow": "Latest message",
+      "link": "Open the message",
+      "all": "All sermons",
+      "empty": "No sermon published yet"
+    },
+    "event": {
+      "current": "Happening now",
+      "upcoming": "Next event",
+      "link": "See the event",
+      "all": "All events",
+      "empty": "No event published yet"
+    },
+    "magazine": {
+      "eyebrow": "The church magazine",
+      "issue": "No. {number}"
+    },
+    "practical": {
+      "eyebrow": "Find us",
+      "title": "Practical information",
+      "address": "Address",
+      "addressEmpty": "Address not yet published",
+      "directions": "Get directions",
+      "times": "Service times",
+      "contact": "Reach us",
+      "whatsapp": "Message us on WhatsApp",
+      "contactEmpty": "Contact details not yet published"
     }
   },
   "pages": {
-    "about": {
-      "title": "About",
-      "intro": "The story, vision and leaders of {church}.",
-      "empty": "The church’s presentation is not yet published."
-    },
-    "sermons": {
-      "title": "Sermons",
-      "intro": "Listen to, watch or read messages from {church}.",
-      "empty": "No sermons published yet."
-    },
-    "events": {
-      "title": "Events",
-      "intro": "What is coming up at {church}.",
-      "empty": "No events published yet."
-    },
-    "visit": {
-      "title": "Visit us",
-      "intro": "Everything you need to know for a first visit.",
-      "addressTitle": "Address",
-      "addressEmpty": "Address not yet published",
-      "timesTitle": "Service times"
-    },
-    "contact": {
-      "title": "Contact",
-      "intro": "How to reach {church}.",
-      "address": "Address",
-      "phone": "Phone",
-      "whatsapp": "WhatsApp",
-      "email": "Email"
-    },
     "siteDisabled": {
       "title": "Public site not enabled",
       "body": "This church’s public site is not included in its current package."
+    },
+    "about": {
+      "title": "About",
+      "intro": "The vision, mission and values of {church}.",
+      "empty": "The church’s presentation is not yet published.",
+      "values": "Our values",
+      "leadershipLink": "Meet our pastors",
+      "ministriesLink": "Explore the ministries"
+    },
+    "leadership": {
+      "title": "Our pastors",
+      "intro": "The people who lead {church}.",
+      "empty": "The leadership presentation is not yet published.",
+      "appointment": "Book an appointment"
+    },
+    "ministries": {
+      "title": "Ministries",
+      "intro": "The ministries of {church}.",
+      "empty": "The ministries are not yet published.",
+      "join": "Would you like to serve or join a ministry?",
+      "joinLink": "Write to us"
+    },
+    "branches": {
+      "title": "Our churches",
+      "intro": "Where to find {church}.",
+      "main": "Place of worship"
+    },
+    "live": {
+      "title": "Watch online",
+      "intro": "The services and messages of {church}, wherever you are.",
+      "channels": "Our channels",
+      "youtube": "Open YouTube",
+      "facebook": "Open Facebook",
+      "dataHint": "The video opens on the chosen platform and uses mobile data. Nothing is loaded on this page.",
+      "empty": "The streaming links are not yet published.",
+      "sermonsLink": "Browse the sermons"
+    },
+    "visit": {
+      "title": "Visit us",
+      "intro": "Everything you need for a first visit. You are expected.",
+      "addressTitle": "Address",
+      "addressEmpty": "Address not yet published",
+      "timesTitle": "Service times",
+      "next": "Next service: {date}",
+      "formTitle": "Tell us you are coming",
+      "formIntro": "Leave us your details: someone from the welcome team will look out for you and answer your questions."
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "A question, an appointment, a need for prayer? Write to {church}.",
+      "address": "Address",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "whatsappAction": "Message us on WhatsApp",
+      "formTitle": "Write to us",
+      "formIntro": "Give a phone number or an email address so that we can reply."
+    },
+    "sermons": {
+      "title": "Sermons",
+      "intro": "Listen to, watch or read the messages of {church}.",
+      "empty": "No sermon published yet.",
+      "noMatch": "No sermon matches this search.",
+      "count": "{count, plural, =0 {No sermons} one {# sermon} other {# sermons}}",
+      "single": "Sermon",
+      "scripture": "Scripture references",
+      "preachedIn": "Preached in {language}",
+      "noRecording": "The recording of this message is not yet published.",
+      "back": "All sermons",
+      "languages": {
+        "fr": "French",
+        "en": "English",
+        "other": "another language"
+      },
+      "formats": {
+        "video": "Video",
+        "audio": "Audio"
+      },
+      "filters": {
+        "title": "Search sermons",
+        "search": "Search",
+        "series": "Series",
+        "allSeries": "All series",
+        "speaker": "Speaker",
+        "allSpeakers": "All speakers",
+        "language": "Language",
+        "allLanguages": "All languages",
+        "apply": "Search",
+        "clear": "Clear filters"
+      },
+      "pagination": {
+        "nav": "Result pages",
+        "previous": "Previous",
+        "next": "Next",
+        "status": "Page {page} of {pages}"
+      },
+      "video": {
+        "load": "Load the video",
+        "hint": "The video loads only when you ask. It uses far more data than audio.",
+        "open": "Open the video"
+      },
+      "audio": {
+        "title": "Listen",
+        "hint": "The audio loads only when you press play."
+      }
+    },
+    "events": {
+      "title": "Events",
+      "intro": "What is happening at {church}.",
+      "empty": "No upcoming event at the moment.",
+      "current": "Happening now",
+      "upcoming": "Coming up",
+      "past": "Past events",
+      "single": "Event",
+      "when": "Date",
+      "time": "Time",
+      "where": "Venue",
+      "registration": "Registration is open. Online registration is coming soon: in the meantime, write to us.",
+      "registrationAction": "Write to us to register",
+      "back": "All events"
+    },
+    "news": {
+      "title": "News",
+      "intro": "News from {church}.",
+      "empty": "No news published yet.",
+      "back": "All news"
+    },
+    "comingSoon": {
+      "note": "This section is being prepared. It will open here as soon as it is ready; nothing can be done online yet.",
+      "contact": "Contact us",
+      "home": "Back to the homepage",
+      "giving": {
+        "title": "Giving",
+        "body": "Online giving to {church} is not open yet."
+      },
+      "prayer": {
+        "title": "Prayer request",
+        "body": "The prayer request form of {church} is not open yet."
+      },
+      "academy": {
+        "title": "Academy",
+        "body": "The online courses of {church} are not open yet."
+      },
+      "bibleReading": {
+        "title": "Bible reading",
+        "body": "The Bible reading plan of {church} is not open yet."
+      }
+    },
+    "legal": {
+      "empty": "{church} has not published this document yet.",
+      "contact": "Contact us"
     }
   },
   "footer": {
     "contactTitle": "Contact details",
     "contactEmpty": "Contact details not yet published",
-    "linksTitle": "Links",
-    "rights": "© {church}"
+    "linksTitle": "Site map",
+    "rights": "© {church}",
+    "whatsappChannel": "WhatsApp channel"
   },
   "notFound": {
     "title": "Page not found",
@@ -148,7 +295,8 @@
       "finance": "Finance",
       "academy": "Academy",
       "reports": "Reports",
-      "more": "More"
+      "more": "More",
+      "website": "Website"
     },
     "groups": {
       "people": "People",
@@ -164,7 +312,9 @@
     "more": {
       "title": "More",
       "intro": "The other modules included in your church’s package."
-    }
+    },
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -226,6 +376,353 @@
       "emptyBody": "One sentence explains what will appear here.",
       "money": "Amounts",
       "dates": "Dates and times"
+    }
+  },
+  "site": {
+    "translationNotice": "This content is not available in English yet: it is shown in French.",
+    "share": {
+      "title": "Share",
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "email": "Email"
+    }
+  },
+  "forms": {
+    "inquiry": {
+      "name": "Full name",
+      "email": "Email address",
+      "phone": "Phone or WhatsApp",
+      "phoneHelper": "With the country code, for example +243.",
+      "message": "Your message",
+      "visitMessage": "Planned date, questions, particular needs",
+      "consent": "I agree that {church} may use this information to reply to me.",
+      "submit": "Send the message",
+      "submitVisit": "Announce my visit",
+      "submitting": "Sending…",
+      "sentTitle": "Message received",
+      "sentBody": "{church} has received your message and will reply.",
+      "again": "Send another message",
+      "notConnected": "This form is not connected to the church yet: no message can be sent for now. Please use the phone, WhatsApp or email.",
+      "errors": {
+        "nameRequired": "Enter your name.",
+        "nameTooLong": "This name is too long.",
+        "emailInvalid": "This email address is not valid.",
+        "phoneInvalid": "This number is not valid. Example: +243 900 000 000.",
+        "contactRequired": "Enter a phone number or an email address.",
+        "messageRequired": "Write your message.",
+        "messageTooLong": "This message is too long (4,000 characters at most).",
+        "consentRequired": "Your agreement is needed to send this form.",
+        "invalid": "The message was not sent: one of the entries was not accepted. Check the fields and try again.",
+        "rateLimited": "Too many messages were sent in a short time. Try again in a few minutes: your entry is kept.",
+        "network": "The message was not sent. Check your network and try again: your entry is kept."
+      }
+    }
+  },
+  "cms": {
+    "title": "Website",
+    "nav": "Website sections",
+    "areas": {
+      "overview": "Overview",
+      "pages": "Pages",
+      "sermons": "Sermons",
+      "series": "Series",
+      "events": "Events",
+      "announcements": "Announcements",
+      "serviceTimes": "Service times",
+      "navigation": "Menus",
+      "profile": "Profile and colours",
+      "inquiries": "Enquiries",
+      "media": "Media library"
+    },
+    "noAccess": {
+      "title": "No access",
+      "body": "Your role does not give access to this section. Please ask your church administrator."
+    },
+    "form": {
+      "saving": "Sending…",
+      "saved": "Saved",
+      "failed": "Not saved",
+      "preview": "Preview — not connected: saving is disabled.",
+      "network": "The server did not answer. Check your network and try again: your entry is kept."
+    },
+    "errors": {
+      "notConnected": "No database is connected: nothing was saved.",
+      "signedOut": "Your session has expired. Sign in again and retry.",
+      "invalid": "Some of the entries were not accepted.",
+      "notAllowed": "Your role does not allow this action, or this content can no longer be edited.",
+      "slugTaken": "This address is already used by another item.",
+      "refused": "The database refused this change.",
+      "failed": "Saving failed. Try again: your entry is kept.",
+      "tooLong": "text too long",
+      "frRequired": "the French text is required",
+      "required": "required field",
+      "slugInvalid": "lower-case letters, digits and hyphens only",
+      "urlInvalid": "the link must start with https://",
+      "dateInvalid": "invalid date",
+      "timeInvalid": "invalid time",
+      "numberInvalid": "a positive whole number is expected",
+      "optionInvalid": "invalid choice",
+      "endBeforeStart": "the end must be after the start",
+      "hrefInvalid": "a site path (/page) or a link starting with https://, mailto or tel",
+      "colourInvalid": "a colour in #RRGGBB format is expected",
+      "phoneInvalid": "invalid phone number",
+      "emailInvalid": "invalid email address",
+      "fileRequired": "choose a file",
+      "fileTooLarge": "file too large",
+      "fileType": "format not accepted (JPEG, PNG, WebP, AVIF or GIF)"
+    },
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "approved": "Approved",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "overview": {
+      "intro": "Everything visitors see on the public site is managed here.",
+      "viewSite": "View the site",
+      "counts": "{published} live · {drafts} in draft · {review} in review",
+      "newInquiries": "{count, plural, =0 {No new enquiry} one {# new enquiry} other {# new enquiries}}",
+      "about": {
+        "pages": "Free pages, privacy, terms and news.",
+        "sermons": "Audio and video messages, with Scripture references.",
+        "series": "Group the sermons of one theme.",
+        "events": "Church events, public or internal.",
+        "announcements": "Short banner shown at the top of the homepage.",
+        "serviceTimes": "Days and times of services, shown across the site.",
+        "navigation": "Links of the header and the footer.",
+        "profile": "Welcome text, contact details, networks, colours and logo.",
+        "inquiries": "Messages sent from the contact and visit forms.",
+        "media": "Images used on the site."
+      }
+    },
+    "list": {
+      "empty": "Nothing here yet",
+      "untranslated": "Not translated",
+      "scheduled": "Scheduled: {date}",
+      "new": {
+        "pages": "New page",
+        "sermons": "New sermon",
+        "series": "New series",
+        "events": "New event",
+        "announcements": "New announcement"
+      }
+    },
+    "editor": {
+      "title": {
+        "pages": "Page",
+        "sermons": "Sermon",
+        "series": "Series",
+        "events": "Event",
+        "announcements": "Announcement"
+      },
+      "seo": "Search engines",
+      "details": "Settings",
+      "languages": "Content language",
+      "create": "Create the draft",
+      "save": "Save",
+      "notYours": "This draft belongs to someone else: your role does not allow you to edit it.",
+      "locked": "Content can be edited only while it is a draft. To correct it, send it back to draft first."
+    },
+    "fields": {
+      "title": "Title",
+      "excerpt": "Summary",
+      "body": "Text",
+      "description": "Description",
+      "slug": "Address (slug)",
+      "page_type": "Type",
+      "publish_at": "Scheduled publication",
+      "seo_title": "Search engine title",
+      "seo_description": "Search engine description",
+      "noindex": "Do not index this page",
+      "speaker_name": "Speaker",
+      "preached_on": "Date preached",
+      "series_id": "Series",
+      "language": "Language of the message",
+      "scripture_refs": "Scripture references",
+      "topics": "Topics",
+      "video_url": "Video link",
+      "audio_url": "Audio link",
+      "starts_at": "Start",
+      "ends_at": "End",
+      "venue": "Venue",
+      "capacity": "Capacity",
+      "is_public": "Visible on the public site",
+      "registration_open": "Registration open",
+      "weekday": "Day",
+      "start_time": "Start time",
+      "label_fr": "Label in French",
+      "label_en": "Label in English",
+      "is_active": "Shown on the site",
+      "href": "Link",
+      "location": "Position",
+      "is_visible": "Visible",
+      "welcome_headline": "Welcome headline",
+      "welcome_message": "Welcome message",
+      "pastor_name": "Pastor’s name",
+      "pastor_title": "Pastor’s title",
+      "pastor_message": "Word from the pastor",
+      "address": "Address",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "whatsapp_channel": "WhatsApp channel",
+      "brand_primary": "Primary colour",
+      "brand_accent": "Accent colour",
+      "logo_media_id": "Logo",
+      "hero_media_id": "Homepage photo",
+      "alt_fr": "Image description in French",
+      "alt_en": "Image description in English"
+    },
+    "help": {
+      "slug": "End of the page address: lower-case letters, digits and hyphens.",
+      "excerpt": "One or two sentences, used in lists and when sharing.",
+      "publish_at": "Leave empty to go live as soon as it is published. Time in {timeZone}.",
+      "starts_at": "Time in {timeZone}. Midnight (00:00) means “all day”.",
+      "scripture_refs": "Separated by commas, for example: Matthew 5:13-16, John 8:12.",
+      "topics": "Separated by commas.",
+      "video_url": "An https:// link (YouTube or a video file). The video loads only when the visitor asks.",
+      "audio_url": "An https:// link to an audio file (MP3, M4A).",
+      "noindex": "The page stays reachable but leaves search engines and the sitemap.",
+      "seo_title": "Optional. The page title is used otherwise.",
+      "seo_description": "Optional. The summary is used otherwise.",
+      "is_public": "Untick for an internal event: it stays off the public site even when published.",
+      "href": "A page of the site (/about) or a full link (https://…).",
+      "whatsapp": "Number with country code, or an https://wa.me/… link",
+      "logo_media_id": "Image from the media library. Without a logo, the church’s initials are shown.",
+      "hero_media_id": "Wide image from the media library, shown on the homepage.",
+      "alt": "Describes the image for people who cannot see it."
+    },
+    "options": {
+      "noSeries": "No series",
+      "page_type": {
+        "page": "Page",
+        "article": "News article"
+      },
+      "language": {
+        "fr": "French",
+        "en": "English",
+        "other": "Other"
+      }
+    },
+    "markdown": {
+      "write": "Write",
+      "preview": "Preview",
+      "help": "Markdown formatting: ## heading, **bold**, *italic*, - list, [text](https://link). HTML code is not accepted.",
+      "empty": "Nothing to show yet.",
+      "loading": "Preparing the preview…",
+      "failed": "The preview could not be prepared. Your text is kept: try again."
+    },
+    "workflow": {
+      "title": "Publishing",
+      "new": "Save the draft to be able to send it for review.",
+      "confirmArchive": "Archive this item? It will be removed from the public site.",
+      "hint": {
+        "draft": "Draft: visible to the team only.",
+        "in_review": "Waiting for review. The text is locked.",
+        "approved": "Approved: ready to be published as it is.",
+        "published": "Live on the public site.",
+        "archived": "Archived: removed from the site, kept in the history."
+      },
+      "actions": {
+        "submit": "Send for review",
+        "approve": "Approve",
+        "publish": "Publish",
+        "return": "Send back to draft",
+        "unpublish": "Unpublish",
+        "archive": "Archive",
+        "restore": "Restore as draft"
+      }
+    },
+    "history": {
+      "title": "History",
+      "empty": "No status change yet.",
+      "actions": {
+        "submit": "Sent for review",
+        "approve": "Approved",
+        "publish": "Published",
+        "return": "Sent back to draft",
+        "unpublish": "Unpublished",
+        "archive": "Archived",
+        "restore": "Restored"
+      }
+    },
+    "serviceTimes": {
+      "empty": "No service time recorded.",
+      "delete": "Delete this time",
+      "confirmDelete": "Delete this service time?",
+      "add": "Add a service time",
+      "note": "Service times go live as soon as they are saved, without review."
+    },
+    "navigation": {
+      "header": "Header",
+      "footer": "Footer",
+      "headerHint": "Up to five links stay readable on a computer screen.",
+      "footerHint": "Secondary links, at the bottom of every page.",
+      "empty": "No link: the default menu is shown.",
+      "hidden": "Hidden",
+      "moveUp": "Move “{label}” up",
+      "moveDown": "Move “{label}” down",
+      "edit": "Edit",
+      "delete": "Delete this link",
+      "confirmDelete": "Delete this link?",
+      "add": "Add a link",
+      "defaultHint": "As long as a position has no link, the site shows its default menu."
+    },
+    "profile": {
+      "welcome": "Welcome and pastor",
+      "welcomeHint": "Texts of the homepage and of the “Our pastors” page.",
+      "contact": "Contact details and networks",
+      "brand": "Colours and images",
+      "brandHint": "Two colours are enough: the rest of the design is shared by every church.",
+      "noImage": "No image"
+    },
+    "brand": {
+      "helper": "White text must stay readable on these colours (contrast of at least 4.5:1). A colour that is too light is darkened automatically.",
+      "picker": "picker",
+      "pass": "Contrast {ratio}:1 — passes AA",
+      "fail": "Contrast {ratio}:1 — too low",
+      "adjusted": "The site will use {colour}, the closest darkened shade.",
+      "invalid": "Expected format: #RRGGBB.",
+      "empty": "Empty: the default colour is used.",
+      "preview": "Preview",
+      "sampleEyebrow": "Welcome",
+      "sampleButton": "Visit us",
+      "sampleLink": "Learn more"
+    },
+    "inquiries": {
+      "empty": "No enquiry received",
+      "emptyBody": "Messages from the contact and visit forms will appear here.",
+      "update": "Update",
+      "status": "Status",
+      "handler": "Handled by",
+      "handledByMe": "Me",
+      "handledByOther": "Another team member",
+      "unassigned": "Nobody yet",
+      "assignMe": "I will handle it",
+      "release": "Release",
+      "kinds": {
+        "contact": "Contact",
+        "visit": "Visit"
+      },
+      "statuses": {
+        "new": "New",
+        "in_progress": "In progress",
+        "closed": "Closed"
+      }
+    },
+    "media": {
+      "upload": "Add an image",
+      "notConnected": "Image upload is disabled until online storage is connected.",
+      "file": "Image",
+      "fileHelp": "JPEG, PNG, WebP, AVIF or GIF, {size} MB at most.",
+      "empty": "No image yet",
+      "emptyBody": "Images added here can be used as the logo or the homepage photo.",
+      "kilobytes": "kB",
+      "noAlt": "No description"
     }
   }
 }

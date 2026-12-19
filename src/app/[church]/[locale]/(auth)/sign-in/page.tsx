@@ -5,7 +5,8 @@ import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { getProfile } from "@/modules/website/repository";
 import { SignInForm } from "@/modules/auth/sign-in-form";
 import { isSupabaseConfigured } from "@/services/supabase/config";
 
@@ -15,11 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SignInPage() {
-  const [church, t, common] = await Promise.all([
+  const [church, locale, t, common] = await Promise.all([
     getCurrentChurch(),
+    getCurrentLocale(),
     getTranslations("auth"),
     getTranslations("common"),
   ]);
+  const { logo } = await getProfile(church.slug, locale);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6">
@@ -38,7 +41,7 @@ export default async function SignInPage() {
 
       <Card className="flex flex-col gap-6 p-6 md:p-8">
         <div className="flex flex-col gap-3">
-          <ChurchLogo church={church} />
+          <ChurchLogo logo={logo} shortName={church.shortName} />
           <h1 className="text-h1 font-semibold">{t("title")}</h1>
           <p className="text-body text-neutral-600">{t("intro", { church: church.name })}</p>
         </div>

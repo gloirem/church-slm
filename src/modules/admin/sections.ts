@@ -1,6 +1,7 @@
 import type { IconName } from "@/components/ui/icon";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import type { Church, ModuleKey } from "@/lib/tenant/types";
+import { isWebsiteRoute } from "@/modules/cms/areas";
 
 export type AdminGroup = "people" | "growth" | "operations" | "reports";
 
@@ -16,6 +17,7 @@ export interface AdminSection {
     | "ministries"
     | "finance"
     | "academy"
+    | "website"
     | "reports";
   /** Path below `/app`; empty for the dashboard. */
   segment: string;
@@ -35,11 +37,16 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "attendance", segment: "attendance", icon: "calendar", group: "operations", module: "attendance" },
   { key: "ministries", segment: "ministries", icon: "users", group: "operations", module: "ministries" },
   { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
+  { key: "website", segment: "website", icon: "globe", group: "operations", module: "website" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
 ];
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports"];
-export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(Boolean);
+export const WEBSITE_SEGMENT = "website";
+/** Sections that are still placeholders (the website manager has its own screens). */
+export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
+  (segment) => segment && segment !== WEBSITE_SEGMENT,
+);
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
 const FIXED_SEGMENTS = [MORE_SEGMENT, "design-system"];
@@ -69,8 +76,8 @@ export function splitForBottomNav(sections: AdminSection[]): { primary: AdminSec
 /** Whether an application path (`/app`, `/app/members`, …) exists for this church. */
 export function isAdminRoute(church: Pick<Church, "packageId">, path: string): boolean {
   const [, root, segment = "", ...deeper] = path.split("/");
-  if (root !== "app" || deeper.length > 0) return false;
-  return (
-    FIXED_SEGMENTS.includes(segment) || getAdminSections(church).some((section) => section.segment === segment)
-  );
+  if (root !== "app") return false;
+  const enabled = getAdminSections(church).some((section) => section.segment === segment);
+  if (segment === WEBSITE_SEGMENT) return enabled && isWebsiteRoute(deeper);
+  return deeper.length === 0 && (FIXED_SEGMENTS.includes(segment) || enabled);
 }

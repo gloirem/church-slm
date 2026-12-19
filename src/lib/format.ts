@@ -43,6 +43,13 @@ export function formatLongDate(value: Date | string, locale: Locale, timeZone: s
     .replace(",", "");
 }
 
+/** "dimanche 20 décembre" / "Sunday 20 December" for an ISO date (YYYY-MM-DD). */
+export function formatDayAndMonth(isoDate: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+    .format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`))
+    .replace(",", "");
+}
+
 /** "19/12/2026" in both languages: day first, never month first. */
 export function formatShortDate(value: Date | string, locale: Locale, timeZone: string): string {
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
@@ -78,4 +85,45 @@ export function formatWeekday(weekday: number, locale: Locale): string {
   // 4 January 1970 was a Sunday.
   const reference = new Date(Date.UTC(1970, 0, 4 + weekday));
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: "long", timeZone: "UTC" }).format(reference);
+}
+
+/** "novembre 2026" / "November 2026" for a "YYYY-MM" value. */
+export function formatMonthYear(yearMonth: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${yearMonth}-01T00:00:00Z`),
+  );
+}
+
+/** "2–20 décembre 2026" / "2–20 December 2026"; a single date when both fall on the same day. */
+export function formatDateRange(start: Date | string, end: Date | string, locale: Locale, timeZone: string): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric", timeZone })
+    .formatRange(toDate(start), toDate(end))
+    .replace(/\u2009/g, "");
+}
+
+export interface EventWhen {
+  /** Date or date range. */
+  date: string;
+  /** Start time (and end time on the same day); `null` for date-only events. */
+  time: string | null;
+}
+
+/**
+ * When an event happens. An event that starts at midnight local time is
+ * treated as date-only: the church gave days, not hours.
+ */
+export function formatEventWhen(
+  startsAt: string,
+  endsAt: string | null,
+  locale: Locale,
+  timeZone: string,
+): EventWhen {
+  const day = (value: string) => formatShortDate(value, locale, timeZone);
+  const sameDay = endsAt === null || day(startsAt) === day(endsAt);
+  const startTime = formatTime(startsAt, locale, timeZone);
+  const dateOnly = startTime === formatClockTime("00:00", locale);
+  return {
+    date: sameDay ? formatLongDate(startsAt, locale, timeZone) : formatDateRange(startsAt, endsAt, locale, timeZone),
+    time: dateOnly ? null : sameDay && endsAt ? `${startTime} – ${formatTime(endsAt, locale, timeZone)}` : startTime,
+  };
 }

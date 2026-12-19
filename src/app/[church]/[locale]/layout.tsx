@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { isLocale, LOCALES } from "@/i18n/config";
+import { siteOrigin } from "@/lib/seo";
 import { getChurch, getChurches } from "@/lib/tenant/churches";
 import { brandCssVars } from "@/lib/tenant/theme";
+import { getProfile } from "@/modules/website/repository";
 import "../../globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
@@ -29,8 +31,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[church]/[local
   const t = await getTranslations({ locale, namespace: "meta" });
 
   return {
+    metadataBase: new URL(siteOrigin(church)),
     title: { default: church.name, template: `%s · ${church.name}` },
     description: t("description", { church: church.name }),
+    openGraph: { siteName: church.name, type: "website" },
   };
 }
 
@@ -38,12 +42,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[ch
   const { church: slug, locale } = await params;
   const church = getChurch(slug);
   if (!church || !isLocale(locale)) notFound();
+  // Colours published in the church's profile replace the tenant defaults.
+  const { brand } = await getProfile(church.slug, locale);
 
   return (
     <html
       lang={locale}
       className={`${inter.variable} ${sourceSerif.variable} antialiased`}
-      style={brandCssVars(church.brand) as CSSProperties}
+      style={brandCssVars({ ...church.brand, ...brand }) as CSSProperties}
     >
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>

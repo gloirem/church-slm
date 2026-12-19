@@ -6,12 +6,14 @@
   "common": {
     "skipToContent": "Aller au contenu",
     "notPublished": "Pas encore publié",
-    "seeAll": "Tout voir",
     "comingSoon": "Bientôt disponible",
     "noData": "Aucune donnée",
     "optional": "(facultatif)",
     "language": "Langue",
-    "languageNames": { "fr": "Français", "en": "English" }
+    "languageNames": {
+      "fr": "Français",
+      "en": "English"
+    }
   },
   "nav": {
     "main": "Navigation principale",
@@ -23,89 +25,234 @@
     "contact": "Contact",
     "signIn": "Espace membre",
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "leadership": "Nos pasteurs",
+    "ministries": "Départements",
+    "branches": "Nos églises",
+    "live": "Suivre en ligne",
+    "news": "Actualités",
+    "privacy": "Confidentialité",
+    "terms": "Mentions légales"
   },
   "home": {
     "welcome": "Bienvenue à <name>{church}</name>",
     "welcomeFallback": "Nous serons heureux de vous accueillir.",
-    "visitCta": "Nous rendre visite",
-    "liveCta": "Suivre le culte en direct",
-    "sermonsCta": "Écouter les prédications",
-    "serviceTimes": {
-      "title": "Horaires des cultes",
+    "closing": {
+      "title": "Une question, une visite à préparer ?",
+      "body": "Écrivez-nous ou venez nous rencontrer : vous êtes les bienvenus.",
+      "contact": "Nous contacter"
+    },
+    "announcement": "Annonce",
+    "hero": {
+      "visit": "Préparer votre visite",
+      "appointment": "Prendre rendez-vous",
+      "watch": "Suivre en ligne"
+    },
+    "nextService": {
+      "title": "Prochain culte",
+      "today": "Aujourd’hui",
       "empty": "Horaires non encore publiés"
     },
-    "pastorWord": {
-      "title": "Mot du pasteur",
-      "readMore": "Lire la suite"
+    "values": "Nos valeurs",
+    "pastors": {
+      "eyebrow": "Nos pasteurs",
+      "link": "Rencontrer nos pasteurs"
     },
-    "events": {
-      "title": "Prochains événements",
+    "departments": {
+      "link": "Découvrir les départements"
+    },
+    "message": {
+      "eyebrow": "Dernier message",
+      "link": "Voir le message",
+      "all": "Toutes les prédications",
+      "empty": "Aucune prédication publiée pour le moment"
+    },
+    "event": {
+      "current": "En ce moment",
+      "upcoming": "Prochain événement",
+      "link": "Voir l’événement",
+      "all": "Tous les événements",
       "empty": "Aucun événement publié pour le moment"
     },
-    "sermons": {
-      "title": "Dernières prédications",
-      "empty": "Aucune prédication publiée pour le moment",
-      "formats": { "audio": "Audio", "video": "Vidéo", "text": "Texte" }
+    "magazine": {
+      "eyebrow": "Le magazine de l’église",
+      "issue": "N° {number}"
     },
-    "reading": {
-      "title": "Parcours biblique",
-      "join": "Rejoindre"
-    },
-    "explore": {
-      "title": "Découvrir",
-      "academy": "Académie",
-      "ministries": "Ministères",
-      "branches": "Nos églises",
-      "pending": "Bientôt disponible"
-    },
-    "closing": {
-      "title": "Une question, une visite à préparer\u00a0?",
-      "body": "Écrivez-nous ou venez nous rencontrer\u00a0: vous êtes les bienvenus.",
-      "contact": "Nous contacter"
+    "practical": {
+      "eyebrow": "Nous trouver",
+      "title": "Informations pratiques",
+      "address": "Adresse",
+      "addressEmpty": "Adresse non encore publiée",
+      "directions": "Ouvrir l’itinéraire",
+      "times": "Horaires des cultes",
+      "contact": "Nous joindre",
+      "whatsapp": "Écrire sur WhatsApp",
+      "contactEmpty": "Coordonnées non encore publiées"
     }
   },
   "pages": {
-    "about": {
-      "title": "À propos",
-      "intro": "L’histoire, la vision et les responsables de {church}.",
-      "empty": "La présentation de l’église n’est pas encore publiée."
-    },
-    "sermons": {
-      "title": "Prédications",
-      "intro": "Écoutez, regardez ou lisez les messages de {church}.",
-      "empty": "Aucune prédication publiée pour le moment."
-    },
-    "events": {
-      "title": "Événements",
-      "intro": "Les prochains rendez-vous de {church}.",
-      "empty": "Aucun événement publié pour le moment."
-    },
-    "visit": {
-      "title": "Nous rendre visite",
-      "intro": "Tout ce qu’il faut savoir pour une première visite.",
-      "addressTitle": "Adresse",
-      "addressEmpty": "Adresse non encore publiée",
-      "timesTitle": "Horaires des cultes"
-    },
-    "contact": {
-      "title": "Contact",
-      "intro": "Les moyens de joindre {church}.",
-      "address": "Adresse",
-      "phone": "Téléphone",
-      "whatsapp": "WhatsApp",
-      "email": "E-mail"
-    },
     "siteDisabled": {
       "title": "Site public non activé",
       "body": "Le site public de cette église n’est pas inclus dans sa formule actuelle."
+    },
+    "about": {
+      "title": "À propos",
+      "intro": "La vision, la mission et les valeurs de {church}.",
+      "empty": "La présentation de l’église n’est pas encore publiée.",
+      "values": "Nos valeurs",
+      "leadershipLink": "Rencontrer nos pasteurs",
+      "ministriesLink": "Découvrir les départements"
+    },
+    "leadership": {
+      "title": "Nos pasteurs",
+      "intro": "Celles et ceux qui conduisent {church}.",
+      "empty": "La présentation des responsables n’est pas encore publiée.",
+      "appointment": "Prendre rendez-vous"
+    },
+    "ministries": {
+      "title": "Départements",
+      "intro": "Les départements de {church}.",
+      "empty": "Les départements ne sont pas encore publiés.",
+      "join": "Envie de servir ou de rejoindre un département ?",
+      "joinLink": "Nous écrire"
+    },
+    "branches": {
+      "title": "Nos églises",
+      "intro": "Où retrouver {church}.",
+      "main": "Lieu de culte"
+    },
+    "live": {
+      "title": "Suivre en ligne",
+      "intro": "Les cultes et les messages de {church}, où que vous soyez.",
+      "channels": "Nos chaînes",
+      "youtube": "Ouvrir YouTube",
+      "facebook": "Ouvrir Facebook",
+      "dataHint": "La vidéo s’ouvre sur la plateforme choisie et consomme des données mobiles. Rien n’est chargé sur cette page.",
+      "empty": "Les liens de diffusion ne sont pas encore publiés.",
+      "sermonsLink": "Retrouver les prédications"
+    },
+    "visit": {
+      "title": "Nous rendre visite",
+      "intro": "Tout ce qu’il faut savoir pour une première visite. Vous êtes attendu.",
+      "addressTitle": "Adresse",
+      "addressEmpty": "Adresse non encore publiée",
+      "timesTitle": "Horaires des cultes",
+      "next": "Prochain culte : {date}",
+      "formTitle": "Annoncez votre venue",
+      "formIntro": "Laissez-nous vos coordonnées : une personne de l’accueil vous attendra et répondra à vos questions."
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "Une question, un rendez-vous, un besoin de prière ? Écrivez à {church}.",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "whatsappAction": "Écrire sur WhatsApp",
+      "formTitle": "Nous écrire",
+      "formIntro": "Indiquez un téléphone ou un e-mail pour que nous puissions vous répondre."
+    },
+    "sermons": {
+      "title": "Prédications",
+      "intro": "Écoutez, regardez ou relisez les messages de {church}.",
+      "empty": "Aucune prédication publiée pour le moment.",
+      "noMatch": "Aucune prédication ne correspond à cette recherche.",
+      "count": "{count, plural, =0 {Aucune prédication} one {# prédication} other {# prédications}}",
+      "single": "Prédication",
+      "scripture": "Références bibliques",
+      "preachedIn": "Prêché en {language}",
+      "noRecording": "L’enregistrement de ce message n’est pas encore publié.",
+      "back": "Toutes les prédications",
+      "languages": {
+        "fr": "français",
+        "en": "anglais",
+        "other": "autre langue"
+      },
+      "formats": {
+        "video": "Vidéo",
+        "audio": "Audio"
+      },
+      "filters": {
+        "title": "Rechercher une prédication",
+        "search": "Recherche",
+        "series": "Série",
+        "allSeries": "Toutes les séries",
+        "speaker": "Orateur",
+        "allSpeakers": "Tous les orateurs",
+        "language": "Langue",
+        "allLanguages": "Toutes les langues",
+        "apply": "Rechercher",
+        "clear": "Effacer les filtres"
+      },
+      "pagination": {
+        "nav": "Pages de résultats",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "status": "Page {page} sur {pages}"
+      },
+      "video": {
+        "load": "Charger la vidéo",
+        "hint": "La vidéo ne se charge qu’à votre demande. Elle consomme beaucoup plus de données que l’audio.",
+        "open": "Ouvrir la vidéo"
+      },
+      "audio": {
+        "title": "Écouter",
+        "hint": "L’audio ne se charge qu’au lancement de la lecture."
+      }
+    },
+    "events": {
+      "title": "Événements",
+      "intro": "Les rendez-vous de {church}.",
+      "empty": "Aucun événement à venir pour le moment.",
+      "current": "En ce moment",
+      "upcoming": "À venir",
+      "past": "Événements passés",
+      "single": "Événement",
+      "when": "Date",
+      "time": "Heure",
+      "where": "Lieu",
+      "registration": "Les inscriptions sont ouvertes. L’inscription en ligne arrivera bientôt : en attendant, écrivez-nous.",
+      "registrationAction": "Nous écrire pour s’inscrire",
+      "back": "Tous les événements"
+    },
+    "news": {
+      "title": "Actualités",
+      "intro": "Les nouvelles de {church}.",
+      "empty": "Aucune actualité publiée pour le moment.",
+      "back": "Toutes les actualités"
+    },
+    "comingSoon": {
+      "note": "Cette rubrique est en préparation. Elle ouvrira ici dès qu’elle sera prête ; rien n’est encore possible en ligne.",
+      "contact": "Nous contacter",
+      "home": "Retour à l’accueil",
+      "giving": {
+        "title": "Donner",
+        "body": "Le don en ligne à {church} n’est pas encore ouvert."
+      },
+      "prayer": {
+        "title": "Demande de prière",
+        "body": "Le formulaire de demande de prière de {church} n’est pas encore ouvert."
+      },
+      "academy": {
+        "title": "Académie",
+        "body": "Les formations en ligne de {church} ne sont pas encore ouvertes."
+      },
+      "bibleReading": {
+        "title": "Lecture de la Bible",
+        "body": "Le parcours de lecture biblique de {church} n’est pas encore ouvert."
+      }
+    },
+    "legal": {
+      "empty": "{church} n’a pas encore publié ce document.",
+      "contact": "Nous contacter"
     }
   },
   "footer": {
     "contactTitle": "Coordonnées",
     "contactEmpty": "Coordonnées non encore publiées",
-    "linksTitle": "Liens",
-    "rights": "© {church}"
+    "linksTitle": "Plan du site",
+    "rights": "© {church}",
+    "whatsappChannel": "Chaîne WhatsApp"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -127,7 +274,7 @@
       "emailInvalid": "Cette adresse e-mail n’est pas valide.",
       "passwordRequired": "Saisissez votre mot de passe.",
       "invalidCredentials": "E-mail ou mot de passe incorrect.",
-      "network": "Connexion impossible. Vérifiez votre réseau puis réessayez\u00a0: votre saisie est conservée."
+      "network": "Connexion impossible. Vérifiez votre réseau puis réessayez : votre saisie est conservée."
     }
   },
   "admin": {
@@ -148,7 +295,8 @@
       "finance": "Finances",
       "academy": "Académie",
       "reports": "Rapports",
-      "more": "Plus"
+      "more": "Plus",
+      "website": "Site web"
     },
     "groups": {
       "people": "Personnes",
@@ -158,13 +306,15 @@
     },
     "sectionPending": {
       "title": "Module en préparation",
-      "body": "Le module «\u00a0{section}\u00a0» sera livré dans une prochaine phase.",
+      "body": "Le module « {section} » sera livré dans une prochaine phase.",
       "back": "Retour au tableau de bord"
     },
     "more": {
       "title": "Plus",
       "intro": "Les autres modules inclus dans la formule de votre église."
-    }
+    },
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -192,7 +342,7 @@
   },
   "designSystem": {
     "title": "Système de design",
-    "intro": "Référence interne des composants «\u00a0Warm Paper\u00a0» et de leurs états.",
+    "intro": "Référence interne des composants « Warm Paper » et de leurs états.",
     "buttons": "Boutons",
     "fields": "Champs",
     "status": "Badges et états de synchronisation",
@@ -220,12 +370,359 @@
       "noticeInfo": "Information utile à l’utilisateur.",
       "noticeSuccess": "Enregistré — confirmé par le serveur.",
       "noticePending": "En attente d’envoi — conservé sur cet appareil.",
-      "noticeError": "L’envoi a échoué. Votre saisie est conservée\u00a0: réessayez.",
+      "noticeError": "L’envoi a échoué. Votre saisie est conservée : réessayez.",
       "statLabel": "Indicateur",
       "emptyTitle": "Rien à afficher pour l’instant",
       "emptyBody": "Une phrase explique ce qui apparaîtra ici.",
       "money": "Montants",
       "dates": "Dates et heures"
+    }
+  },
+  "site": {
+    "translationNotice": "Ce contenu n’est pas encore disponible en français : il est affiché en anglais.",
+    "share": {
+      "title": "Partager",
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "email": "E-mail"
+    }
+  },
+  "forms": {
+    "inquiry": {
+      "name": "Nom et prénom",
+      "email": "Adresse e-mail",
+      "phone": "Téléphone ou WhatsApp",
+      "phoneHelper": "Avec l’indicatif du pays, par exemple +243.",
+      "message": "Votre message",
+      "visitMessage": "Date prévue, questions, besoins particuliers",
+      "consent": "J’accepte que {church} utilise ces informations pour me répondre.",
+      "submit": "Envoyer le message",
+      "submitVisit": "Annoncer ma visite",
+      "submitting": "Envoi…",
+      "sentTitle": "Message bien reçu",
+      "sentBody": "{church} a reçu votre message et vous répondra.",
+      "again": "Envoyer un autre message",
+      "notConnected": "Ce formulaire n’est pas encore relié à l’église : aucun message ne peut être envoyé pour l’instant. Utilisez le téléphone, WhatsApp ou l’e-mail.",
+      "errors": {
+        "nameRequired": "Indiquez votre nom.",
+        "nameTooLong": "Ce nom est trop long.",
+        "emailInvalid": "Cette adresse e-mail n’est pas valide.",
+        "phoneInvalid": "Ce numéro n’est pas valide. Exemple : +243 900 000 000.",
+        "contactRequired": "Indiquez un téléphone ou une adresse e-mail.",
+        "messageRequired": "Écrivez votre message.",
+        "messageTooLong": "Ce message est trop long (4 000 caractères au plus).",
+        "consentRequired": "Votre accord est nécessaire pour envoyer ce formulaire.",
+        "invalid": "Le message n’a pas été envoyé : une information n’est pas acceptée. Vérifiez les champs puis réessayez.",
+        "rateLimited": "Trop de messages ont été envoyés en peu de temps. Réessayez dans quelques minutes : votre saisie est conservée.",
+        "network": "Le message n’a pas été envoyé. Vérifiez votre réseau puis réessayez : votre saisie est conservée."
+      }
+    }
+  },
+  "cms": {
+    "title": "Site web",
+    "nav": "Rubriques du site web",
+    "areas": {
+      "overview": "Vue d’ensemble",
+      "pages": "Pages",
+      "sermons": "Prédications",
+      "series": "Séries",
+      "events": "Événements",
+      "announcements": "Annonces",
+      "serviceTimes": "Horaires",
+      "navigation": "Menus",
+      "profile": "Profil et couleurs",
+      "inquiries": "Messages reçus",
+      "media": "Médiathèque"
+    },
+    "noAccess": {
+      "title": "Accès non autorisé",
+      "body": "Votre rôle ne donne pas accès à cette rubrique. Adressez-vous à l’administrateur de votre église."
+    },
+    "form": {
+      "saving": "Envoi…",
+      "saved": "Enregistré",
+      "failed": "Non enregistré",
+      "preview": "Aperçu — non connecté : l’enregistrement est désactivé.",
+      "network": "Le serveur n’a pas répondu. Vérifiez votre réseau puis réessayez : votre saisie est conservée."
+    },
+    "errors": {
+      "notConnected": "Aucune base de données n’est reliée : rien n’a été enregistré.",
+      "signedOut": "Votre session a expiré. Reconnectez-vous puis réessayez.",
+      "invalid": "Certaines informations ne sont pas acceptées.",
+      "notAllowed": "Votre rôle ne permet pas cette action, ou ce contenu n’est plus modifiable.",
+      "slugTaken": "Cette adresse est déjà utilisée par un autre contenu.",
+      "refused": "La base de données a refusé cette modification.",
+      "failed": "L’enregistrement a échoué. Réessayez : votre saisie est conservée.",
+      "tooLong": "texte trop long",
+      "frRequired": "le texte français est obligatoire",
+      "required": "champ obligatoire",
+      "slugInvalid": "minuscules, chiffres et tirets seulement",
+      "urlInvalid": "le lien doit commencer par https://",
+      "dateInvalid": "date non valide",
+      "timeInvalid": "heure non valide",
+      "numberInvalid": "nombre entier positif attendu",
+      "optionInvalid": "choix non valide",
+      "endBeforeStart": "la fin doit être après le début",
+      "hrefInvalid": "chemin du site (/page) ou lien commençant par https://, mailto ou tel",
+      "colourInvalid": "couleur attendue au format #RRGGBB",
+      "phoneInvalid": "numéro de téléphone non valide",
+      "emailInvalid": "adresse e-mail non valide",
+      "fileRequired": "choisissez un fichier",
+      "fileTooLarge": "fichier trop lourd",
+      "fileType": "format non accepté (JPEG, PNG, WebP, AVIF ou GIF)"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "in_review": "En relecture",
+      "approved": "Approuvé",
+      "published": "Publié",
+      "archived": "Archivé"
+    },
+    "overview": {
+      "intro": "Tout ce que les visiteurs voient sur le site public se gère ici.",
+      "viewSite": "Voir le site",
+      "counts": "{published} en ligne · {drafts} en brouillon · {review} en relecture",
+      "newInquiries": "{count, plural, =0 {Aucun nouveau message} one {# nouveau message} other {# nouveaux messages}}",
+      "about": {
+        "pages": "Pages libres, confidentialité, mentions légales et actualités.",
+        "sermons": "Messages audio et vidéo, avec références bibliques.",
+        "series": "Regroupent les prédications d’un même thème.",
+        "events": "Rendez-vous de l’église, publics ou internes.",
+        "announcements": "Bandeau court affiché en haut de la page d’accueil.",
+        "serviceTimes": "Jours et heures des cultes, affichés sur tout le site.",
+        "navigation": "Liens de l’en-tête et du pied de page.",
+        "profile": "Accueil, coordonnées, réseaux, couleurs et logo.",
+        "inquiries": "Messages envoyés depuis les formulaires de contact et de visite.",
+        "media": "Images utilisées sur le site."
+      }
+    },
+    "list": {
+      "empty": "Rien ici pour l’instant",
+      "untranslated": "Non traduit",
+      "scheduled": "Programmé : {date}",
+      "new": {
+        "pages": "Nouvelle page",
+        "sermons": "Nouvelle prédication",
+        "series": "Nouvelle série",
+        "events": "Nouvel événement",
+        "announcements": "Nouvelle annonce"
+      }
+    },
+    "editor": {
+      "title": {
+        "pages": "Page",
+        "sermons": "Prédication",
+        "series": "Série",
+        "events": "Événement",
+        "announcements": "Annonce"
+      },
+      "seo": "Référencement",
+      "details": "Réglages",
+      "languages": "Langue du contenu",
+      "create": "Créer le brouillon",
+      "save": "Enregistrer",
+      "notYours": "Ce brouillon appartient à une autre personne : votre rôle ne permet pas de le modifier.",
+      "locked": "Un contenu se modifie uniquement à l’état de brouillon. Pour le corriger, renvoyez-le d’abord en brouillon."
+    },
+    "fields": {
+      "title": "Titre",
+      "excerpt": "Résumé",
+      "body": "Texte",
+      "description": "Description",
+      "slug": "Adresse (slug)",
+      "page_type": "Type",
+      "publish_at": "Mise en ligne programmée",
+      "seo_title": "Titre pour les moteurs de recherche",
+      "seo_description": "Description pour les moteurs de recherche",
+      "noindex": "Ne pas référencer cette page",
+      "speaker_name": "Orateur",
+      "preached_on": "Date du message",
+      "series_id": "Série",
+      "language": "Langue du message",
+      "scripture_refs": "Références bibliques",
+      "topics": "Thèmes",
+      "video_url": "Lien de la vidéo",
+      "audio_url": "Lien de l’audio",
+      "starts_at": "Début",
+      "ends_at": "Fin",
+      "venue": "Lieu",
+      "capacity": "Nombre de places",
+      "is_public": "Visible sur le site public",
+      "registration_open": "Inscriptions ouvertes",
+      "weekday": "Jour",
+      "start_time": "Heure de début",
+      "label_fr": "Libellé en français",
+      "label_en": "Libellé en anglais",
+      "is_active": "Affiché sur le site",
+      "href": "Lien",
+      "location": "Emplacement",
+      "is_visible": "Visible",
+      "welcome_headline": "Titre d’accueil",
+      "welcome_message": "Message d’accueil",
+      "pastor_name": "Nom du pasteur",
+      "pastor_title": "Titre du pasteur",
+      "pastor_message": "Mot du pasteur",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "instagram": "Instagram",
+      "whatsapp_channel": "Chaîne WhatsApp",
+      "brand_primary": "Couleur principale",
+      "brand_accent": "Couleur d’accent",
+      "logo_media_id": "Logo",
+      "hero_media_id": "Photo d’accueil",
+      "alt_fr": "Description de l’image en français",
+      "alt_en": "Description de l’image en anglais"
+    },
+    "help": {
+      "slug": "Fin de l’adresse de la page : minuscules, chiffres et tirets.",
+      "excerpt": "Une ou deux phrases, reprises dans les listes et les partages.",
+      "publish_at": "Laissez vide pour une mise en ligne dès la publication. Heure de {timeZone}.",
+      "starts_at": "Heure de {timeZone}. Minuit (00:00) signifie « toute la journée ».",
+      "scripture_refs": "Séparées par des virgules, par exemple : Matthieu 5:13-16, Jean 8:12.",
+      "topics": "Séparés par des virgules.",
+      "video_url": "Lien https:// (YouTube ou fichier vidéo). La vidéo ne se charge qu’à la demande du visiteur.",
+      "audio_url": "Lien https:// vers un fichier audio (MP3, M4A).",
+      "noindex": "La page reste accessible mais sort des moteurs de recherche et du plan du site.",
+      "seo_title": "Facultatif. À défaut, le titre de la page est utilisé.",
+      "seo_description": "Facultatif. À défaut, le résumé est utilisé.",
+      "is_public": "Décochez pour un événement interne : il reste hors du site public même publié.",
+      "href": "Page du site (/about) ou lien complet (https://…).",
+      "whatsapp": "Numéro avec indicatif, ou lien https://wa.me/…",
+      "logo_media_id": "Image de la médiathèque. Sans logo, les initiales de l’église sont affichées.",
+      "hero_media_id": "Image large de la médiathèque, affichée sur la page d’accueil.",
+      "alt": "Décrit l’image pour les personnes qui ne la voient pas."
+    },
+    "options": {
+      "noSeries": "Aucune série",
+      "page_type": {
+        "page": "Page",
+        "article": "Actualité"
+      },
+      "language": {
+        "fr": "Français",
+        "en": "Anglais",
+        "other": "Autre"
+      }
+    },
+    "markdown": {
+      "write": "Écrire",
+      "preview": "Aperçu",
+      "help": "Mise en forme Markdown : ## titre, **gras**, *italique*, - liste, [texte](https://lien). Le code HTML n’est pas accepté.",
+      "empty": "Rien à afficher pour l’instant.",
+      "loading": "Préparation de l’aperçu…",
+      "failed": "L’aperçu n’a pas pu être préparé. Votre texte est conservé : réessayez."
+    },
+    "workflow": {
+      "title": "Publication",
+      "new": "Enregistrez le brouillon pour pouvoir l’envoyer en relecture.",
+      "confirmArchive": "Archiver ce contenu ? Il sera retiré du site public.",
+      "hint": {
+        "draft": "Brouillon : visible de l’équipe seulement.",
+        "in_review": "En attente de relecture. Le texte est verrouillé.",
+        "approved": "Approuvé : prêt à être publié tel quel.",
+        "published": "En ligne sur le site public.",
+        "archived": "Archivé : retiré du site, conservé dans l’historique."
+      },
+      "actions": {
+        "submit": "Envoyer en relecture",
+        "approve": "Approuver",
+        "publish": "Publier",
+        "return": "Renvoyer en brouillon",
+        "unpublish": "Retirer du site",
+        "archive": "Archiver",
+        "restore": "Restaurer en brouillon"
+      }
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Aucun changement d’état pour l’instant.",
+      "actions": {
+        "submit": "Envoyé en relecture",
+        "approve": "Approuvé",
+        "publish": "Publié",
+        "return": "Renvoyé en brouillon",
+        "unpublish": "Retiré du site",
+        "archive": "Archivé",
+        "restore": "Restauré"
+      }
+    },
+    "serviceTimes": {
+      "empty": "Aucun horaire enregistré.",
+      "delete": "Supprimer cet horaire",
+      "confirmDelete": "Supprimer cet horaire ?",
+      "add": "Ajouter un horaire",
+      "note": "Les horaires sont en ligne dès l’enregistrement, sans relecture."
+    },
+    "navigation": {
+      "header": "En-tête",
+      "footer": "Pied de page",
+      "headerHint": "Cinq liens au plus restent lisibles sur un écran d’ordinateur.",
+      "footerHint": "Liens secondaires, en bas de chaque page.",
+      "empty": "Aucun lien : le menu par défaut est affiché.",
+      "hidden": "Masqué",
+      "moveUp": "Monter « {label} »",
+      "moveDown": "Descendre « {label} »",
+      "edit": "Modifier",
+      "delete": "Supprimer ce lien",
+      "confirmDelete": "Supprimer ce lien ?",
+      "add": "Ajouter un lien",
+      "defaultHint": "Tant qu’un emplacement n’a aucun lien, le site affiche son menu par défaut."
+    },
+    "profile": {
+      "welcome": "Accueil et pasteur",
+      "welcomeHint": "Textes de la page d’accueil et de la page « Nos pasteurs ».",
+      "contact": "Coordonnées et réseaux",
+      "brand": "Couleurs et images",
+      "brandHint": "Deux couleurs suffisent : le reste de la charte est commun à toutes les églises.",
+      "noImage": "Aucune image"
+    },
+    "brand": {
+      "helper": "Le texte blanc doit rester lisible sur ces couleurs (contraste d’au moins 4,5:1). Une couleur trop claire est assombrie automatiquement.",
+      "picker": "sélecteur",
+      "pass": "Contraste {ratio}:1 — conforme AA",
+      "fail": "Contraste {ratio}:1 — insuffisant",
+      "adjusted": "Le site utilisera {colour}, la teinte assombrie la plus proche.",
+      "invalid": "Format attendu : #RRGGBB.",
+      "empty": "Vide : la couleur par défaut est utilisée.",
+      "preview": "Aperçu",
+      "sampleEyebrow": "Bienvenue",
+      "sampleButton": "Nous rendre visite",
+      "sampleLink": "En savoir plus"
+    },
+    "inquiries": {
+      "empty": "Aucun message reçu",
+      "emptyBody": "Les messages des formulaires de contact et de visite apparaîtront ici.",
+      "update": "Mettre à jour",
+      "status": "État",
+      "handler": "Suivi par",
+      "handledByMe": "Moi",
+      "handledByOther": "Une autre personne de l’équipe",
+      "unassigned": "Personne pour l’instant",
+      "assignMe": "Je m’en occupe",
+      "release": "Libérer le suivi",
+      "kinds": {
+        "contact": "Contact",
+        "visit": "Visite"
+      },
+      "statuses": {
+        "new": "Nouveau",
+        "in_progress": "En cours",
+        "closed": "Traité"
+      }
+    },
+    "media": {
+      "upload": "Ajouter une image",
+      "notConnected": "L’envoi d’images est désactivé tant que le stockage en ligne n’est pas relié.",
+      "file": "Image",
+      "fileHelp": "JPEG, PNG, WebP, AVIF ou GIF, {size} Mo au plus.",
+      "empty": "Aucune image pour l’instant",
+      "emptyBody": "Les images ajoutées ici pourront servir de logo ou de photo d’accueil.",
+      "kilobytes": "ko",
+      "noAlt": "Sans description"
     }
   }
 }

@@ -9,6 +9,9 @@ export interface MenuItem {
   label: string;
 }
 
+const ITEM =
+  "flex min-h-12 items-center justify-between text-body font-medium text-neutral-900 aria-[current]:text-brand";
+
 /** Menu button and panel for the public site under 1024 px. */
 export function MobileMenu({
   items,
@@ -42,20 +45,27 @@ export function MobileMenu({
         <nav
           id="mobile-menu"
           aria-label={navLabel}
-          className="absolute inset-x-0 top-full border-b border-neutral-200 bg-neutral-0 px-4 py-2 shadow-elev-2"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-neutral-200 bg-neutral-0 px-4 py-2 shadow-elev-2"
         >
           <ul className="mx-auto flex max-w-6xl flex-col">
             {items.map((item) => (
-              <li key={item.href} className="border-b border-neutral-100 last:border-0">
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  onClick={() => setOpenedOn(null)}
-                  className="flex min-h-12 items-center justify-between text-body font-medium text-neutral-900 aria-[current]:text-brand"
-                >
-                  {item.label}
-                  <Icon name="chevron" className="size-4 text-neutral-500" />
-                </Link>
+              <li key={`${item.href}-${item.label}`} className="border-b border-neutral-100 last:border-0">
+                {item.href.startsWith("/") ? (
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    onClick={() => setOpenedOn(null)}
+                    className={ITEM}
+                  >
+                    {item.label}
+                    <Icon name="chevron" className="size-4 text-neutral-500" />
+                  </Link>
+                ) : (
+                  <a href={item.href} rel="noopener noreferrer" className={ITEM}>
+                    {item.label}
+                    <Icon name="external" className="size-4 text-neutral-500" />
+                  </a>
+                )}
               </li>
             ))}
           </ul>

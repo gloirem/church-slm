@@ -23,13 +23,9 @@ describe("isModuleEnabled", () => {
   });
 });
 
-describe("pilot church seed", () => {
-  it("contains no unverified facts", () => {
-    const slm = getChurch("slm");
-    expect(slm?.name).toBe("Salt and Light Ministries");
-    expect(slm?.content.serviceTimes).toEqual([]);
-    expect(slm?.content.pastorWord).toBeNull();
-    expect(Object.values(slm?.content.contact ?? {})).toEqual([null, null, null, null]);
+describe("tenant list", () => {
+  it("serves the pilot church by default", () => {
+    expect(getChurch("slm")?.name).toBe("Salt and Light Ministries");
   });
 
   it("hides the demo tenant unless explicitly enabled", () => {

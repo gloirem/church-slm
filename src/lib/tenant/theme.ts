@@ -48,6 +48,26 @@ export function ensureReadableOnWhite(hex: string): string | null {
   return toHex(rgb);
 }
 
+export interface BrandColourCheck {
+  /** Contrast of white text on the colour, rounded to one decimal. */
+  ratio: number;
+  /** WCAG 2.x AA for normal text (4.5:1). */
+  passes: boolean;
+  /** Colour the site would actually use: the input, darkened only if it fails. */
+  applied: string;
+}
+
+/** Checks a brand colour against white text; `null` for anything but `#RRGGBB`. */
+export function checkBrandColour(hex: string): BrandColourCheck | null {
+  if (!/^#[0-9a-f]{6}$/i.test(hex.trim())) return null;
+  const ratio = contrastRatio(hex, "#FFFFFF");
+  return {
+    ratio: Math.round(ratio * 10) / 10,
+    passes: ratio >= MIN_TEXT_CONTRAST,
+    applied: ensureReadableOnWhite(hex)!,
+  };
+}
+
 /**
  * CSS variables for a church's brand slots. Hover and soft tints are derived,
  * never hand-picked; invalid or missing colours leave the platform default.
