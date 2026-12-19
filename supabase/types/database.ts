@@ -1,0 +1,1495 @@
+/**
+ * HAND-WRITTEN PLACEHOLDER — replace with generated types once the project exists:
+ *
+ *   supabase gen types typescript --project-id <ref> --schema public > supabase/types/database.ts
+ *
+ * The real generator needs a running Supabase project (hosted or `supabase start`).
+ * Until then this file mirrors the schema of supabase/migrations as of Phase 2
+ * (30 tables, 1 enum, 4 functions). The column lists were read from the catalogue
+ * of the local test database, so names, nullability and defaults match the
+ * migrations; the layout imitates the generator's output but has not been
+ * compared with it (Relationships are left empty; the generator fills them in).
+ *
+ * Notes for the app:
+ *   - Bilingual columns are `Json` here, as the generator would type them. Their
+ *     shape is enforced by the database: see `I18nText` at the end of this file.
+ *   - `status`, `published_at`, `archived_at` of workflow tables cannot be written
+ *     directly: call `set_content_status`. They are in the Insert/Update types
+ *     only because the generator would list them.
+ *   - `contact_inquiries` has no INSERT through the API: call `submit_contact_inquiry`.
+ *   - Not signed in (anon key): only the nine public-content tables are readable,
+ *     and only their published / visible rows — see `PublicContentTable`.
+ *   - Schema `app` (authorisation helpers) is not exposed and is not typed here.
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      access_logs: {
+        Row: {
+          detail: Json | null
+          event: string
+          id: string
+          ip: string | null
+          occurred_at: string
+          organization_id: string | null
+          profile_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          detail?: Json | null
+          event: string
+          id?: string
+          ip?: string | null
+          occurred_at?: string
+          organization_id?: string | null
+          profile_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          detail?: Json | null
+          event?: string
+          id?: string
+          ip?: string | null
+          occurred_at?: string
+          organization_id?: string | null
+          profile_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      announcements: {
+        Row: {
+          archived_at: string | null
+          body: Json | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          organization_id: string
+          published_at: string | null
+          starts_at: string | null
+          status: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: Json | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          organization_id: string
+          published_at?: string | null
+          starts_at?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          body?: Json | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          organization_id?: string
+          published_at?: string | null
+          starts_at?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_profile_id: string | null
+          changed_columns: string[] | null
+          id: string
+          ip: string | null
+          new_values: Json | null
+          occurred_at: string
+          old_values: Json | null
+          organization_id: string | null
+          request_id: string | null
+          row_id: string | null
+          table_name: string
+        }
+        Insert: {
+          action: string
+          actor_profile_id?: string | null
+          changed_columns?: string[] | null
+          id?: string
+          ip?: string | null
+          new_values?: Json | null
+          occurred_at?: string
+          old_values?: Json | null
+          organization_id?: string | null
+          request_id?: string | null
+          row_id?: string | null
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor_profile_id?: string | null
+          changed_columns?: string[] | null
+          id?: string
+          ip?: string | null
+          new_values?: Json | null
+          occurred_at?: string
+          old_values?: Json | null
+          organization_id?: string | null
+          request_id?: string | null
+          row_id?: string | null
+          table_name?: string
+        }
+        Relationships: []
+      }
+      branches: {
+        Row: {
+          address: string | null
+          archived_at: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_headquarters: boolean
+          name: string
+          organization_id: string
+          region_id: string | null
+          service_times: Json | null
+          status: string
+          timezone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          archived_at?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_headquarters?: boolean
+          name: string
+          organization_id: string
+          region_id?: string | null
+          service_times?: Json | null
+          status?: string
+          timezone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          archived_at?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_headquarters?: boolean
+          name?: string
+          organization_id?: string
+          region_id?: string | null
+          service_times?: Json | null
+          status?: string
+          timezone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      consent_records: {
+        Row: {
+          captured_via: string
+          channel: string | null
+          id: string
+          organization_id: string
+          person_id: string
+          policy_version: string
+          purpose: string
+          recorded_at: string
+          recorded_by: string | null
+          status: string
+        }
+        Insert: {
+          captured_via: string
+          channel?: string | null
+          id?: string
+          organization_id: string
+          person_id: string
+          policy_version: string
+          purpose: string
+          recorded_at?: string
+          recorded_by?: string | null
+          status: string
+        }
+        Update: {
+          captured_via?: string
+          channel?: string | null
+          id?: string
+          organization_id?: string
+          person_id?: string
+          policy_version?: string
+          purpose?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      contact_inquiries: {
+        Row: {
+          branch_id: string | null
+          consent_given: boolean
+          created_at: string
+          created_by: string | null
+          email: string | null
+          handled_by: string | null
+          id: string
+          kind: string
+          message: string | null
+          name: string
+          organization_id: string
+          phone: string | null
+          preferred_locale: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          consent_given: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          handled_by?: string | null
+          id?: string
+          kind: string
+          message?: string | null
+          name: string
+          organization_id: string
+          phone?: string | null
+          preferred_locale?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          consent_given?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          handled_by?: string | null
+          id?: string
+          kind?: string
+          message?: string | null
+          name?: string
+          organization_id?: string
+          phone?: string | null
+          preferred_locale?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      content_revisions: {
+        Row: {
+          action: string
+          actor_profile_id: string | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          entity_id: string
+          entity_table: string
+          from_status: Database["public"]["Enums"]["content_status"]
+          id: string
+          organization_id: string
+          snapshot: Json
+          to_status: Database["public"]["Enums"]["content_status"]
+        }
+        Insert: {
+          action: string
+          actor_profile_id?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          entity_id: string
+          entity_table: string
+          from_status: Database["public"]["Enums"]["content_status"]
+          id?: string
+          organization_id: string
+          snapshot: Json
+          to_status: Database["public"]["Enums"]["content_status"]
+        }
+        Update: {
+          action?: string
+          actor_profile_id?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          entity_id?: string
+          entity_table?: string
+          from_status?: Database["public"]["Enums"]["content_status"]
+          id?: string
+          organization_id?: string
+          snapshot?: Json
+          to_status?: Database["public"]["Enums"]["content_status"]
+        }
+        Relationships: []
+      }
+      currencies: {
+        Row: {
+          code: string
+          created_at: string
+          is_active: boolean
+          minor_units: number
+          name: Json
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          is_active?: boolean
+          minor_units?: number
+          name: Json
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          is_active?: boolean
+          minor_units?: number
+          name?: Json
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          archived_at: string | null
+          branch_id: string | null
+          capacity: number | null
+          created_at: string
+          created_by: string | null
+          description: Json | null
+          ends_at: string | null
+          id: string
+          is_public: boolean
+          organization_id: string
+          published_at: string | null
+          registration_open: boolean
+          slug: string
+          starts_at: string
+          status: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at: string
+          updated_by: string | null
+          venue: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          branch_id?: string | null
+          capacity?: number | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          ends_at?: string | null
+          id?: string
+          is_public?: boolean
+          organization_id: string
+          published_at?: string | null
+          registration_open?: boolean
+          slug: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at?: string
+          updated_by?: string | null
+          venue?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          branch_id?: string | null
+          capacity?: number | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          ends_at?: string | null
+          id?: string
+          is_public?: boolean
+          organization_id?: string
+          published_at?: string | null
+          registration_open?: boolean
+          slug?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: Json
+          updated_at?: string
+          updated_by?: string | null
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          organization_id: string
+          person_id: string | null
+          region_id: string | null
+          role_id: string
+          scope_type: string
+          status: string
+          token_hash: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          organization_id: string
+          person_id?: string | null
+          region_id?: string | null
+          role_id: string
+          scope_type: string
+          status?: string
+          token_hash: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          organization_id?: string
+          person_id?: string | null
+          region_id?: string | null
+          role_id?: string
+          scope_type?: string
+          status?: string
+          token_hash?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      media_assets: {
+        Row: {
+          alt: Json | null
+          archived_at: string | null
+          branch_id: string | null
+          bytes: number | null
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          is_public: boolean
+          mime_type: string
+          organization_id: string
+          storage_path: string
+          updated_at: string
+          updated_by: string | null
+          width: number | null
+        }
+        Insert: {
+          alt?: Json | null
+          archived_at?: string | null
+          branch_id?: string | null
+          bytes?: number | null
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          is_public?: boolean
+          mime_type: string
+          organization_id: string
+          storage_path: string
+          updated_at?: string
+          updated_by?: string | null
+          width?: number | null
+        }
+        Update: {
+          alt?: Json | null
+          archived_at?: string | null
+          branch_id?: string | null
+          bytes?: number | null
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          is_public?: boolean
+          mime_type?: string
+          organization_id?: string
+          storage_path?: string
+          updated_at?: string
+          updated_by?: string | null
+          width?: number | null
+        }
+        Relationships: []
+      }
+      modules: {
+        Row: {
+          code: string
+          created_at: string
+          is_core: boolean
+          name: Json
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          is_core?: boolean
+          name: Json
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          is_core?: boolean
+          name?: Json
+        }
+        Relationships: []
+      }
+      organization_public_profiles: {
+        Row: {
+          address: string | null
+          brand_accent: string | null
+          brand_primary: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          hero_media_id: string | null
+          logo_media_id: string | null
+          organization_id: string
+          pastor_message: Json | null
+          pastor_name: string | null
+          pastor_title: Json | null
+          phone: string | null
+          social: Json | null
+          updated_at: string
+          updated_by: string | null
+          welcome_headline: Json | null
+          welcome_message: Json | null
+          whatsapp: string | null
+        }
+        Insert: {
+          address?: string | null
+          brand_accent?: string | null
+          brand_primary?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          hero_media_id?: string | null
+          logo_media_id?: string | null
+          organization_id: string
+          pastor_message?: Json | null
+          pastor_name?: string | null
+          pastor_title?: Json | null
+          phone?: string | null
+          social?: Json | null
+          updated_at?: string
+          updated_by?: string | null
+          welcome_headline?: Json | null
+          welcome_message?: Json | null
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          brand_accent?: string | null
+          brand_primary?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          hero_media_id?: string | null
+          logo_media_id?: string | null
+          organization_id?: string
+          pastor_message?: Json | null
+          pastor_name?: string | null
+          pastor_title?: Json | null
+          phone?: string | null
+          social?: Json | null
+          updated_at?: string
+          updated_by?: string | null
+          welcome_headline?: Json | null
+          welcome_message?: Json | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      organization_subscriptions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          current_period_end: string | null
+          current_period_start: string
+          id: string
+          organization_id: string
+          plan_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          current_period_end?: string | null
+          current_period_start?: string
+          id?: string
+          organization_id: string
+          plan_id: string
+          status: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          current_period_end?: string | null
+          current_period_start?: string
+          id?: string
+          organization_id?: string
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      organizations: {
+        Row: {
+          base_currency: string
+          created_at: string
+          created_by: string | null
+          default_locale: string
+          id: string
+          name: string
+          slug: string
+          status: string
+          timezone: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          base_currency: string
+          created_at?: string
+          created_by?: string | null
+          default_locale: string
+          id?: string
+          name: string
+          slug: string
+          status?: string
+          timezone: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          base_currency?: string
+          created_at?: string
+          created_by?: string | null
+          default_locale?: string
+          id?: string
+          name?: string
+          slug?: string
+          status?: string
+          timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      permissions: {
+        Row: {
+          code: string
+          created_at: string
+          description: Json | null
+          module_code: string
+          scope_kind: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: Json | null
+          module_code: string
+          scope_kind: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: Json | null
+          module_code?: string
+          scope_kind?: string
+        }
+        Relationships: []
+      }
+      persons: {
+        Row: {
+          address: string | null
+          archived_at: string | null
+          archived_by: string | null
+          created_at: string
+          created_by: string | null
+          date_of_birth: string | null
+          email: string | null
+          first_name: string
+          gender: string | null
+          id: string
+          last_name: string
+          organization_id: string
+          other_names: string | null
+          person_type: string
+          phone: string | null
+          preferred_locale: string | null
+          primary_branch_id: string
+          profile_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_of_birth?: string | null
+          email?: string | null
+          first_name: string
+          gender?: string | null
+          id?: string
+          last_name: string
+          organization_id: string
+          other_names?: string | null
+          person_type?: string
+          phone?: string | null
+          preferred_locale?: string | null
+          primary_branch_id: string
+          profile_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_of_birth?: string | null
+          email?: string | null
+          first_name?: string
+          gender?: string | null
+          id?: string
+          last_name?: string
+          organization_id?: string
+          other_names?: string | null
+          person_type?: string
+          phone?: string | null
+          preferred_locale?: string | null
+          primary_branch_id?: string
+          profile_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      plan_modules: {
+        Row: {
+          created_at: string
+          module_code: string
+          plan_id: string
+        }
+        Insert: {
+          created_at?: string
+          module_code: string
+          plan_id: string
+        }
+        Update: {
+          created_at?: string
+          module_code?: string
+          plan_id?: string
+        }
+        Relationships: []
+      }
+      plans: {
+        Row: {
+          billing_interval: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          description: Json | null
+          id: string
+          is_active: boolean
+          name: Json
+          price_amount: number | null
+          price_currency: string | null
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          billing_interval?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          id?: string
+          is_active?: boolean
+          name: Json
+          price_amount?: number | null
+          price_currency?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          billing_interval?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          id?: string
+          is_active?: boolean
+          name?: Json
+          price_amount?: number | null
+          price_currency?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          last_seen_at: string | null
+          locale: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          last_seen_at?: string | null
+          locale?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          last_seen_at?: string | null
+          locale?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      regions: {
+        Row: {
+          archived_at: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      role_assignments: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          granted_by: string | null
+          id: string
+          ministry_id: string | null
+          organization_id: string | null
+          profile_id: string
+          region_id: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          role_id: string
+          scope_type: string
+          updated_at: string
+          updated_by: string | null
+          valid_from: string
+          valid_to: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          granted_by?: string | null
+          id?: string
+          ministry_id?: string | null
+          organization_id?: string | null
+          profile_id: string
+          region_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role_id: string
+          scope_type: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          granted_by?: string | null
+          id?: string
+          ministry_id?: string | null
+          organization_id?: string | null
+          profile_id?: string
+          region_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role_id?: string
+          scope_type?: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Relationships: []
+      }
+      role_permissions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          organization_id: string | null
+          permission_code: string
+          role_id: string
+          scope_ceiling: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string | null
+          permission_code: string
+          role_id: string
+          scope_ceiling?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string | null
+          permission_code?: string
+          role_id?: string
+          scope_ceiling?: string | null
+        }
+        Relationships: []
+      }
+      roles: {
+        Row: {
+          archived_at: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_system: boolean
+          max_scope: string
+          name: Json
+          organization_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_system?: boolean
+          max_scope: string
+          name: Json
+          organization_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_system?: boolean
+          max_scope?: string
+          name?: Json
+          organization_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      sermon_series: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          description: Json | null
+          id: string
+          organization_id: string
+          published_at: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          id?: string
+          organization_id: string
+          published_at?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          id?: string
+          organization_id?: string
+          published_at?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      sermons: {
+        Row: {
+          archived_at: string | null
+          audio_url: string | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          description: Json | null
+          id: string
+          language: string
+          organization_id: string
+          preached_on: string | null
+          published_at: string | null
+          scripture_refs: string[]
+          series_id: string | null
+          slug: string
+          speaker_name: string | null
+          status: Database["public"]["Enums"]["content_status"]
+          thumbnail_media_id: string | null
+          title: Json
+          topics: string[]
+          updated_at: string
+          updated_by: string | null
+          video_url: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          audio_url?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          id?: string
+          language?: string
+          organization_id: string
+          preached_on?: string | null
+          published_at?: string | null
+          scripture_refs?: string[]
+          series_id?: string | null
+          slug: string
+          speaker_name?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          thumbnail_media_id?: string | null
+          title: Json
+          topics?: string[]
+          updated_at?: string
+          updated_by?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          audio_url?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: Json | null
+          id?: string
+          language?: string
+          organization_id?: string
+          preached_on?: string | null
+          published_at?: string | null
+          scripture_refs?: string[]
+          series_id?: string | null
+          slug?: string
+          speaker_name?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          thumbnail_media_id?: string | null
+          title?: Json
+          topics?: string[]
+          updated_at?: string
+          updated_by?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      service_schedules: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          label: Json | null
+          organization_id: string
+          position: number
+          start_time: string
+          updated_at: string
+          updated_by: string | null
+          weekday: number
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label?: Json | null
+          organization_id: string
+          position?: number
+          start_time: string
+          updated_at?: string
+          updated_by?: string | null
+          weekday: number
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          label?: Json | null
+          organization_id?: string
+          position?: number
+          start_time?: string
+          updated_at?: string
+          updated_by?: string | null
+          weekday?: number
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          key: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
+      website_navigation: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          href: string
+          id: string
+          is_visible: boolean
+          label: Json
+          location: string
+          organization_id: string
+          position: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          href: string
+          id?: string
+          is_visible?: boolean
+          label: Json
+          location: string
+          organization_id: string
+          position?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          href?: string
+          id?: string
+          is_visible?: boolean
+          label?: Json
+          location?: string
+          organization_id?: string
+          position?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      website_pages: {
+        Row: {
+          archived_at: string | null
+          body: Json | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          excerpt: Json | null
+          id: string
+          noindex: boolean
+          og_image_media_id: string | null
+          organization_id: string
+          page_type: string
+          publish_at: string | null
+          published_at: string | null
+          seo_description: Json | null
+          seo_title: Json | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: Json | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          excerpt?: Json | null
+          id?: string
+          noindex?: boolean
+          og_image_media_id?: string | null
+          organization_id: string
+          page_type?: string
+          publish_at?: string | null
+          published_at?: string | null
+          seo_description?: Json | null
+          seo_title?: Json | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          body?: Json | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          excerpt?: Json | null
+          id?: string
+          noindex?: boolean
+          og_image_media_id?: string | null
+          organization_id?: string
+          page_type?: string
+          publish_at?: string | null
+          published_at?: string | null
+          seo_description?: Json | null
+          seo_title?: Json | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      accept_invitation: {
+        Args: { p_token: string }
+        Returns: string
+      }
+      resolve_organization: {
+        Args: { p_slug: string }
+        Returns: {
+          id: string
+          slug: string
+          name: string
+          default_locale: string
+        }[]
+      }
+      set_content_status: {
+        Args: {
+          entity_table: string
+          entity_id: string
+          new_status: Database["public"]["Enums"]["content_status"]
+        }
+        Returns: Database["public"]["Enums"]["content_status"]
+      }
+      submit_contact_inquiry: {
+        Args: {
+          org_slug: string
+          kind: string
+          name: string
+          email?: string
+          phone?: string
+          message?: string
+          locale?: string
+          consent?: boolean
+        }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      content_status: "draft" | "in_review" | "approved" | "published" | "archived"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type PublicSchema = Database["public"]
+
+export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"]
+export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"]
+export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"]
+export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T]
+
+export const Constants = {
+  public: {
+    Enums: {
+      content_status: ["draft", "in_review", "approved", "published", "archived"],
+    },
+  },
+} as const
+
+// ---------------------------------------------------------------------------
+// Hand-written additions (NOT produced by the generator — keep them in a
+// separate file when this one is replaced).
+// ---------------------------------------------------------------------------
+
+/** Shape of every bilingual jsonb column. French is the source language. */
+export type I18nText = { fr?: string; en?: string }
+
+export type ContentStatus = Enums<"content_status">
+
+/** Tables whose status moves only through `set_content_status`. */
+export type WorkflowTable = "website_pages" | "sermon_series" | "sermons" | "announcements" | "events"
+
+/** The only tables readable without signing in (published / visible rows only). */
+export type PublicContentTable =
+  | "organization_public_profiles"
+  | "media_assets"
+  | "website_pages"
+  | "website_navigation"
+  | "sermon_series"
+  | "sermons"
+  | "announcements"
+  | "events"
+  | "service_schedules"
+
+/** `message` of the error raised by `submit_contact_inquiry` (SQLSTATE 22023, or PT429 → HTTP 429). */
+export type ContactInquiryError =
+  | "consent_required"
+  | "unknown_organization"
+  | "invalid_kind"
+  | "invalid_name"
+  | "invalid_email"
+  | "invalid_phone"
+  | "contact_required"
+  | "invalid_message"
+  | "invalid_locale"
+  | "too_many_requests"

@@ -83,19 +83,25 @@ echo "Applied seed twice (idempotency check)"
 # --- 4. test kit + fixtures (superuser: the only place RLS is bypassed) ---------
 quiet run_sql "$ADMIN" "$HERE/sql/01_test_helpers.sql"
 quiet run_sql "$ADMIN" "$HERE/sql/02_fixtures.sql"
+quiet run_sql "$ADMIN" "$HERE/sql/03_cms_fixtures.sql"
 
 # --- 5. tests ------------------------------------------------------------------
+# rls.test.sql = Phase 1 foundation, cms.test.sql = Phase 2 website and CMS.
+TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql")
 OUT="$WORK/results.txt"
+: >"$OUT"
+PSQL_EXIT=0
 set +e
-"$PSQL" -X -q -At -v ON_ERROR_STOP=1 -U "$ADMIN" -f "$HERE/rls.test.sql" >"$OUT" 2>&1
-PSQL_EXIT=$?
+for f in "${TEST_FILES[@]}"; do
+  "$PSQL" -X -q -At -v ON_ERROR_STOP=1 -U "$ADMIN" -f "$f" >>"$OUT" 2>&1 || PSQL_EXIT=1
+done
 set -e
 
 grep -v '^$' "$OUT" || true
 
 PASSED=$(grep -c '^PASS  ' "$OUT" || true)
 FAILED=$(grep -c '^FAIL  ' "$OUT" || true)
-PLANNED=$(grep -cE '^[[:space:]]*select tests\.(row_count|affects|rejects|sees_nothing|report)\(' "$HERE/rls.test.sql" || true)
+PLANNED=$(cat "${TEST_FILES[@]}" | grep -cE '^[[:space:]]*select tests\.(row_count|affects|rejects|sees_nothing|report)\(' || true)
 
 echo
 echo "=================================================================="

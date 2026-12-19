@@ -11,8 +11,9 @@ insert into public.currencies (code, name, minor_units) values
 on conflict (code) do update set name = excluded.name, minor_units = excluded.minor_units;
 
 -- ---------------------------------------------------------------------------
--- Modules. `core` is always on. Only core, people, custom_roles and multi_site
--- gate anything in Phase 1; the others are listed so plans can be described now.
+-- Modules. `core` is always on. Gating something today: core, people,
+-- custom_roles, multi_site (Phase 1) and website, sermons, events (Phase 2).
+-- The others are listed so plans can be described now.
 -- ---------------------------------------------------------------------------
 insert into public.modules (code, name, is_core) values
   ('core',          '{"fr": "Socle",                     "en": "Core"}',              true),
@@ -21,6 +22,7 @@ insert into public.modules (code, name, is_core) values
   ('multi_site',    '{"fr": "Régions et multi-sites",    "en": "Regions and multi-site"}', false),
   ('attendance',    '{"fr": "Présences",                 "en": "Attendance"}',        false),
   ('website',       '{"fr": "Site web",                  "en": "Website"}',           false),
+  ('sermons',       '{"fr": "Prédications",              "en": "Sermons"}',           false),
   ('ministries',    '{"fr": "Ministères",                "en": "Ministries"}',        false),
   ('events',        '{"fr": "Événements",                "en": "Events"}',            false),
   ('communication', '{"fr": "Communication",             "en": "Communication"}',     false),
@@ -32,7 +34,9 @@ insert into public.modules (code, name, is_core) values
 on conflict (code) do update set name = excluded.name, is_core = excluded.is_core;
 
 -- ---------------------------------------------------------------------------
--- Permission catalogue (Phase 1 tables only; later phases add their own).
+-- Permission catalogue (Phase 1 + Phase 2 tables; later phases add their own).
+-- cms.* and inquiries.* belong to module `website`: without it no CMS at all.
+-- Sermon and event tables additionally need their own module (see the policies).
 -- ---------------------------------------------------------------------------
 insert into public.permissions (code, scope_kind, module_code, description) values
   ('platform.tenants.manage', 'platform', 'core', '{"en": "Create, suspend and subscribe organizations"}'),
@@ -53,15 +57,24 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('persons.archive',         'tenant',   'people', '{"en": "Archive and restore person records"}'),
   ('persons.export',          'tenant',   'people', '{"en": "Export person records (enforced by the export function, not by RLS)"}'),
   ('consent.view',            'tenant',   'people', '{"en": "See consent records"}'),
-  ('consent.record',          'tenant',   'people', '{"en": "Record consent given or withdrawn"}')
+  ('consent.record',          'tenant',   'people', '{"en": "Record consent given or withdrawn"}'),
+  ('cms.view',                'tenant',   'website', '{"en": "See website content in every status, and its publication history"}'),
+  ('cms.create',              'tenant',   'website', '{"en": "Add drafts and media; edit and submit your own drafts"}'),
+  ('cms.edit',                'tenant',   'website', '{"en": "Edit any draft and send it to review"}'),
+  ('cms.approve',             'tenant',   'website', '{"en": "Approve content in review, or send it back"}'),
+  ('cms.publish',             'tenant',   'website', '{"en": "Publish and unpublish; edit navigation, service times and the public profile"}'),
+  ('cms.archive',             'tenant',   'website', '{"en": "Archive and restore content"}'),
+  ('inquiries.view',          'tenant',   'website', '{"en": "Read contact and visit form submissions"}'),
+  ('inquiries.manage',        'tenant',   'website', '{"en": "Follow up contact and visit form submissions"}')
 on conflict (code) do update
   set scope_kind = excluded.scope_kind, module_code = excluded.module_code, description = excluded.description;
 
 -- ---------------------------------------------------------------------------
--- System roles. 8 of the 25 roles of the design (§5.1): the ones whose
--- permissions exist in Phase 1. The other 17 (finance, ministry, pastoral, HR,
--- academy, website, small-group, volunteer, student) are added together with
--- their domain tables, because a role without permissions would only be noise.
+-- System roles. 11 of the 25 roles of the design (§5.1): the ones whose
+-- permissions exist so far (Phase 2 added the three website roles). The other
+-- 14 (finance, ministry, pastoral, HR, academy, small-group, volunteer, student)
+-- are added together with their domain tables, because a role without
+-- permissions would only be noise.
 -- ---------------------------------------------------------------------------
 insert into public.roles (organization_id, code, name, is_system, max_scope) values
   (null, 'super_administrator',        '{"fr": "Super administrateur",          "en": "Super Administrator"}',        true, 'platform'),
@@ -71,7 +84,10 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'regional_overseer',          '{"fr": "Superviseur régional",          "en": "Regional Overseer"}',          true, 'region'),
   (null, 'branch_pastor',              '{"fr": "Pasteur de branche",            "en": "Branch Pastor"}',              true, 'branch'),
   (null, 'branch_administrator',       '{"fr": "Administrateur de branche",     "en": "Branch Administrator"}',       true, 'branch'),
-  (null, 'member',                     '{"fr": "Membre",                        "en": "Member"}',                     true, 'organization')
+  (null, 'member',                     '{"fr": "Membre",                        "en": "Member"}',                     true, 'organization'),
+  (null, 'website_author',             '{"fr": "Rédacteur du site",             "en": "Website Author"}',             true, 'organization'),
+  (null, 'website_editor',             '{"fr": "Éditeur du site",               "en": "Website Editor"}',             true, 'organization'),
+  (null, 'website_publisher',          '{"fr": "Responsable de publication",    "en": "Website Publisher"}',          true, 'organization')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -82,6 +98,14 @@ on conflict (organization_id, code) do update set name = excluded.name, max_scop
 --   * Member: no permission at all. The assignment makes the login part of the
 --     organization; access to its own record comes from the own-record policies.
 --   * Only the Organization Administrator can grant roles (matrix "Users …M").
+--   * Website roles (matrix rows 23–25), assignable at organization or branch scope:
+--       Author    view, create            → writes drafts, edits and submits their own
+--       Editor    view, create, edit, approve
+--       Publisher view, publish, archive  → cannot write or approve content
+--     The design's "edit, own only" of the Author is carried by cms.create, so
+--     that cms.edit always means "any draft in scope".
+--   * PROPOSED for the owner to confirm: who else sees the CMS and the
+--     inquiries (Senior Pastor, Headquarters / Branch Administrator, Branch Pastor).
 with wanted (role_code, permission_code) as (values
   ('super_administrator', 'platform.tenants.manage'),
   ('super_administrator', 'platform.plans.manage'),
@@ -103,12 +127,34 @@ with wanted (role_code, permission_code) as (values
   ('organization_administrator', 'persons.export'),
   ('organization_administrator', 'consent.view'),
   ('organization_administrator', 'consent.record'),
+  ('organization_administrator', 'cms.view'),
+  ('organization_administrator', 'cms.create'),
+  ('organization_administrator', 'cms.edit'),
+  ('organization_administrator', 'cms.approve'),
+  ('organization_administrator', 'cms.publish'),
+  ('organization_administrator', 'cms.archive'),
+  ('organization_administrator', 'inquiries.view'),
+  ('organization_administrator', 'inquiries.manage'),
+
+  ('website_author', 'cms.view'),
+  ('website_author', 'cms.create'),
+
+  ('website_editor', 'cms.view'),
+  ('website_editor', 'cms.create'),
+  ('website_editor', 'cms.edit'),
+  ('website_editor', 'cms.approve'),
+
+  ('website_publisher', 'cms.view'),
+  ('website_publisher', 'cms.publish'),
+  ('website_publisher', 'cms.archive'),
 
   ('senior_pastor', 'settings.view'),
   ('senior_pastor', 'access.view'),
   ('senior_pastor', 'persons.view'),
   ('senior_pastor', 'persons.export'),
   ('senior_pastor', 'consent.view'),
+  ('senior_pastor', 'cms.view'),
+  ('senior_pastor', 'inquiries.view'),
 
   ('headquarters_administrator', 'settings.view'),
   ('headquarters_administrator', 'access.view'),
@@ -118,6 +164,9 @@ with wanted (role_code, permission_code) as (values
   ('headquarters_administrator', 'persons.archive'),
   ('headquarters_administrator', 'consent.view'),
   ('headquarters_administrator', 'consent.record'),
+  ('headquarters_administrator', 'cms.view'),
+  ('headquarters_administrator', 'inquiries.view'),
+  ('headquarters_administrator', 'inquiries.manage'),
 
   ('regional_overseer', 'access.view'),
   ('regional_overseer', 'persons.view'),
@@ -129,6 +178,7 @@ with wanted (role_code, permission_code) as (values
   ('branch_pastor', 'persons.edit'),
   ('branch_pastor', 'consent.view'),
   ('branch_pastor', 'consent.record'),
+  ('branch_pastor', 'inquiries.view'),
 
   ('branch_administrator', 'settings.view'),
   ('branch_administrator', 'settings.manage'),
@@ -139,7 +189,9 @@ with wanted (role_code, permission_code) as (values
   ('branch_administrator', 'persons.archive'),
   ('branch_administrator', 'persons.export'),
   ('branch_administrator', 'consent.view'),
-  ('branch_administrator', 'consent.record')
+  ('branch_administrator', 'consent.record'),
+  ('branch_administrator', 'inquiries.view'),
+  ('branch_administrator', 'inquiries.manage')
 ),
 removed as (
   delete from public.role_permissions rp
@@ -169,6 +221,7 @@ on conflict (code) do update
 with wanted (module_code, from_sort_order) as (values
   -- PROPOSED mapping: module, first plan (by sort_order) that includes it
   ('core',          10), ('people',        10), ('attendance',    10), ('website',       10),
+  ('sermons',       10),
   ('ministries',    20), ('events',        20), ('communication', 20), ('bible_reading', 20),
   ('finance',       30), ('pastoral',      30), ('academy',       30), ('custom_roles',  30),
   ('multi_site',    40), ('hr',            40)

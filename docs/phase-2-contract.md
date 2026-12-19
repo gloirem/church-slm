@@ -45,3 +45,16 @@ Status changes go only through `set_content_status`; direct updates to `status` 
 ## Admin routes
 
 `/app/website` (overview), `/app/website/pages`, `/app/website/navigation`, `/app/website/sermons`, `/app/website/events`, `/app/website/announcements`, `/app/website/service-times`, `/app/website/profile` (church public profile and branding), `/app/website/inquiries`, `/app/website/media`.
+
+## As built in the database (19 December 2026)
+
+Differences from the contract above; names are unchanged.
+
+- The five workflow tables also carry `published_at` and `archived_at`; `media_assets` has `archived_at`; `content_revisions` has `branch_id` and no `updated_at` / `updated_by`.
+- Content is editable only while it is a draft. Editing one's own draft needs `cms.create`.
+- Navigation, service times and the church public profile need `cms.publish`.
+- A published event is public only when `is_public` is true.
+- Function arguments use the contract names without a prefix (`org_slug`, `kind`, `entity_table`, …).
+- Enquiries need `inquiries.view` or `inquiries.manage`.
+- Storage policies are written but not applied or tested: `supabase/storage/storage_policies.NOT_APPLIED.sql`.
+- Row types for the app: `supabase/types/database.ts` (hand-built; replace with generated types once the online project exists).

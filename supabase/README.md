@@ -1,4 +1,4 @@
-# Database & security — Phase 1 foundation
+# Database & security — Phase 1 foundation, Phase 2 website and CMS
 
 Multi-tenant PostgreSQL schema for the Church Digital Ecosystem on Supabase: many
 churches (organizations) in one database, each on a **plan** that switches
@@ -10,10 +10,17 @@ developed and tested against a throwaway local PostgreSQL 16 cluster.
 
 ```
 supabase/
-  migrations/   10 ordered SQL migrations (schema, helpers, guards, RLS, RPCs)
+  migrations/   14 ordered SQL migrations: 1001xx–1009xx Phase 1, 1100xx–1103xx Phase 2
   seed/         reference data (permissions, roles, plans) + SLM pilot organization
-  tests/        run.sh + SQL: Supabase stand-in, fixtures, 220 RLS assertions
+  storage/      storage_policies.NOT_APPLIED.sql — intended bucket policies, never run
+  types/        database.ts — hand-written stand-in for the generated TypeScript types
+  tests/        run.sh + SQL: Supabase stand-in, fixtures, 415 assertions
+                (rls.test.sql = Phase 1, cms.test.sql = Phase 2)
 ```
+
+Now **30 tables**, all with RLS, **86 policies** (46 Phase 1 + 40 Phase 2).
+Phase 2 is described in its own section below; the Phase 1 text is unchanged
+except where Phase 2 changed a fact (marked *Phase 2:*).
 
 ## What is in Phase 1
 
@@ -66,24 +73,27 @@ Helpers (schema `app`, `STABLE SECURITY DEFINER`, `search_path = ''`):
   editor holds at organization scope. System roles are read-only to tenants.
 - **Own record:** a person linked to a login can read their `persons` row and
   edit contact details, but not their branch, login link, type or archive state.
-- **Not signed in (`anon`):** no table access at all. One RPC,
-  `resolve_organization(slug)`, returns `id, slug, name, default_locale` of an
+- **Not signed in (`anon`):** no access to any Phase 1 table. One RPC,
+  `resolve_organization(p_slug)`, returns `id, slug, name, default_locale` of an
   active organization (reasons for an RPC rather than a view are in
-  `migrations/20261219100900_rpc.sql`).
+  `migrations/20261219100900_rpc.sql`). *Phase 2:* anon may also read published
+  website content and call `submit_contact_inquiry` — see below.
 - **`service_role` bypasses all of this.** Server-side only.
 
 ### Seed
 
-- `seed/01_reference.sql` — currencies USD and CDF; 14 modules; 19 permissions;
-  **8 system roles** (Super Administrator, Organization Administrator, Senior
+- `seed/01_reference.sql` — currencies USD and CDF; 15 modules; 27 permissions;
+  **11 system roles** (Super Administrator, Organization Administrator, Senior
   Pastor, Headquarters Administrator, Regional Overseer, Branch Pastor, Branch
-  Administrator, Member). The other 17 roles of the design arrive with their
+  Administrator, Member, and from Phase 2 Website Author, Website Editor,
+  Website Publisher). The other 14 roles of the design arrive with their
   domain tables. Four plans with neutral codes `entry`, `essential`, `growth`,
   `network` — **PROPOSED, unpriced**; the module split is a working proposal.
 - `seed/02_pilot_slm.sql` — organization `slm` with one headquarters branch on an
   open-ended trial of `network`. **Placeholder values only**: no address, phone,
   service time, person or user is seeded; slug, locale, timezone, currency and
-  plan are to be confirmed.
+  plan are to be confirmed. *Phase 2:* plus one **empty**
+  `organization_public_profiles` row for SLM (no content invented).
 
 Both files are idempotent (the test run applies them twice).
 
@@ -106,23 +116,137 @@ roles `anon`, `authenticated`, `service_role`, a non-superuser `postgres`,
 `auth.users`, `auth.uid()`, `auth.jwt()`, and Supabase's permissive default
 grants); (2) applies every migration **as the non-superuser `postgres`**;
 (3) applies the seed twice; (4) loads fixtures — two organizations, two branches
-each, fifteen logins; (5) runs `tests/rls.test.sql` as `authenticated` / `anon`.
+each, fifteen logins — and defines `tests.cms_setup()` (Phase 2 fixtures, called
+inside each CMS test block and rolled back with it); (5) runs
+`tests/rls.test.sql` then `tests/cms.test.sql` as `authenticated` / `anon`.
 
 The superuser is used for fixture setup only. A few assertions are marked
 `(owner, no RLS)`: they test constraints and triggers (composite foreign keys,
 append-only tables), where the point is that even the owner is refused.
 
 Coverage test: section A fails if any table in `public` lacks RLS or has no
-policy, if any policy targets a role other than `authenticated`, if `anon` holds
-any table privilege, or if a `SECURITY DEFINER` function has no fixed `search_path`.
+policy, or if a `SECURITY DEFINER` function has no fixed `search_path`. Since
+Phase 2 it also pins the public surface to an explicit list: `anon` may hold
+`SELECT` on the nine public-content tables and nothing else; only the nine
+`<table>_public_select` policies may name `anon`; `anon` may execute exactly
+`resolve_organization`, `submit_contact_inquiry` and `app.public_org_ids`.
+Anything added outside that list fails A04–A06.
 
 The suite was also run against ten deliberately weakened variants (for example
 "persons readable by anyone", "self-assignment allowed", "modules always on");
-each one made tests fail.
+each one made tests fail. Phase 2 added eleven more (public policy ignoring
+status / module / `publish_at`, authors editing any draft, workflow guard off,
+`skip_review` always on, publishing with `cms.view` only, consent not required,
+inquiries readable with `cms.view`, revisions not append-only, branch scope
+ignored); each one made tests fail too.
 
 **When adding a table:** enable RLS, add policies, grant verbs to
 `authenticated` explicitly (and to `service_role`), index every column a policy
 uses, attach `zz_stamp`, `audit` and `lock_tenant_key` triggers, add tests.
+
+## What is in Phase 2 — website and CMS
+
+Contract: `docs/phase-2-contract.md`. Design: §2.12, §6.2 (tier T0), §7.1.
+
+**11 tables, 40 policies, 1 enum (`content_status`), 2 public functions.**
+
+| Kind | Tables | Module |
+|---|---|---|
+| Workflow content (`status`) | `website_pages`, `announcements` | `website` |
+| | `sermon_series`, `sermons` | `sermons` (new module) |
+| | `events` | `events` |
+| Live at once (no review) | `organization_public_profiles`, `website_navigation`, `service_schedules`, `media_assets` | `website` |
+| Personal data | `contact_inquiries` | `website` |
+| History (append-only) | `content_revisions` | — |
+
+### Who reads what
+
+- **The public** (`anon`, and any signed-in user): rows that are
+  `status = 'published'`, not archived, with `publish_at` null or past
+  (`website_pages`), of an **active** organization whose **plan includes the
+  module**. For tables without a workflow the row condition is `is_visible`
+  (navigation), `is_active` (service times), `is_public` and not archived
+  (media); the public profile is public as a whole. `events` additionally need
+  `is_public`. A lapsed subscription or a suspended organization takes the
+  whole site offline at the next query.
+- **Staff** with `cms.view` see every status inside their scope:
+  `branch_id is null` (organization-wide) needs the permission at organization
+  scope, a branch row needs it for that branch.
+- **Nobody** reads `contact_inquiries` without `inquiries.view`; `anon` never.
+
+### Who writes what
+
+| Permission | Allows |
+|---|---|
+| `cms.create` | add drafts and media; edit and submit **your own** drafts |
+| `cms.edit` | edit **any** draft in scope, submit it |
+| `cms.approve` | approve what is in review, or send it back |
+| `cms.publish` | publish / unpublish; write navigation, service times, public profile |
+| `cms.archive` | archive and restore |
+| `inquiries.view` / `inquiries.manage` | read / follow up contact form submissions |
+
+Roles (seed): Website Author = view, create · Website Editor = view, create,
+edit, approve · Website Publisher = view, publish, archive · Organization
+Administrator = all eight. **PROPOSED**, to confirm: Senior Pastor `cms.view`,
+`inquiries.view`; Headquarters Administrator `cms.view`, `inquiries.*`; Branch
+Administrator `inquiries.*`; Branch Pastor `inquiries.view`.
+
+Rules worth knowing before building screens:
+
+- **Content is editable only while it is a draft.** What was approved is what
+  gets published. To correct a published page: unpublish (→ draft), edit, publish.
+- **`status`, `published_at`, `archived_at` change only through
+  `set_content_status(entity_table, entity_id, new_status)`**. A direct update is
+  refused twice: by the policy (`WITH CHECK status = 'draft'`) and by the guard
+  trigger. New rows are always drafts.
+- **Workflow** (full table in `migrations/20261219110300_cms_rpc.sql`):
+  draft → in_review → approved → published → archived; in_review / approved /
+  published → draft (send back, unpublish); archived → draft (restore, never
+  straight back to public); draft → published only for a publisher when the
+  **organization-wide** setting `cms.skip_review` is `true` (a branch-level row
+  of that key is ignored). The setting is written with `settings.manage`.
+- Every status change writes one `content_revisions` row (action, from, to,
+  actor, snapshot of the row) — nobody can update, delete or insert them by hand.
+- **No DELETE on content**: archive. Navigation and service times can be deleted.
+- **Scheduled publishing**: publish a page with `publish_at` in the future; it
+  becomes public when due, without a job.
+- **Announcements**: `starts_at` / `ends_at` are not enforced by RLS (the
+  contract's public rule is status only) — the page must apply the window.
+- **Inquiries** enter only through `submit_contact_inquiry(org_slug, kind, name,
+  email, phone, message, locale, consent)`; staff can change `status` and
+  `handled_by` (to themself or null) and nothing else. `branch_id` is null on
+  arrival (the form has no branch), so they are visible at organization scope
+  until someone routes them — there is no API path to set the branch yet.
+  Errors: SQLSTATE `22023` with a stable message key (`consent_required`,
+  `invalid_email`, …; list in `types/database.ts`), or `PT429`
+  (`too_many_requests`).
+- The audit log records that an inquiry arrived and who handled it, **not** the
+  name, e-mail, phone or message (the log is append-only and could not be erased).
+- Database checks that protect the public site: bilingual fields accept only
+  `fr` / `en` text keys; navigation `href` only `/path`, `https://`, `mailto:`,
+  `tel:`; sermon media only `https://`; media types from a fixed list without
+  SVG; `media_assets.storage_path` must start with the organization's id.
+  Markdown sanitising is the server's job — the database stores text.
+
+### Additions to and departures from the contract
+
+Nothing was renamed or removed. Added: `published_at` on `sermon_series`,
+`announcements`, `events` (so one function serves all five tables);
+`archived_at` on the five workflow tables and `media_assets`; `branch_id` on
+`content_revisions` (lets branch staff read their own history). Left out:
+`updated_at` / `updated_by` on `content_revisions` (never updated).
+`organization_public_profiles` has no `id` (its key is `organization_id`, as the
+contract says). `events.is_public = false` hides a published event from the
+public. `set_content_status` returns the new status;
+`submit_contact_inquiry` returns nothing.
+
+### Storage and types
+
+- `storage/storage_policies.NOT_APPLIED.sql`: intended `public-media` and
+  `org-files` buckets and `storage.objects` policies. **Never executed** (the
+  local cluster has no `storage` schema). Verify against current Supabase docs.
+- `types/database.ts`: hand-written stand-in, column lists read from the local
+  test database. Replace with `supabase gen types typescript` once a project exists.
 
 ## Applying to the real project (later)
 
@@ -194,8 +318,23 @@ on 2026-12-19 but not exercised on a real project.
 13. *Rate limiting* of the two public RPCs is left to the platform/gateway.
 14. *Region.* Frankfurt is assumed available (`eu-central-1`); data-residency
     requirements are a legal question (design §9.15).
-15. *Realtime, Storage, GraphQL* are not configured or considered in Phase 1.
+15. *Realtime, GraphQL* are not configured or considered. *Storage:* policies
+    are drafted but never run (`storage/storage_policies.NOT_APPLIED.sql`).
 16. *Custom Access Token hook* is not used; no authorisation data is in the JWT.
+17. *(Phase 2) Policies naming two roles.* `… for select to anon, authenticated`
+    behaves on Supabase as on plain PostgreSQL, and `anon` may be granted
+    `USAGE` on the non-exposed schema `app` to evaluate `app.public_org_ids()`.
+18. *(Phase 2) Named RPC arguments.* The Data API passes JSON keys as argument
+    names, so the functions use the contract's names (`org_slug`, `kind`, …,
+    `entity_table`, …) and omitted keys take the SQL defaults.
+19. *(Phase 2) `PT429`.* PostgREST maps a raised SQLSTATE `PTxyz` to HTTP status
+    `xyz`; `22023` is expected to surface as HTTP 400 with the message as text.
+20. *(Phase 2) Rate limiting.* The per-organization cap in
+    `submit_contact_inquiry` only stops a flood from filling the table, and lets
+    one attacker block a church's form for a minute. Per-IP limits, CAPTCHA /
+    bot scoring belong at the edge (CDN, gateway or the Next.js server action).
+21. *(Phase 2) Public API caching / Realtime.* If responses are cached or
+    Realtime is enabled on content tables, unpublishing must also purge them.
 
 ## Not done in Phase 1
 
@@ -215,6 +354,24 @@ on 2026-12-19 but not exercised on a real project.
 - Timezone names are not validated by the database.
 - Not wired into CI; no pgTAP / `supabase test db` variant.
 
+## Not done in Phase 2
+
+- Storage buckets and policies are not applied or tested.
+- No retention or erasure job for `contact_inquiries` (personal data kept until
+  someone removes it back-office); no API path to route an inquiry to a branch.
+- No link between an inquiry and `consent_records` / `persons` (visitor follow-up
+  is a later phase).
+- Content edits are in `audit_logs` (changed columns), not in
+  `content_revisions`, which records status changes only. No "restore this
+  version" function.
+- Nothing prevents the same person from writing, approving and publishing if
+  they hold all the roles (no four-eyes rule).
+- `created_by` / `updated_by` (staff login ids) are readable on public rows; hide
+  them with column grants if that matters (then `select *` fails for anon).
+- Page slugs are not checked against the app's fixed routes (`/sermons`, …).
+- Event registration (`capacity`, `registration_open`) is stored, not enforced.
+- No full-text search index on content.
+
 ## Open questions for the owner
 
 1. Plan → module mapping and prices (seeded as PROPOSED, unpriced).
@@ -227,3 +384,13 @@ on 2026-12-19 but not exercised on a real project.
 7. Only the Organization Administrator can grant roles by default (design
    matrix). Should Branch Administrators invite users for their branch?
 8. Every member of a church can list its branches and regions. Acceptable?
+9. *(Phase 2)* `sermons` is a new module, PROPOSED in every plan from `entry`
+   (like `website`); `events` stays from `essential`. Confirm.
+10. *(Phase 2)* Should published content be editable in place by a publisher
+    (typo fixes), instead of unpublish → edit → publish?
+11. *(Phase 2)* Who besides the Organization Administrator should read and
+    follow up contact inquiries (seeded: see the PROPOSED list above)?
+12. *(Phase 2)* May one person approve and publish their own text?
+13. *(Phase 2)* Must the French version be mandatory? Today either language is
+    enough for a required bilingual field.
+14. *(Phase 2)* How long are contact inquiries kept?

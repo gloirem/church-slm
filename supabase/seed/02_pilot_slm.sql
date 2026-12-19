@@ -25,3 +25,11 @@ from public.organizations o, public.plans p
 where o.slug = 'slm' and p.code = 'network'
   and not exists (select 1 from public.organization_subscriptions s
                   where s.organization_id = o.id and s.status in ('trialing', 'active'));
+
+-- Phase 2: the public profile row exists so the admin screen has something to
+-- edit and the public site something to read. EMPTY on purpose: no headline,
+-- pastor name, address, phone, colour or logo is invented here — the church
+-- fills them in at /app/website/profile.
+insert into public.organization_public_profiles (organization_id)
+select o.id from public.organizations o where o.slug = 'slm'
+on conflict (organization_id) do nothing;

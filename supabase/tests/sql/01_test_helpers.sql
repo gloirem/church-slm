@@ -57,6 +57,13 @@ language sql stable security definer set search_path = '' as $$
 create function tests.plan(p_code text) returns uuid
 language sql stable security definer set search_path = '' as $$
   select id from public.plans where code = p_code $$;
+-- The nine tables the public website reads (Phase 2). The ONLY tables on which
+-- anon holds a privilege (SELECT) and a policy (<table>_public_select).
+create function tests.public_content_tables() returns text[]
+language sql immutable as $$
+  select array['organization_public_profiles', 'media_assets', 'website_pages', 'website_navigation',
+               'sermon_series', 'sermons', 'announcements', 'events', 'service_schedules']
+$$;
 create function tests.sha(p_token text) returns text
 language sql immutable as $$ select encode(sha256(convert_to(p_token, 'UTF8')), 'hex') $$;
 
@@ -118,12 +125,14 @@ exception
   when others then return tests.report(false, p_name, format('unexpected error %s: %s', sqlstate, sqlerrm));
 end $$;
 
--- Total number of rows the current role can read across ALL public tables.
-create function tests.visible_rows_everywhere() returns bigint
+-- Total number of rows the current role can read across ALL public tables,
+-- optionally leaving out the named ones (the public-content tables of Phase 2,
+-- whose visibility is tested row by row in cms.test.sql).
+create function tests.visible_rows_everywhere(p_except text[] default '{}') returns bigint
 language plpgsql as $$
 declare t text; v_n bigint; v_total bigint := 0;
 begin
-  for t in select tablename from pg_tables where schemaname = 'public' loop
+  for t in select tablename from pg_tables where schemaname = 'public' and tablename <> all (p_except) loop
     begin
       execute format('select count(*) from public.%I', t) into v_n;
       v_total := v_total + v_n;

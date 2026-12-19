@@ -19,27 +19,63 @@ select tests.row_count('A02 every public table has at least one policy',
   $q$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind in ('r', 'p')
         and not exists (select 1 from pg_policy p where p.polrelid = c.oid) $q$, 0);
-select tests.row_count('A03 the schema has the 19 expected tables',
-  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 19);
-select tests.row_count('A04 every policy is granted to authenticated only (none to anon/public)',
-  $q$ select 1 from pg_policies where schemaname = 'public' and roles <> '{authenticated}' $q$, 0);
-select tests.row_count('A05 anon holds no privilege on any public table',
+select tests.row_count('A03 the schema has the 30 expected tables (19 Phase 1 + 11 Phase 2)',
+  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 30);
+-- Phase 2 opened the public website to anon. A04-A06 pin down exactly how far:
+-- SELECT only, on the nine public-content tables only, through one policy each.
+select tests.row_count('A04 every policy is for authenticated only, except <table>_public_select (SELECT, anon+authenticated) on the 9 public-content tables',
+  $q$ select 1 from pg_policies where schemaname = 'public'
+      and not (roles::text[] = array['authenticated']
+               or (roles::text[] = array['anon', 'authenticated'] and cmd = 'SELECT'
+                   and policyname = tablename || '_public_select'
+                   and tablename = any (tests.public_content_tables()))) $q$, 0);
+select tests.row_count('A04b exactly 9 policies name anon',
+  $q$ select 1 from pg_policies where schemaname = 'public' and 'anon' = any (roles::text[]) $q$, 9);
+select tests.row_count('A05 anon holds no privilege on any public table except SELECT on the 9 public-content tables',
   $q$ select 1 from information_schema.role_table_grants
-      where table_schema = 'public' and grantee in ('anon', 'PUBLIC') $q$, 0);
-select tests.row_count('A06 anon can execute exactly one function: resolve_organization',
+      where table_schema = 'public' and grantee in ('anon', 'PUBLIC')
+        and not (grantee = 'anon' and privilege_type = 'SELECT' and table_name = any (tests.public_content_tables())) $q$, 0);
+select tests.row_count('A05b anon holds no privilege at all on contact_inquiries, content_revisions or any Phase 1 table (column grants included)',
+  $q$ select 1 from information_schema.column_privileges
+      where table_schema = 'public' and grantee in ('anon', 'PUBLIC')
+        and table_name <> all (tests.public_content_tables()) $q$, 0);
+select tests.row_count('A06 anon can execute exactly three functions: resolve_organization, submit_contact_inquiry, app.public_org_ids',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute')
-        and p.proname <> 'resolve_organization' $q$, 0);
+        and p.proname not in ('resolve_organization', 'submit_contact_inquiry', 'public_org_ids') $q$, 0);
+select tests.row_count('A06b … and those three exist and are executable by anon',
+  $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 3);
 select tests.row_count('A07 every SECURITY DEFINER function pins search_path',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and p.prosecdef
         and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%') $q$, 0);
 select tests.row_count('A08 no view in public (a view could bypass RLS)',
   $q$ select 1 from pg_views where schemaname = 'public' $q$, 0);
-select tests.row_count('A09 authenticated cannot UPDATE/DELETE/INSERT audit_logs or access_logs by privilege',
+select tests.row_count('A09 authenticated cannot UPDATE/DELETE/INSERT audit_logs, access_logs or content_revisions by privilege',
   $q$ select 1 from information_schema.role_table_grants
-      where table_schema = 'public' and table_name in ('audit_logs', 'access_logs')
+      where table_schema = 'public' and table_name in ('audit_logs', 'access_logs', 'content_revisions')
         and grantee = 'authenticated' and privilege_type <> 'SELECT' $q$, 0);
+select tests.row_count('A10 authenticated holds only SELECT and UPDATE on contact_inquiries (no INSERT, no DELETE)',
+  $q$ select 1 from information_schema.role_table_grants
+      where table_schema = 'public' and table_name = 'contact_inquiries'
+        and grantee = 'authenticated' and privilege_type not in ('SELECT', 'UPDATE') $q$, 0);
+select tests.row_count('A11 no API role may DELETE or TRUNCATE workflow content',
+  $q$ select 1 from information_schema.role_table_grants
+      where table_schema = 'public' and grantee in ('anon', 'authenticated')
+        and table_name in ('website_pages', 'sermon_series', 'sermons', 'announcements', 'events', 'media_assets')
+        and privilege_type in ('DELETE', 'TRUNCATE') $q$, 0);
+select tests.row_count('A12 every table with organization_id has the tenant-lock trigger (append-only logs excepted)',
+  $q$ select c.table_name from information_schema.columns c
+      where c.table_schema = 'public' and c.column_name = 'organization_id'
+        and c.table_name not in ('audit_logs', 'access_logs', 'consent_records', 'content_revisions',
+                                 'role_permissions', 'role_assignments')
+        and not exists (select 1 from pg_trigger t join pg_proc p on p.oid = t.tgfoid
+                        where t.tgrelid = ('public.' || c.table_name)::regclass and p.proname = 'lock_tenant_key') $q$, 0);
+select tests.row_count('A13 every Phase 2 table that can change is audited',
+  $q$ select t from unnest(tests.public_content_tables() || array['contact_inquiries']) t
+      where not exists (select 1 from pg_trigger g join pg_proc p on p.oid = g.tgfoid
+                        where g.tgrelid = ('public.' || t)::regclass and p.proname = 'audit') $q$, 0);
 
 \echo
 \echo == B. Cross-organization isolation (tests 1-3)
@@ -391,8 +427,9 @@ select tests.login('b1_admin');
 select tests.row_count('H01 [+] control: an active Branch Administrator of B1 sees persons',
   $q$ select 1 from public.persons $q$, 2);
 select tests.login('suspended');
-select tests.report(tests.visible_rows_everywhere() = 0, 'H02 [-] a suspended profile reads 0 rows across ALL tables',
-  tests.visible_rows_everywhere() || ' rows visible');
+select tests.report(tests.visible_rows_everywhere(tests.public_content_tables()) = 0,
+  'H02 [-] a suspended profile reads 0 rows across ALL tables (public website content aside: it is public)',
+  tests.visible_rows_everywhere(tests.public_content_tables()) || ' rows visible');
 select tests.rejects('H03 [-] a suspended profile cannot write (person insert)',
   $q$ insert into public.persons (organization_id, primary_branch_id, first_name, last_name)
       values (tests.org('org1'), tests.branch('B1'), 'X', 'Y') $q$);
@@ -520,7 +557,10 @@ select tests.sees_nothing('K16 [-] anon: invitations',                $q$ select
 select tests.sees_nothing('K17 [-] anon: consent_records',            $q$ select 1 from public.consent_records $q$);
 select tests.sees_nothing('K18 [-] anon: audit_logs',                 $q$ select 1 from public.audit_logs $q$);
 select tests.sees_nothing('K19 [-] anon: access_logs',                $q$ select 1 from public.access_logs $q$);
-select tests.report(tests.visible_rows_everywhere() = 0, 'K20 [-] anon reads 0 rows across ALL public tables (loop over the catalogue)');
+select tests.sees_nothing('K19b [-] anon: contact_inquiries',          $q$ select 1 from public.contact_inquiries $q$);
+select tests.sees_nothing('K19c [-] anon: content_revisions',          $q$ select 1 from public.content_revisions $q$);
+select tests.report(tests.visible_rows_everywhere(tests.public_content_tables()) = 0,
+  'K20 [-] anon reads 0 rows across ALL tables other than the 9 public-content ones (those: section N of cms.test.sql)');
 select tests.rejects('K21 [-] anon inserts a person',
   $q$ insert into public.persons (organization_id, primary_branch_id, first_name, last_name)
       values (tests.org('org1'), tests.branch('B1'), 'X', 'Y') $q$);
