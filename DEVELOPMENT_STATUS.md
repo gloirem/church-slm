@@ -384,3 +384,13 @@ Design rationale, palette with measured contrast, type and theming: `docs/public
 3. Run the ten unverified flows above end to end, the sections editor included.
 4. Deploy to Netlify and measure load times from Kolwezi and Lubumbashi.
 5. Members, visitors and attendance; pastor's calendar and the sermon assistant follow.
+
+## Division 02 — Church Operations, complete (released 19 December 2026, 23:45)
+
+Built: service details (type, times, venue, leader, expected attendance), programme and templates, team assignments with the volunteer's answer in `/me`, volunteer directory, children's check-in and pickup, rooms and equipment with bookings, approval and maintenance, operational tasks, operations dashboard, attendance import by member number. Code: `src/modules/operations/`, screens under `/app/attendance/`.
+
+Checked: `npm run check` (220 unit tests), `supabase/tests/run.sh` (1153 tests), live database compared with the tested one, screens viewed with sample data, live addresses redirect to sign-in. Not checked: any signed-in use on the live site.
+
+Not built: offline capture, reminders, events and finance integration, printed child labels, file upload for the attendance import, editing or archiving a resource, template or volunteer profile.
+
+Defaults awaiting the owner: holders of the 7 new permissions; 2 hours assumed for a service with no end time; 5 wrong pickup codes lock the code; release without code needs a reason and an authorised guardian; under 18 or no date of birth counts as a child; bookings are checked for overlap at approval.
