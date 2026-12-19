@@ -114,6 +114,10 @@ The owner asked for one publication at the end of the division. Done at commit `
 Not built: attendance by small group or ministry roster (those divisions do not exist), attendance trends and absence follow-up, offline check-in queue, continuing to the check-in page after signing in (the member scans again), weekly participation chart, automatic reminders and messages by e-mail, SMS or WhatsApp (words are in-app only), the 14-day pastoral follow-up task, plan templates, Bible text (needs usage rights), "assigned members" (read as "members of the leader's branches").
 Chosen by engineers, awaiting confirmation: kinds of session; the four head counts; who holds each permission; sharing of reading progress on by default; 7 quiet days; milestones at 25, 50, 75, 100 % and 30 days.
 
+### Divisions 02 and 04 release (19 Dec 2026, 23:20 Africa/Johannesburg)
+
+Commit `50de14e`. Migrations `attendance` and `bible_reading` applied to `slm-eglise`; the six permissions and their role grants applied as data. Live database compared with a freshly tested local one: identical functions (102), policies (134), columns, constraints, triggers, indexes (223), system role grants and permission catalogue; 50 tables, none without row-level security; anonymous visitors still execute exactly 4 functions. Netlify deploy `6b26f4ebf84e6ea7fb4525da`; every new address redirects to sign-in when signed out.
+
 ### Rules chosen by engineers, awaiting owner confirmation
 
 - A lapsed subscription keeps only core modules; "past due" counts as lapsed.
