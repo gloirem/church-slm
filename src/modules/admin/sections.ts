@@ -45,9 +45,10 @@ const SECTIONS: readonly AdminSection[] = [
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports"];
 export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
+export const VISITORS_SEGMENT = "visitors";
 /** Sections that are still placeholders (the website manager and the members module have their own screens). */
 export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
-  (segment) => segment && segment !== WEBSITE_SEGMENT && segment !== MEMBERS_SEGMENT,
+  (segment) => segment && segment !== WEBSITE_SEGMENT && segment !== MEMBERS_SEGMENT && segment !== VISITORS_SEGMENT,
 );
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
@@ -82,5 +83,7 @@ export function isAdminRoute(church: Pick<Church, "packageId">, path: string): b
   const enabled = getAdminSections(church).some((section) => section.segment === segment);
   if (segment === WEBSITE_SEGMENT) return enabled && isWebsiteRoute(deeper);
   if (segment === MEMBERS_SEGMENT) return enabled && isMembersRoute(deeper);
+  // Visitors: the list, `new`, or one journey.
+  if (segment === VISITORS_SEGMENT) return enabled && deeper.length <= 1 && isMembersRoute(deeper);
   return deeper.length === 0 && (FIXED_SEGMENTS.includes(segment) || enabled);
 }

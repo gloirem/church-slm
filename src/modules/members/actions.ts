@@ -1,10 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { getRequestChurch } from "@/lib/tenant/request";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
-import { createSupabaseServerClient } from "@/services/supabase/server";
+import { fail, failure, readForm, staffContext } from "./context";
 import {
   convertPersonSchema,
   memberStatusSchema,
@@ -22,36 +21,6 @@ export interface DuplicateMatch {
   matchedOn: string;
 }
 export type RegisterResult = ActionResult | { ok: false; error: "duplicates"; duplicates: DuplicateMatch[] };
-
-type Failure = Extract<ActionResult, { ok: false }>;
-const fail = (error: Failure["error"], fields?: Record<string, string>): Failure => ({ ok: false, error, fields });
-
-/** Maps a PostgreSQL / PostgREST error to a message key. Details stay on the server. */
-function failure(error: { code?: string; message?: string }): Failure {
-  console.error("[members]", error.code, error.message);
-  if (error.code === "23505") return fail("duplicate");
-  if (error.code === "42501" || error.code === "PGRST301") return fail("notAllowed");
-  if (error.code === "23514" || error.code === "22023" || error.code === "23503") return fail("refused");
-  return fail("failed");
-}
-
-const readForm = (formData: FormData) =>
-  Object.fromEntries([...formData.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
-
-/** The signed-in user's own client and the church of the request host. */
-async function staffContext() {
-  const [church, supabase] = await Promise.all([getRequestChurch(), createSupabaseServerClient()]);
-  if (!church || !supabase) return { ok: false, result: fail("notConnected") } as const;
-
-  const [{ data: claims }, { data: organizations }] = await Promise.all([
-    supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: church.slug }),
-  ]);
-  const organizationId = organizations?.[0]?.id;
-  if (!claims?.claims.sub) return { ok: false, result: fail("signedOut") } as const;
-  if (!organizationId) return { ok: false, result: fail("notAllowed") } as const;
-  return { ok: true, supabase, organizationId } as const;
-}
 
 /**
  * Registers a new member: person record and member facet in one database

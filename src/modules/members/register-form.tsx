@@ -31,12 +31,15 @@ export function RegisterForm({
   labels,
   connected,
   allowed,
+  redirectBase = "/app/members",
   children,
 }: {
   action: (formData: FormData) => Promise<RegisterResult>;
   labels: RegisterLabels;
   connected: boolean;
   allowed: boolean;
+  /** Where the new record opens: `<redirectBase>/<id>`. */
+  redirectBase?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -71,7 +74,7 @@ export function RegisterForm({
         const outcome = await action(formData);
         setResult(outcome);
         if (outcome.ok) {
-          if (outcome.id) router.replace(localizePath(locale, `/app/members/${outcome.id}`));
+          if (outcome.id) router.replace(localizePath(locale, `${redirectBase}/${outcome.id}`));
           return;
         }
         if (outcome.error === "duplicates") {

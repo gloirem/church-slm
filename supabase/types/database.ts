@@ -452,6 +452,150 @@ export type Database = {
         }
         Relationships: []
       }
+      followup_contacts: {
+        Row: {
+          actor_profile_id: string | null
+          branch_id: string
+          contacted_on: string
+          created_at: string
+          followup_id: string
+          from_stage_id: string | null
+          id: string
+          kind: string
+          note: string | null
+          organization_id: string
+          to_stage_id: string | null
+        }
+        Insert: {
+          actor_profile_id?: string | null
+          branch_id: string
+          contacted_on?: string
+          created_at?: string
+          followup_id: string
+          from_stage_id?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          organization_id: string
+          to_stage_id?: string | null
+        }
+        Update: {
+          actor_profile_id?: string | null
+          branch_id?: string
+          contacted_on?: string
+          created_at?: string
+          followup_id?: string
+          from_stage_id?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          organization_id?: string
+          to_stage_id?: string | null
+        }
+        Relationships: []
+      }
+      followup_stages: {
+        Row: {
+          archived_at: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          due_days: number
+          id: string
+          name: Json
+          organization_id: string
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          due_days?: number
+          id?: string
+          name: Json
+          organization_id: string
+          sort_order: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          due_days?: number
+          id?: string
+          name?: Json
+          organization_id?: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      followups: {
+        Row: {
+          assigned_profile_id: string | null
+          branch_id: string
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          due_on: string | null
+          first_visit_on: string
+          id: string
+          organization_id: string
+          outcome: string | null
+          person_id: string
+          source: string | null
+          stage_id: string
+          stage_since: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          assigned_profile_id?: string | null
+          branch_id: string
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          first_visit_on?: string
+          id?: string
+          organization_id: string
+          outcome?: string | null
+          person_id: string
+          source?: string | null
+          stage_id: string
+          stage_since?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_profile_id?: string | null
+          branch_id?: string
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          first_visit_on?: string
+          id?: string
+          organization_id?: string
+          outcome?: string | null
+          person_id?: string
+          source?: string | null
+          stage_id?: string
+          stage_since?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       households: {
         Row: {
           address: string | null
@@ -1616,6 +1760,30 @@ export type Database = {
         Args: { p_token: string }
         Returns: string
       }
+      advance_followup: {
+        Args: { p_followup_id: string; p_stage_id: string; p_note?: string }
+        Returns: string
+      }
+      assign_followup: {
+        Args: { p_followup_id: string; p_profile_id?: string }
+        Returns: string
+      }
+      close_followup: {
+        Args: { p_followup_id: string; p_outcome: string; p_note?: string }
+        Returns: string
+      }
+      followup_leaders: {
+        Args: { p_organization_id: string; p_branch_id: string }
+        Returns: { profile_id: string; display_name: string }[]
+      }
+      followup_summary: {
+        Args: { p_organization_id: string; p_branch_id?: string }
+        Returns: { kind: string; key: string; total: number }[]
+      }
+      log_followup_contact: {
+        Args: { p_followup_id: string; p_kind: string; p_note?: string; p_contacted_on?: string }
+        Returns: string
+      }
       member_counts: {
         Args: { p_organization_id: string; p_branch_id?: string }
         Returns: { status: string; total: number }[]
@@ -1681,6 +1849,25 @@ export type Database = {
         }
         Returns: string
       }
+      register_visitor: {
+        Args: {
+          p_organization_id: string
+          p_branch_id: string
+          p_first_name?: string
+          p_last_name?: string
+          p_other_names?: string
+          p_gender?: string
+          p_phone?: string
+          p_email?: string
+          p_address?: string
+          p_preferred_locale?: string
+          p_first_visit_on?: string
+          p_source?: string
+          p_assigned_profile_id?: string
+          p_person_id?: string
+        }
+        Returns: string
+      }
       resolve_organization: {
         Args: { p_slug: string }
         Returns: {
@@ -1688,6 +1875,39 @@ export type Database = {
           slug: string
           name: string
           default_locale: string
+        }[]
+      }
+      search_followups: {
+        Args: {
+          p_organization_id: string
+          p_search?: string
+          p_branch_id?: string
+          p_stage_id?: string
+          p_status?: string
+          p_mine?: boolean
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: {
+          followup_id: string
+          person_id: string
+          first_name: string
+          last_name: string
+          other_names: string | null
+          phone: string | null
+          branch_id: string
+          branch_name: string
+          status: string
+          outcome: string | null
+          stage_id: string
+          stage_order: number
+          assigned_profile_id: string | null
+          source: string | null
+          first_visit_on: string
+          stage_since: string
+          due_on: string | null
+          is_member: boolean
+          total_count: number
         }[]
       }
       search_members: {

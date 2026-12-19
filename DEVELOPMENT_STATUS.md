@@ -34,6 +34,22 @@ Design documents live in the GLOIRE AI WORKFORCE project under `workforce/projec
 - No offline queue.
 - Database: sensitive-read logging, column protection on personal fields, and a last-administrator guard are not built. No CI.
 
+### Visitors and newcomer journey — CHURCH OS Division 01, increment A (19 Dec 2026, night)
+
+Built, applied and deployed; **not yet used by a signed-in person.**
+
+| Area | Evidence |
+|---|---|
+| Database: `followup_stages` (eight default stages per church, created automatically for a new church), `followups`, `followup_contacts` (append-only log). The API can only read; every change goes through a function and leaves a log line | Migration `20261220100000_followup.sql`; 66 new database tests (`followup.test.sql`), **728 of 728** in total locally |
+| Functions: `register_visitor`, `assign_followup`, `advance_followup`, `log_followup_contact`, `close_followup`, `followup_leaders`, `search_followups`, `followup_summary`; a visitor who is registered as a member moves to the registration stage by trigger | Same tests, incl. the brief's acceptance tests 1 (register), 2 (assign a leader), 3 (visitor becomes member), 6 and 7 (branch and church isolation) at database level |
+| Applied to `slm-eglise` (comment lines left out): 15 functions with the same fingerprint as the tested ones, RLS on the 3 tables, anon can execute none, SLM has its 8 stages | Checked on the project |
+| Screens under `/app/visitors`: list ordered by what is due first, figures, filters; registration with duplicate check; journey page (stages, leader, contact log, stage change, register as member, close) | Build passes; list and registration seen at 1440 and 390 px in preview mode; **the journey page has never been rendered with data** |
+| `npm run check` | lint 0 problems, type check clean, 180 of 180 unit tests, build |
+
+Not built in this increment: public QR visitor form (needs consent wording approved by the owner), a screen to edit stages and delays, visit history from attendance (Division 02), leaders without a login, Playwright walkthroughs.
+
+Chosen by engineers, awaiting confirmation: the delays between stages (2, 7, 14, 14, 30, 14, 30 days) and the closing reasons (integrated, declined, unreachable, moved, other).
+
 ### Rules chosen by engineers, awaiting owner confirmation
 
 - A lapsed subscription keeps only core modules; "past due" counts as lapsed.
