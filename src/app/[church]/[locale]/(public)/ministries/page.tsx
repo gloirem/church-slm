@@ -4,7 +4,7 @@ import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { CmsBody } from "@/modules/website/cms-body";
 import { ArrowLink, NotPublished, PublicPage } from "@/modules/website/public-page";
-import { getEditorial, getPage } from "@/modules/website/repository";
+import { getPage, getSections } from "@/modules/website/repository";
 import { routeMetadata } from "@/modules/website/route-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getCurrentLocale(),
     getTranslations("pages.ministries"),
   ]);
-  const intro = localize(getEditorial(church.slug)?.departments.intro, locale)?.text;
+  const intro = localize((await getSections(church.slug)).departments?.intro, locale)?.text;
   return routeMetadata("/ministries", { title: t("title"), description: intro ?? t("intro", { church: church.name }) });
 }
 
@@ -23,8 +23,7 @@ export default async function MinistriesPage() {
     getCurrentLocale(),
     getTranslations("pages.ministries"),
   ]);
-  const page = await getPage(church.slug, locale, "ministries");
-  const departments = getEditorial(church.slug)?.departments;
+  const [page, { departments }] = await Promise.all([getPage(church.slug, locale, "ministries"), getSections(church.slug)]);
   const text = (value: unknown) => localize(value, locale)?.text ?? null;
 
   return (

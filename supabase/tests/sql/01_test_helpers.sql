@@ -57,12 +57,14 @@ language sql stable security definer set search_path = '' as $$
 create function tests.plan(p_code text) returns uuid
 language sql stable security definer set search_path = '' as $$
   select id from public.plans where code = p_code $$;
--- The nine tables the public website reads (Phase 2). The ONLY tables on which
--- anon holds a privilege (SELECT) and a policy (<table>_public_select).
+-- The ten tables the public website reads (nine of Phase 2 plus
+-- website_sections). The ONLY tables on which anon holds a privilege (SELECT)
+-- and a policy (<table>_public_select).
 create function tests.public_content_tables() returns text[]
 language sql immutable as $$
   select array['organization_public_profiles', 'media_assets', 'website_pages', 'website_navigation',
-               'sermon_series', 'sermons', 'announcements', 'events', 'service_schedules']
+               'sermon_series', 'sermons', 'announcements', 'events', 'service_schedules',
+               'website_sections']
 $$;
 create function tests.sha(p_token text) returns text
 language sql immutable as $$ select encode(sha256(convert_to(p_token, 'UTF8')), 'hex') $$;

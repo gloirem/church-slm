@@ -22,9 +22,20 @@ export const serviceTimeSchema = z
   .object({
     weekday: z.coerce.number("optionInvalid").int().min(0, "optionInvalid").max(6, "optionInvalid"),
     start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "timeInvalid"),
+    /** Optional; when given it must be later the same day (the database checks it too). */
+    end_time: z
+      .string()
+      .trim()
+      .regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/, "timeInvalid")
+      .default("")
+      .transform((value) => value || null),
     label_fr: text(80),
     label_en: text(80),
     is_active: checkbox,
+  })
+  .refine((values) => values.end_time === null || values.end_time > values.start_time, {
+    message: "endBeforeStart",
+    path: ["end_time"],
   })
   .transform(({ label_fr, label_en, ...rest }) => ({ ...rest, label: toI18n(label_fr, label_en) }));
 
@@ -50,12 +61,16 @@ export const profileSchema = z
     welcome_headline_en: text(120),
     welcome_message_fr: text(400),
     welcome_message_en: text(400),
-    pastor_name: optional(120),
+    pastor_name_fr: text(120),
+    pastor_name_en: text(120),
     pastor_title_fr: text(120),
     pastor_title_en: text(120),
     pastor_message_fr: text(1200),
     pastor_message_en: text(1200),
-    address: optional(300),
+    address_fr: text(300),
+    address_en: text(300),
+    landmark_fr: text(200),
+    landmark_en: text(200),
     phone: text(32)
       .pipe(z.string().regex(/^(\+?[0-9][0-9 ().-]{5,30})?$/, "phoneInvalid"))
       .transform((value) => value || null),
@@ -75,10 +90,15 @@ export const profileSchema = z
   .transform((values) => ({
     welcome_headline: toI18n(values.welcome_headline_fr, values.welcome_headline_en),
     welcome_message: toI18n(values.welcome_message_fr, values.welcome_message_en),
-    pastor_name: values.pastor_name,
+    // The plain-text columns keep one value (French first) for anything that
+    // reads them without a language; the bilingual columns are what the site shows.
+    pastor_name: values.pastor_name_fr || values.pastor_name_en || null,
+    pastor_name_i18n: toI18n(values.pastor_name_fr, values.pastor_name_en),
     pastor_title: toI18n(values.pastor_title_fr, values.pastor_title_en),
     pastor_message: toI18n(values.pastor_message_fr, values.pastor_message_en),
-    address: values.address,
+    address: values.address_fr || values.address_en || null,
+    address_i18n: toI18n(values.address_fr, values.address_en),
+    landmark: toI18n(values.landmark_fr, values.landmark_en),
     phone: values.phone,
     whatsapp: values.whatsapp,
     email: values.email,

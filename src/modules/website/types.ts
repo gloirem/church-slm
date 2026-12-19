@@ -1,4 +1,3 @@
-import type { I18nText } from "@/lib/i18n-text";
 import type { ChurchBrand } from "@/lib/tenant/types";
 
 export interface MediaImage {
@@ -17,7 +16,10 @@ export interface PublicProfile {
   pastorName: string | null;
   pastorTitle: string | null;
   pastorMessage: string | null;
+  /** In the visitor's language when the church gave both. */
   address: string | null;
+  /** How to find the place ("behind the …"). */
+  landmark: string | null;
   phone: string | null;
   /** `https://wa.me/…` link built from the stored number or link. */
   whatsappUrl: string | null;
@@ -34,7 +36,7 @@ export interface ServiceSlot {
   weekday: number;
   /** Local time in the church's time zone, "HH:MM". */
   time: string;
-  /** Known for file-backed content only: the database stores no end time. */
+  /** Local time "HH:MM"; `null` when the church gave no end. */
   endTime: string | null;
   label: string | null;
 }
@@ -98,6 +100,8 @@ export interface EventItem {
   venue: string | null;
   startsAt: string;
   endsAt: string | null;
+  /** The church gave days, not hours: times are not shown. */
+  allDay: boolean;
   registrationOpen: boolean;
   updatedAt: string;
   translated: boolean;
@@ -132,33 +136,10 @@ export interface AnnouncementItem {
   body: string | null;
 }
 
-interface Titled {
-  eyebrow: I18nText;
-  headline: I18nText;
-}
-
-/**
- * Homepage sections that have no table in the Phase 2 contract (vision,
- * mission, departments, magazine…). They are read from the church's content
- * file whether or not a database is connected.
- */
-export interface Editorial {
-  organization: { tagline: I18nText; footer_verse: I18nText };
-  hero: { eyebrow: I18nText; actions: I18nText[] };
-  pastors: { names: I18nText; title: I18nText; church_description: I18nText };
-  vision: Titled & { text: I18nText };
-  mission: Titled & {
-    intro: I18nText;
-    pillars: { title: I18nText; text: I18nText }[];
-    values: { fr: string[]; en: string[] };
-  };
-  location: { address: I18nText; landmark: I18nText };
-  departments: { headline: I18nText; intro: I18nText; items: { name: I18nText; text: I18nText }[] };
-  magazine: {
-    name: string;
-    description: I18nText;
-    /** `date` is "YYYY-MM". */
-    issues: { number: number; date: string; title: I18nText }[];
-  };
-  closing_call: Titled;
+/** A place of worship as visitors may see it (`public_branches`). */
+export interface BranchItem {
+  id: string;
+  name: string;
+  isHeadquarters: boolean;
+  address: string | null;
 }

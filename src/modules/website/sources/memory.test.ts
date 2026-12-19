@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import content from "../../../../content/slm/site-content.json";
+import { buildImportData, buildImportSql, OUTPUT_FILE } from "../../../../scripts/build-slm-import.mjs";
+import { isSectionCode, mapSections, parseSection, type SectionCode } from "../sections";
 import type { SermonQuery } from "../types";
 import { EMPTY_DATASET, rowBuilder, slugify } from "./build";
 import { DEMO_DATASET } from "./demo";
@@ -90,16 +93,107 @@ describe("pilot church dataset", () => {
 
     const slots = await source.serviceSchedules();
     expect(slots.map((slot) => [slot.weekday, slot.start_time])).toEqual([[0, "07:30:00"], [0, "10:00:00"]]);
-    expect(Object.values(await source.serviceEndTimes())).toEqual(["09:45", "12:30"]);
+    expect(slots.map((slot) => slot.end_time)).toEqual(["09:45:00", "12:30:00"]);
+    expect(profile).toMatchObject({
+      address_i18n: content.location.address,
+      landmark: content.location.landmark,
+      pastor_name_i18n: content.pastors.names,
+      pastor_message: null,
+    });
 
     const sermons = await source.sermons(all, 20);
     expect(sermons.rows.map((row) => [row.slug, row.speaker_name, row.preached_on, row.video_url, row.audio_url])).toEqual([
       ["les-batailles-spirituelles", "Pasteur Jacques Cremer", "2026-10-28", null, null],
     ]);
     const [event] = await source.events();
-    expect(event).toMatchObject({ slug: "marathon-de-priere", title: { fr: "Marathon de prière" }, venue: null });
+    expect(event).toMatchObject({ slug: "marathon-de-priere", title: { fr: "Marathon de prière" }, venue: null, is_all_day: true });
     expect((await source.pages("page", 1, 50)).total).toBe(0);
     expect(await source.navigation()).toEqual([]);
+  });
+});
+
+describe("homepage sections", () => {
+  it("gives the pilot church its eight sections, exactly as in the content file", async () => {
+    const sections = mapSections(await visitor(SLM_DATASET).sections());
+    expect(sections.hero).toEqual({ eyebrow: content.hero.eyebrow, actions: content.hero.actions });
+    expect(sections.about).toEqual({ church_description: content.pastors.church_description });
+    expect(sections.vision).toEqual(content.vision);
+    expect(sections.mission).toEqual(content.mission);
+    expect(sections.mission?.pillars).toHaveLength(4);
+    expect(sections.departments).toEqual(content.departments);
+    expect(sections.departments?.items).toHaveLength(9);
+    expect(sections.magazine).toEqual(content.magazine);
+    expect(sections.magazine?.issues.map((issue) => issue.number)).toEqual([2, 1]);
+    expect(sections.closing_call).toEqual(content.closing_call);
+    expect(sections.footer).toEqual({
+      tagline: content.organization.tagline,
+      verse: content.organization.footer_verse,
+      city: content.organization.city,
+    });
+  });
+
+  it("hides a section from visitors when it is not visible, and shows it to staff", async () => {
+    expect((await visitor().sections()).map((row) => row.code)).not.toContain("magazine");
+    expect(mapSections(await visitor().sections()).magazine).toBeNull();
+    expect((await staff.sections()).map((row) => row.code)).toContain("magazine");
+  });
+
+  it("treats unknown codes and unreadable content as absent", () => {
+    const sections = mapSections([
+      { code: "something_new", content: { a: 1 } },
+      { code: "vision", content: "not an object" },
+      { code: "hero", content: {} },
+    ]);
+    expect(sections.vision).toBeNull();
+    expect(sections.hero).toEqual({ eyebrow: {}, actions: [] });
+    expect(sections.mission).toBeNull();
+  });
+
+  it("lists public branches with the headquarters first", async () => {
+    expect((await visitor().branches()).map((branch) => branch.is_headquarters)).toEqual([true, false, false]);
+    expect(await visitor(EMPTY_DATASET).branches()).toEqual([]);
+  });
+});
+
+describe("database import of the pilot church", () => {
+  const data = buildImportData(content);
+
+  it("loads the same rows the site serves without a database", () => {
+    const { profile, schedules, sections, sermons, events } = SLM_DATASET;
+    expect(profile).toMatchObject(data.profile);
+    expect(schedules.map(({ weekday, start_time, end_time, label, position }) => ({ weekday, start_time, end_time, label, position }))).toEqual(data.schedules);
+    expect(sections.map(({ code, content: body, position }) => ({ code, content: body, position }))).toEqual(data.sections);
+    expect(sermons).toHaveLength(1);
+    expect(sermons[0]).toMatchObject(data.sermon);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject(data.event);
+  });
+
+  it("stores sections the app can read back unchanged", () => {
+    for (const section of data.sections) {
+      expect(isSectionCode(section.code)).toBe(true);
+      expect(parseSection(section.code as SectionCode, section.content)).toEqual(section.content);
+    }
+  });
+
+  it("is up to date: the committed SQL file is what the script generates", () => {
+    expect(readFileSync(OUTPUT_FILE, "utf8")).toBe(buildImportSql(content));
+  });
+
+  it("writes every French and English text of the file into the SQL", () => {
+    const sql = buildImportSql(content);
+    const texts: string[] = [];
+    const collect = (value: unknown, key = "") => {
+      if (key === "_source" || key === "existing_site_sections") return;
+      if (typeof value === "string") texts.push(value);
+      else if (Array.isArray(value)) value.forEach((item) => collect(item));
+      else if (typeof value === "object" && value !== null) Object.entries(value).forEach(([name, item]) => collect(item, name));
+    };
+    collect(content);
+    // Dates are stored as dates, the first day of the message only (see the SQL header).
+    const stored = texts.filter((value) => !/^\d{4}-\d{2}-\d{2}( to \d{4}-\d{2}-\d{2})?$/.test(value) && value !== content.organization.name);
+    const missing = stored.filter((value) => !sql.includes(JSON.stringify(value).slice(1, -1).replaceAll("'", "''")) && !sql.includes(value.replaceAll("'", "''")));
+    expect(missing).toEqual([]);
   });
 });
 

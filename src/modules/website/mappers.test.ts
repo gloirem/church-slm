@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapAnnouncement, mapEvent, mapMedia, mapNavItem, mapPage, mapProfile, mapSermon, mapServiceSlot, mediaUrl, whatsappLink } from "./mappers";
+import { mapAnnouncement, mapBranch, mapEvent, mapMedia, mapNavItem, mapPage, mapProfile, mapSermon, mapServiceSlot, mediaUrl, whatsappLink } from "./mappers";
 import { fileId, rowBuilder } from "./sources/build";
 
 const build = rowBuilder("org-1", "2026-12-19T08:00:00Z");
@@ -68,9 +68,34 @@ describe("content mappers", () => {
   });
 
   it("maps service times to HH:MM with an optional end", () => {
-    const row = build.schedule(fileId(1, 1), 0, "07:30", { fr: "Premier culte", en: "First service" }, 0);
-    expect(mapServiceSlot(row, "fr", "09:45")).toEqual({ id: row.id, weekday: 0, time: "07:30", endTime: "09:45", label: "Premier culte" });
-    expect(mapServiceSlot(row, "en").endTime).toBeNull();
+    const row = build.schedule(fileId(1, 1), 0, "07:30", { fr: "Premier culte", en: "First service" }, 0, "09:45");
+    expect(mapServiceSlot(row, "fr")).toEqual({ id: row.id, weekday: 0, time: "07:30", endTime: "09:45", label: "Premier culte" });
+    expect(mapServiceSlot({ ...row, end_time: null }, "en").endTime).toBeNull();
+  });
+
+  it("prefers the bilingual address and pastor name, and falls back to the plain ones", () => {
+    const row = build.profile({
+      pastor_name: "Pasteurs A et B",
+      pastor_name_i18n: { fr: "Pasteurs A et B", en: "Pastors A and B" },
+      address: "1, rue Test",
+      address_i18n: { fr: "1, rue Test", en: "1 Test Street" },
+      landmark: { fr: "Derrière la mairie" },
+    });
+    expect(mapProfile(row, "en", noMedia)).toMatchObject({ pastorName: "Pastors A and B", address: "1 Test Street", landmark: "Derrière la mairie" });
+    expect(mapProfile(row, "fr", noMedia)).toMatchObject({ pastorName: "Pasteurs A et B", address: "1, rue Test" });
+    const plain = build.profile({ pastor_name: "Pasteur C", address: "2, rue Test" });
+    expect(mapProfile(plain, "en", noMedia)).toMatchObject({ pastorName: "Pasteur C", address: "2, rue Test", landmark: null });
+  });
+
+  it("carries the all-day flag and maps public branches", () => {
+    const event = build.event({ id: "e", slug: "e", title: { fr: "Journée" }, starts_at: "2026-12-02T00:00:00+02:00", is_all_day: true });
+    expect(mapEvent(event, "fr").allDay).toBe(true);
+    expect(mapBranch({ id: "b", name: "Annexe", is_headquarters: false, address: "  ", service_times: null })).toEqual({
+      id: "b",
+      name: "Annexe",
+      isHeadquarters: false,
+      address: null,
+    });
   });
 });
 

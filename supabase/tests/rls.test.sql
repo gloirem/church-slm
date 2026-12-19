@@ -19,19 +19,20 @@ select tests.row_count('A02 every public table has at least one policy',
   $q$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind in ('r', 'p')
         and not exists (select 1 from pg_policy p where p.polrelid = c.oid) $q$, 0);
-select tests.row_count('A03 the schema has the 30 expected tables (19 Phase 1 + 11 Phase 2)',
-  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 30);
+select tests.row_count('A03 the schema has the 31 expected tables (19 Phase 1 + 11 Phase 2 + website_sections)',
+  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 31);
 -- Phase 2 opened the public website to anon. A04-A06 pin down exactly how far:
--- SELECT only, on the nine public-content tables only, through one policy each.
-select tests.row_count('A04 every policy is for authenticated only, except <table>_public_select (SELECT, anon+authenticated) on the 9 public-content tables',
+-- SELECT only, on the ten public-content tables only (nine of Phase 2 plus
+-- website_sections), through one policy each.
+select tests.row_count('A04 every policy is for authenticated only, except <table>_public_select (SELECT, anon+authenticated) on the 10 public-content tables',
   $q$ select 1 from pg_policies where schemaname = 'public'
       and not (roles::text[] = array['authenticated']
                or (roles::text[] = array['anon', 'authenticated'] and cmd = 'SELECT'
                    and policyname = tablename || '_public_select'
                    and tablename = any (tests.public_content_tables()))) $q$, 0);
-select tests.row_count('A04b exactly 9 policies name anon',
-  $q$ select 1 from pg_policies where schemaname = 'public' and 'anon' = any (roles::text[]) $q$, 9);
-select tests.row_count('A05 anon holds no privilege on any public table except SELECT on the 9 public-content tables',
+select tests.row_count('A04b exactly 10 policies name anon',
+  $q$ select 1 from pg_policies where schemaname = 'public' and 'anon' = any (roles::text[]) $q$, 10);
+select tests.row_count('A05 anon holds no privilege on any public table except SELECT on the 10 public-content tables',
   $q$ select 1 from information_schema.role_table_grants
       where table_schema = 'public' and grantee in ('anon', 'PUBLIC')
         and not (grantee = 'anon' and privilege_type = 'SELECT' and table_name = any (tests.public_content_tables())) $q$, 0);
@@ -39,13 +40,13 @@ select tests.row_count('A05b anon holds no privilege at all on contact_inquiries
   $q$ select 1 from information_schema.column_privileges
       where table_schema = 'public' and grantee in ('anon', 'PUBLIC')
         and table_name <> all (tests.public_content_tables()) $q$, 0);
-select tests.row_count('A06 anon can execute exactly three functions: resolve_organization, submit_contact_inquiry, app.public_org_ids',
+select tests.row_count('A06 anon can execute exactly four functions: resolve_organization, submit_contact_inquiry, public_branches, app.public_org_ids',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute')
-        and p.proname not in ('resolve_organization', 'submit_contact_inquiry', 'public_org_ids') $q$, 0);
-select tests.row_count('A06b … and those three exist and are executable by anon',
+        and p.proname not in ('resolve_organization', 'submit_contact_inquiry', 'public_branches', 'public_org_ids') $q$, 0);
+select tests.row_count('A06b … and those four exist and are executable by anon',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 3);
+      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 4);
 select tests.row_count('A07 every SECURITY DEFINER function pins search_path',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and p.prosecdef
@@ -60,10 +61,10 @@ select tests.row_count('A10 authenticated holds only SELECT and UPDATE on contac
   $q$ select 1 from information_schema.role_table_grants
       where table_schema = 'public' and table_name = 'contact_inquiries'
         and grantee = 'authenticated' and privilege_type not in ('SELECT', 'UPDATE') $q$, 0);
-select tests.row_count('A11 no API role may DELETE or TRUNCATE workflow content',
+select tests.row_count('A11 no API role may DELETE or TRUNCATE workflow content, media or homepage sections',
   $q$ select 1 from information_schema.role_table_grants
       where table_schema = 'public' and grantee in ('anon', 'authenticated')
-        and table_name in ('website_pages', 'sermon_series', 'sermons', 'announcements', 'events', 'media_assets')
+        and table_name in ('website_pages', 'sermon_series', 'sermons', 'announcements', 'events', 'media_assets', 'website_sections')
         and privilege_type in ('DELETE', 'TRUNCATE') $q$, 0);
 select tests.row_count('A12 every table with organization_id has the tenant-lock trigger (append-only logs excepted)',
   $q$ select c.table_name from information_schema.columns c

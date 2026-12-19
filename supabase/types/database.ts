@@ -5,7 +5,7 @@
  *
  * The real generator needs a running Supabase project (hosted or `supabase start`).
  * Until then this file mirrors the schema of supabase/migrations as of Phase 2
- * (30 tables, 1 enum, 4 functions). The column lists were read from the catalogue
+ * and its gap migrations of 19 December 2026 (31 tables, 1 enum, 6 functions). The column lists were read from the catalogue
  * of the local test database, so names, nullability and defaults match the
  * migrations; the layout imitates the generator's output but has not been
  * compared with it (Relationships are left empty; the generator fills them in).
@@ -17,8 +17,13 @@
  *     directly: call `set_content_status`. They are in the Insert/Update types
  *     only because the generator would list them.
  *   - `contact_inquiries` has no INSERT through the API: call `submit_contact_inquiry`.
- *   - Not signed in (anon key): only the nine public-content tables are readable,
+ *   - Not signed in (anon key): only the ten public-content tables are readable,
  *     and only their published / visible rows — see `PublicContentTable`.
+ *   - `website_sections.content` is `Json`; its shape per section code is
+ *     defined and validated by the app (src/modules/website/sections.ts).
+ *   - `branches` is not readable by visitors: call `public_branches`. The app
+ *     asks `my_permissions` for the user's permissions instead of reading
+ *     `role_assignments` / `role_permissions`.
  *   - Schema `app` (authorisation helpers) is not exposed and is not typed here.
  */
 
@@ -385,6 +390,7 @@ export type Database = {
           description: Json | null
           ends_at: string | null
           id: string
+          is_all_day: boolean
           is_public: boolean
           organization_id: string
           published_at: string | null
@@ -406,6 +412,7 @@ export type Database = {
           description?: Json | null
           ends_at?: string | null
           id?: string
+          is_all_day?: boolean
           is_public?: boolean
           organization_id: string
           published_at?: string | null
@@ -427,6 +434,7 @@ export type Database = {
           description?: Json | null
           ends_at?: string | null
           id?: string
+          is_all_day?: boolean
           is_public?: boolean
           organization_id?: string
           published_at?: string | null
@@ -582,16 +590,19 @@ export type Database = {
       organization_public_profiles: {
         Row: {
           address: string | null
+          address_i18n: Json | null
           brand_accent: string | null
           brand_primary: string | null
           created_at: string
           created_by: string | null
           email: string | null
           hero_media_id: string | null
+          landmark: Json | null
           logo_media_id: string | null
           organization_id: string
           pastor_message: Json | null
           pastor_name: string | null
+          pastor_name_i18n: Json | null
           pastor_title: Json | null
           phone: string | null
           social: Json | null
@@ -603,16 +614,19 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          address_i18n?: Json | null
           brand_accent?: string | null
           brand_primary?: string | null
           created_at?: string
           created_by?: string | null
           email?: string | null
           hero_media_id?: string | null
+          landmark?: Json | null
           logo_media_id?: string | null
           organization_id: string
           pastor_message?: Json | null
           pastor_name?: string | null
+          pastor_name_i18n?: Json | null
           pastor_title?: Json | null
           phone?: string | null
           social?: Json | null
@@ -624,16 +638,19 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          address_i18n?: Json | null
           brand_accent?: string | null
           brand_primary?: string | null
           created_at?: string
           created_by?: string | null
           email?: string | null
           hero_media_id?: string | null
+          landmark?: Json | null
           logo_media_id?: string | null
           organization_id?: string
           pastor_message?: Json | null
           pastor_name?: string | null
+          pastor_name_i18n?: Json | null
           pastor_title?: Json | null
           phone?: string | null
           social?: Json | null
@@ -1205,6 +1222,7 @@ export type Database = {
           branch_id: string | null
           created_at: string
           created_by: string | null
+          end_time: string | null
           id: string
           is_active: boolean
           label: Json | null
@@ -1219,6 +1237,7 @@ export type Database = {
           branch_id?: string | null
           created_at?: string
           created_by?: string | null
+          end_time?: string | null
           id?: string
           is_active?: boolean
           label?: Json | null
@@ -1233,6 +1252,7 @@ export type Database = {
           branch_id?: string | null
           created_at?: string
           created_by?: string | null
+          end_time?: string | null
           id?: string
           is_active?: boolean
           label?: Json | null
@@ -1392,6 +1412,45 @@ export type Database = {
         }
         Relationships: []
       }
+      website_sections: {
+        Row: {
+          code: string
+          content: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          is_visible: boolean
+          organization_id: string
+          position: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          content?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_visible?: boolean
+          organization_id: string
+          position?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          content?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_visible?: boolean
+          organization_id?: string
+          position?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1400,6 +1459,25 @@ export type Database = {
       accept_invitation: {
         Args: { p_token: string }
         Returns: string
+      }
+      my_permissions: {
+        Args: { org_id: string }
+        Returns: {
+          permission_code: string
+          scope_type: string
+          region_id: string | null
+          branch_id: string | null
+        }[]
+      }
+      public_branches: {
+        Args: { org_slug: string }
+        Returns: {
+          id: string
+          name: string
+          is_headquarters: boolean
+          address: string | null
+          service_times: Json | null
+        }[]
       }
       resolve_organization: {
         Args: { p_slug: string }
@@ -1480,6 +1558,7 @@ export type PublicContentTable =
   | "announcements"
   | "events"
   | "service_schedules"
+  | "website_sections"
 
 /** `message` of the error raised by `submit_contact_inquiry` (SQLSTATE 22023, or PT429 → HTTP 429). */
 export type ContactInquiryError =

@@ -31,9 +31,15 @@ function one<T>(result: { data: T; error: Failure }): T {
  * client may read; scope "public" also filters explicitly so the queries use
  * the partial indexes and never depend on who happens to be signed in.
  *
- * NOT YET RUN against a real project (none exists): see DEVELOPMENT_STATUS.md.
+ * NOT YET RUN from the app against the real project (the app is not connected
+ * to it): see DEVELOPMENT_STATUS.md.
  */
-export function createSupabaseSource(client: Client, organizationId: string, scope: "public" | "staff"): StaffSource {
+export function createSupabaseSource(
+  client: Client,
+  organization: { id: string; slug: string },
+  scope: "public" | "staff",
+): StaffSource {
+  const organizationId = organization.id;
   const isPublic = scope === "public";
   const now = () => new Date().toISOString();
 
@@ -51,7 +57,14 @@ export function createSupabaseSource(client: Client, organizationId: string, sco
       if (isPublic) query = query.eq("is_active", true);
       return many(await query.order("weekday").order("start_time").order("position"));
     },
-    serviceEndTimes: async () => ({}),
+    sections: async () => {
+      let query = client.from("website_sections").select("*").eq("organization_id", organizationId);
+      if (isPublic) query = query.eq("is_visible", true);
+      return many(await query.order("position").order("code"));
+    },
+    // Visitors cannot read `branches`: the function returns the public columns
+    // of active branches only (headquarters first).
+    branches: async () => many(await client.rpc("public_branches", { org_slug: organization.slug })),
     navigation: async () => {
       let query = client.from("website_navigation").select("*").eq("organization_id", organizationId);
       if (isPublic) query = query.eq("is_visible", true);

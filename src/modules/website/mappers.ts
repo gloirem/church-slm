@@ -1,8 +1,10 @@
 import type { Locale } from "@/i18n/config";
 import { createLocalizer } from "@/lib/i18n-text";
 import type { Tables } from "@/services/supabase/types";
+import type { Row } from "./sources/types";
 import type {
   AnnouncementItem,
+  BranchItem,
   EventItem,
   MediaImage,
   NavItem,
@@ -71,10 +73,11 @@ export function mapProfile(
   return {
     welcomeHeadline: t.text(row.welcome_headline),
     welcomeMessage: t.text(row.welcome_message),
-    pastorName: blank(row.pastor_name),
+    pastorName: t.text(row.pastor_name_i18n) ?? blank(row.pastor_name),
     pastorTitle: t.text(row.pastor_title),
     pastorMessage: t.text(row.pastor_message),
-    address: blank(row.address),
+    address: t.text(row.address_i18n) ?? blank(row.address),
+    landmark: t.text(row.landmark),
     phone: blank(row.phone),
     whatsappUrl: whatsappLink(row.whatsapp),
     email: blank(row.email),
@@ -88,16 +91,12 @@ export function mapProfile(
   };
 }
 
-export function mapServiceSlot(
-  row: Tables<"service_schedules">,
-  locale: Locale,
-  endTime: string | null = null,
-): ServiceSlot {
+export function mapServiceSlot(row: Tables<"service_schedules">, locale: Locale): ServiceSlot {
   return {
     id: row.id,
     weekday: row.weekday,
     time: row.start_time.slice(0, 5),
-    endTime,
+    endTime: row.end_time ? row.end_time.slice(0, 5) : null,
     label: createLocalizer(locale).text(row.label),
   };
 }
@@ -139,6 +138,7 @@ export function mapEvent(row: Tables<"events">, locale: Locale): EventItem {
     venue: blank(row.venue),
     startsAt: row.starts_at,
     endsAt: row.ends_at,
+    allDay: row.is_all_day,
     registrationOpen: row.registration_open,
     updatedAt: row.updated_at,
     translated: t.translated,
@@ -172,4 +172,8 @@ export function mapAnnouncement(row: Tables<"announcements">, locale: Locale): A
   const t = createLocalizer(locale);
   const title = t.text(row.title);
   return title ? { id: row.id, title, body: t.text(row.body) } : null;
+}
+
+export function mapBranch(row: Row<"branch">): BranchItem {
+  return { id: row.id, name: row.name, isHeadquarters: row.is_headquarters, address: blank(row.address) };
 }

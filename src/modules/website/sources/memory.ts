@@ -54,7 +54,11 @@ export function createMemorySource(data: Dataset, scope: "public" | "staff", now
       data.schedules
         .filter((slot) => scope === "staff" || slot.is_active)
         .sort((a, b) => a.weekday - b.weekday || a.start_time.localeCompare(b.start_time) || a.position - b.position),
-    serviceEndTimes: async () => data.scheduleEndTimes,
+    sections: async () =>
+      data.sections
+        .filter((section) => scope === "staff" || section.is_visible)
+        .sort((a, b) => a.position - b.position || a.code.localeCompare(b.code)),
+    branches: async () => [...data.branches].sort((a, b) => Number(b.is_headquarters) - Number(a.is_headquarters)),
     navigation: async () =>
       data.navigation
         .filter((item) => scope === "staff" || item.is_visible)

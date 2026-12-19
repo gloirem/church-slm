@@ -1,6 +1,6 @@
 import type { I18nText } from "@/lib/i18n-text";
 import type { ContentStatus } from "@/services/supabase/types";
-import type { Editorial } from "../types";
+import type { SectionCode, SectionContent } from "../sections";
 import { EMPTY_DATASET, fileId, rowBuilder } from "./build";
 import type { Dataset } from "./types";
 
@@ -10,15 +10,13 @@ import type { Dataset } from "./types";
  */
 const t = (fr: string, en: string): I18nText => ({ fr: `[${fr}]`, en: `[${en}]` });
 
-export const DEMO_EDITORIAL: Editorial = {
-  organization: { tagline: t("Devise de l’église", "Church motto"), footer_verse: t("Verset de référence", "Key verse") },
+/** Homepage sections in display order: the position is the index. */
+const SECTIONS: { [Code in SectionCode]: SectionContent[Code] } = {
   hero: {
     eyebrow: t("Accroche", "Eyebrow"),
     actions: [t("Préparer votre visite", "Plan your visit"), t("Rendez-vous", "Appointment"), t("Suivre en ligne", "Watch online")],
   },
-  pastors: {
-    names: t("Noms des pasteurs", "Pastors’ names"),
-    title: t("Titre", "Title"),
+  about: {
     church_description: t(
       "Présentation de l’église en deux ou trois phrases : son histoire, ce qui la fonde et ce qui l’anime.",
       "Two or three sentences introducing the church: its story, its foundation and what drives it.",
@@ -42,7 +40,6 @@ export const DEMO_EDITORIAL: Editorial = {
     })),
     values: { fr: ["[valeur 1]", "[valeur 2]", "[valeur 3]"], en: ["[value 1]", "[value 2]", "[value 3]"] },
   },
-  location: { address: t("Adresse", "Address"), landmark: t("Repère", "Landmark") },
   departments: {
     headline: t("Titre des ministères", "Ministries headline"),
     intro: t("Introduction des ministères.", "Ministries introduction."),
@@ -60,6 +57,11 @@ export const DEMO_EDITORIAL: Editorial = {
     ],
   },
   closing_call: { eyebrow: t("Invitation", "Invitation"), headline: t("Phrase d’invitation", "Invitation line") },
+  footer: {
+    tagline: t("Devise de l’église", "Church motto"),
+    verse: t("Verset de référence", "Key verse"),
+    city: t("Ville", "City"),
+  },
 };
 
 const NOW = "2026-12-18T09:00:00+02:00";
@@ -82,9 +84,12 @@ export const DEMO_DATASET: Dataset = {
     welcome_headline: t("Titre d’accueil", "Welcome headline"),
     welcome_message: t("Message d’accueil en une ou deux phrases.", "Welcome message in one or two sentences."),
     pastor_name: "[Nom du pasteur]",
+    pastor_name_i18n: t("Noms des pasteurs", "Pastors’ names"),
     pastor_title: t("Titre", "Title"),
     pastor_message: t("Courte introduction du pasteur…", "Short introduction from the pastor…"),
     address: "[Adresse]",
+    address_i18n: t("Adresse", "Address"),
+    landmark: t("Repère", "Landmark"),
     phone: "+000 000 000 000",
     whatsapp: "+000 000 000 000",
     email: "contact@example.org",
@@ -98,8 +103,18 @@ export const DEMO_DATASET: Dataset = {
     build.media(fileId(9, 3), "programme.pdf", "application/pdf", 240_000, null),
   ],
   schedules: [
-    build.schedule(fileId(1, 1), 0, "09:00", t("Culte", "Service"), 0),
+    build.schedule(fileId(1, 1), 0, "09:00", t("Culte", "Service"), 0, "11:30"),
     build.schedule(fileId(1, 2), 3, "17:30", t("Étude biblique", "Bible study"), 1),
+  ],
+  sections: (Object.keys(SECTIONS) as SectionCode[]).map((code, index) => ({
+    ...build.section(fileId(11, index + 1), code, SECTIONS[code], index),
+    // One hidden section, to review how the editor and the public page treat it.
+    is_visible: code !== "magazine",
+  })),
+  branches: [
+    { id: fileId(12, 1), name: "[Siège]", is_headquarters: true, address: "[Adresse du siège]", service_times: null },
+    { id: fileId(12, 2), name: "[Annexe 1]", is_headquarters: false, address: "[Adresse de l’annexe]", service_times: null },
+    { id: fileId(12, 3), name: "[Annexe 2]", is_headquarters: false, address: null, service_times: null },
   ],
   navigation: [
     build.nav(fileId(5, 1), "header", { fr: "À propos", en: "About" }, "/about", 0),
@@ -161,6 +176,7 @@ export const DEMO_DATASET: Dataset = {
       venue: "[Lieu]",
       starts_at: "2027-01-22T00:00:00+02:00",
       ends_at: "2027-01-24T23:59:00+02:00",
+      is_all_day: true,
     }),
     build.event({
       id: fileId(3, 3),

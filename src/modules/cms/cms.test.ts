@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { isAdminRoute } from "@/modules/admin/sections";
 import { collectionSchema, contentFormValues, validateContent } from "./collections";
+import { SLM_DATASET } from "@/modules/website/sources/slm";
+import { SECTION_CODES } from "@/modules/website/sections";
+import { effectivePermissions } from "./permissions";
+import { editorRowCount, parseSectionForm, SECTION_FORMS, sectionFormValues } from "./section-forms";
 import { fieldErrors, inquiryUpdateSchema, mediaSchema, navItemSchema, profileSchema, serviceTimeSchema } from "./schemas";
 import { availableTransitions, canEditContent, CMS_PERMISSIONS, type CmsPermission } from "./workflow";
 
@@ -155,9 +159,15 @@ describe("settings forms", () => {
     expect(serviceTimeSchema.parse({ weekday: "0", start_time: "07:30", label_fr: "Premier culte", label_en: "", is_active: "on" })).toEqual({
       weekday: 0,
       start_time: "07:30",
+      end_time: null,
       label: { fr: "Premier culte" },
       is_active: true,
     });
+    expect(serviceTimeSchema.parse({ weekday: "0", start_time: "07:30", end_time: "09:45" }).end_time).toBe("09:45");
+    for (const end_time of ["07:30", "07:00", "9h45"]) {
+      const refused = serviceTimeSchema.safeParse({ weekday: "0", start_time: "07:30", end_time });
+      expect(!refused.success && fieldErrors(refused.error)).toEqual({ end_time: end_time === "9h45" ? "timeInvalid" : "endBeforeStart" });
+    }
     const bad = serviceTimeSchema.safeParse({ weekday: "7", start_time: "7h30" });
     expect(!bad.success && fieldErrors(bad.error)).toEqual({ weekday: "optionInvalid", start_time: "timeInvalid" });
   });
@@ -177,6 +187,10 @@ describe("settings forms", () => {
   it("validates the public profile and brand colours", () => {
     const parsed = profileSchema.parse({
       welcome_headline_fr: "Bienvenue",
+      pastor_name_fr: "Pasteurs A et B",
+      pastor_name_en: "Pastors A and B",
+      address_fr: "1, rue Test",
+      landmark_en: "Behind the town hall",
       phone: "+243 974 280 960",
       email: "",
       facebook: "https://facebook.com/x",
@@ -188,6 +202,11 @@ describe("settings forms", () => {
     expect(parsed).toMatchObject({
       welcome_headline: { fr: "Bienvenue" },
       welcome_message: null,
+      pastor_name: "Pasteurs A et B",
+      pastor_name_i18n: { fr: "Pasteurs A et B", en: "Pastors A and B" },
+      address: "1, rue Test",
+      address_i18n: { fr: "1, rue Test" },
+      landmark: { en: "Behind the town hall" },
       email: null,
       social: { facebook: "https://facebook.com/x" },
       brand_primary: "#1F6F5C",
@@ -217,10 +236,68 @@ describe("settings forms", () => {
   });
 });
 
+describe("homepage section forms", () => {
+  const stored = Object.fromEntries(SLM_DATASET.sections.map((row) => [row.code, row.content]));
+
+  it("fill a form from every stored section and read it back without change", () => {
+    for (const code of SECTION_CODES) {
+      const parsed = parseSectionForm(code, sectionFormValues(code, stored[code]));
+      expect(parsed, code).toEqual({ ok: true, content: stored[code] });
+    }
+  });
+
+  it("offer spare rows, drop empty ones and keep the three button labels in place", () => {
+    const departments = SECTION_FORMS.departments.find((field) => field.kind === "list")!;
+    expect(editorRowCount(departments as never, stored.departments)).toBe(11);
+    expect(editorRowCount(departments as never, null)).toBe(2);
+
+    const values = sectionFormValues("mission", stored.mission);
+    values.pillars_1_title_fr = "";
+    values.pillars_1_title_en = "";
+    values.pillars_1_text_fr = "";
+    values.pillars_1_text_en = "";
+    values.pillars_4_title_fr = "Servir";
+    values.values_fr = "la foi\n\n  l’amour  ";
+    const mission = parseSectionForm("mission", values);
+    expect(mission.ok && mission.content.pillars.map((pillar) => pillar.title.fr)).toEqual(["Évangéliser", "Transformer la société", "Enseigner", "Servir"]);
+    expect(mission.ok && mission.content.values.fr).toEqual(["la foi", "l’amour"]);
+
+    const hero = parseSectionForm("hero", { eyebrow_fr: "Bienvenue", actions_2_fr: "Suivre en ligne" });
+    expect(hero).toEqual({ ok: true, content: { eyebrow: { fr: "Bienvenue" }, actions: [{}, {}, { fr: "Suivre en ligne" }] } });
+  });
+
+  it("report what is not accepted, field by field", () => {
+    expect(parseSectionForm("vision", { eyebrow_fr: "x".repeat(81) })).toEqual({ ok: false, fields: { eyebrow_fr: "tooLong" } });
+    expect(parseSectionForm("magazine", { name: "NURU", issues_0_title_fr: "Titre", issues_0_number: "deux", issues_0_date: "novembre" })).toEqual({
+      ok: false,
+      fields: { issues_0_number: "numberInvalid", issues_0_date: "dateInvalid" },
+    });
+    expect(parseSectionForm("mission", { values_en: Array.from({ length: 9 }, (_, n) => `value ${n}`).join("\n") })).toEqual({
+      ok: false,
+      fields: { values_en: "tooLong" },
+    });
+  });
+});
+
+describe("permissions from the database", () => {
+  it("sorts what my_permissions returned by scope and ignores other modules", () => {
+    const grant = (permission_code: string, scope_type: string, branch_id: string | null = null) => ({ permission_code, scope_type, region_id: null, branch_id });
+    const held = effectivePermissions([
+      grant("cms.view", "organization"),
+      grant("cms.publish", "branch", "b1"),
+      grant("persons.view", "organization"),
+      grant("cms.view", "branch", "b1"),
+    ]);
+    expect(held.any).toEqual(["cms.view", "cms.publish"]);
+    expect(held.organization).toEqual(["cms.view"]);
+    expect(effectivePermissions([])).toEqual({ any: [], organization: [] });
+  });
+});
+
 describe("website manager routes", () => {
   it("exist only for churches with the website module", () => {
     const growth = { packageId: "growth" as const };
-    for (const path of ["/app/website", "/app/website/pages", "/app/website/pages/new", "/app/website/series/abc", "/app/website/service-times", "/app/website/media"]) {
+    for (const path of ["/app/website", "/app/website/sections", "/app/website/pages", "/app/website/pages/new", "/app/website/series/abc", "/app/website/service-times", "/app/website/media"]) {
       expect(isAdminRoute(growth, path)).toBe(true);
     }
     for (const path of ["/app/website/unknown", "/app/website/media/1", "/app/website/pages/1/2"]) {

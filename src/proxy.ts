@@ -3,6 +3,7 @@ import { isLocale } from "@/i18n/config";
 import { isAdminPath, splitLocale } from "@/lib/routing";
 import { churchForHost } from "@/lib/tenant/host";
 import { isAdminRoute } from "@/modules/admin/sections";
+import { contentExists, contentTarget } from "@/modules/website/content-lookup";
 import { getSupabaseConfig } from "@/services/supabase/config";
 import { refreshSession } from "@/services/supabase/session";
 
@@ -13,7 +14,9 @@ const UNKNOWN_HOST_HTML = `<!doctype html><html lang="fr"><meta charset="utf-8">
  * 2. Ensures a locale prefix (`/fr`, `/en`).
  * 3. Rewrites `/{locale}/…` to the internal `/{church}/{locale}/…` route, so
  *    public pages stay cacheable per church and the URL never shows the slug.
- * 4. For the staff area, answers 404 for routes outside the church's package,
+ * 4. Answers 404 for a content slug the church has not published
+ *    (`/{slug}`, `/sermons/{slug}`, `/events/{slug}`, `/news/{slug}`).
+ * 5. For the staff area, answers 404 for routes outside the church's package,
  *    refreshes the session and redirects anonymous users to sign-in.
  */
 export async function proxy(request: NextRequest) {
@@ -38,11 +41,16 @@ export async function proxy(request: NextRequest) {
 
   const admin = isAdminPath(rest);
   const rewriteTarget = request.nextUrl.clone();
-  // Unknown staff routes go to a path no page matches, for a real 404 status.
-  rewriteTarget.pathname =
-    admin && !isAdminRoute(church, rest.replace(/\/$/, ""))
-      ? `/${church.slug}/${locale}/not-found/app`
-      : `/${church.slug}${pathname}`;
+  // Unknown staff routes, and content slugs the church has not published, go to
+  // a path no page matches: the status must be a real 404, and a page that has
+  // started to stream can no longer set it.
+  const target = admin ? null : contentTarget(rest);
+  const missing = admin
+    ? !isAdminRoute(church, rest.replace(/\/$/, ""))
+    : target !== null && !(await contentExists(church.slug, target));
+  rewriteTarget.pathname = missing
+    ? `/${church.slug}/${locale}/not-found/${admin ? "app" : "content"}`
+    : `/${church.slug}${pathname}`;
   const rewrite = () => NextResponse.rewrite(rewriteTarget, { request: { headers: request.headers } });
 
   const supabase = getSupabaseConfig();

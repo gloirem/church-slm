@@ -1,4 +1,4 @@
-import type { Tables, WorkflowTable } from "@/services/supabase/types";
+import type { Database, Tables, WorkflowTable } from "@/services/supabase/types";
 import type { SermonQuery } from "../types";
 
 export type Row<T extends keyof Rows> = Rows[T];
@@ -14,6 +14,9 @@ interface Rows {
   page: Tables<"website_pages">;
   inquiry: Tables<"contact_inquiries">;
   revision: Tables<"content_revisions">;
+  section: Tables<"website_sections">;
+  /** One row of `public_branches`: the only branch columns a visitor may read. */
+  branch: Database["public"]["Functions"]["public_branches"]["Returns"][number];
 }
 
 export type WorkflowRow = Tables<WorkflowTable>;
@@ -35,8 +38,10 @@ export interface ContentSource {
   profile(): Promise<Row<"profile"> | null>;
   media(ids: string[]): Promise<Row<"media">[]>;
   serviceSchedules(): Promise<Row<"schedule">[]>;
-  /** End times by schedule id; empty when the backend has none. */
-  serviceEndTimes(): Promise<Record<string, string>>;
+  /** Homepage sections; scope "public" returns the visible ones only. */
+  sections(): Promise<Row<"section">[]>;
+  /** Active places of worship, headquarters first. */
+  branches(): Promise<Row<"branch">[]>;
   navigation(): Promise<Row<"nav">[]>;
   announcements(): Promise<Row<"announcement">[]>;
   series(): Promise<Row<"series">[]>;
@@ -62,7 +67,8 @@ export interface Dataset {
   profile: Row<"profile"> | null;
   media: Row<"media">[];
   schedules: Row<"schedule">[];
-  scheduleEndTimes: Record<string, string>;
+  sections: Row<"section">[];
+  branches: Row<"branch">[];
   navigation: Row<"nav">[];
   announcements: Row<"announcement">[];
   series: Row<"series">[];

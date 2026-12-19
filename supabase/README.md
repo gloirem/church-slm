@@ -5,20 +5,25 @@ churches (organizations) in one database, each on a **plan** that switches
 **modules** on or off. Design reference: `02-database-security.md` §1, §2.1–2.3,
 §2.14, §4, §5, §6, §8. Pilot tenant: Salt and Light Ministries (SLM).
 
-Nothing here has been applied to a hosted Supabase project. Everything was
-developed and tested against a throwaway local PostgreSQL 16 cluster.
+Developed and tested against a throwaway local PostgreSQL 16 cluster. On
+19 December 2026 the 16 migrations and both seed files were applied, unchanged,
+to the hosted project `slm-eglise` (PostgreSQL 17), and the pilot church's
+content was imported — see "Applied to the hosted project" below.
 
 ```
 supabase/
-  migrations/   14 ordered SQL migrations: 1001xx–1009xx Phase 1, 1100xx–1103xx Phase 2
+  migrations/   16 ordered SQL migrations: 1001xx–1009xx Phase 1, 1100xx–1103xx Phase 2,
+                1200xx–1201xx Phase 2 gaps (homepage sections, end times, public branches …)
+  import/       slm_content.sql — the pilot church's website content (generated, idempotent)
   seed/         reference data (permissions, roles, plans) + SLM pilot organization
   storage/      storage_policies.NOT_APPLIED.sql — intended bucket policies, never run
   types/        database.ts — hand-written stand-in for the generated TypeScript types
-  tests/        run.sh + SQL: Supabase stand-in, fixtures, 415 assertions
-                (rls.test.sql = Phase 1, cms.test.sql = Phase 2)
+  tests/        run.sh + SQL: Supabase stand-in, fixtures, 499 assertions
+                (rls.test.sql = Phase 1, cms.test.sql = Phase 2, gaps.test.sql = Phase 2 gaps)
 ```
 
-Now **30 tables**, all with RLS, **86 policies** (46 Phase 1 + 40 Phase 2).
+Now **31 tables**, all with RLS, **90 policies** (46 Phase 1 + 40 Phase 2 + 4 on
+`website_sections`).
 Phase 2 is described in its own section below; the Phase 1 text is unchanged
 except where Phase 2 changed a fact (marked *Phase 2:*).
 
@@ -118,7 +123,8 @@ grants); (2) applies every migration **as the non-superuser `postgres`**;
 (3) applies the seed twice; (4) loads fixtures — two organizations, two branches
 each, fifteen logins — and defines `tests.cms_setup()` (Phase 2 fixtures, called
 inside each CMS test block and rolled back with it); (5) runs
-`tests/rls.test.sql` then `tests/cms.test.sql` as `authenticated` / `anon`.
+`tests/rls.test.sql`, `tests/cms.test.sql`, then `tests/gaps.test.sql` as
+`authenticated` / `anon`.
 
 The superuser is used for fixture setup only. A few assertions are marked
 `(owner, no RLS)`: they test constraints and triggers (composite foreign keys,
@@ -127,9 +133,10 @@ append-only tables), where the point is that even the owner is refused.
 Coverage test: section A fails if any table in `public` lacks RLS or has no
 policy, or if a `SECURITY DEFINER` function has no fixed `search_path`. Since
 Phase 2 it also pins the public surface to an explicit list: `anon` may hold
-`SELECT` on the nine public-content tables and nothing else; only the nine
-`<table>_public_select` policies may name `anon`; `anon` may execute exactly
-`resolve_organization`, `submit_contact_inquiry` and `app.public_org_ids`.
+`SELECT` on the ten public-content tables (nine of Phase 2 plus
+`website_sections`) and nothing else; only the ten `<table>_public_select`
+policies may name `anon`; `anon` may execute exactly `resolve_organization`,
+`submit_contact_inquiry`, `public_branches` and `app.public_org_ids`.
 Anything added outside that list fails A04–A06.
 
 The suite was also run against ten deliberately weakened variants (for example
@@ -138,7 +145,11 @@ each one made tests fail. Phase 2 added eleven more (public policy ignoring
 status / module / `publish_at`, authors editing any draft, workflow guard off,
 `skip_review` always on, publishing with `cms.view` only, consent not required,
 inquiries readable with `cms.view`, revisions not append-only, branch scope
-ignored); each one made tests fail too.
+ignored); each one made tests fail too. The gap migrations added seven
+(sections public whatever `is_visible`, sections writable with `cms.view`,
+DELETE granted on sections, branch listing ignoring status / the module,
+`my_permissions` ignoring the organization, end time unchecked); each one made
+tests fail.
 
 **When adding a table:** enable RLS, add policies, grant verbs to
 `authenticated` explicitly (and to `service_role`), index every column a policy
@@ -248,10 +259,84 @@ public. `set_content_status` returns the new status;
 - `types/database.ts`: hand-written stand-in, column lists read from the local
   test database. Replace with `supabase gen types typescript` once a project exists.
 
-## Applying to the real project (later)
+## Phase 2 gaps — homepage sections, end times, public branches, permissions
 
-Nothing below has been executed. Suggested sequence, to confirm against the CLI
-version in use:
+Migrations `20261219120000_website_sections_and_gaps.sql` and
+`20261219120100_website_sections_rls_and_rpc.sql`. The reasons for each choice
+are in the comments of those files; the shapes are in `docs/phase-2-contract.md`.
+
+- **`website_sections`** — one row per homepage section and church (`code`,
+  `content jsonb`, `position`, `is_visible`). One table rather than eight, or
+  thirty columns on the profile: each section has its own shape, there is one
+  row per church, and a new block must not need a migration. Same pattern as
+  navigation: no review step, public when `is_visible`, staff read with
+  `cms.view`, insert / update with `cms.publish` at organization scope, **no
+  DELETE** (hide it), audited. The database bounds the content (an object,
+  60 000 characters, 5 000 per text); the app owns its shape per code.
+- **`organization_public_profiles`**: `address_i18n`, `landmark`,
+  `pastor_name_i18n` (bilingual). The text columns `address` / `pastor_name`
+  stay as the fallback; the CMS keeps them in step.
+- **`service_schedules.end_time`** (optional, later than the start).
+  **`events.is_all_day`**.
+- **`public_branches(org_slug)`** — anon. The five public columns of active,
+  non-archived branches of an active organization with a website. A function,
+  not a view: fixed column list, no listing of every church, and `branches`
+  itself stays closed to visitors.
+- **`my_permissions(org_id)`** — signed-in. The caller's effective permission
+  codes and scopes in one organization, from the same `app.my_grants()` the
+  policies use. For display; RLS still decides.
+- `resolve_organization` keeps its applied argument name `p_slug`; the contract
+  now says so.
+
+### Importing the pilot church's content
+
+`import/slm_content.sql` is generated from `content/slm/site-content.json` by
+`node scripts/build-slm-import.mjs` (a unit test fails if the file is stale or
+differs from what the app serves without a database). Run it as `postgres`
+after the migrations and the seed; a second run changes no row.
+
+It loads the public profile and contacts, the two service times with their end,
+the eight homepage sections (NURU and its two issues are in `magazine`), the
+latest message as a sermon and the prayer marathon as a public all-day event.
+**Publication:** `set_content_status()` needs a signed-in publisher and no user
+exists, so the import — a back-office session, which the workflow guard trusts —
+writes the same fields the function writes (`status = 'published'`,
+`published_at = now()`) and the same `content_revisions` row (`publish`,
+draft → published, snapshot, actor null). On a later run an existing sermon or
+event keeps the status staff gave it. Not loaded, for lack of a column: the end
+of the message's date range (30 October 2026; `preached_on` holds the first day).
+
+## Applied to the hosted project (19 December 2026)
+
+Project `slm-eglise`, PostgreSQL 17.12. Applied unchanged and in order: the 14
+migrations and two seed files (earlier the same day), then the two gap
+migrations (recorded as `website_sections_and_gaps` and
+`website_sections_rls_and_rpc`) and `import/slm_content.sql`.
+
+Checked there with read-only queries:
+
+- Row fingerprints (md5 of every imported column) are identical to a local
+  database loaded from the same file: profile, 2 service times, 8 sections,
+  1 sermon, 1 event, 2 revisions.
+- As `anon` (`set local role anon`, rolled back): SLM's profile, both service
+  times, the eight sections, the published sermon and event and the branch
+  listing are readable; every one of the 21 non-public tables answers
+  "permission denied" (`contact_inquiries`, `content_revisions`, `branches`,
+  `organizations`, roles, logs …); `my_permissions` and `set_content_status`
+  are not executable.
+- The public surface matches test A04–A06: `SELECT` on the ten public-content
+  tables, ten policies naming `anon`, four executable functions.
+
+Not checked on the hosted project: the 499-test suite itself (it needs fixture
+users and organizations, which were not created there); a draft staying hidden
+(the project holds no draft, hidden section or inquiry yet — the rule is proven
+locally by sections N, S and T); anything through the Data API or the app,
+which is not connected. Security advisor findings are listed in
+`DEVELOPMENT_STATUS.md`.
+
+## Applying to another project
+
+Suggested sequence, to confirm against the CLI version in use:
 
 1. `supabase init` (if `supabase/config.toml` does not exist yet), then set
    `[db.seed] sql_paths = ['./seed/*.sql']`; the default is `supabase/seed.sql`.
@@ -271,7 +356,8 @@ version in use:
    insert into public.role_assignments (profile_id, role_id, scope_type)
    select '<auth user id>', id, 'platform' from public.roles where code = 'super_administrator';
    ```
-7. Run the Supabase security and performance advisors and review every finding.
+7. Import the church's content if there is a file for it (`import/`), then run
+   the Supabase security and performance advisors and review every finding.
 8. Never edit an applied migration; add a new one.
 
 ## Assumed about Supabase, not verified here
@@ -310,8 +396,8 @@ on 2026-12-19 but not exercised on a real project.
    not. Functions in `public` are callable as `/rpc/<name>` by roles holding
    `EXECUTE` — here `resolve_organization` and `accept_invitation` only.
 9. *Extensions.* `pg_trgm` can be created in schema `extensions` by `postgres`.
-10. *PostgreSQL 17.* Production is 17; tests ran on 16.15 only. Nothing
-    version-specific beyond `unique nulls not distinct` (15+) is used.
+10. *PostgreSQL 17.* Production is 17.12 and every migration applied there
+    without change; the test suite itself ran on 16.15 only.
 11. *Migration naming* `<14-digit timestamp>_<name>.sql` under `supabase/migrations`.
 12. *Advisors* may flag items that are intentional (for example policies with
     `using ((select app.is_active()))` on reference tables). Review, do not mute.
@@ -356,6 +442,12 @@ on 2026-12-19 but not exercised on a real project.
 
 ## Not done in Phase 2
 
+- `website_sections.content` is not validated per section code by the database
+  (the app does it); `position` is stored but the homepage layout is fixed.
+- `public_branches` returns `service_times` as the free-form jsonb of the
+  `branches` table; nothing defines its shape yet. Branches have no city column.
+- `my_permissions` does not return the `cms.skip_review` setting (the app still
+  reads `settings`, which needs `settings.view`).
 - Storage buckets and policies are not applied or tested.
 - No retention or erasure job for `contact_inquiries` (personal data kept until
   someone removes it back-office); no API path to route an inquiry to a branch.

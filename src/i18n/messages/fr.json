@@ -119,7 +119,8 @@
     "branches": {
       "title": "Nos églises",
       "intro": "Où retrouver {church}.",
-      "main": "Lieu de culte"
+      "main": "Lieu de culte",
+      "others": "Autres lieux de culte"
     },
     "live": {
       "title": "Suivre en ligne",
@@ -428,6 +429,7 @@
       "series": "Séries",
       "events": "Événements",
       "announcements": "Annonces",
+      "sections": "Page d’accueil",
       "serviceTimes": "Horaires",
       "navigation": "Menus",
       "profile": "Profil et couleurs",
@@ -489,9 +491,10 @@
         "series": "Regroupent les prédications d’un même thème.",
         "events": "Rendez-vous de l’église, publics ou internes.",
         "announcements": "Bandeau court affiché en haut de la page d’accueil.",
+        "sections": "Vision, mission, départements, magazine et autres blocs de la page d’accueil.",
         "serviceTimes": "Jours et heures des cultes, affichés sur tout le site.",
         "navigation": "Liens de l’en-tête et du pied de page.",
-        "profile": "Accueil, coordonnées, réseaux, couleurs et logo.",
+        "profile": "Accueil, pasteurs, adresse et repère, coordonnées, réseaux, couleurs et logo.",
         "inquiries": "Messages envoyés depuis les formulaires de contact et de visite.",
         "media": "Images utilisées sur le site."
       }
@@ -545,12 +548,14 @@
       "audio_url": "Lien de l’audio",
       "starts_at": "Début",
       "ends_at": "Fin",
+      "is_all_day": "Toute la journée (sans heure)",
       "venue": "Lieu",
       "capacity": "Nombre de places",
       "is_public": "Visible sur le site public",
       "registration_open": "Inscriptions ouvertes",
       "weekday": "Jour",
       "start_time": "Heure de début",
+      "end_time": "Heure de fin",
       "label_fr": "Libellé en français",
       "label_en": "Libellé en anglais",
       "is_active": "Affiché sur le site",
@@ -575,13 +580,17 @@
       "logo_media_id": "Logo",
       "hero_media_id": "Photo d’accueil",
       "alt_fr": "Description de l’image en français",
-      "alt_en": "Description de l’image en anglais"
+      "alt_en": "Description de l’image en anglais",
+      "address_fr": "Adresse en français",
+      "address_en": "Adresse en anglais",
+      "landmark_fr": "Repère en français",
+      "landmark_en": "Repère en anglais"
     },
     "help": {
       "slug": "Fin de l’adresse de la page : minuscules, chiffres et tirets.",
       "excerpt": "Une ou deux phrases, reprises dans les listes et les partages.",
       "publish_at": "Laissez vide pour une mise en ligne dès la publication. Heure de {timeZone}.",
-      "starts_at": "Heure de {timeZone}. Minuit (00:00) signifie « toute la journée ».",
+      "starts_at": "Heure de {timeZone}.",
       "scripture_refs": "Séparées par des virgules, par exemple : Matthieu 5:13-16, Jean 8:12.",
       "topics": "Séparés par des virgules.",
       "video_url": "Lien https:// (YouTube ou fichier vidéo). La vidéo ne se charge qu’à la demande du visiteur.",
@@ -594,7 +603,9 @@
       "whatsapp": "Numéro avec indicatif, ou lien https://wa.me/…",
       "logo_media_id": "Image de la médiathèque. Sans logo, les initiales de l’église sont affichées.",
       "hero_media_id": "Image large de la médiathèque, affichée sur la page d’accueil.",
-      "alt": "Décrit l’image pour les personnes qui ne la voient pas."
+      "alt": "Décrit l’image pour les personnes qui ne la voient pas.",
+      "is_all_day": "Cochez quand l’église annonce des jours et non des heures : seules les dates sont affichées.",
+      "landmark": "Ce qui aide à trouver le lieu, par exemple « derrière la mairie »."
     },
     "options": {
       "noSeries": "Aucune série",
@@ -657,6 +668,87 @@
       "add": "Ajouter un horaire",
       "note": "Les horaires sont en ligne dès l’enregistrement, sans relecture."
     },
+    "sections": {
+      "intro": "Les blocs de la page d’accueil. Chaque bloc s’enregistre séparément et paraît en ligne dès l’enregistrement, sans relecture.",
+      "readOnly": "Votre rôle permet de consulter ces blocs, pas de les modifier.",
+      "visible": "Afficher ce bloc sur le site",
+      "visibleHelp": "Décochez pour le masquer sans perdre son texte.",
+      "state": {
+        "visible": "En ligne",
+        "hidden": "Masqué",
+        "missing": "Pas encore enregistré"
+      },
+      "inLanguage": "{label} — {language}",
+      "languages": {
+        "fr": "français",
+        "en": "anglais"
+      },
+      "linesHelp": "Une valeur par ligne.",
+      "listHelp": "{max} lignes au plus. Une ligne laissée vide n’est pas enregistrée ; pour en ajouter d’autres, enregistrez puis revenez.",
+      "row": "{label} {number}",
+      "rows": {
+        "pillars": "Engagement",
+        "items": "Département",
+        "issues": "Numéro"
+      },
+      "codes": {
+        "hero": {
+          "title": "Haut de page",
+          "description": "Accroche au-dessus du titre et libellés des trois boutons. Le titre et le message d’accueil se modifient dans « Profil et couleurs »."
+        },
+        "about": {
+          "title": "Présentation de l’église",
+          "description": "Deux ou trois phrases, reprises près des pasteurs et sur la page « À propos »."
+        },
+        "vision": {
+          "title": "Vision",
+          "description": "Le bloc qui suit le haut de page."
+        },
+        "mission": {
+          "title": "Mission et valeurs",
+          "description": "Les engagements de l’église et ses valeurs."
+        },
+        "departments": {
+          "title": "Départements",
+          "description": "La liste affichée sur la page d’accueil et sur la page « Ministères »."
+        },
+        "magazine": {
+          "title": "Magazine",
+          "description": "Le magazine de l’église et ses numéros, du plus récent au plus ancien."
+        },
+        "closing_call": {
+          "title": "Invitation finale",
+          "description": "Le bandeau en bas de la page d’accueil."
+        },
+        "footer": {
+          "title": "Pied de page",
+          "description": "Devise, verset et ville, affichés en bas de chaque page."
+        }
+      },
+      "fields": {
+        "eyebrow": "Accroche",
+        "headline": "Titre",
+        "text": "Texte",
+        "intro": "Introduction",
+        "actions_0": "Bouton « visite »",
+        "actions_1": "Bouton « rendez-vous »",
+        "actions_2": "Bouton « suivre en ligne »",
+        "church_description": "Présentation",
+        "pillars": "Engagements",
+        "title": "Titre",
+        "values": "Valeurs",
+        "items": "Départements",
+        "name": "Nom",
+        "magazine_name": "Nom du magazine",
+        "description": "Présentation",
+        "issues": "Numéros",
+        "number": "Numéro",
+        "date": "Mois de parution",
+        "tagline": "Devise",
+        "verse": "Verset",
+        "city": "Ville et pays"
+      }
+    },
     "navigation": {
       "header": "En-tête",
       "footer": "Pied de page",
@@ -674,7 +766,7 @@
     },
     "profile": {
       "welcome": "Accueil et pasteur",
-      "welcomeHint": "Textes de la page d’accueil et de la page « Nos pasteurs ».",
+      "welcomeHint": "Titre et message du haut de la page d’accueil ; noms, titre et message des pasteurs.",
       "contact": "Coordonnées et réseaux",
       "brand": "Couleurs et images",
       "brandHint": "Deux couleurs suffisent : le reste de la charte est commun à toutes les églises.",

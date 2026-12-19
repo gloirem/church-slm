@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { DEFAULT_FOOTER_NAV, isExternalHref, LEGAL_NAV, navPath } from "@/modules/website/navigation";
-import { getEditorial, getNavigation, getProfile } from "@/modules/website/repository";
+import { getNavigation, getProfile, getSections } from "@/modules/website/repository";
 
 const LINK = "flex min-h-11 items-center rounded-md text-body-sm text-neutral-200 hover:text-white hover:underline";
 
@@ -29,14 +29,15 @@ export async function PublicFooter() {
     getTranslations("nav"),
     getTranslations("meta"),
   ]);
-  const [profile, navigation] = await Promise.all([
+  const [profile, navigation, { footer }] = await Promise.all([
     getProfile(church.slug, locale),
     getNavigation(church.slug, locale),
+    getSections(church.slug),
   ]);
-  const editorial = getEditorial(church.slug);
-  const tagline = localize(editorial?.organization.tagline, locale)?.text;
-  const verse = localize(editorial?.organization.footer_verse, locale)?.text;
-  const address = localize(editorial?.location.address, locale)?.text ?? profile.address;
+  const tagline = localize(footer?.tagline, locale)?.text;
+  const verse = localize(footer?.verse, locale)?.text;
+  const city = localize(footer?.city, locale)?.text ?? church.location?.[locale];
+  const { address } = profile;
 
   const links =
     navigation.footer.length > 0
@@ -55,9 +56,7 @@ export async function PublicFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2 md:py-16 lg:grid-cols-[1.4fr_1fr_1.2fr] lg:gap-16">
         <div className="flex flex-col gap-3">
           <p className="font-serif text-h2 font-semibold text-white">{church.name}</p>
-          {(tagline ?? church.location?.[locale]) && (
-            <p className="text-body-sm text-neutral-200">{tagline ?? church.location?.[locale]}</p>
-          )}
+          {(tagline ?? city) && <p className="text-body-sm text-neutral-200">{tagline ?? city}</p>}
           {verse && (
             <p className="mt-2 max-w-sm border-l-2 border-white/30 pl-4 font-serif text-body-lg text-white italic">
               {verse}

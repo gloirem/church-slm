@@ -54,7 +54,11 @@ export default async function CollectionPage({ params }: Props) {
           .filter(Boolean)
           .join(" · ");
       case "events": {
-        const when = formatEventWhen(row.starts_at as string, text(row.ends_at), locale, church.timeZone);
+        const when = formatEventWhen(
+          { startsAt: row.starts_at as string, endsAt: text(row.ends_at), allDay: row.is_all_day === true },
+          locale,
+          church.timeZone,
+        );
         return [when.date, when.time, text(row.venue)].filter(Boolean).join(" · ");
       }
       case "announcements":

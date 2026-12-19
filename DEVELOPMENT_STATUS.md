@@ -7,7 +7,7 @@ Last updated: 19 December 2026
 - Product for many churches; each church is on a package that switches modules on or off.
 - Pilot church: Salt and Light Ministries (SLM).
 - Stack: Next.js, Supabase, Netlify. Visual direction: Warm Paper.
-- Database: a new Supabase project in Frankfurt (not yet created; cost to be approved first).
+- Database: the owner's Supabase project `slm-eglise` (PostgreSQL 17). Migrations, seed and the SLM content are applied there; the app is not connected to it yet.
 - SLM data: fresh import from a spreadsheet.
 - Legal review of data hosting: deferred by the owner.
 - AI features in scope: statistics insights, pastor's schedule and reminders, yearly plan and invitation management, sermon preparation. The sermon assistant goes to SLM early.
@@ -41,20 +41,20 @@ Design documents live in the GLOIRE AI WORKFORCE project under `workforce/projec
 - Only a church's Organization Administrator can grant roles.
 - SLM is assumed to be on the "growth" package; packages are unpriced proposals.
 
-## Phase 2 — Website and CMS: BUILT, NOT YET CONNECTED
+## Phase 2 — Website and CMS: BUILT, DATABASE LOADED, APP NOT YET CONNECTED
 
 ### Completed and verified locally (19 Dec 2026)
 
 | Area | Evidence |
 |---|---|
 | Data layer: one repository over Supabase or the content file; SLM fed from `content/slm/site-content.json` | Unit tests; pages served from the production build |
-| Public pages for every route of the contract, sermon search and filters, forms, "coming soon" pages | 36 routes fetched from the production build, all 200; unknown staff route 404 |
+| Public pages for every route of the contract, sermon search and filters, forms, "coming soon" pages | Routes fetched from the production build, all 200; unknown staff route and unknown content slugs 404 |
 | SEO: metadata, canonical, hreflang, Open Graph, JSON-LD, `sitemap.xml`, `robots.txt` per host | Unit tests; output read from the served pages |
 | CMS under `/app/website`: overview, pages, sermons, series, events, announcements, service times, menus, profile and colours, enquiries, media | Rendered in preview mode with the demo church; every write refused with "not connected" |
 | Phase 1 defects: sidebar full height; overlay drawer between 768 and 1023 px | Screens at 900 and 1440 px |
 | Sticky "Visit us" bar on phones; language choice remembered (cookie) | Browser test: cookie set, `/` redirects to the chosen language |
 | Video loads only on tap, never autoplays | Browser test: no media request before the tap |
-| `npm run check` | lint 0 problems, type check clean, 128 of 128 unit tests, build passes |
+| `npm run check` | lint 0 problems, type check clean, 147 of 147 unit tests, build passes |
 | First-load JavaScript (gzip, modern browsers) | `/fr` 149.5 kB · `/fr/sermons` 149.5 kB · `/fr/contact` 151.4 kB · `/fr/app/website/pages` 149.3 kB (plus a 39.6 kB `nomodule` polyfill that only old browsers download) |
 
 Screens: `screens/phase2/` in the design folder (390 and 1440 px).
@@ -76,28 +76,77 @@ No end-to-end test has run against a database. These flows are written but unpro
 
 Also not done:
 
-- Import of the SLM content file into the database (no script). Until then a connected SLM site would show empty profile sections.
 - Photos and logo: none supplied. Layouts accept a logo, a homepage photo and sermon thumbnails; they have not been seen with real images.
-- Unknown content slugs answer HTTP 200 with the not-found page and `noindex` (streaming); see README.
 - Netlify deployment, load times from Kolwezi and Lubumbashi, tests on real low-end phones.
 - Privacy and terms texts: to be written by the church (neutral "not yet published" until then).
 - Media: no deletion or alt-text editing after upload; enquiries cannot be routed to a branch.
 
-### Gaps between the contract and what the site needs (for the database workstream)
+### Gaps closed on 19 December 2026
 
-- No table for homepage sections (vision, mission pillars, values, departments, magazine, closing call): read from the content file.
-- `service_schedules` has no end time; SLM publishes start and end. End times show only from the content file.
-- `address` and `pastor_name` are plain text; SLM's differ in French and English. No field for the landmark.
-- `/branches` is a public route but `branches` is not readable by visitors: the page shows the main place of worship only.
-- No "all-day" flag on events: an event starting at 00:00 local time is shown as date-only.
-- The app cannot ask the database "which permissions do I hold?"; it reads `role_assignments` and `role_permissions` itself.
-- `resolve_organization` takes `p_slug`, while the contract says function arguments carry no prefix.
-- Storage paths: the policies expect `{organization}/hq/{file}`; the app follows that.
+| Gap | What was done | Evidence |
+|---|---|---|
+| No home for the homepage sections | Table `website_sections` (one row per section and church); editor at `/app/website/sections`; public pages read it | 31 database tests (S); unit tests; pages served from the production build |
+| No end time on service times | `service_schedules.end_time`; field in the service-times editor | Database tests T; unit tests |
+| Address and pastors' names in one language, no landmark | `address_i18n`, `landmark`, `pastor_name_i18n` on the public profile; fields in the profile screen | Database tests T; unit tests |
+| `/branches` could not list branches | Function `public_branches`; the page lists the headquarters and every other active branch | 17 database tests (U) |
+| No all-day flag on events | `events.is_all_day`; checkbox in the event editor; the midnight guess is gone | Database tests T; unit tests |
+| The app read role tables itself | Function `my_permissions`; `modules/cms/access.ts` calls it | 18 database tests (V); unit test |
+| `resolve_organization(p_slug)` versus the contract | The contract now documents `p_slug` | — |
+| Unknown content slug answered 200 | The proxy checks the slug before rendering and rewrites to a not-found route | `/fr/page-inconnue`, `/fr/sermons/inconnu`, `/fr/events/inconnu`, `/fr/news/inconnu` answer 404 from the production build |
+
+Database: 16 migrations, 31 tables, 499 of 499 tests on local PostgreSQL 16.
+
+### SLM content in the database
+
+`supabase/import/slm_content.sql` (generated by `scripts/build-slm-import.mjs`,
+idempotent) is applied to `slm-eglise`: profile and contacts, 2 service times
+with their end, 8 homepage sections, 1 published sermon, 1 published all-day
+public event, 2 publication history rows. An anonymous visitor can read all of
+it and none of the 21 non-public tables (checked on the project itself; details
+in `supabase/README.md`).
+
+Security advisor on `slm-eglise` after these changes (19 Dec 2026):
+
+- `public`: nine warnings "SECURITY DEFINER function executable by anon /
+  authenticated" for `resolve_organization`, `submit_contact_inquiry`,
+  `public_branches` (anon and signed-in) and `accept_invitation`,
+  `set_content_status`, `my_permissions` (signed-in). Intended: these are the
+  six functions the app calls; each pins `search_path`, fixes its column list
+  and is covered by tests.
+- `public`: extension `pg_net` is installed in `public` (it was there before
+  this work; moving it is a platform decision).
+- `app`: no finding.
+- Outside this work, for the owner: `legacy.app_secrets` and
+  `legacy.bible_lecteurs` have RLS and no policy (so nobody reads them through
+  the API); the visitor role may use schema `private` and execute its four
+  functions `is_admin`, `is_teacher`, `is_admitted`, `is_open_course`, left
+  from the earlier e-learning project. Nothing in `legacy`, `private`, `auth`
+  or `storage` was touched.
+
+### Still open
+
+- The app is not connected to the database: every flow of the list above
+  (public reads through the Data API, forms, sign-in, CMS writes, the new
+  sections editor, `my_permissions`, the proxy's slug check against the
+  database) is still unproven end to end.
+- No user exists in the project; the first platform administrator and the
+  church's Organization Administrator are still to be created.
+- The seeded headquarters branch is still named "Headquarters (placeholder)"
+  with no address; `/branches` shows the church name and the profile address
+  for it. Other branches show their name and address only (no service times
+  per branch, no city column).
+- `latest_message.dates` is a range (28 to 30 October 2026); only the first day
+  is stored. `pastor_message` is empty (the file has a church description, now
+  the `about` section, not a pastor's message).
+- Homepage sections: the layout is fixed, so `position` is stored but not used
+  for ordering; list rows are added two at a time; no preview before saving.
+- Storage paths: the policies expect `{organization}/hq/{file}`; the app follows
+  that. Storage policies are still not applied.
 
 ## Next tasks
 
-1. Owner: grant push access to this repository; approve the Supabase project cost; supply logo and photos.
-2. Apply migrations and storage policies to the new Supabase project; re-run the security tests there.
-3. Import the SLM content; run the ten unverified flows above end to end.
+1. Owner: supply logo and photos; decide who the first administrators are; confirm the name and address of the headquarters branch.
+2. Connect the app to `slm-eglise` (public URL and anon key as environment variables, never in the repository); apply the storage policies.
+3. Run the ten unverified flows above end to end, the sections editor included.
 4. Deploy to Netlify and measure load times from Kolwezi and Lubumbashi.
 5. Members, visitors and attendance; pastor's calendar and the sermon assistant follow.

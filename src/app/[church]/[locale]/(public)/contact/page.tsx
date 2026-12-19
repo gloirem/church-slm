@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
-import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { InquirySection } from "@/modules/website/inquiry-section";
 import { PublicPage } from "@/modules/website/public-page";
-import { getEditorial, getProfile } from "@/modules/website/repository";
+import { getProfile } from "@/modules/website/repository";
 import { routeMetadata } from "@/modules/website/route-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +22,7 @@ export default async function ContactPage() {
     getTranslations("common"),
   ]);
   const profile = await getProfile(church.slug, locale);
-  const address = localize(getEditorial(church.slug)?.location.address, locale)?.text ?? profile.address;
+  const { address } = profile;
   const rows = [
     { key: "address", value: address },
     { key: "phone", value: profile.phone, href: profile.phone && `tel:${profile.phone.replace(/[^+\d]/g, "")}` },

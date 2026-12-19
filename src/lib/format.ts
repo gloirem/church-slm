@@ -109,21 +109,20 @@ export interface EventWhen {
 }
 
 /**
- * When an event happens. An event that starts at midnight local time is
- * treated as date-only: the church gave days, not hours.
+ * When an event happens. For an all-day event (`events.is_all_day`) the church
+ * gave days, not hours: only the date or the range of dates is shown.
  */
 export function formatEventWhen(
-  startsAt: string,
-  endsAt: string | null,
+  event: { startsAt: string; endsAt: string | null; allDay: boolean },
   locale: Locale,
   timeZone: string,
 ): EventWhen {
+  const { startsAt, endsAt, allDay } = event;
   const day = (value: string) => formatShortDate(value, locale, timeZone);
   const sameDay = endsAt === null || day(startsAt) === day(endsAt);
   const startTime = formatTime(startsAt, locale, timeZone);
-  const dateOnly = startTime === formatClockTime("00:00", locale);
   return {
     date: sameDay ? formatLongDate(startsAt, locale, timeZone) : formatDateRange(startsAt, endsAt, locale, timeZone),
-    time: dateOnly ? null : sameDay && endsAt ? `${startTime} – ${formatTime(endsAt, locale, timeZone)}` : startTime,
+    time: allDay ? null : sameDay && endsAt ? `${startTime} – ${formatTime(endsAt, locale, timeZone)}` : startTime,
   };
 }

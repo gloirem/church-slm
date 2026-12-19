@@ -85,15 +85,29 @@ describe("public site dates", () => {
     expect(plain(formatDateRange("2026-12-02T00:00:00+02:00", "2026-12-20T23:59:00+02:00", "en", zone))).toBe("2–20 December 2026");
   });
 
-  it("treats an event starting at midnight as date-only", () => {
-    expect(formatEventWhen("2026-12-02T00:00:00+02:00", "2026-12-20T23:59:00+02:00", "fr", zone)).toMatchObject({ time: null });
-    expect(formatEventWhen("2026-12-02T00:00:00+02:00", null, "en", zone)).toEqual({ date: "Wednesday 2 December 2026", time: null });
+  it("shows an all-day event as dates only", () => {
+    const marathon = { startsAt: "2026-12-02T00:00:00+02:00", endsAt: "2026-12-20T23:59:00+02:00", allDay: true };
+    expect(formatEventWhen(marathon, "fr", zone)).toMatchObject({ time: null });
+    expect(plain(formatEventWhen(marathon, "en", zone).date)).toBe("2–20 December 2026");
+    expect(formatEventWhen({ startsAt: "2026-12-02T00:00:00+02:00", endsAt: null, allDay: true }, "en", zone)).toEqual({
+      date: "Wednesday 2 December 2026",
+      time: null,
+    });
+  });
+
+  it("no longer guesses: an event at midnight without the all-day flag keeps its time", () => {
+    const when = formatEventWhen({ startsAt: "2026-12-02T00:00:00+02:00", endsAt: null, allDay: false }, "en", zone);
+    expect(when.time).toBe("00:00");
   });
 
   it("gives start and end times for an event within one day", () => {
-    const when = formatEventWhen("2027-01-10T09:00:00+02:00", "2027-01-10T12:30:00+02:00", "fr", zone);
+    const when = formatEventWhen(
+      { startsAt: "2027-01-10T09:00:00+02:00", endsAt: "2027-01-10T12:30:00+02:00", allDay: false },
+      "fr",
+      zone,
+    );
     expect(when.date).toBe("dimanche 10 janvier 2027");
     expect(plain(when.time!)).toBe("09 h 00 – 12 h 30");
-    expect(formatEventWhen("2027-01-10T09:00:00+02:00", null, "en", zone).time).toBe("09:00");
+    expect(formatEventWhen({ startsAt: "2027-01-10T09:00:00+02:00", endsAt: null, allDay: false }, "en", zone).time).toBe("09:00");
   });
 });

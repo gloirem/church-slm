@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
-import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { CmsBody } from "@/modules/website/cms-body";
 import { ArrowLink, NotPublished, PublicPage } from "@/modules/website/public-page";
-import { getEditorial, getProfile, getServiceSlots } from "@/modules/website/repository";
+import { getBranches, getProfile, getServiceSlots } from "@/modules/website/repository";
 import { routeMetadata } from "@/modules/website/route-metadata";
 import { ServiceTimes } from "@/modules/website/service-times";
 
@@ -15,8 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The database does not expose branches to visitors yet, so this page shows
- * the main place of worship from the public profile, plus any CMS text.
+ * Places of worship from the public branch listing (`public_branches`): the
+ * headquarters first, shown with the church's public address, landmark and
+ * service times; then every other active branch with the address it filled in.
  */
 export default async function BranchesPage() {
   const [church, locale, t, home] = await Promise.all([
@@ -25,10 +25,14 @@ export default async function BranchesPage() {
     getTranslations("pages.branches"),
     getTranslations("home"),
   ]);
-  const [profile, slots] = await Promise.all([getProfile(church.slug, locale), getServiceSlots(church.slug, locale)]);
-  const location = getEditorial(church.slug)?.location;
-  const address = localize(location?.address, locale)?.text ?? profile.address;
-  const landmark = localize(location?.landmark, locale)?.text;
+  const [profile, slots, branches] = await Promise.all([
+    getProfile(church.slug, locale),
+    getServiceSlots(church.slug, locale),
+    getBranches(church.slug),
+  ]);
+  const headquarters = branches.find((branch) => branch.isHeadquarters);
+  const others = branches.filter((branch) => !branch.isHeadquarters);
+  const address = profile.address ?? headquarters?.address ?? null;
 
   return (
     <PublicPage title={t("title")} intro={t("intro", { church: church.name })}>
@@ -39,7 +43,7 @@ export default async function BranchesPage() {
           {address ? (
             <>
               <p className="text-body-lg">{address}</p>
-              {landmark && <p className="text-body text-neutral-600">{landmark}</p>}
+              {profile.landmark && <p className="text-body text-neutral-600">{profile.landmark}</p>}
             </>
           ) : (
             <NotPublished>{home("practical.addressEmpty")}</NotPublished>
@@ -53,6 +57,27 @@ export default async function BranchesPage() {
           <ServiceTimes slots={slots} locale={locale} emptyLabel={home("nextService.empty")} />
         </div>
       </Card>
+      {others.length > 0 && (
+        <section aria-labelledby="other-branches" className="flex flex-col gap-4">
+          <h2 id="other-branches" className="eyebrow text-accent">
+            {t("others")}
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {others.map((branch) => (
+              <li key={branch.id}>
+                <Card className="flex h-full flex-col items-start gap-2 p-6">
+                  <h3 className="font-serif text-h2 font-semibold">{branch.name}</h3>
+                  {branch.address ? (
+                    <p className="text-body text-neutral-700">{branch.address}</p>
+                  ) : (
+                    <NotPublished>{home("practical.addressEmpty")}</NotPublished>
+                  )}
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <CmsBody church={church.slug} locale={locale} slug="branches" />
     </PublicPage>
   );

@@ -18,10 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 
 export default async function ServiceTimesPage() {
-  const [church, locale, t, formLabels] = await Promise.all([
+  const [church, locale, t, common, formLabels] = await Promise.all([
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("cms"),
+    getTranslations("common"),
     getFormLabels(),
   ]);
   const access = await getCmsAccess(church.slug);
@@ -33,7 +34,7 @@ export default async function ServiceTimesPage() {
     const id = slot?.id ?? "new";
     const label = (slot?.label ?? {}) as { fr?: string; en?: string };
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Select id={`weekday-${id}`} name="weekday" label={t("fields.weekday")} defaultValue={slot?.weekday ?? 0} disabled={!canWrite}>
           {WEEKDAYS.map((weekday) => (
             <option key={weekday} value={weekday}>
@@ -49,6 +50,15 @@ export default async function ServiceTimesPage() {
           defaultValue={slot?.start_time.slice(0, 5) ?? ""}
           readOnly={!canWrite}
           required
+        />
+        <Input
+          id={`end-${id}`}
+          name="end_time"
+          type="time"
+          label={t("fields.end_time")}
+          optionalLabel={common("optional")}
+          defaultValue={slot?.end_time?.slice(0, 5) ?? ""}
+          readOnly={!canWrite}
         />
         <Input id={`label-fr-${id}`} name="label_fr" label={t("fields.label_fr")} defaultValue={label.fr ?? ""} maxLength={80} readOnly={!canWrite} />
         <Input id={`label-en-${id}`} name="label_en" label={t("fields.label_en")} defaultValue={label.en ?? ""} maxLength={80} readOnly={!canWrite} />

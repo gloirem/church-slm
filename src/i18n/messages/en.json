@@ -119,7 +119,8 @@
     "branches": {
       "title": "Our churches",
       "intro": "Where to find {church}.",
-      "main": "Place of worship"
+      "main": "Place of worship",
+      "others": "Other places of worship"
     },
     "live": {
       "title": "Watch online",
@@ -428,6 +429,7 @@
       "series": "Series",
       "events": "Events",
       "announcements": "Announcements",
+      "sections": "Homepage",
       "serviceTimes": "Service times",
       "navigation": "Menus",
       "profile": "Profile and colours",
@@ -489,9 +491,10 @@
         "series": "Group the sermons of one theme.",
         "events": "Church events, public or internal.",
         "announcements": "Short banner shown at the top of the homepage.",
+        "sections": "Vision, mission, departments, magazine and the other blocks of the homepage.",
         "serviceTimes": "Days and times of services, shown across the site.",
         "navigation": "Links of the header and the footer.",
-        "profile": "Welcome text, contact details, networks, colours and logo.",
+        "profile": "Welcome, pastors, address and landmark, contact details, social links, colours and logo.",
         "inquiries": "Messages sent from the contact and visit forms.",
         "media": "Images used on the site."
       }
@@ -545,12 +548,14 @@
       "audio_url": "Audio link",
       "starts_at": "Start",
       "ends_at": "End",
+      "is_all_day": "All day (no time)",
       "venue": "Venue",
       "capacity": "Capacity",
       "is_public": "Visible on the public site",
       "registration_open": "Registration open",
       "weekday": "Day",
       "start_time": "Start time",
+      "end_time": "End time",
       "label_fr": "Label in French",
       "label_en": "Label in English",
       "is_active": "Shown on the site",
@@ -575,13 +580,17 @@
       "logo_media_id": "Logo",
       "hero_media_id": "Homepage photo",
       "alt_fr": "Image description in French",
-      "alt_en": "Image description in English"
+      "alt_en": "Image description in English",
+      "address_fr": "Address in French",
+      "address_en": "Address in English",
+      "landmark_fr": "Landmark in French",
+      "landmark_en": "Landmark in English"
     },
     "help": {
       "slug": "End of the page address: lower-case letters, digits and hyphens.",
       "excerpt": "One or two sentences, used in lists and when sharing.",
       "publish_at": "Leave empty to go live as soon as it is published. Time in {timeZone}.",
-      "starts_at": "Time in {timeZone}. Midnight (00:00) means “all day”.",
+      "starts_at": "Time in {timeZone}.",
       "scripture_refs": "Separated by commas, for example: Matthew 5:13-16, John 8:12.",
       "topics": "Separated by commas.",
       "video_url": "An https:// link (YouTube or a video file). The video loads only when the visitor asks.",
@@ -594,7 +603,9 @@
       "whatsapp": "Number with country code, or an https://wa.me/… link",
       "logo_media_id": "Image from the media library. Without a logo, the church’s initials are shown.",
       "hero_media_id": "Wide image from the media library, shown on the homepage.",
-      "alt": "Describes the image for people who cannot see it."
+      "alt": "Describes the image for people who cannot see it.",
+      "is_all_day": "Tick when the church announces days rather than hours: only the dates are shown.",
+      "landmark": "What helps people find the place, for example “behind the town hall”."
     },
     "options": {
       "noSeries": "No series",
@@ -657,6 +668,87 @@
       "add": "Add a service time",
       "note": "Service times go live as soon as they are saved, without review."
     },
+    "sections": {
+      "intro": "The blocks of the homepage. Each block is saved on its own and goes live as soon as it is saved, without review.",
+      "readOnly": "Your role lets you view these blocks, not change them.",
+      "visible": "Show this block on the site",
+      "visibleHelp": "Untick to hide it without losing its text.",
+      "state": {
+        "visible": "Online",
+        "hidden": "Hidden",
+        "missing": "Not saved yet"
+      },
+      "inLanguage": "{label} — {language}",
+      "languages": {
+        "fr": "French",
+        "en": "English"
+      },
+      "linesHelp": "One value per line.",
+      "listHelp": "{max} rows at most. A row left empty is not saved; to add more, save and come back.",
+      "row": "{label} {number}",
+      "rows": {
+        "pillars": "Commitment",
+        "items": "Department",
+        "issues": "Issue"
+      },
+      "codes": {
+        "hero": {
+          "title": "Top of the page",
+          "description": "Line above the headline and the labels of the three buttons. The welcome headline and message are edited in “Profile and colours”."
+        },
+        "about": {
+          "title": "About the church",
+          "description": "Two or three sentences, shown next to the pastors and on the “About” page."
+        },
+        "vision": {
+          "title": "Vision",
+          "description": "The block that follows the top of the page."
+        },
+        "mission": {
+          "title": "Mission and values",
+          "description": "The church’s commitments and its values."
+        },
+        "departments": {
+          "title": "Departments",
+          "description": "The list shown on the homepage and on the “Ministries” page."
+        },
+        "magazine": {
+          "title": "Magazine",
+          "description": "The church magazine and its issues, most recent first."
+        },
+        "closing_call": {
+          "title": "Closing invitation",
+          "description": "The band at the bottom of the homepage."
+        },
+        "footer": {
+          "title": "Footer",
+          "description": "Motto, verse and city, shown at the bottom of every page."
+        }
+      },
+      "fields": {
+        "eyebrow": "Eyebrow",
+        "headline": "Headline",
+        "text": "Text",
+        "intro": "Introduction",
+        "actions_0": "“Visit” button",
+        "actions_1": "“Appointment” button",
+        "actions_2": "“Watch online” button",
+        "church_description": "Presentation",
+        "pillars": "Commitments",
+        "title": "Title",
+        "values": "Values",
+        "items": "Departments",
+        "name": "Name",
+        "magazine_name": "Magazine name",
+        "description": "Presentation",
+        "issues": "Issues",
+        "number": "Number",
+        "date": "Month of publication",
+        "tagline": "Motto",
+        "verse": "Verse",
+        "city": "City and country"
+      }
+    },
     "navigation": {
       "header": "Header",
       "footer": "Footer",
@@ -674,7 +766,7 @@
     },
     "profile": {
       "welcome": "Welcome and pastor",
-      "welcomeHint": "Texts of the homepage and of the “Our pastors” page.",
+      "welcomeHint": "Headline and message at the top of the homepage; the pastors’ names, title and message.",
       "contact": "Contact details and networks",
       "brand": "Colours and images",
       "brandHint": "Two colours are enough: the rest of the design is shared by every church.",

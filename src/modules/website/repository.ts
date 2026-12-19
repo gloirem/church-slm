@@ -2,11 +2,11 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/config";
 import { localize } from "@/lib/i18n-text";
-import { DEMO_CHURCH_SLUG, PILOT_CHURCH_SLUG } from "@/lib/tenant/churches";
 import { getSupabaseConfig } from "@/services/supabase/config";
 import { createSupabasePublicClient } from "@/services/supabase/public";
 import {
   mapAnnouncement,
+  mapBranch,
   mapEvent,
   mapMedia,
   mapNavItem,
@@ -17,15 +17,15 @@ import {
   type MediaLookup,
 } from "./mappers";
 import { nextService } from "./schedule";
+import { mapSections, type SiteSections } from "./sections";
 import { EMPTY_DATASET, rowBuilder } from "./sources/build";
-import { DEMO_DATASET, DEMO_EDITORIAL } from "./sources/demo";
+import { fileDataset } from "./sources/files";
 import { createMemorySource } from "./sources/memory";
-import { SLM_DATASET, SLM_EDITORIAL } from "./sources/slm";
 import { createSupabaseSource } from "./sources/supabase";
-import type { ContentSource, Dataset, Row } from "./sources/types";
+import type { ContentSource, Row } from "./sources/types";
 import type {
   AnnouncementItem,
-  Editorial,
+  BranchItem,
   EventItem,
   NavItem,
   NextService,
@@ -38,6 +38,8 @@ import type {
   ServiceSlot,
 } from "./types";
 
+export { fileDataset };
+
 export const SERMON_PAGE_SIZE = 20;
 export const ARTICLE_PAGE_SIZE = 20;
 
@@ -49,19 +51,6 @@ const CONTENT_LIFE = { stale: 300, revalidate: 300, expire: 86_400 };
 
 const EMPTY_PROFILE = rowBuilder("", "").profile({});
 
-/** Content served while no database is connected (and for homepage sections that have no table). */
-export function fileDataset(churchSlug: string): Dataset {
-  if (churchSlug === PILOT_CHURCH_SLUG) return SLM_DATASET;
-  if (churchSlug === DEMO_CHURCH_SLUG) return DEMO_DATASET;
-  return EMPTY_DATASET;
-}
-
-export function getEditorial(churchSlug: string): Editorial | null {
-  if (churchSlug === PILOT_CHURCH_SLUG) return SLM_EDITORIAL;
-  if (churchSlug === DEMO_CHURCH_SLUG) return DEMO_EDITORIAL;
-  return null;
-}
-
 /** Visitor's view of a church's content: Supabase when configured, the content file otherwise. */
 async function publicSource(churchSlug: string): Promise<ContentSource> {
   const client = createSupabasePublicClient();
@@ -72,7 +61,7 @@ async function publicSource(churchSlug: string): Promise<ContentSource> {
   const organization = data?.[0];
   // An organization the database does not know (or has suspended) publishes nothing.
   return organization
-    ? createSupabaseSource(client, organization.id, "public")
+    ? createSupabaseSource(client, organization, "public")
     : createMemorySource(EMPTY_DATASET, "public", () => new Date());
 }
 
@@ -101,9 +90,29 @@ export async function getServiceSlots(churchSlug: string, locale: Locale): Promi
   cacheTag(siteTag(churchSlug));
   cacheLife(CONTENT_LIFE);
 
-  const source = await publicSource(churchSlug);
-  const [rows, endTimes] = await Promise.all([source.serviceSchedules(), source.serviceEndTimes()]);
-  return rows.map((row) => mapServiceSlot(row, locale, endTimes[row.id] ?? null));
+  const rows = await (await publicSource(churchSlug)).serviceSchedules();
+  return rows.map((row) => mapServiceSlot(row, locale));
+}
+
+/**
+ * Homepage sections the church published (hero, vision, mission, departments,
+ * magazine…), still bilingual: each page picks the visitor's language.
+ */
+export async function getSections(churchSlug: string): Promise<SiteSections> {
+  "use cache";
+  cacheTag(siteTag(churchSlug));
+  cacheLife(CONTENT_LIFE);
+
+  return mapSections(await (await publicSource(churchSlug)).sections());
+}
+
+/** Active places of worship, headquarters first. */
+export async function getBranches(churchSlug: string): Promise<BranchItem[]> {
+  "use cache";
+  cacheTag(siteTag(churchSlug));
+  cacheLife(CONTENT_LIFE);
+
+  return (await (await publicSource(churchSlug)).branches()).map(mapBranch);
 }
 
 export async function getNextService(churchSlug: string, locale: Locale, timeZone: string): Promise<NextService | null> {

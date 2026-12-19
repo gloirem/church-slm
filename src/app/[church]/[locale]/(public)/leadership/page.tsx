@@ -7,7 +7,7 @@ import { localize } from "@/lib/i18n-text";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { CmsBody } from "@/modules/website/cms-body";
 import { NotPublished, PublicPage } from "@/modules/website/public-page";
-import { getEditorial, getPage, getProfile } from "@/modules/website/repository";
+import { getPage, getProfile, getSections } from "@/modules/website/repository";
 import { routeMetadata } from "@/modules/website/route-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,12 +21,15 @@ export default async function LeadershipPage() {
     getCurrentLocale(),
     getTranslations("pages.leadership"),
   ]);
-  const [profile, page] = await Promise.all([getProfile(church.slug, locale), getPage(church.slug, locale, "leadership")]);
-  const editorial = getEditorial(church.slug);
-  const text = (value: unknown) => localize(value, locale)?.text ?? null;
-  const names = text(editorial?.pastors.names) ?? profile.pastorName;
-  const title = text(editorial?.pastors.title) ?? profile.pastorTitle;
-  const message = text(editorial?.pastors.church_description) ?? profile.pastorMessage;
+  const [profile, page, { about }] = await Promise.all([
+    getProfile(church.slug, locale),
+    getPage(church.slug, locale, "leadership"),
+    getSections(church.slug),
+  ]);
+  const names = profile.pastorName;
+  const title = profile.pastorTitle;
+  // The pastor's own message when there is one, else the church's presentation.
+  const message = profile.pastorMessage ?? localize(about?.church_description, locale)?.text ?? null;
 
   return (
     <PublicPage title={t("title")} intro={t("intro", { church: church.name })}>

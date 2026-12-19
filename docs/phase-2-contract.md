@@ -32,7 +32,7 @@ Shared by the database and front-end work so both sides match. Change it here fi
 
 | Function | Caller | Purpose |
 |---|---|---|
-| `resolve_organization(slug)` | anonymous | Exists from Phase 1 |
+| `resolve_organization(p_slug)` | anonymous | Exists from Phase 1. Its argument is named `p_slug` (the one function that keeps the Phase 1 prefix; an applied function is not renamed) |
 | `submit_contact_inquiry(org_slug, kind, name, email, phone, message, locale, consent)` | anonymous | Validates, requires consent, inserts one inquiry, returns nothing sensitive |
 | `set_content_status(entity_table, entity_id, new_status)` | signed-in | Enforces the workflow and permissions, writes `content_revisions` |
 
@@ -44,7 +44,7 @@ Status changes go only through `set_content_status`; direct updates to `status` 
 
 ## Admin routes
 
-`/app/website` (overview), `/app/website/pages`, `/app/website/navigation`, `/app/website/sermons`, `/app/website/events`, `/app/website/announcements`, `/app/website/service-times`, `/app/website/profile` (church public profile and branding), `/app/website/inquiries`, `/app/website/media`.
+`/app/website` (overview), `/app/website/pages`, `/app/website/navigation`, `/app/website/sermons`, `/app/website/events`, `/app/website/announcements`, `/app/website/service-times`, `/app/website/sections` (homepage sections), `/app/website/profile` (church public profile and branding), `/app/website/inquiries`, `/app/website/media`.
 
 ## As built in the database (19 December 2026)
 
@@ -54,7 +54,35 @@ Differences from the contract above; names are unchanged.
 - Content is editable only while it is a draft. Editing one's own draft needs `cms.create`.
 - Navigation, service times and the church public profile need `cms.publish`.
 - A published event is public only when `is_public` is true.
-- Function arguments use the contract names without a prefix (`org_slug`, `kind`, `entity_table`, …).
+- Function arguments use the contract names without a prefix (`org_slug`, `kind`, `entity_table`, …). Exception: `resolve_organization(p_slug)` and `accept_invitation(p_token)` from Phase 1 keep their prefix; call them with those names.
 - Enquiries need `inquiries.view` or `inquiries.manage`.
 - Storage policies are written but not applied or tested: `supabase/storage/storage_policies.NOT_APPLIED.sql`.
 - Row types for the app: `supabase/types/database.ts` (hand-built; replace with generated types once the online project exists).
+
+## Gaps closed (19 December 2026, migrations `20261219120000` and `20261219120100`)
+
+Found while building the front end; nothing applied earlier was renamed or removed.
+
+| Object | What was added |
+|---|---|
+| `website_sections` (new table) | `code text`, `content jsonb`, `position int`, `is_visible bool` — unique `(organization_id, code)`. One row per homepage section and church. Codes used by the app: `hero`, `about`, `vision`, `mission`, `departments`, `magazine`, `closing_call`, `footer`. No workflow: live at once, like navigation. Public read when `is_visible` (active organization, `website` in the plan); staff read with `cms.view`; insert and update with `cms.publish` at organization scope; no delete (hide instead). |
+| `organization_public_profiles` | `address_i18n jsonb`, `landmark jsonb`, `pastor_name_i18n jsonb` (bilingual). `address` and `pastor_name` stay as the language-neutral fallback. |
+| `service_schedules` | `end_time time` (optional, later than `start_time`). |
+| `events` | `is_all_day bool` (default false): dates are shown without times. |
+| `public_branches(org_slug)` | anonymous. Returns `id, name, is_headquarters, address, service_times` of the active, non-archived branches of an active organization with the `website` module, headquarters first. The `branches` table stays closed to visitors. |
+| `my_permissions(org_id)` | signed-in. Returns `permission_code, scope_type, region_id, branch_id`: the caller's effective permissions in that organization (same rules as the policies). For display only. |
+
+Shape of `website_sections.content` per code (bilingual texts are `{"fr", "en"}`), defined and validated in `src/modules/website/sections.ts`:
+
+| Code | Content |
+|---|---|
+| `hero` | `eyebrow`, `actions[]` (three button labels). The hero headline and message are `welcome_headline` / `welcome_message` of the public profile. |
+| `about` | `church_description` |
+| `vision` | `eyebrow`, `headline`, `text` |
+| `mission` | `eyebrow`, `headline`, `intro`, `pillars[] {title, text}`, `values {fr: string[], en: string[]}` |
+| `departments` | `headline`, `intro`, `items[] {name, text}` |
+| `magazine` | `name` (plain text), `description`, `issues[] {number, date "YYYY-MM", title}` |
+| `closing_call` | `eyebrow`, `headline` |
+| `footer` | `tagline`, `verse`, `city` |
+
+Pastors' names and title are on the public profile (`pastor_name_i18n`, `pastor_title`).

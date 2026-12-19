@@ -30,7 +30,7 @@ export default async function ProfilePage() {
   const access = await getCmsAccess(church.slug);
   if (!access.can("cms.view")) return <NoAccess />;
   const [profile, media] = await Promise.all([access.source.profile(), access.source.allMedia()]);
-  const canWrite = access.can("cms.publish");
+  const canWrite = access.canForChurch("cms.publish");
   const images = media.filter((asset) => asset.mime_type.startsWith("image/"));
 
   const i18n = (value: unknown, language: Locale) => ((value ?? {}) as Record<string, string>)[language] ?? "";
@@ -55,6 +55,14 @@ export default async function ProfilePage() {
         defaultValue={i18n(profile?.welcome_message, language)}
         maxLength={400}
         rows={3}
+        readOnly={!canWrite}
+      />
+      <Input
+        id={`pastor_name_${language}`}
+        name={`pastor_name_${language}`}
+        label={label("pastor_name")}
+        defaultValue={i18n(profile?.pastor_name_i18n, language) || (language === "fr" ? (profile?.pastor_name ?? "") : "")}
+        maxLength={120}
         readOnly={!canWrite}
       />
       <Input
@@ -106,21 +114,45 @@ export default async function ProfilePage() {
             names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
             panels={{ fr: languagePanel("fr"), en: languagePanel("en") }}
           />
-          <Input
-            id="pastor_name"
-            name="pastor_name"
-            label={label("pastor_name")}
-            defaultValue={profile?.pastor_name ?? ""}
-            maxLength={120}
-            readOnly={!canWrite}
-          />
         </Panel>
 
         <Panel title={t("profile.contact")}>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Input id="address" name="address" label={label("address")} defaultValue={profile?.address ?? ""} maxLength={300} readOnly={!canWrite} />
-            </div>
+            <Input
+              id="address_fr"
+              name="address_fr"
+              label={label("address_fr")}
+              defaultValue={i18n(profile?.address_i18n, "fr") || (profile?.address ?? "")}
+              maxLength={300}
+              readOnly={!canWrite}
+            />
+            <Input
+              id="address_en"
+              name="address_en"
+              label={label("address_en")}
+              defaultValue={i18n(profile?.address_i18n, "en")}
+              maxLength={300}
+              readOnly={!canWrite}
+            />
+            <Input
+              id="landmark_fr"
+              name="landmark_fr"
+              label={label("landmark_fr")}
+              helper={t("help.landmark")}
+              optionalLabel={optional}
+              defaultValue={i18n(profile?.landmark, "fr")}
+              maxLength={200}
+              readOnly={!canWrite}
+            />
+            <Input
+              id="landmark_en"
+              name="landmark_en"
+              label={label("landmark_en")}
+              optionalLabel={optional}
+              defaultValue={i18n(profile?.landmark, "en")}
+              maxLength={200}
+              readOnly={!canWrite}
+            />
             <Input id="phone" name="phone" type="tel" label={label("phone")} defaultValue={profile?.phone ?? ""} maxLength={32} readOnly={!canWrite} />
             <Input id="whatsapp" name="whatsapp" label={label("whatsapp")} helper={t("help.whatsapp")} defaultValue={profile?.whatsapp ?? ""} maxLength={120} readOnly={!canWrite} />
             <Input id="email" name="email" type="email" label={label("email")} defaultValue={profile?.email ?? ""} maxLength={254} readOnly={!canWrite} />

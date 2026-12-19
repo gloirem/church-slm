@@ -70,6 +70,7 @@ src/
   lib/                     tenant, formatting, Markdown, SEO, bilingual text, time zones
   config/platform.ts       platform working title
 content/slm/               pilot church content copied from its live site
+scripts/                   build-slm-import.mjs: content file → supabase/import/slm_content.sql
 docs/phase-2-contract.md   contract shared with the database workstream
 supabase/                  database (owned by the database workstream)
 ```
@@ -110,11 +111,15 @@ field the file or the database does not contain shows a neutral
 | Supabase variables set | `sources/supabase.ts`. Visitors: an anonymous client without cookies, so row-level security shows published content only. Staff: the signed-in user's own session. No service-role key exists anywhere in the app. |
 | Supabase variables absent (today) | `sources/memory.ts` over a dataset shaped like database rows: the pilot's content file (`sources/slm.ts`) or the demo fixtures (`sources/demo.ts`). The staff area stays in "Preview — not connected" mode and every write is refused. |
 
-Homepage sections that have no table in the contract (vision, mission pillars,
-departments, magazine, landmark, closing call, bilingual address and pastors'
-names) are read from the church's content file in both situations
-(`getEditorial`). When the database is connected, the SLM profile, service
-times, sermon and event must be imported into it: no import script exists yet.
+Homepage sections (hero eyebrow and buttons, church description, vision,
+mission and values, departments, magazine, closing call, footer) are rows of
+`website_sections`, read through `getSections`; their shapes are in
+`modules/website/sections.ts`. Address, landmark and pastors' names are
+bilingual fields of the public profile; `/branches` reads `public_branches`.
+The file source builds rows of exactly the same shape from the content file,
+and `scripts/build-slm-import.mjs` generates `supabase/import/slm_content.sql`
+from that file with the same mapping (a unit test compares the two), so the
+site is the same with and without a database.
 
 **Caching.** Repository functions are `"use cache"` functions tagged
 `site:{church}`, refreshed in the background every five minutes (which is also
@@ -141,11 +146,17 @@ editor preview calls the same function through a server action. Tests in
 `hreflang` alternates (fr, en, x-default), Open Graph and Twitter tags from CMS
 fields with fallbacks, and JSON-LD (`Church`/`Organization`, `Event`, `Article`,
 `VideoObject`) only from data that exists. `/sitemap.xml` and `/robots.txt` are
-served per host and leave out `noindex` pages and the staff area. An unknown
-content slug answers with the not-found page and a `noindex` tag but HTTP 200:
-Next.js starts streaming before the lookup finishes (see
-`node_modules/next/dist/docs/app/api-reference/file-conventions/loading.md`,
-"Status codes"). Unknown staff routes still answer 404 from the proxy.
+served per host and leave out `noindex` pages and the staff area.
+
+**404.** With Cache Components the prerendered shell is sent first with status
+200, so `notFound()` inside a page cannot set the status
+(`node_modules/next/dist/docs/app/api-reference/file-conventions/loading.md`,
+"Status codes"). The proxy therefore checks content slugs (`/{slug}`,
+`/sermons/{slug}`, `/events/{slug}`, `/news/{slug}`) before rendering
+(`modules/website/content-lookup.ts`) and rewrites an unknown one to a
+not-found route: a real HTTP 404, as for unknown staff routes. Only "found"
+answers are remembered (five minutes); if the database cannot be reached the
+page decides, as before.
 
 **Forms.** Contact and visit forms (`inquiry-form.tsx`, zod + react-hook-form)
 call `submit_contact_inquiry` through a server action; "sent" appears only after
@@ -159,7 +170,9 @@ database returned the written row. `ActionForm` shows "saving", then "saved" or
 actions the user's permissions do not cover (`workflow.ts` mirrors
 `set_content_status`); the database decides. Status changes go only through
 `set_content_status`. `/app/website/series` (sermon series) is an addition to
-the contract's route list: the sermon filter needs it.
+the contract's route list: the sermon filter needs it. `/app/website/sections`
+edits the homepage sections: one form per section, generated from
+`modules/cms/section-forms.ts`, live at once like the profile.
 
 ### Design system ("Warm Paper")
 
@@ -185,9 +198,10 @@ Sign-in and sign-out are server actions (`src/modules/auth/actions.ts`), so the
 Supabase client library is never downloaded by the browser. With Supabase
 configured, the proxy redirects anonymous requests for `/app` to sign-in and the
 workspace layout checks the session again on the server before rendering.
-The website manager reads the signed-in user's role assignments in the current
-church to decide what to show (`modules/cms/access.ts`); other modules do not
-check roles yet. None of this has run against a real Supabase project.
+The website manager asks the database which permissions the signed-in user
+holds in the current church (`my_permissions`, `modules/cms/access.ts`) to
+decide what to show; other modules do not check roles yet. None of this has
+run from the app against a real Supabase project.
 
 ## Deployment
 

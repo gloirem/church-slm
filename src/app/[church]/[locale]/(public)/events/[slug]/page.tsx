@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ slug }, church, locale] = await Promise.all([params, getCurrentChurch(), getCurrentLocale()]);
   const event = await getEvent(church.slug, locale, slug);
   if (!event) return {};
-  const when = formatEventWhen(event.startsAt, event.endsAt, locale, church.timeZone);
+  const when = formatEventWhen(event, locale, church.timeZone);
   return buildMetadata({
     church,
     locale,
@@ -53,7 +53,7 @@ export default async function EventPage({ params }: Props) {
   if (!event) notFound();
 
   const url = absoluteUrl(siteOrigin(church), locale, `/events/${event.slug}`);
-  const when = formatEventWhen(event.startsAt, event.endsAt, locale, church.timeZone);
+  const when = formatEventWhen(event, locale, church.timeZone);
   const facts = [
     { icon: "calendar", label: t("when"), value: when.date },
     when.time && { icon: "clock", label: t("time"), value: when.time },

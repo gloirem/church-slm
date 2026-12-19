@@ -62,7 +62,7 @@ export function EventCard({
   timeZone: string;
   badge?: string;
 }) {
-  const when = formatEventWhen(event.startsAt, event.endsAt, locale, timeZone);
+  const when = formatEventWhen(event, locale, timeZone);
   return (
     <article className={`${CARD} flex-col gap-2`}>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-semibold text-accent">

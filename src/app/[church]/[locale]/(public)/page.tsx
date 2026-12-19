@@ -14,10 +14,10 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ArrowLink, JsonLd, NotPublished, SectionIntro } from "@/modules/website/public-page";
 import {
   getAnnouncements,
-  getEditorial,
   getEvents,
   getNextService,
   getProfile,
+  getSections,
   getServiceSlots,
   listSermons,
 } from "@/modules/website/repository";
@@ -52,32 +52,31 @@ function ContactLine({ icon, href, children }: { icon: IconName; href: string; c
 
 export default async function HomePage() {
   const [church, locale, t] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("home")]);
-  const [profile, slots, next, events, sermons, announcements] = await Promise.all([
+  const [profile, slots, next, events, sermons, announcements, sections] = await Promise.all([
     getProfile(church.slug, locale),
     getServiceSlots(church.slug, locale),
     getNextService(church.slug, locale, church.timeZone),
     getEvents(church.slug, locale),
     listSermons(church.slug, locale, { q: "", series: "", speaker: "", language: "", page: 1 }),
     getAnnouncements(church.slug, locale),
+    getSections(church.slug),
   ]);
-  const editorial = getEditorial(church.slug);
+  const { hero, about, vision, mission, departments, magazine, closing_call: closing } = sections;
   const text = (value: unknown) => localize(value, locale)?.text ?? null;
 
-  const address = text(editorial?.location.address) ?? profile.address;
-  const landmark = text(editorial?.location.landmark);
-  const [visitLabel, appointmentLabel, watchLabel] = editorial?.hero.actions.map(text) ?? [];
+  const { address, landmark } = profile;
+  const [visitLabel, appointmentLabel, watchLabel] = hero?.actions.map(text) ?? [];
+  const values = mission?.values[locale] ?? [];
   const latestSermon = sermons.items[0];
   const featuredEvent = events.current[0] ?? events.upcoming[0];
   const eventWhen = featuredEvent
-    ? formatEventWhen(featuredEvent.startsAt, featuredEvent.endsAt, locale, church.timeZone)
+    ? formatEventWhen(featuredEvent, locale, church.timeZone)
     : null;
-  const pastors = editorial
-    ? {
-        names: text(editorial.pastors.names),
-        title: text(editorial.pastors.title),
-        description: text(editorial.pastors.church_description),
-      }
-    : { names: profile.pastorName, title: profile.pastorTitle, description: profile.pastorMessage };
+  const pastors = {
+    names: profile.pastorName,
+    title: profile.pastorTitle,
+    description: text(about?.church_description) ?? profile.pastorMessage,
+  };
   const origin = siteOrigin(church);
 
   return (
@@ -114,7 +113,7 @@ export default async function HomePage() {
           <div className="flex flex-col items-start gap-6">
             <span aria-hidden="true" className="h-0.5 w-12 bg-accent" />
             <p className="eyebrow text-accent">
-              {text(editorial?.hero.eyebrow) ?? church.location?.[locale] ?? church.name}
+              {text(hero?.eyebrow) ?? church.location?.[locale] ?? church.name}
             </p>
             <h1 className="font-serif text-display-sm font-semibold text-balance md:text-display lg:text-display-lg">
               {profile.welcomeHeadline ??
@@ -196,24 +195,23 @@ export default async function HomePage() {
         )}
       </section>
 
-      {editorial && (
-        <>
-          {/* Vision */}
+      {vision && (
           <section aria-labelledby="vision" className="border-b border-neutral-200">
             <div className={`${SECTION} grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20`}>
               <SectionIntro
                 id="vision"
-                eyebrow={text(editorial.vision.eyebrow)}
-                title={text(editorial.vision.headline) ?? ""}
+                eyebrow={text(vision.eyebrow)}
+                title={text(vision.headline) ?? ""}
               />
               <div className="flex flex-col gap-8">
                 <p className="font-serif text-h2 text-neutral-900 md:text-h1 md:leading-10">
-                  {text(editorial.vision.text)}
+                  {text(vision.text)}
                 </p>
+                {values.length > 0 && (
                 <div className="flex flex-col gap-3 border-t border-neutral-200 pt-6">
                   <p className="eyebrow text-neutral-600">{t("values")}</p>
                   <ul className="flex flex-wrap gap-x-8 gap-y-2">
-                    {editorial.mission.values[locale].map((value) => (
+                    {values.map((value) => (
                       <li key={value} className="flex items-center gap-3 font-serif text-h3 font-semibold first-letter:uppercase">
                         <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
                         <span className="first-letter:uppercase">{value}</span>
@@ -221,21 +219,23 @@ export default async function HomePage() {
                     ))}
                   </ul>
                 </div>
+                )}
               </div>
             </div>
           </section>
+      )}
 
-          {/* Mission pillars */}
+      {mission && (
           <section aria-labelledby="mission" className="border-b border-neutral-200 bg-neutral-0">
             <div className={`${SECTION} flex flex-col gap-12`}>
               <SectionIntro
                 id="mission"
-                eyebrow={text(editorial.mission.eyebrow)}
-                title={text(editorial.mission.headline) ?? ""}
-                intro={text(editorial.mission.intro)}
+                eyebrow={text(mission.eyebrow)}
+                title={text(mission.headline) ?? ""}
+                intro={text(mission.intro)}
               />
               <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-                {editorial.mission.pillars.map((pillar, index) => (
+                {mission.pillars.map((pillar, index) => (
                   <li key={index} className="flex flex-col gap-3 border-t-2 border-neutral-900 pt-5">
                     <span aria-hidden="true" className="font-serif text-h2 font-semibold text-accent tabular-nums">
                       {String(index + 1).padStart(2, "0")}
@@ -247,7 +247,6 @@ export default async function HomePage() {
               </ol>
             </div>
           </section>
-        </>
       )}
 
       {/* Pastors */}
@@ -270,21 +269,21 @@ export default async function HomePage() {
       )}
 
       {/* Departments */}
-      {editorial && (
+      {departments && (
         <section aria-labelledby="departments" className="border-b border-neutral-200">
           <div className={`${SECTION} flex flex-col gap-10`}>
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <SectionIntro
                 id="departments"
-                title={text(editorial.departments.headline) ?? ""}
-                intro={text(editorial.departments.intro)}
+                title={text(departments.headline) ?? ""}
+                intro={text(departments.intro)}
               />
               <ArrowLink href="/ministries" className="shrink-0">
                 {t("departments.link")}
               </ArrowLink>
             </div>
             <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-              {editorial.departments.items.map((item, index) => (
+              {departments.items.map((item, index) => (
                 <li key={index} className="flex flex-col gap-1 border-t border-neutral-200 py-5">
                   <h3 className="text-h3 font-semibold">{text(item.name)}</h3>
                   <p className="text-body text-neutral-600">{text(item.text)}</p>
@@ -356,19 +355,19 @@ export default async function HomePage() {
       </section>
 
       {/* Magazine */}
-      {editorial && (
+      {magazine && (
         <section aria-labelledby="magazine" className="on-dark bg-neutral-900 text-white">
           <div className={`${SECTION} grid gap-10 lg:grid-cols-2 lg:gap-20`}>
             <div className="flex flex-col gap-4">
               <span aria-hidden="true" className="h-0.5 w-12 bg-white/60" />
               <p className="eyebrow text-white/80">{t("magazine.eyebrow")}</p>
               <h2 id="magazine" className="font-serif text-display font-semibold tracking-wide lg:text-display-lg">
-                {editorial.magazine.name}
+                {magazine.name}
               </h2>
-              <p className="max-w-xl text-body-lg text-white/85">{text(editorial.magazine.description)}</p>
+              <p className="max-w-xl text-body-lg text-white/85">{text(magazine.description)}</p>
             </div>
             <ol className="flex flex-col self-end">
-              {editorial.magazine.issues.map((issue) => (
+              {magazine.issues.map((issue) => (
                 <li key={issue.number} className="flex flex-col gap-1 border-t border-white/25 py-5 last:border-b">
                   <p className="eyebrow text-white/80">
                     {t("magazine.issue", { number: issue.number })} · {formatMonthYear(issue.date, locale)}
@@ -438,11 +437,11 @@ export default async function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 md:flex-row md:items-end md:justify-between md:py-20">
           <div className="flex max-w-2xl flex-col gap-4">
             <span aria-hidden="true" className="h-0.5 w-12 bg-white/60" />
-            {editorial ? (
+            {closing ? (
               <>
-                <p className="eyebrow text-white/85">{text(editorial.closing_call.eyebrow)}</p>
+                <p className="eyebrow text-white/85">{text(closing.eyebrow)}</p>
                 <h2 id="closing" className="font-serif text-display-sm font-semibold text-balance md:text-display lg:text-display-lg">
-                  {text(editorial.closing_call.headline)}
+                  {text(closing.headline)}
                 </h2>
               </>
             ) : (

@@ -1,5 +1,6 @@
 import type { I18nText } from "@/lib/i18n-text";
 import type { ContentStatus } from "@/services/supabase/types";
+import type { SectionCode, SectionContent } from "../sections";
 import type { Dataset, Row } from "./types";
 
 /** Helpers that turn plain content into complete database-shaped rows. */
@@ -8,7 +9,8 @@ export const EMPTY_DATASET: Dataset = {
   profile: null,
   media: [],
   schedules: [],
-  scheduleEndTimes: {},
+  sections: [],
+  branches: [],
   navigation: [],
   announcements: [],
   series: [],
@@ -53,6 +55,9 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       pastor_title: null,
       pastor_message: null,
       address: null,
+      address_i18n: null,
+      landmark: null,
+      pastor_name_i18n: null,
       phone: null,
       whatsapp: null,
       email: null,
@@ -63,12 +68,20 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       hero_media_id: null,
       ...values,
     }),
-    schedule: (id: string, weekday: number, start: string, label: I18nText | null, position: number): Row<"schedule"> => ({
+    schedule: (
+      id: string,
+      weekday: number,
+      start: string,
+      label: I18nText | null,
+      position: number,
+      end: string | null = null,
+    ): Row<"schedule"> => ({
       ...base,
       id,
       branch_id: null,
       weekday,
       start_time: `${start}:00`,
+      end_time: end ? `${end}:00` : null,
       label,
       position,
       is_active: true,
@@ -119,6 +132,7 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       description: null,
       venue: null,
       ends_at: null,
+      is_all_day: false,
       is_public: true,
       capacity: null,
       registration_open: false,
@@ -152,6 +166,14 @@ export function rowBuilder(organizationId: string, stampedAt: string) {
       starts_at: null,
       ends_at: null,
       ...values,
+    }),
+    section: (id: string, code: SectionCode, content: SectionContent[SectionCode], position: number): Row<"section"> => ({
+      ...base,
+      id,
+      code,
+      content,
+      position,
+      is_visible: true,
     }),
     inquiry: (values: Pick<Row<"inquiry">, "id" | "kind" | "name"> & Partial<Row<"inquiry">>): Row<"inquiry"> => ({
       ...base,

@@ -10,12 +10,13 @@ export function isCollectionKey(value: string): value is CollectionKey {
 
 /** Areas of the website manager, in menu order. `key` is a message under `cms.areas`. */
 export const WEBSITE_AREAS = [
-  { key: "overview", segment: "", icon: "home" },
+  { key: "overview", segment: "", icon: "globe" },
   { key: "pages", segment: "pages", icon: "file" },
   { key: "sermons", segment: "sermons", icon: "audio" },
   { key: "series", segment: "series", icon: "list" },
   { key: "events", segment: "events", icon: "calendar" },
   { key: "announcements", segment: "announcements", icon: "megaphone" },
+  { key: "sections", segment: "sections", icon: "home" },
   { key: "serviceTimes", segment: "service-times", icon: "clock" },
   { key: "navigation", segment: "navigation", icon: "menu" },
   { key: "profile", segment: "profile", icon: "palette" },

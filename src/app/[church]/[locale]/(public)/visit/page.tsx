@@ -8,7 +8,7 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { CmsBody } from "@/modules/website/cms-body";
 import { InquirySection } from "@/modules/website/inquiry-section";
 import { ArrowLink, NotPublished, PublicPage } from "@/modules/website/public-page";
-import { getEditorial, getNextService, getProfile, getServiceSlots } from "@/modules/website/repository";
+import { getNextService, getProfile, getSections, getServiceSlots } from "@/modules/website/repository";
 import { routeMetadata } from "@/modules/website/route-metadata";
 import { ServiceTimes } from "@/modules/website/service-times";
 
@@ -29,16 +29,15 @@ export default async function VisitPage() {
     getServiceSlots(church.slug, locale),
     getNextService(church.slug, locale, church.timeZone),
   ]);
-  const editorial = getEditorial(church.slug);
-  const address = localize(editorial?.location.address, locale)?.text ?? profile.address;
-  const landmark = localize(editorial?.location.landmark, locale)?.text;
+  const { closing_call: closing } = await getSections(church.slug);
+  const { address, landmark } = profile;
 
   return (
     <PublicPage
       width="wide"
       title={t("title")}
       intro={t("intro")}
-      eyebrow={localize(editorial?.closing_call.headline, locale)?.text}
+      eyebrow={localize(closing?.headline, locale)?.text}
     >
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div className="flex flex-col gap-6">

@@ -65,6 +65,7 @@ export const COLLECTIONS: Record<CollectionKey, Collection> = {
       slug,
       { name: "starts_at", type: "datetime", required: true, group: "details" },
       { name: "ends_at", type: "datetime", group: "details" },
+      { name: "is_all_day", type: "checkbox", defaultValue: false, group: "details" },
       { name: "venue", type: "text", group: "details" },
       { name: "capacity", type: "number", group: "details" },
       { name: "is_public", type: "checkbox", defaultValue: true, group: "details" },

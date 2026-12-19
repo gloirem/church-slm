@@ -7,6 +7,7 @@ import { PUBLIC_MEDIA_BUCKET } from "@/modules/website/mappers";
 import { siteTag } from "@/modules/website/repository";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import type { ContentStatus } from "@/services/supabase/types";
+import { isSectionCode, SECTION_CODES } from "@/modules/website/sections";
 import { COLLECTIONS, isCollectionKey, readForm, validateContent, type CollectionKey } from "./collections";
 import {
   fieldErrors,
@@ -18,6 +19,7 @@ import {
   serviceTimeSchema,
   UUID_SCHEMA,
 } from "./schemas";
+import { parseSectionForm } from "./section-forms";
 
 /** Keys of `cms.errors` messages. */
 export type ActionError = "notConnected" | "signedOut" | "invalid" | "notAllowed" | "slugTaken" | "refused" | "failed";
@@ -208,6 +210,40 @@ export async function saveProfile(formData: FormData): Promise<ActionResult> {
   if (!result.data) return fail("notAllowed");
   updateTag(siteTag(context.church.slug));
   return { ok: true };
+}
+
+/**
+ * Saves one homepage section (`website_sections`, one row per code). Like the
+ * profile it is live at once and needs `cms.publish` for the whole church;
+ * unticking "visible" hides the section without losing its text.
+ */
+export async function saveSection(code: string, formData: FormData): Promise<ActionResult> {
+  if (!isSectionCode(code)) return fail("invalid");
+  const input = readForm(formData);
+  const parsed = parseSectionForm(code, input);
+  if (!parsed.ok) return fail("invalid", parsed.fields);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+
+  const table = () => context.supabase.from("website_sections");
+  const { data: existing, error } = await table()
+    .select("id")
+    .eq("organization_id", context.organizationId)
+    .eq("code", code)
+    .maybeSingle();
+  if (error) return failure(error);
+
+  const values = { content: parsed.content, is_visible: input.is_visible === "on" };
+  const outcome = confirmed(
+    existing
+      ? await table().update(values).eq("id", existing.id).eq("organization_id", context.organizationId).select("id").maybeSingle()
+      : await table()
+          .insert({ ...values, organization_id: context.organizationId, code, position: SECTION_CODES.indexOf(code) })
+          .select("id")
+          .maybeSingle(),
+  );
+  if (outcome.ok) updateTag(siteTag(context.church.slug));
+  return outcome;
 }
 
 export async function updateInquiry(id: string, formData: FormData): Promise<ActionResult> {
