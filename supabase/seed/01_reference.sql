@@ -81,6 +81,9 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('ministries.manage',        'tenant',  'ministries', '{"en": "Create ministries, appoint their leaders and acknowledge their reports"}'),
   ('social.view',              'tenant',  'ministries', '{"en": "Read the cases of the social department (besides its own team)"}'),
   ('social.approve',           'tenant',  'ministries', '{"en": "Approve social aid above the threshold, for a team member or beyond the emergency limit"}'),
+  ('evangelism.view',          'tenant',  'ministries', '{"en": "See evangelism campaigns, plans and counts (never individual responses)"}'),
+  ('evangelism.manage',        'tenant',  'ministries', '{"en": "Plan campaigns, send teams, read and assign Gospel responses for follow-up"}'),
+  ('evangelism.approve',       'tenant',  'ministries', '{"en": "Approve evangelism strategies, plans and campaigns"}'),
   ('finance.view',             'tenant',  'finance',    '{"en": "See the finance dashboards, accounts and journal"}'),
   ('finance.enter',            'tenant',  'finance',    '{"en": "Record income and expense entries"}'),
   ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
@@ -135,7 +138,8 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'finance_officer',            '{"fr": "Responsable des finances",      "en": "Finance Officer"}',            true, 'organization'),
   (null, 'board_chair',                '{"fr": "Président(e) du conseil",       "en": "Board Chair"}',                true, 'organization'),
   (null, 'auditor',                    '{"fr": "Auditeur",                      "en": "Auditor"}',                    true, 'organization'),
-  (null, 'board_member',               '{"fr": "Membre du conseil",             "en": "Board Member"}',               true, 'organization')
+  (null, 'board_member',               '{"fr": "Membre du conseil",             "en": "Board Member"}',               true, 'organization'),
+  (null, 'evangelism_coordinator',     '{"fr": "Coordinateur de l''évangélisation", "en": "Evangelism Coordinator"}', true, 'organization')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -232,6 +236,16 @@ with wanted (role_code, permission_code) as (values
   ('senior_pastor', 'ministries.manage'),
   ('senior_pastor', 'social.view'),
   ('senior_pastor', 'social.approve'),
+  ('senior_pastor', 'evangelism.view'),
+  ('senior_pastor', 'evangelism.manage'),
+  ('senior_pastor', 'evangelism.approve'),
+  ('organization_administrator', 'evangelism.view'),
+  ('headquarters_administrator', 'evangelism.view'),
+  ('branch_pastor', 'evangelism.view'),
+  ('branch_pastor', 'evangelism.manage'),
+  ('branch_administrator', 'evangelism.view'),
+  ('evangelism_coordinator', 'evangelism.view'),
+  ('evangelism_coordinator', 'evangelism.manage'),
   ('headquarters_administrator', 'ministries.view'),
   ('headquarters_administrator', 'ministries.manage'),
   ('branch_administrator', 'ministries.view'),
