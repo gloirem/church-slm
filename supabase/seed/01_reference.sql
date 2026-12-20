@@ -79,6 +79,8 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   -- Division 07. PROPOSED.
   ('ministries.view',          'tenant',  'ministries', '{"en": "Oversee every ministry: dashboards, plans, budgets and reports"}'),
   ('ministries.manage',        'tenant',  'ministries', '{"en": "Create ministries, appoint their leaders and acknowledge their reports"}'),
+  ('social.view',              'tenant',  'ministries', '{"en": "Read the cases of the social department (besides its own team)"}'),
+  ('social.approve',           'tenant',  'ministries', '{"en": "Approve social aid above the threshold, for a team member or beyond the emergency limit"}'),
   ('finance.view',             'tenant',  'finance',    '{"en": "See the finance dashboards, accounts and journal"}'),
   ('finance.enter',            'tenant',  'finance',    '{"en": "Record income and expense entries"}'),
   ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
@@ -228,6 +230,8 @@ with wanted (role_code, permission_code) as (values
   ('organization_administrator', 'ministries.manage'),
   ('senior_pastor', 'ministries.view'),
   ('senior_pastor', 'ministries.manage'),
+  ('senior_pastor', 'social.view'),
+  ('senior_pastor', 'social.approve'),
   ('headquarters_administrator', 'ministries.view'),
   ('headquarters_administrator', 'ministries.manage'),
   ('branch_administrator', 'ministries.view'),

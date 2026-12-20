@@ -1409,6 +1409,672 @@ export type Database = {
         }
         Relationships: []
       }
+      social_settings: {
+        Row: {
+          bereavement_scale: Json
+          created_at: string
+          created_by: string | null
+          fund_account_id: string | null
+          fund_split: Json
+          max_urgent_per_year: number
+          ministry_id: string
+          organization_id: string
+          reserve_floor_usd: number
+          threshold_cdf: number
+          threshold_usd: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          bereavement_scale?: Json
+          created_at?: string
+          created_by?: string | null
+          fund_account_id?: string | null
+          fund_split?: Json
+          max_urgent_per_year?: number
+          ministry_id: string
+          organization_id: string
+          reserve_floor_usd?: number
+          threshold_cdf?: number
+          threshold_usd?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          bereavement_scale?: Json
+          created_at?: string
+          created_by?: string | null
+          fund_account_id?: string | null
+          fund_split?: Json
+          max_urgent_per_year?: number
+          ministry_id?: string
+          organization_id?: string
+          reserve_floor_usd?: number
+          threshold_cdf?: number
+          threshold_usd?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_beneficiaries: {
+        Row: {
+          archived_at: string | null
+          birth_year: number | null
+          category: string
+          created_at: string
+          created_by: string | null
+          full_name: string
+          guardian: string | null
+          household_size: number | null
+          id: string
+          notes: string | null
+          number: string
+          organization_id: string
+          person_id: string | null
+          phone: string | null
+          place: string | null
+          team_member: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          birth_year?: number | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          full_name: string
+          guardian?: string | null
+          household_size?: number | null
+          id?: string
+          notes?: string | null
+          number?: string
+          organization_id: string
+          person_id?: string | null
+          phone?: string | null
+          place?: string | null
+          team_member?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          birth_year?: number | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          full_name?: string
+          guardian?: string | null
+          household_size?: number | null
+          id?: string
+          notes?: string | null
+          number?: string
+          organization_id?: string
+          person_id?: string | null
+          phone?: string | null
+          place?: string | null
+          team_member?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_partners: {
+        Row: {
+          active: boolean
+          contact: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          name: string
+          organization_id: string
+          services: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name: string
+          organization_id: string
+          services?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          organization_id?: string
+          services?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_cases: {
+        Row: {
+          beneficiary_id: string
+          closed_on: string | null
+          created_at: string
+          created_by: string | null
+          follow_up_on: string | null
+          id: string
+          number: string
+          opened_on: string
+          organization_id: string
+          partner_id: string | null
+          priority: string
+          recorded_by_name: string | null
+          respond_by: string | null
+          status: string
+          summary: string
+          type: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          beneficiary_id: string
+          closed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          follow_up_on?: string | null
+          id?: string
+          number?: string
+          opened_on?: string
+          organization_id: string
+          partner_id?: string | null
+          priority?: string
+          recorded_by_name?: string | null
+          respond_by?: string | null
+          status?: string
+          summary: string
+          type: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          closed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          follow_up_on?: string | null
+          id?: string
+          number?: string
+          opened_on?: string
+          organization_id?: string
+          partner_id?: string | null
+          priority?: string
+          recorded_by_name?: string | null
+          respond_by?: string | null
+          status?: string
+          summary?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_assessments: {
+        Row: {
+          assessed_by: string | null
+          assessed_by_name: string | null
+          case_id: string
+          created_at: string
+          id: string
+          level: string
+          notes: string | null
+          organization_id: string
+          scores: number[]
+          total: number
+          visited_on: string | null
+          visitors: string | null
+        }
+        Insert: {
+          assessed_by?: string | null
+          assessed_by_name?: string | null
+          case_id: string
+          created_at?: string
+          id?: string
+          level?: string
+          notes?: string | null
+          organization_id: string
+          scores: number[]
+          total?: number
+          visited_on?: string | null
+          visitors?: string | null
+        }
+        Update: {
+          assessed_by?: string | null
+          assessed_by_name?: string | null
+          case_id?: string
+          created_at?: string
+          id?: string
+          level?: string
+          notes?: string | null
+          organization_id?: string
+          scores?: number[]
+          total?: number
+          visited_on?: string | null
+          visitors?: string | null
+        }
+        Relationships: []
+      }
+      social_case_events: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_name: string | null
+          case_id: string
+          created_at: string
+          id: string
+          note: string | null
+          organization_id: string
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          actor_name?: string | null
+          case_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          organization_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          actor_name?: string | null
+          case_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+        }
+        Relationships: []
+      }
+      social_followups: {
+        Row: {
+          case_id: string
+          created_at: string
+          created_by: string | null
+          done_by_name: string | null
+          done_on: string | null
+          due_on: string
+          id: string
+          note: string | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          created_by?: string | null
+          done_by_name?: string | null
+          done_on?: string | null
+          due_on: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          created_by?: string | null
+          done_by_name?: string | null
+          done_on?: string | null
+          due_on?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_budgets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          envelopes: Json
+          id: string
+          organization_id: string
+          rate: number | null
+          source: string | null
+          total_usd: number
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          envelopes?: Json
+          id?: string
+          organization_id: string
+          rate?: number | null
+          source?: string | null
+          total_usd?: number
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          envelopes?: Json
+          id?: string
+          organization_id?: string
+          rate?: number | null
+          source?: string | null
+          total_usd?: number
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      social_recurring: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          day: number
+          heading: string
+          id: string
+          label: string
+          months: number[]
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          day?: number
+          heading: string
+          id?: string
+          label: string
+          months: number[]
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          day?: number
+          heading?: string
+          id?: string
+          label?: string
+          months?: number[]
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      social_aids: {
+        Row: {
+          amount: number | null
+          beneficiary_id: string | null
+          case_id: string | null
+          cosigned_at: string | null
+          cosigned_by: string | null
+          cosigned_by_name: string | null
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decided_by_name: string | null
+          description: string
+          fin_entry_id: string | null
+          heading: string
+          id: string
+          kind: string
+          mode: string | null
+          needs_pastor: boolean
+          number: string
+          organization_id: string
+          paid_by: string | null
+          paid_by_name: string | null
+          paid_on: string | null
+          pastor_at: string | null
+          pastor_by: string | null
+          pastor_by_name: string | null
+          pastor_note: string | null
+          receipt: string | null
+          recurring_id: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount?: number | null
+          beneficiary_id?: string | null
+          case_id?: string | null
+          cosigned_at?: string | null
+          cosigned_by?: string | null
+          cosigned_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          description: string
+          fin_entry_id?: string | null
+          heading: string
+          id?: string
+          kind?: string
+          mode?: string | null
+          needs_pastor?: boolean
+          number: string
+          organization_id: string
+          paid_by?: string | null
+          paid_by_name?: string | null
+          paid_on?: string | null
+          pastor_at?: string | null
+          pastor_by?: string | null
+          pastor_by_name?: string | null
+          pastor_note?: string | null
+          receipt?: string | null
+          recurring_id?: string | null
+          status: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number | null
+          beneficiary_id?: string | null
+          case_id?: string | null
+          cosigned_at?: string | null
+          cosigned_by?: string | null
+          cosigned_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          description?: string
+          fin_entry_id?: string | null
+          heading?: string
+          id?: string
+          kind?: string
+          mode?: string | null
+          needs_pastor?: boolean
+          number?: string
+          organization_id?: string
+          paid_by?: string | null
+          paid_by_name?: string | null
+          paid_on?: string | null
+          pastor_at?: string | null
+          pastor_by?: string | null
+          pastor_by_name?: string | null
+          pastor_note?: string | null
+          receipt?: string | null
+          recurring_id?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_register_entries: {
+        Row: {
+          beneficiary_id: string
+          created_at: string
+          created_by: string | null
+          ended_on: string | null
+          exit_reason: string | null
+          id: string
+          notes: string | null
+          organization_id: string
+          register: string
+          review_on: string | null
+          started_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          beneficiary_id: string
+          created_at?: string
+          created_by?: string | null
+          ended_on?: string | null
+          exit_reason?: string | null
+          id?: string
+          notes?: string | null
+          organization_id: string
+          register: string
+          review_on?: string | null
+          started_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          beneficiary_id?: string
+          created_at?: string
+          created_by?: string | null
+          ended_on?: string | null
+          exit_reason?: string | null
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          register?: string
+          review_on?: string | null
+          started_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_stock_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          unit: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          unit?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          unit?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      social_stock_moves: {
+        Row: {
+          acknowledged: boolean
+          beneficiary_id: string | null
+          case_id: string | null
+          created_at: string
+          created_by: string | null
+          direction: string
+          donor: string | null
+          id: string
+          item_id: string
+          moved_on: string
+          note: string | null
+          organization_id: string
+          quantity: number
+          recorded_by_name: string | null
+        }
+        Insert: {
+          acknowledged?: boolean
+          beneficiary_id?: string | null
+          case_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          donor?: string | null
+          id?: string
+          item_id: string
+          moved_on?: string
+          note?: string | null
+          organization_id: string
+          quantity: number
+          recorded_by_name?: string | null
+        }
+        Update: {
+          acknowledged?: boolean
+          beneficiary_id?: string | null
+          case_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          donor?: string | null
+          id?: string
+          item_id?: string
+          moved_on?: string
+          note?: string | null
+          organization_id?: string
+          quantity?: number
+          recorded_by_name?: string | null
+        }
+        Relationships: []
+      }
       members: {
         Row: {
           archived_at: string | null
@@ -6206,6 +6872,18 @@ export type Database = {
       ministry_submit_request: { Args: { p_ministry: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
       ministry_dashboard: { Args: { p_ministry: string; p_year: number }; Returns: Json }
       ministries_overview: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
+      social_setup: { Args: { p_organization_id: string; p_ministry: string; p_account: string | null }; Returns: undefined }
+      social_save_settings: { Args: { p_organization_id: string; p_threshold_usd: number; p_threshold_cdf: number; p_reserve_floor_usd: number; p_max_urgent: number; p_bereavement: Json; p_split: Json }; Returns: undefined }
+      social_import: { Args: { p_organization_id: string; p_state: Json }; Returns: Json }
+      social_qualify: { Args: { p_case: string; p_priority: string }; Returns: undefined }
+      social_set_status: { Args: { p_case: string; p_status: string; p_note: string | null; p_partner?: string | null }; Returns: undefined }
+      social_propose_aid: { Args: { p_case: string; p_kind: string; p_heading: string; p_currency: string | null; p_amount: number | null; p_mode: string | null; p_description: string }; Returns: string }
+      social_pastor_decision: { Args: { p_aid: string; p_approve: boolean; p_note: string | null }; Returns: string }
+      social_pay_aid: { Args: { p_aid: string; p_paid_on: string | null; p_mode: string | null; p_receipt: string | null }; Returns: undefined }
+      social_record_disbursement: { Args: { p_organization_id: string; p_recurring: string | null; p_beneficiary: string | null; p_heading: string; p_currency: string; p_amount: number; p_description: string; p_mode: string | null; p_paid_on: string | null; p_receipt: string | null }; Returns: string }
+      social_cosign_aid: { Args: { p_aid: string }; Returns: string | null }
+      social_cancel_aid: { Args: { p_aid: string; p_note: string }; Returns: undefined }
+      social_dashboard: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       fin_recent_gifts: {
         Args: { p_organization_id: string }
         Returns: { id: string; entry_date: string; category: string; currency: string; amount: number; status: string; receipt_number: string | null; person_id: string; giver: string; payment_method: string | null; payment_provider: string | null; payment_reference: string | null; entered_by: string | null; entered_by_name: string | null }[]

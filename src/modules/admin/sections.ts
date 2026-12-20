@@ -17,6 +17,7 @@ export interface AdminSection {
     | "care"
     | "planning"
     | "ministries"
+    | "social"
     | "finance"
     | "academy"
     | "website"
@@ -39,6 +40,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "planning", segment: "planning", icon: "list", group: "growth", module: "planning" },
   { key: "attendance", segment: "attendance", icon: "calendar", group: "operations", module: "attendance" },
   { key: "ministries", segment: "ministries", icon: "users", group: "operations", module: "ministries" },
+  { key: "social", segment: "social", icon: "heart", group: "operations", module: "ministries" },
   { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
   { key: "website", segment: "website", icon: "globe", group: "operations", module: "website" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
@@ -49,7 +51,7 @@ export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
 /** Divisions 02 and 04: a list, and one record addressed by its id. */
-export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "finance", "ministries"];
+export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "finance", "ministries", "social"];
 /** Screens of Division 02 below `/app/attendance`. */
 export const OPERATIONS_TOOLS = ["volunteers", "facilities", "tasks", "dashboard"];
 /** Screens of Division 03 below `/app/care`. */

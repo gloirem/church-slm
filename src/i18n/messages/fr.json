@@ -366,7 +366,8 @@
       "reports": "Rapports",
       "more": "Plus",
       "website": "Site web",
-      "planning": "Planification"
+      "planning": "Planification",
+      "social": "Social"
     },
     "groups": {
       "people": "Personnes",
@@ -3775,6 +3776,515 @@
       "month": "Mois",
       "quarter": "Trimestre",
       "year": "Année"
+    }
+  },
+  "social": {
+    "title": "Département social",
+    "description": "Demandes d'assistance, visites et grille d'évaluation, décisions, aides payées depuis le fonds social, suivi, registres et magasin.",
+    "preview": "Le département social s'affiche ici une fois la base de données connectée.",
+    "confidential": "Confidentiel : seuls l'équipe sociale et le pasteur principal voient les dossiers.",
+    "yearLabel": "Année",
+    "tabsLabel": "Rubriques du département",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "reserveLow": "Le fonds social est sous la réserve minimale de {floor}.",
+    "tabs": {
+      "overview": "Tableau de bord",
+      "cases": "Dossiers",
+      "people": "Bénéficiaires",
+      "registers": "Registres",
+      "store": "Magasin",
+      "budget": "Budget et fonds",
+      "settings": "Paramètres"
+    },
+    "roles": {
+      "leader": "Responsable du département",
+      "assistant": "Responsable adjoint",
+      "secretary": "Secrétaire",
+      "treasurer": "Trésorier(ère) social(e)",
+      "coordinator": "Visiteur · coordinateur",
+      "member": "Visiteur",
+      "volunteer": "Visiteur bénévole",
+      "pastor": "Pasteur principal"
+    },
+    "types": {
+      "urgent": "Urgence sociale",
+      "bereavement": "Décès",
+      "medical": "Assistance médicale",
+      "widow": "Veuve",
+      "orphan": "Orphelin",
+      "prisoner": "Prisonnier",
+      "disaster": "Catastrophe",
+      "in_kind": "Dons en nature",
+      "schooling": "Scolarité / formation",
+      "livelihood": "Autonomisation (AGR)"
+    },
+    "categories": {
+      "A": "A · Membre engagé",
+      "B": "B · Fidèle régulier ou proche",
+      "C": "C · Personne extérieure"
+    },
+    "priorities": {
+      "P1": "P1 · Vitale (24 h)",
+      "P2": "P2 · Urgente (72 h)",
+      "P3": "P3 · Normale (14 jours)",
+      "P4": "P4 · Accompagnement (30 jours)"
+    },
+    "statuses": {
+      "registered": "Enregistrée · à évaluer",
+      "assessed": "Évaluée · aide à proposer",
+      "in_decision": "En décision",
+      "deferred": "Ajournée · pièces manquantes",
+      "granted": "Accordée · à exécuter",
+      "paid": "Payée · à contresigner",
+      "follow_up": "En suivi",
+      "long_term": "Accompagnement durable",
+      "closed": "Clôturée",
+      "refused": "Refusée",
+      "referred": "Orientée vers un partenaire"
+    },
+    "aidStatus": {
+      "awaiting_pastor": "Attend le pasteur",
+      "granted": "Accordée · à payer",
+      "paid": "Payée · à contresigner",
+      "countersigned": "Contresignée",
+      "refused": "Refusée",
+      "cancelled": "Annulée"
+    },
+    "headings": {
+      "bereavement": "Deuil",
+      "medical": "Maladie",
+      "schooling": "Frais scolaires",
+      "other": "Autres assistances",
+      "christmas": "Colis de Noël",
+      "reserve": "Réserve d'urgence",
+      "operations": "Fonctionnement"
+    },
+    "modes": {
+      "provider": "Paiement direct au prestataire",
+      "mobile_money": "Mobile money",
+      "cash": "Espèces contre accusé",
+      "bank": "Virement bancaire",
+      "in_kind": "Remise en nature"
+    },
+    "levels": {
+      "low": "Faible",
+      "moderate": "Modéré",
+      "high": "Élevé",
+      "critical": "Critique"
+    },
+    "advice": {
+      "low": "Écoute, conseil, prière, orientation ; aide en nature éventuelle.",
+      "moderate": "Aide ponctuelle ciblée ; suivi à 1 mois.",
+      "high": "Aide prioritaire et plan d'accompagnement de 3 à 6 mois ; suivi mensuel.",
+      "critical": "Aide immédiate (procédure d'urgence), information du pasteur et plan d'accompagnement renforcé."
+    },
+    "criteria": {
+      "c1": {
+        "label": "Revenus du ménage",
+        "o0": "Réguliers et suffisants",
+        "o1": "Réguliers mais insuffisants",
+        "o2": "Irréguliers, précaires",
+        "o3": "Aucun revenu"
+      },
+      "c2": {
+        "label": "Alimentation",
+        "o0": "Assurée",
+        "o1": "Parfois difficile",
+        "o2": "Repas souvent sautés",
+        "o3": "Insécurité alimentaire grave"
+      },
+      "c3": {
+        "label": "Logement",
+        "o0": "Stable et décent",
+        "o1": "Précaire ou arriérés de loyer",
+        "o2": "Menace d'expulsion",
+        "o3": "Sans abri ou logement détruit"
+      },
+      "c4": {
+        "label": "Santé",
+        "o0": "Bonne",
+        "o1": "Problème léger ou traité",
+        "o2": "Maladie chronique ou soins coûteux",
+        "o3": "Urgence médicale ou handicap lourd"
+      },
+      "c5": {
+        "label": "Personnes à charge",
+        "o0": "Aucune",
+        "o1": "1 à 2",
+        "o2": "3 à 5",
+        "o3": "6 et plus, ou enfants en bas âge seuls"
+      },
+      "c6": {
+        "label": "Vulnérabilité particulière",
+        "o0": "Aucune",
+        "o1": "Personne âgée ou isolée",
+        "o2": "Veuve, orphelin, détenu dans la famille",
+        "o3": "Cumul de plusieurs vulnérabilités"
+      },
+      "c7": {
+        "label": "Gravité de l'événement",
+        "o0": "Aucun événement récent",
+        "o1": "Événement mineur",
+        "o2": "Événement grave (perte d'emploi, maladie)",
+        "o3": "Décès, sinistre, violence"
+      },
+      "c8": {
+        "label": "Soutien familial et social",
+        "o0": "Fort",
+        "o1": "Partiel",
+        "o2": "Faible",
+        "o3": "Inexistant"
+      },
+      "c9": {
+        "label": "Autres aides reçues",
+        "o0": "Aide suffisante d'ailleurs",
+        "o1": "Aide partielle",
+        "o2": "Aide ponctuelle et faible",
+        "o3": "Aucune aide"
+      }
+    },
+    "registers": {
+      "names": {
+        "widow": "Veuves",
+        "orphan": "Orphelins",
+        "prisoner": "Prisonniers",
+        "chronic": "Malades chroniques",
+        "monthly": "Assistance mensuelle"
+      },
+      "add": "Inscrire au registre",
+      "addSubmit": "Inscrire",
+      "register": "Registre",
+      "since": "Depuis le",
+      "review": "Réévaluer le",
+      "empty": "Personne inscrite.",
+      "reviewOn": "à réévaluer le {date}",
+      "sinceDate": "inscrit(e) depuis le {date}",
+      "exit": "Sortie du registre",
+      "exitSubmit": "Enregistrer la sortie",
+      "reason": "Motif"
+    },
+    "exitReasons": {
+      "studies_done": "Études terminées",
+      "improved": "Situation améliorée, autonome",
+      "no_longer_eligible": "Ne remplit plus les critères",
+      "healed": "Guéri, soins terminés",
+      "deceased": "Décès",
+      "moved": "A déménagé ou quitté l'Église",
+      "helped_elsewhere": "Aide prise en charge ailleurs",
+      "other": "Autre motif"
+    },
+    "partnerKinds": {
+      "health": "Santé",
+      "school": "École",
+      "legal": "Juridique",
+      "ngo": "ONG",
+      "church": "Église",
+      "government": "Service public",
+      "business": "Entreprise",
+      "other": "Autre"
+    },
+    "scale": {
+      "member": "membre",
+      "spouse": "conjoint",
+      "parent": "parent"
+    },
+    "documents": {
+      "title": "Pièces et fréquence par type d'aide",
+      "body": "Les règles de votre outil, rappelées à l'équipe à chaque dossier.",
+      "urgent": "Formulaire 1 ; constat de visite · 2 fois par an au plus, sauf décision pastorale",
+      "bereavement": "Formulaire 5 ; certificat ou attestation de décès dès que disponible · par événement",
+      "medical": "Ordonnance, devis ou facture pro forma ; coordonnées du prestataire · par épisode de soins",
+      "widow": "Acte ou attestation de décès du conjoint · plan annuel révisé tous les 6 mois",
+      "orphan": "Attestation de décès du parent ; pièces de l'enfant ; bulletins scolaires · plan annuel révisé tous les 6 mois",
+      "prisoner": "Confirmation de détention ; autorisation de visite · visites mensuelles, aide trimestrielle",
+      "disaster": "Formulaire 9 ; constat de visite · par événement",
+      "in_kind": "Liste validée ; accusé de réception",
+      "schooling": "Bulletin scolaire ; facture de l'école",
+      "livelihood": "Projet écrit ; attestation de formation ; engagement de suivi"
+    },
+    "events": {
+      "registered": "Demande enregistrée",
+      "assessed": "Grille d'évaluation",
+      "priority": "Priorité fixée",
+      "aid_granted": "Aide accordée",
+      "aid_to_pastor": "Aide transmise au pasteur",
+      "pastor_approved": "Approuvée par le pasteur",
+      "pastor_refused": "Refusée par le pasteur",
+      "paid": "Paiement exécuté",
+      "countersigned": "Décaissement contresigné",
+      "aid_cancelled": "Aide annulée"
+    },
+    "kpi": {
+      "fundUsd": "Fonds social (USD)",
+      "fundCdf": "Fonds social (CDF)",
+      "noFund": "Compte non choisi",
+      "open": "Dossiers ouverts",
+      "late": "{count} en retard",
+      "followed": "En suivi",
+      "spent": "Aides payées {year}",
+      "income": "entrées {amount}"
+    },
+    "todo": {
+      "title": "À faire",
+      "nothing": "Rien en attente.",
+      "pastor": "Aides qui attendent le pasteur",
+      "pay": "Aides accordées à payer",
+      "cosign": "Paiements à contresigner",
+      "late": "Dossiers en retard de réponse",
+      "followups": "Visites de suivi dans les 7 jours",
+      "reviews": "Inscriptions à réévaluer"
+    },
+    "charts": {
+      "spending": "Aides par poste",
+      "spendingBody": "Payé (contresigné) par rapport à l'enveloppe du budget.",
+      "spendingNoBudget": "Payé (contresigné) cette année.",
+      "noSpending": "Aucune aide payée cette année.",
+      "needs": "Niveau de besoin",
+      "needsBody": "Dernière grille de chaque dossier.",
+      "noAssessments": "Aucune grille remplie.",
+      "types": "Demandes par type {year}"
+    },
+    "overview": {
+      "latest": "Derniers dossiers",
+      "allCases": "Tous les dossiers",
+      "aids": "Aides en cours"
+    },
+    "cases": {
+      "new": "Nouvelle demande d'assistance",
+      "create": "Enregistrer la demande",
+      "who": "Bénéficiaire",
+      "orNew": "… ou nouveau bénéficiaire (nom)",
+      "summary": "Situation et demande",
+      "filter": "Filtrer les dossiers",
+      "filters": {
+        "open": "Ouverts",
+        "followed": "En suivi",
+        "closed": "Clôturés",
+        "all": "Tous"
+      },
+      "none": "Aucun dossier.",
+      "late": "En retard"
+    },
+    "people": {
+      "add": "Nouveau bénéficiaire",
+      "addSubmit": "Enregistrer",
+      "title": "Bénéficiaires ({count})",
+      "body": "Les personnes aidées ou à aider. Une personne extérieure à l'Église peut être enregistrée.",
+      "none": "Aucun bénéficiaire.",
+      "teamMember": "Serviteur du département",
+      "teamMemberBox": "Serviteur du département (le pasteur approuve toute aide)",
+      "household": "{count, plural, one {# personne au foyer} other {# personnes au foyer}}",
+      "edit": "Modifier"
+    },
+    "partners": {
+      "title": "Partenaires",
+      "body": "Centres de santé, écoles, services et associations vers lesquels orienter.",
+      "none": "Aucun partenaire.",
+      "add": "Ajouter un partenaire",
+      "addSubmit": "Ajouter",
+      "services": "Services rendus"
+    },
+    "fields": {
+      "name": "Nom complet",
+      "category": "Catégorie",
+      "type": "Type",
+      "priority": "Priorité",
+      "date": "Date",
+      "phone": "Téléphone",
+      "place": "Quartier ou adresse",
+      "household": "Taille du foyer",
+      "birthYear": "Année de naissance",
+      "guardian": "Tuteur",
+      "notes": "Notes",
+      "contact": "Contact",
+      "label": "Libellé",
+      "heading": "Poste",
+      "amount": "Montant",
+      "currency": "Devise",
+      "mode": "Mode",
+      "receipt": "Pièce ou reçu",
+      "description": "Objet",
+      "status": "Statut"
+    },
+    "store": {
+      "title": "Magasin des dons en nature",
+      "body": "Ce qui est reçu et ce qui est remis, contre accusé de réception.",
+      "none": "Aucun article.",
+      "record": "Enregistrer le mouvement",
+      "item": "Article",
+      "direction": "Mouvement",
+      "in": "Entrée (don reçu)",
+      "out": "Sortie (remise)",
+      "quantity": "Quantité",
+      "donor": "Donateur (entrée)",
+      "to": "Remis à (sortie)",
+      "acknowledged": "Accusé de réception signé",
+      "addItem": "Ajouter l'article",
+      "unit": "Unité",
+      "defaultUnit": "pièce",
+      "moves": "Mouvements",
+      "ack": "accusé signé"
+    },
+    "budget": {
+      "title": "Budget social {year}",
+      "body": "Le budget de l'année par poste.",
+      "none": "Pas de budget pour cette année : importez celui de votre outil ou saisissez-le.",
+      "edit": "Modifier le budget",
+      "total": "Total (USD)",
+      "source": "Source"
+    },
+    "recurring": {
+      "title": "Besoins récurrents {year}",
+      "body": "Les dépenses prévues chaque mois ou à date fixe.",
+      "none": "Aucun besoin récurrent.",
+      "day": "le {day}",
+      "perYear": "{amount} par an",
+      "removeConfirm": "Retirer ce besoin ?",
+      "add": "Ajouter un besoin récurrent",
+      "addSubmit": "Ajouter",
+      "dayLabel": "Jour du mois",
+      "months": "Mois"
+    },
+    "disburse": {
+      "title": "Décaissement sans dossier",
+      "body": "Besoin récurrent ou aide ponctuelle : le trésorier enregistre, un responsable contresigne, puis la dépense entre aux finances.",
+      "recurring": "Besoin récurrent",
+      "beneficiary": "Bénéficiaire (facultatif)",
+      "submit": "Enregistrer le décaissement",
+      "confirm": "Enregistrer ce décaissement ? Il attendra la contresignature d'un responsable."
+    },
+    "aids": {
+      "title": "Aides et décaissements",
+      "body": "Toute sortie d'argent du fonds social, de la décision au contreseing.",
+      "none": "Aucune aide.",
+      "inKind": "En nature",
+      "noCase": "sans dossier",
+      "openCase": "Ouvrir le dossier",
+      "decide": "Valider",
+      "decision": "Décision",
+      "approve": "Approuver",
+      "refuse": "Refuser",
+      "note": "Remarque (motif si refus)",
+      "pay": "Payer",
+      "handOver": "Remettre",
+      "paidBy": "Payée par {name} le {date}",
+      "cosign": "Contresigner",
+      "cosignConfirm": "Contresigner ce paiement ? La dépense entrera au journal des finances.",
+      "cancel": "Annuler l'aide",
+      "reason": "Motif"
+    },
+    "case": {
+      "title": "Dossier social",
+      "back": "Tous les dossiers",
+      "opened": "ouvert le {date}",
+      "lateSince": "Réponse attendue depuis le {date}",
+      "answerBy": "Répondre avant le {date}",
+      "request": "La demande",
+      "recordedBy": "Enregistrée par {name}",
+      "editSummary": "Corriger la description",
+      "priority": "Changer la priorité",
+      "person": "Le bénéficiaire",
+      "otherCases": "Autres dossiers"
+    },
+    "grid": {
+      "title": "Visite et grille d'évaluation",
+      "body": "Neuf critères notés de 0 à 3 (27 points). Recommandée, facultative.",
+      "none": "Pas encore de grille.",
+      "fill": "Remplir la grille",
+      "again": "Nouvelle grille",
+      "save": "Enregistrer la grille",
+      "visitDate": "Date de la visite",
+      "visitors": "Visiteurs",
+      "visited": "visite du {date}",
+      "levels": "0–8 faible · 9–15 modéré · 16–21 élevé · 22–27 critique."
+    },
+    "decision": {
+      "title": "Décision et aide",
+      "body": "Le responsable ou l'adjoint décide seul jusqu'à {usd} ou {cdf} ; au-delà, le pasteur principal approuve aussi.",
+      "propose": "Décider une aide",
+      "submit": "Enregistrer la décision",
+      "kind": "Nature",
+      "cash": "En argent",
+      "rule": "Jusqu'à {usd} ou {cdf}, votre décision suffit ; au-delà, le pasteur principal approuve.",
+      "teamMember": "Bénéficiaire serviteur du département : le pasteur principal approuve toute aide.",
+      "urgentLimit": "Au-delà de {count} aides d'urgence dans l'année, le pasteur approuve aussi.",
+      "scale": "Barème décès : {member} membre, {spouse} conjoint, {parent} parent.",
+      "assessorRule": "La personne qui a rempli la grille ne décide pas de ce dossier."
+    },
+    "steps": {
+      "decided": "Décidée par {name}",
+      "pastor": "Approuvée par {name}",
+      "pastorWaiting": "Attend le pasteur principal",
+      "paid": "Payée par {name} le {date}",
+      "cosigned": "Contresignée par {name}"
+    },
+    "followup": {
+      "title": "Suivi",
+      "none": "Aucune visite de suivi prévue.",
+      "due": "Visite prévue le {date}",
+      "done": "faite le {date}",
+      "overdue": "En retard",
+      "record": "Enregistrer la visite",
+      "how": "Comment va la personne ?",
+      "plan": "Prévoir une visite",
+      "add": "Prévoir"
+    },
+    "history": {
+      "title": "Historique"
+    },
+    "status": {
+      "change": "Changer l'état du dossier",
+      "submit": "Enregistrer",
+      "partner": "Partenaire (si orienté)",
+      "reason": "Motif",
+      "referredTo": "Orienté vers {name}."
+    },
+    "setup": {
+      "title": "Mise en place",
+      "body": "Choisissez le ministère qui forme le département social et le compte des finances qui sert de fonds social.",
+      "notYet": "Le département social n'est pas encore mis en place.",
+      "confidential": "Le département est en place. Ses dossiers sont réservés à l'équipe sociale et au pasteur principal.",
+      "ministry": "Ministère du département social",
+      "account": "Compte du fonds social (finances)",
+      "accountByFinance": "Le compte du fonds social est choisi par les finances.",
+      "teamHint": "L'équipe se gère dans le ministère choisi : responsable, adjoint, secrétaire, trésorier et visiteurs.",
+      "noMinistry": "Créez d'abord le ministère du département social.",
+      "toMinistries": "Aller aux ministères"
+    },
+    "import": {
+      "title": "Importer depuis votre outil « Social SLM »",
+      "body": "Seuils, répartition du fonds, barème, budgets et besoins récurrents, partenaires. Les personnes et les dossiers restent dans le fichier.",
+      "choose": "Fichier de l'outil",
+      "chooseHelper": "Le fichier est lu sur cet appareil ; seuls les paramètres et budgets sont envoyés.",
+      "notSocialFile": "Ce fichier ne ressemble pas à l'outil Social SLM.",
+      "found": "Trouvé dans le fichier",
+      "years": "Budgets",
+      "recurring": "Besoins récurrents",
+      "partners": "Partenaires",
+      "peopleKept": "Le fichier contient aussi des personnes ou des dossiers : ils ne sont pas importés.",
+      "start": "Importer",
+      "working": "Import en cours…",
+      "done": "Import terminé. Relancer l'import n'ajoute rien de plus.",
+      "errors": {
+        "invalid": "Fichier illisible.",
+        "notAllowed": "Vous n'avez pas le droit d'importer.",
+        "failed": "L'import a échoué.",
+        "signedOut": "Reconnectez-vous.",
+        "notConnected": "Base de données non connectée."
+      }
+    },
+    "rules": {
+      "title": "Règles du département",
+      "body": "Seuil de décision, réserve, limites et barème.",
+      "threshold": "Seuil de décision",
+      "thresholdUsd": "Seuil (USD)",
+      "thresholdCdf": "Seuil (CDF)",
+      "floor": "Réserve minimale (USD)",
+      "maxUrgent": "Aides d'urgence par an et par personne",
+      "scale": "Barème décès",
+      "split": "Répartition du fonds (doit totaliser 100 %)",
+      "edit": "Modifier les règles"
     }
   }
 }

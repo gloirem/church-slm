@@ -366,7 +366,8 @@
       "reports": "Reports",
       "more": "More",
       "website": "Website",
-      "planning": "Planning"
+      "planning": "Planning",
+      "social": "Social"
     },
     "groups": {
       "people": "People",
@@ -3775,6 +3776,515 @@
       "month": "Month",
       "quarter": "Quarter",
       "year": "Year"
+    }
+  },
+  "social": {
+    "title": "Social department",
+    "description": "Requests for help, visits and assessment grid, decisions, aid paid from the social fund, follow-up, registers and store.",
+    "preview": "The social department appears here once the database is connected.",
+    "confidential": "Confidential: only the social team and the senior pastor see the cases.",
+    "yearLabel": "Year",
+    "tabsLabel": "Department sections",
+    "save": "Save",
+    "remove": "Remove",
+    "reserveLow": "The social fund is below the minimum reserve of {floor}.",
+    "tabs": {
+      "overview": "Dashboard",
+      "cases": "Cases",
+      "people": "Beneficiaries",
+      "registers": "Registers",
+      "store": "Store",
+      "budget": "Budget and fund",
+      "settings": "Settings"
+    },
+    "roles": {
+      "leader": "Department leader",
+      "assistant": "Assistant leader",
+      "secretary": "Secretary",
+      "treasurer": "Social treasurer",
+      "coordinator": "Visitor · coordinator",
+      "member": "Visitor",
+      "volunteer": "Volunteer visitor",
+      "pastor": "Senior pastor"
+    },
+    "types": {
+      "urgent": "Social emergency",
+      "bereavement": "Bereavement",
+      "medical": "Medical help",
+      "widow": "Widow",
+      "orphan": "Orphan",
+      "prisoner": "Prisoner",
+      "disaster": "Disaster",
+      "in_kind": "In-kind gifts",
+      "schooling": "Schooling / training",
+      "livelihood": "Livelihood (income activity)"
+    },
+    "categories": {
+      "A": "A · Committed member",
+      "B": "B · Regular attender or relative",
+      "C": "C · Person from outside"
+    },
+    "priorities": {
+      "P1": "P1 · Vital (24 h)",
+      "P2": "P2 · Urgent (72 h)",
+      "P3": "P3 · Normal (14 days)",
+      "P4": "P4 · Support (30 days)"
+    },
+    "statuses": {
+      "registered": "Registered · to assess",
+      "assessed": "Assessed · aid to decide",
+      "in_decision": "In decision",
+      "deferred": "Deferred · documents missing",
+      "granted": "Granted · to carry out",
+      "paid": "Paid · to countersign",
+      "follow_up": "In follow-up",
+      "long_term": "Long-term support",
+      "closed": "Closed",
+      "refused": "Refused",
+      "referred": "Referred to a partner"
+    },
+    "aidStatus": {
+      "awaiting_pastor": "Awaiting the pastor",
+      "granted": "Granted · to pay",
+      "paid": "Paid · to countersign",
+      "countersigned": "Countersigned",
+      "refused": "Refused",
+      "cancelled": "Cancelled"
+    },
+    "headings": {
+      "bereavement": "Bereavement",
+      "medical": "Illness",
+      "schooling": "School fees",
+      "other": "Other assistance",
+      "christmas": "Christmas parcels",
+      "reserve": "Emergency reserve",
+      "operations": "Running costs"
+    },
+    "modes": {
+      "provider": "Direct payment to the provider",
+      "mobile_money": "Mobile money",
+      "cash": "Cash against receipt",
+      "bank": "Bank transfer",
+      "in_kind": "Handed over in kind"
+    },
+    "levels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "advice": {
+      "low": "Listening, advice, prayer, referral; possibly in-kind help.",
+      "moderate": "Targeted one-off help; follow-up after a month.",
+      "high": "Priority help and a 3 to 6 month support plan; monthly follow-up.",
+      "critical": "Immediate help (emergency procedure), the pastor informed and a reinforced support plan."
+    },
+    "criteria": {
+      "c1": {
+        "label": "Household income",
+        "o0": "Regular and sufficient",
+        "o1": "Regular but insufficient",
+        "o2": "Irregular, precarious",
+        "o3": "No income"
+      },
+      "c2": {
+        "label": "Food",
+        "o0": "Secure",
+        "o1": "Sometimes difficult",
+        "o2": "Meals often skipped",
+        "o3": "Severe food insecurity"
+      },
+      "c3": {
+        "label": "Housing",
+        "o0": "Stable and decent",
+        "o1": "Precarious or rent arrears",
+        "o2": "Threat of eviction",
+        "o3": "Homeless or home destroyed"
+      },
+      "c4": {
+        "label": "Health",
+        "o0": "Good",
+        "o1": "Minor or treated problem",
+        "o2": "Chronic illness or costly care",
+        "o3": "Medical emergency or severe disability"
+      },
+      "c5": {
+        "label": "Dependants",
+        "o0": "None",
+        "o1": "1 to 2",
+        "o2": "3 to 5",
+        "o3": "6 or more, or young children alone"
+      },
+      "c6": {
+        "label": "Particular vulnerability",
+        "o0": "None",
+        "o1": "Elderly or isolated",
+        "o2": "Widow, orphan, prisoner in the family",
+        "o3": "Several vulnerabilities at once"
+      },
+      "c7": {
+        "label": "Seriousness of the event",
+        "o0": "No recent event",
+        "o1": "Minor event",
+        "o2": "Serious event (job loss, illness)",
+        "o3": "Death, disaster, violence"
+      },
+      "c8": {
+        "label": "Family and social support",
+        "o0": "Strong",
+        "o1": "Partial",
+        "o2": "Weak",
+        "o3": "None"
+      },
+      "c9": {
+        "label": "Other help received",
+        "o0": "Enough help from elsewhere",
+        "o1": "Partial help",
+        "o2": "Small one-off help",
+        "o3": "No help"
+      }
+    },
+    "registers": {
+      "names": {
+        "widow": "Widows",
+        "orphan": "Orphans",
+        "prisoner": "Prisoners",
+        "chronic": "Chronically ill",
+        "monthly": "Monthly assistance"
+      },
+      "add": "Add to a register",
+      "addSubmit": "Add",
+      "register": "Register",
+      "since": "Since",
+      "review": "Review on",
+      "empty": "Nobody listed.",
+      "reviewOn": "review on {date}",
+      "sinceDate": "listed since {date}",
+      "exit": "Leave the register",
+      "exitSubmit": "Record the exit",
+      "reason": "Reason"
+    },
+    "exitReasons": {
+      "studies_done": "Studies finished",
+      "improved": "Situation improved, self-reliant",
+      "no_longer_eligible": "No longer meets the criteria",
+      "healed": "Healed, care finished",
+      "deceased": "Deceased",
+      "moved": "Moved or left the church",
+      "helped_elsewhere": "Helped elsewhere",
+      "other": "Other reason"
+    },
+    "partnerKinds": {
+      "health": "Health",
+      "school": "School",
+      "legal": "Legal",
+      "ngo": "NGO",
+      "church": "Church",
+      "government": "Public service",
+      "business": "Business",
+      "other": "Other"
+    },
+    "scale": {
+      "member": "member",
+      "spouse": "spouse",
+      "parent": "parent"
+    },
+    "documents": {
+      "title": "Documents and frequency by type of aid",
+      "body": "Your tool's rules, shown to the team on every case.",
+      "urgent": "Form 1; visit report · at most twice a year, unless the pastor decides otherwise",
+      "bereavement": "Form 5; death certificate as soon as available · per event",
+      "medical": "Prescription, quote or pro forma invoice; provider's details · per episode of care",
+      "widow": "Spouse's death certificate · yearly plan reviewed every 6 months",
+      "orphan": "Parent's death certificate; the child's documents; school reports · yearly plan reviewed every 6 months",
+      "prisoner": "Confirmation of detention; visiting permit · monthly visits, quarterly aid",
+      "disaster": "Form 9; visit report · per event",
+      "in_kind": "Approved list; receipt",
+      "schooling": "School report; school invoice",
+      "livelihood": "Written project; training certificate; follow-up commitment"
+    },
+    "events": {
+      "registered": "Request registered",
+      "assessed": "Assessment grid",
+      "priority": "Priority set",
+      "aid_granted": "Aid granted",
+      "aid_to_pastor": "Aid sent to the pastor",
+      "pastor_approved": "Approved by the pastor",
+      "pastor_refused": "Refused by the pastor",
+      "paid": "Payment made",
+      "countersigned": "Payment countersigned",
+      "aid_cancelled": "Aid cancelled"
+    },
+    "kpi": {
+      "fundUsd": "Social fund (USD)",
+      "fundCdf": "Social fund (CDF)",
+      "noFund": "Account not chosen",
+      "open": "Open cases",
+      "late": "{count} late",
+      "followed": "In follow-up",
+      "spent": "Aid paid {year}",
+      "income": "income {amount}"
+    },
+    "todo": {
+      "title": "To do",
+      "nothing": "Nothing waiting.",
+      "pastor": "Aid awaiting the pastor",
+      "pay": "Granted aid to pay",
+      "cosign": "Payments to countersign",
+      "late": "Cases past their answer date",
+      "followups": "Follow-up visits within 7 days",
+      "reviews": "Register entries to review"
+    },
+    "charts": {
+      "spending": "Aid by heading",
+      "spendingBody": "Paid (countersigned) against the budget envelope.",
+      "spendingNoBudget": "Paid (countersigned) this year.",
+      "noSpending": "No aid paid this year.",
+      "needs": "Level of need",
+      "needsBody": "Latest grid of each case.",
+      "noAssessments": "No grid filled in.",
+      "types": "Requests by type {year}"
+    },
+    "overview": {
+      "latest": "Latest cases",
+      "allCases": "All cases",
+      "aids": "Aid under way"
+    },
+    "cases": {
+      "new": "New request for help",
+      "create": "Register the request",
+      "who": "Beneficiary",
+      "orNew": "… or new beneficiary (name)",
+      "summary": "Situation and request",
+      "filter": "Filter cases",
+      "filters": {
+        "open": "Open",
+        "followed": "In follow-up",
+        "closed": "Closed",
+        "all": "All"
+      },
+      "none": "No cases.",
+      "late": "Late"
+    },
+    "people": {
+      "add": "New beneficiary",
+      "addSubmit": "Save",
+      "title": "Beneficiaries ({count})",
+      "body": "People helped or to be helped. Someone from outside the church can be recorded.",
+      "none": "No beneficiaries.",
+      "teamMember": "Serves in the department",
+      "teamMemberBox": "Serves in the department (the pastor approves any aid)",
+      "household": "{count, plural, one {# person in the household} other {# people in the household}}",
+      "edit": "Edit"
+    },
+    "partners": {
+      "title": "Partners",
+      "body": "Health centres, schools, services and associations to refer people to.",
+      "none": "No partners.",
+      "add": "Add a partner",
+      "addSubmit": "Add",
+      "services": "Services"
+    },
+    "fields": {
+      "name": "Full name",
+      "category": "Category",
+      "type": "Type",
+      "priority": "Priority",
+      "date": "Date",
+      "phone": "Phone",
+      "place": "Area or address",
+      "household": "Household size",
+      "birthYear": "Year of birth",
+      "guardian": "Guardian",
+      "notes": "Notes",
+      "contact": "Contact",
+      "label": "Label",
+      "heading": "Heading",
+      "amount": "Amount",
+      "currency": "Currency",
+      "mode": "Method",
+      "receipt": "Document or receipt",
+      "description": "Purpose",
+      "status": "Status"
+    },
+    "store": {
+      "title": "In-kind store",
+      "body": "What is received and what is handed over, against a signed receipt.",
+      "none": "No items.",
+      "record": "Record the movement",
+      "item": "Item",
+      "direction": "Movement",
+      "in": "In (gift received)",
+      "out": "Out (handed over)",
+      "quantity": "Quantity",
+      "donor": "Donor (in)",
+      "to": "Given to (out)",
+      "acknowledged": "Receipt signed",
+      "addItem": "Add the item",
+      "unit": "Unit",
+      "defaultUnit": "piece",
+      "moves": "Movements",
+      "ack": "receipt signed"
+    },
+    "budget": {
+      "title": "Social budget {year}",
+      "body": "The year's budget by heading.",
+      "none": "No budget for this year: import your tool's or enter it.",
+      "edit": "Edit the budget",
+      "total": "Total (USD)",
+      "source": "Source"
+    },
+    "recurring": {
+      "title": "Recurring needs {year}",
+      "body": "Spending planned every month or on a fixed date.",
+      "none": "No recurring needs.",
+      "day": "on the {day}",
+      "perYear": "{amount} a year",
+      "removeConfirm": "Remove this need?",
+      "add": "Add a recurring need",
+      "addSubmit": "Add",
+      "dayLabel": "Day of the month",
+      "months": "Months"
+    },
+    "disburse": {
+      "title": "Disbursement without a case",
+      "body": "A recurring need or a one-off aid: the treasurer records it, a leader countersigns, then the expense enters finance.",
+      "recurring": "Recurring need",
+      "beneficiary": "Beneficiary (optional)",
+      "submit": "Record the disbursement",
+      "confirm": "Record this disbursement? It will wait for a leader's countersignature."
+    },
+    "aids": {
+      "title": "Aid and disbursements",
+      "body": "Every payment from the social fund, from the decision to the countersignature.",
+      "none": "No aid.",
+      "inKind": "In kind",
+      "noCase": "no case",
+      "openCase": "Open the case",
+      "decide": "Confirm",
+      "decision": "Decision",
+      "approve": "Approve",
+      "refuse": "Refuse",
+      "note": "Remark (reason if refused)",
+      "pay": "Pay",
+      "handOver": "Hand over",
+      "paidBy": "Paid by {name} on {date}",
+      "cosign": "Countersign",
+      "cosignConfirm": "Countersign this payment? The expense will enter the finance journal.",
+      "cancel": "Cancel the aid",
+      "reason": "Reason"
+    },
+    "case": {
+      "title": "Social case",
+      "back": "All cases",
+      "opened": "opened on {date}",
+      "lateSince": "Answer due since {date}",
+      "answerBy": "Answer by {date}",
+      "request": "The request",
+      "recordedBy": "Registered by {name}",
+      "editSummary": "Correct the description",
+      "priority": "Change the priority",
+      "person": "The beneficiary",
+      "otherCases": "Other cases"
+    },
+    "grid": {
+      "title": "Visit and assessment grid",
+      "body": "Nine criteria scored 0 to 3 (27 points). Recommended, optional.",
+      "none": "No grid yet.",
+      "fill": "Fill in the grid",
+      "again": "New grid",
+      "save": "Save the grid",
+      "visitDate": "Date of the visit",
+      "visitors": "Visitors",
+      "visited": "visit on {date}",
+      "levels": "0–8 low · 9–15 moderate · 16–21 high · 22–27 critical."
+    },
+    "decision": {
+      "title": "Decision and aid",
+      "body": "The leader or assistant decides alone up to {usd} or {cdf}; above that, the senior pastor approves too.",
+      "propose": "Decide an aid",
+      "submit": "Record the decision",
+      "kind": "Kind",
+      "cash": "Money",
+      "rule": "Up to {usd} or {cdf} your decision is enough; above that, the senior pastor approves.",
+      "teamMember": "The beneficiary serves in the department: the senior pastor approves any aid.",
+      "urgentLimit": "Beyond {count} emergency aids in the year, the pastor approves too.",
+      "scale": "Bereavement scale: {member} member, {spouse} spouse, {parent} parent.",
+      "assessorRule": "The person who filled in the grid does not decide on this case."
+    },
+    "steps": {
+      "decided": "Decided by {name}",
+      "pastor": "Approved by {name}",
+      "pastorWaiting": "Awaiting the senior pastor",
+      "paid": "Paid by {name} on {date}",
+      "cosigned": "Countersigned by {name}"
+    },
+    "followup": {
+      "title": "Follow-up",
+      "none": "No follow-up visit planned.",
+      "due": "Visit due {date}",
+      "done": "done on {date}",
+      "overdue": "Overdue",
+      "record": "Record the visit",
+      "how": "How is the person doing?",
+      "plan": "Plan a visit",
+      "add": "Plan"
+    },
+    "history": {
+      "title": "History"
+    },
+    "status": {
+      "change": "Change the case's state",
+      "submit": "Save",
+      "partner": "Partner (if referred)",
+      "reason": "Reason",
+      "referredTo": "Referred to {name}."
+    },
+    "setup": {
+      "title": "Set-up",
+      "body": "Choose the ministry that forms the social department and the finance account that serves as the social fund.",
+      "notYet": "The social department is not set up yet.",
+      "confidential": "The department is set up. Its cases are for the social team and the senior pastor only.",
+      "ministry": "Ministry of the social department",
+      "account": "Social fund account (finance)",
+      "accountByFinance": "Finance chooses the social fund account.",
+      "teamHint": "The team is managed in the chosen ministry: leader, assistant, secretary, treasurer and visitors.",
+      "noMinistry": "First create the social department's ministry.",
+      "toMinistries": "Go to ministries"
+    },
+    "import": {
+      "title": "Import from your “Social SLM” tool",
+      "body": "Thresholds, fund split, scale, budgets and recurring needs, partners. People and cases stay in the file.",
+      "choose": "The tool's file",
+      "chooseHelper": "The file is read on this device; only settings and budgets are sent.",
+      "notSocialFile": "This file does not look like the Social SLM tool.",
+      "found": "Found in the file",
+      "years": "Budgets",
+      "recurring": "Recurring needs",
+      "partners": "Partners",
+      "peopleKept": "The file also holds people or cases: they are not imported.",
+      "start": "Import",
+      "working": "Importing…",
+      "done": "Import finished. Importing again adds nothing more.",
+      "errors": {
+        "invalid": "Unreadable file.",
+        "notAllowed": "You may not import.",
+        "failed": "The import failed.",
+        "signedOut": "Sign in again.",
+        "notConnected": "Database not connected."
+      }
+    },
+    "rules": {
+      "title": "Department rules",
+      "body": "Decision threshold, reserve, limits and scale.",
+      "threshold": "Decision threshold",
+      "thresholdUsd": "Threshold (USD)",
+      "thresholdCdf": "Threshold (CDF)",
+      "floor": "Minimum reserve (USD)",
+      "maxUrgent": "Emergency aids per person per year",
+      "scale": "Bereavement scale",
+      "split": "Fund split (must total 100%)",
+      "edit": "Edit the rules"
     }
   }
 }
