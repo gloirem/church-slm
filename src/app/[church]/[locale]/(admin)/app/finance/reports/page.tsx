@@ -42,15 +42,20 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
   const result = summary.income_usd - summary.expense_usd;
   const rubric = (key: string | null) => (key && isRubric(key) ? t(`rubrics.${key}`) : t("record.noRubric"));
   const entries = (rows: ReportEntry[]) => (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] text-body-sm">
+    <div>
+      <table className="w-full table-fixed text-body-sm">
+        <colgroup>
+          <col className="w-24" />
+          <col />
+          <col className="w-32" />
+        </colgroup>
         <tbody>
           {rows.map((row, index) => (
             <tr key={index} className="border-b border-neutral-200 align-top last:border-0">
               <td className="py-2 pr-3 whitespace-nowrap text-neutral-600 tabular-nums">{formatShortDate(row.entry_date, locale, "UTC")}</td>
               <td className="px-3 py-2">
                 <span className="font-medium text-neutral-900">{rubric(row.rubric)}</span>
-                {row.note && <span className="block text-caption text-neutral-600">{row.note}</span>}
+                {row.note && <span className="block text-caption break-words text-neutral-600">{row.note}</span>}
               </td>
               <td className="py-2 pl-3 text-right font-semibold whitespace-nowrap tabular-nums">
                 {formatMoney(Number(row.amount), row.currency === "CDF" ? "CDF" : "USD", locale)}
@@ -130,7 +135,19 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
         </Panel>
         <Panel title={t("reports.top")}>{report.top_expenses.length === 0 ? <p className="text-body-sm text-neutral-600">{t("noEntries")}</p> : entries(report.top_expenses)}</Panel>
         <Panel title={t("reports.unjustified")} description={report.unjustified_count > report.unjustified.length ? t("reports.unjustifiedMore", { shown: report.unjustified.length, count: report.unjustified_count }) : undefined}>
-          {report.unjustified.length === 0 ? <p className="text-body-sm text-neutral-600">{t("reports.unjustifiedNone")}</p> : entries(report.unjustified)}
+          {report.unjustified.length === 0 ? (
+            <p className="text-body-sm text-neutral-600">{t("reports.unjustifiedNone")}</p>
+          ) : (
+            <>
+              {entries(report.unjustified.slice(0, 10))}
+              {report.unjustified.length > 10 && (
+                <details>
+                  <summary className="cursor-pointer py-2 text-body-sm font-semibold text-link print:hidden">{t("reports.unjustifiedRest", { count: report.unjustified.length - 10 })}</summary>
+                  {entries(report.unjustified.slice(10))}
+                </details>
+              )}
+            </>
+          )}
         </Panel>
       </div>
       <Panel title={t("reports.byAccount")}>

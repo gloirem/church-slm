@@ -211,7 +211,7 @@ export function Kpi({ label, value, note, tone = "neutral" }: { label: string; v
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-neutral-200 bg-neutral-0 p-4">
       <dt className="text-body-sm text-neutral-600">{label}</dt>
-      <dd className={`font-display font-semibold break-words text-neutral-900 tabular-nums ${(value ?? "").length > 7 ? "text-h3" : "text-h1"}`}>{value ?? <span className="font-normal text-neutral-500">—</span>}</dd>
+      <dd className={`font-display font-semibold break-words text-neutral-900 tabular-nums ${/[A-Za-z]/.test(value ?? "") || (value ?? "").length > 7 ? "text-h3" : "text-h1"}`}>{value ?? <span className="font-normal text-neutral-500">—</span>}</dd>
       {note && <dd className={`w-max max-w-full truncate rounded-full px-2 py-0.5 text-caption font-semibold ${tones[tone]}`}>{note}</dd>}
     </div>
   );

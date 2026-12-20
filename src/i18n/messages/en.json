@@ -3238,7 +3238,8 @@
       "unjustified": "Expenses without justification",
       "unjustifiedNone": "No expense without justification in the period.",
       "unjustifiedMore": "The {shown} largest of {count}.",
-      "byAccount": "By account"
+      "byAccount": "By account",
+      "unjustifiedRest": "Show the next {count}"
     },
     "closing": {
       "title": "Closing and cash count",

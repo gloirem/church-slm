@@ -3238,7 +3238,8 @@
       "unjustified": "Dépenses sans justification",
       "unjustifiedNone": "Aucune dépense sans justification sur la période.",
       "unjustifiedMore": "Les {shown} plus importantes sur {count}.",
-      "byAccount": "Par caisse"
+      "byAccount": "Par caisse",
+      "unjustifiedRest": "Voir les {count} suivantes"
     },
     "closing": {
       "title": "Clôture et inventaire de caisse",
