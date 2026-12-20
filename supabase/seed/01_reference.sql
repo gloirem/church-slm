@@ -84,6 +84,11 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('evangelism.view',          'tenant',  'ministries', '{"en": "See evangelism campaigns, plans and counts (never individual responses)"}'),
   ('evangelism.manage',        'tenant',  'ministries', '{"en": "Plan campaigns, send teams, read and assign Gospel responses for follow-up"}'),
   ('evangelism.approve',       'tenant',  'ministries', '{"en": "Approve evangelism strategies, plans and campaigns"}'),
+  -- Division 10. Pay is church-wide only (hr.payroll); supervisors need no permission to see their own team.
+  ('hr.view',                  'tenant',  'hr',         '{"en": "See staff files and the organisation chart (no pay, no confidential documents)"}'),
+  ('hr.manage',                'tenant',  'hr',         '{"en": "Manage staff files, contracts, documents, recruitment, leave, reviews and training"}'),
+  ('hr.payroll',               'tenant',  'hr',         '{"en": "See and prepare salaries, payroll runs and payslips"}'),
+  ('hr.approve',               'tenant',  'hr',         '{"en": "Approve appointments and payroll runs"}'),
   ('finance.view',             'tenant',  'finance',    '{"en": "See the finance dashboards, accounts and journal"}'),
   ('finance.enter',            'tenant',  'finance',    '{"en": "Record income and expense entries"}'),
   ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
@@ -139,7 +144,8 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'board_chair',                '{"fr": "Président(e) du conseil",       "en": "Board Chair"}',                true, 'organization'),
   (null, 'auditor',                    '{"fr": "Auditeur",                      "en": "Auditor"}',                    true, 'organization'),
   (null, 'board_member',               '{"fr": "Membre du conseil",             "en": "Board Member"}',               true, 'organization'),
-  (null, 'evangelism_coordinator',     '{"fr": "Coordinateur de l''évangélisation", "en": "Evangelism Coordinator"}', true, 'organization')
+  (null, 'evangelism_coordinator',     '{"fr": "Coordinateur de l''évangélisation", "en": "Evangelism Coordinator"}', true, 'organization'),
+  (null, 'hr_officer',                 '{"fr": "Responsable des ressources humaines", "en": "HR Officer"}', true, 'organization')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -246,6 +252,18 @@ with wanted (role_code, permission_code) as (values
   ('branch_administrator', 'evangelism.view'),
   ('evangelism_coordinator', 'evangelism.view'),
   ('evangelism_coordinator', 'evangelism.manage'),
+  ('hr_officer', 'hr.view'),
+  ('hr_officer', 'hr.manage'),
+  ('hr_officer', 'hr.payroll'),
+  ('senior_pastor', 'hr.view'),
+  ('senior_pastor', 'hr.manage'),
+  ('senior_pastor', 'hr.payroll'),
+  ('senior_pastor', 'hr.approve'),
+  ('organization_administrator', 'hr.view'),
+  ('organization_administrator', 'hr.manage'),
+  ('headquarters_administrator', 'hr.view'),
+  ('branch_administrator', 'hr.view'),
+  ('branch_pastor', 'hr.view'),
   ('headquarters_administrator', 'ministries.view'),
   ('headquarters_administrator', 'ministries.manage'),
   ('branch_administrator', 'ministries.view'),

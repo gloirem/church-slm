@@ -47,3 +47,38 @@ create function auth.role() returns text language sql stable as $$
   select auth.jwt() ->> 'role'
 $$;
 grant execute on function auth.jwt(), auth.uid(), auth.role() to anon, authenticated, service_role, postgres;
+
+-- Storage (Division 10 private documents). The columns the policies use, as on a hosted project:
+-- buckets(id, name, public, file_size_limit, allowed_mime_types), objects(bucket_id, name, owner, owner_id, metadata).
+-- Hosted projects let the migration role create policies on storage.objects; here postgres owns it.
+create schema storage authorization postgres;
+grant usage on schema storage to anon, authenticated, service_role;
+create table storage.buckets (
+  id                 text primary key,
+  name               text not null,
+  public             boolean not null default false,
+  file_size_limit    bigint,
+  allowed_mime_types text[],
+  owner              uuid,
+  created_at         timestamptz not null default now(),
+  updated_at         timestamptz not null default now()
+);
+create table storage.objects (
+  id         uuid primary key default gen_random_uuid(),
+  bucket_id  text references storage.buckets (id),
+  name       text,
+  owner      uuid,
+  owner_id   text,
+  metadata   jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (bucket_id, name)
+);
+alter table storage.buckets owner to postgres;
+alter table storage.objects owner to postgres;
+alter table storage.objects enable row level security;
+grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
+create function storage.foldername(name text) returns text[] language sql immutable as $$
+  select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
+$$;
+grant execute on function storage.foldername(text) to anon, authenticated, service_role, postgres;
