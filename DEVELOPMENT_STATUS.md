@@ -404,3 +404,15 @@ Built and pushed, not applied to the live database, not deployed (release rule: 
 - Screens: `/app/care` (desk), `/app/care/{id}` (case file), `/me/care` (member: prayer request, appointment request). Code: `src/modules/care/`.
 - Checked: `supabase/tests/run.sh` 1258 tests (105 in `care.test.sql`), `npm run check` 224 unit tests, desk and case file viewed at 390 and 1280 px with sample data. Not checked: any signed-in use; `/me/care` was not viewed.
 - Not built yet: discipleship pathways, small groups, follow-up rules, dashboards (increments B and C); attachments (Storage is off); external channels and mobile app; reminders.
+
+## Division 03 — complete (released 20 December 2026, 09:14)
+
+Increments B and C added: discipleship pathways, small groups and referrals, follow-up rules and reminders, totals (migration `20261223100000_discipleship_groups_rules.sql`, three more permissions). Screens `/app/care/discipleship`, `/app/care/groups`, follow-up panels on `/app/care`, growth panels on `/me/care`.
+
+Release: both Division 03 migrations applied to the live database, each in two parts (live names `pastoral_care`, `pastoral_care_functions`, `discipleship_groups_rules`, `discipleship_groups_rules_policies`); 8 permissions, the role Pastoral Counselor and its grants applied as data; Netlify deploy `6b277fefeded74e490046131`.
+
+Checked: `supabase/tests/run.sh` 1331 tests (178 in `care.test.sql`); `npm run check` 225 unit tests; live database identical to the tested one on all fourteen fingerprints (150 functions, 210 policies, 81 tables, 358 indexes); five screens viewed with sample data at 390 and 1280 px; live addresses redirect to sign-in. Not checked: any signed-in use.
+
+Not built: case attachments (Storage off), mobile and external channels, messages for reminders, time-based rules without an event (no scheduler), one-click case from a referral or request, editing or archiving pathways, stages and groups.
+
+Every follow-up rule is off until switched on in `/app/care`.
