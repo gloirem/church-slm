@@ -1511,6 +1511,45 @@
         "stop": "Ne plus partager",
         "start": "Partager ma progression",
         "note": "Vos réflexions restent privées dans les deux cas."
+      },
+      "formationLink": "Méditations et programmes de formation",
+      "kinds": {
+        "custom": "Programme sur mesure",
+        "full_bible": "Toute la Bible en un an",
+        "new_testament": "Nouveau Testament",
+        "old_testament": "Ancien Testament",
+        "psalms_proverbs": "Psaumes et Proverbes",
+        "days_90": "Nouveau Testament en 90 jours"
+      },
+      "translation": "Traduction conseillée : {name}",
+      "devotional": "Méditation du jour",
+      "question": "Pour réfléchir :",
+      "prayer": "Pour prier :",
+      "progress": "{percent} % du programme lu",
+      "calendar": "Mon calendrier de lecture",
+      "statuses": {
+        "completed": "terminée",
+        "inProgress": "en cours",
+        "missed": "manquée",
+        "notStarted": "pas commencée"
+      },
+      "history": {
+        "title": "Mes dernières lectures",
+        "on": "confirmée le {date}"
+      },
+      "preferences": {
+        "title": "Mes rappels et messages",
+        "body": "Vous décidez de ce que vous recevez.",
+        "auto": "Recevoir les messages automatiques d’encouragement",
+        "autoHelper": "Un message au plus par jour, dans votre espace.",
+        "time": "Heure de rappel souhaitée",
+        "timeHelper": "Votre choix est enregistré.",
+        "optional": "facultatif",
+        "email": "J’accepte un rappel par e-mail",
+        "whatsapp": "J’accepte un rappel par WhatsApp",
+        "push": "J’accepte une notification sur mon téléphone",
+        "save": "Enregistrer mes préférences",
+        "note": "Les rappels par e-mail, WhatsApp et notification ne sont pas encore envoyés : vos choix sont enregistrés pour le jour où ils le seront."
       }
     },
     "attendance": {
@@ -1625,6 +1664,50 @@
       },
       "joined": {
         "title": "Mes groupes"
+      }
+    },
+    "formation": {
+      "title": "Ma formation",
+      "teaser": "Méditations de l’église et programmes de prière, de jeûne ou d’étude.",
+      "open": "Ouvrir ma formation",
+      "back": "Retour à mon espace",
+      "body": "Les méditations de l’église et les programmes que vous choisissez de suivre.",
+      "noRecord": "Votre compte n’est pas encore relié à une fiche.",
+      "devotionals": {
+        "title": "Méditations",
+        "none": "{church} n’a pas encore publié de méditation.",
+        "questions": "Pour réfléchir",
+        "listen": "Écouter",
+        "watch": "Regarder la vidéo",
+        "kinds": {
+          "daily": "Méditation du jour",
+          "weekly": "Méditation de la semaine",
+          "monthly_theme": "Thème du mois",
+          "study": "Étude biblique"
+        }
+      },
+      "programmes": {
+        "title": "Programmes de formation",
+        "none": "{church} n’a pas encore ouvert de programme.",
+        "join": "Suivre ce programme",
+        "joinNote": "Vos responsables voient combien de personnes participent, jamais qui, ni vos notes.",
+        "progress": "étapes faites : {done} sur {total}",
+        "checkIn": "J’ai fait cette étape",
+        "note": "Ma note (privée)",
+        "notePrivate": "Visible par vous seul(e).",
+        "optional": "facultatif",
+        "done": "Faite le {date}",
+        "leave": "Quitter ce programme",
+        "leaveConfirm": "Quitter ce programme ? Vos étapes déjà faites sont conservées.",
+        "kinds": {
+          "prayer": "Prière",
+          "fasting": "Jeûne",
+          "bible_study": "Étude biblique",
+          "discipleship": "Discipolat",
+          "reflection": "Réflexion personnelle",
+          "memorization": "Mémorisation de versets",
+          "leadership": "Formation des responsables"
+        }
       }
     }
   },
@@ -1742,7 +1825,8 @@
     "plans": {
       "empty": "Aucun plan de lecture",
       "emptyBody": "Créez un plan, ajoutez ses lectures jour par jour, puis publiez-le pour que les membres puissent le rejoindre.",
-      "starts": "Début le {date}"
+      "starts": "Début le {date}",
+      "oneBranch": "une église locale"
     },
     "create": {
       "title": "Nouveau plan",
@@ -1752,7 +1836,16 @@
       "start": "Premier jour",
       "startHelper": "La lecture du jour 1 tombe à cette date.",
       "about": "Présentation",
-      "submit": "Créer le plan"
+      "submit": "Créer le plan",
+      "kind": "Type de programme",
+      "kindHelper": "Un programme prêt à l’emploi arrive avec ses lectures quotidiennes ; vous pourrez les corriger avant de publier.",
+      "language": "Langue des références",
+      "languageHelper": "Les noms des livres sont écrits dans cette langue.",
+      "translation": "Traduction conseillée",
+      "translationHelper": "Par exemple : Louis Segond 1910. Les lecteurs lisent dans leur propre Bible.",
+      "branch": "Pour qui",
+      "branchHelper": "Toute l’église, ou une seule église locale.",
+      "allBranches": "Toute l’église"
     },
     "overview": {
       "title": "Participation",
@@ -1781,7 +1874,9 @@
       "none": "Personne pour l’instant.",
       "last": "dernière lecture il y a {days} jours",
       "notStarted": "n’a pas encore commencé",
-      "action": "Envoyer un mot"
+      "action": "Envoyer un mot",
+      "run": "Envoyer les rappels dus",
+      "runHelper": "Envoie les messages « 3, 7 ou 14 jours sans lecture » que l’église a activés, une seule fois par lecteur. Rien ne part tout seul."
     },
     "word": {
       "label": "Votre mot",
@@ -1791,7 +1886,10 @@
     "log": {
       "title": "Mots envoyés",
       "none": "Aucun mot envoyé pour ce plan.",
-      "reader": "un lecteur"
+      "reader": "un lecteur",
+      "personal": "mot personnel",
+      "automatic": "message automatique",
+      "read": "lu par le lecteur"
     },
     "days": {
       "title": "Lectures du plan ({count})",
@@ -1801,7 +1899,16 @@
       "lines": "Lectures à ajouter",
       "linesHelper": "Une lecture par ligne, dans l’ordre des jours. Pour ajouter un mot du jour : Jean 3:1-21 | Dieu a tant aimé le monde.",
       "add": "Ajouter ces lectures",
-      "removeLast": "Retirer la dernière lecture"
+      "removeLast": "Retirer la dernière lecture",
+      "enriched": "Question, sujet de prière ou méditation ajoutés",
+      "content": "Ajouter une question, un sujet de prière ou une méditation à un jour",
+      "contentDay": "Jour",
+      "contentDayHelper": "Un numéro de 1 à {count}.",
+      "question": "Question de réflexion",
+      "prayer": "Sujet de prière",
+      "devotional": "Méditation du jour",
+      "devotionalHelper": "Un texte rédigé par l’église. N’y copiez pas une traduction biblique protégée.",
+      "contentSave": "Enregistrer pour ce jour"
     },
     "publish": {
       "title": "Publication",
@@ -1813,6 +1920,160 @@
       "archive": "Archiver le plan",
       "archiveConfirm": "Archiver ce plan ?",
       "reopen": "Republier le plan"
+    },
+    "tools": {
+      "label": "Outils de la lecture biblique",
+      "dashboard": "Tableau de bord",
+      "devotionals": "Méditations",
+      "formation": "Programmes de formation",
+      "messages": "Messages automatiques"
+    },
+    "kinds": {
+      "custom": "Programme sur mesure",
+      "full_bible": "Toute la Bible en un an",
+      "new_testament": "Nouveau Testament",
+      "old_testament": "Ancien Testament",
+      "psalms_proverbs": "Psaumes et Proverbes",
+      "days_90": "Nouveau Testament en 90 jours"
+    },
+    "kindDays": {
+      "full_bible": "365 jours",
+      "new_testament": "260 jours",
+      "old_testament": "365 jours",
+      "psalms_proverbs": "181 jours",
+      "days_90": "90 jours"
+    },
+    "monitor": {
+      "title": "Suivi des lecteurs",
+      "body": "Uniquement les lecteurs qui ont choisi de partager leur progression, par ordre alphabétique. Ces chiffres décrivent une participation, pas la vie spirituelle d’une personne.",
+      "branch": "Église locale",
+      "group": "Petit groupe",
+      "all": "Tous",
+      "apply": "Filtrer",
+      "none": "Aucun lecteur à afficher.",
+      "line": "{percent} % du programme · {week} cette semaine · {month} sur 30 jours",
+      "progress": "{percent} % du programme lu",
+      "last": "Dernière lecture le {date}"
+    },
+    "followup": {
+      "title": "Suivis pastoraux prévus",
+      "body": "Un rappel pour vous, jamais visible par le lecteur. Un suivi sert à encourager, pas à sanctionner une lecture manquée.",
+      "plan": "Encourager ou prévoir un suivi",
+      "add": "Prévoir ce suivi",
+      "due": "Date du suivi",
+      "note": "Note",
+      "noteHelper": "Par exemple : appeler après le culte.",
+      "none": "Aucun suivi en attente.",
+      "done": "Suivi fait",
+      "doneCount": "Suivis déjà faits : {count}"
+    },
+    "dashboard": {
+      "title": "Tableau de bord de la croissance spirituelle",
+      "body": "Des chiffres de participation, sans aucun nom.",
+      "participation": "Participation",
+      "readings30": "Lectures confirmées (30 jours)",
+      "completed": "Programmes terminés",
+      "formation": "Participants aux formations",
+      "note": "Ces chiffres comptent des lectures confirmées. Ils ne mesurent pas la maturité spirituelle.",
+      "trend": "Tendance sur huit semaines",
+      "trendBody": "Lectures confirmées et lecteurs actifs, semaine par semaine.",
+      "noTrend": "Aucune lecture confirmée sur la période.",
+      "week": "{readings} lectures · {readers} lecteurs",
+      "plans": "Programmes publiés",
+      "noPlans": "Aucun programme publié.",
+      "planLine": "{enrolled} inscrits · {active} actifs sur 7 jours ({share} %)",
+      "branches": "Par église locale",
+      "branchesBody": "Par ordre alphabétique.",
+      "encouragement": "Encouragements (30 jours)",
+      "personal": "Mots personnels envoyés",
+      "automatic": "Messages automatiques",
+      "followups": "Suivis en attente"
+    },
+    "triggers": {
+      "title": "Messages automatiques",
+      "body": "Choisissez les messages envoyés aux lecteurs et leur texte, en français et en anglais. Un lecteur reçoit au plus un message automatique par jour, jamais deux fois le même pour un programme, et peut les désactiver.",
+      "channels": "Ces messages apparaissent dans l’espace personnel du lecteur. L’envoi par e-mail, notification ou WhatsApp n’est pas encore branché.",
+      "inactivity": "Désactivé par défaut. Envoyé quand un responsable lance les rappels depuis la page du programme.",
+      "enabled": "Envoyer ce message",
+      "fr": "Texte en français",
+      "en": "Texte en anglais",
+      "save": "Enregistrer",
+      "codes": {
+        "first": "Première lecture terminée",
+        "d7": "7 jours de suite",
+        "d30": "30 lectures",
+        "p25": "25 % du programme",
+        "p50": "50 % du programme",
+        "p75": "75 % du programme",
+        "p100": "Programme terminé",
+        "i3": "3 jours sans lecture",
+        "i7": "7 jours sans lecture",
+        "i14": "14 jours sans lecture"
+      }
+    },
+    "devotionals": {
+      "title": "Méditations",
+      "body": "Les textes rédigés par l’église : méditations du jour ou de la semaine, thèmes du mois, études bibliques, avec un lien audio ou vidéo si vous en avez un.",
+      "empty": "Aucune méditation",
+      "emptyBody": "Rédigez une première méditation ci-dessous.",
+      "create": "Nouvelle méditation",
+      "createBody": "Elle est créée en brouillon. Une fois publiée, les membres la voient à partir de sa date.",
+      "name": "Titre",
+      "kind": "Type",
+      "language": "Langue",
+      "date": "Date de parution",
+      "dateHelper": "Les membres la voient à partir de ce jour.",
+      "scripture": "Passage biblique",
+      "scriptureHelper": "La référence seulement, par exemple : Jean 15:1-8.",
+      "text": "Texte",
+      "questions": "Questions de réflexion",
+      "audio": "Lien audio",
+      "video": "Lien vidéo",
+      "linkHelper": "Une adresse qui commence par https://",
+      "save": "Créer la méditation",
+      "publish": "Publier",
+      "archive": "Archiver",
+      "hasAudio": "audio",
+      "hasVideo": "vidéo",
+      "kinds": {
+        "daily": "Méditation du jour",
+        "weekly": "Méditation de la semaine",
+        "monthly_theme": "Thème du mois",
+        "study": "Étude biblique"
+      }
+    },
+    "formation": {
+      "title": "Programmes de formation",
+      "body": "Prière, jeûne, étude biblique, discipolat, réflexion personnelle, mémorisation, formation des responsables. Vous voyez combien de personnes participent, jamais qui, ni leurs notes.",
+      "empty": "Aucun programme",
+      "emptyBody": "Créez un programme, ajoutez ses étapes, puis publiez-le.",
+      "create": "Nouveau programme",
+      "createBody": "Le programme est créé en brouillon.",
+      "name": "Nom du programme",
+      "nameHelper": "Par exemple : 21 jours de prière.",
+      "kind": "Type",
+      "start": "Début",
+      "end": "Fin",
+      "save": "Créer le programme",
+      "participants": "{count, plural, =0 {aucun participant} one {# participant} other {# participants}}",
+      "noSteps": "Aucune étape pour l’instant.",
+      "stepDone": "faite {count} fois",
+      "addStep": "Ajouter une étape",
+      "stepName": "Titre de l’étape",
+      "stepHelper": "Par exemple : Semaine 1, ou un verset à mémoriser.",
+      "instructions": "Consignes",
+      "publish": "Publier",
+      "archive": "Archiver",
+      "archiveConfirm": "Archiver ce programme ? Les membres ne pourront plus le rejoindre.",
+      "kinds": {
+        "prayer": "Prière",
+        "fasting": "Jeûne",
+        "bible_study": "Étude biblique",
+        "discipleship": "Discipolat",
+        "reflection": "Réflexion personnelle",
+        "memorization": "Mémorisation de versets",
+        "leadership": "Formation des responsables"
+      }
     }
   },
   "operations": {

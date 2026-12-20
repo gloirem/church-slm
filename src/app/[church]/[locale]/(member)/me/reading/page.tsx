@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Textarea } from "@/components/ui/field";
+import { Input, Textarea } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,10 +13,10 @@ import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
-import { getFormLabels, Panel } from "@/modules/cms/ui";
+import { Checkbox, getFormLabels, Panel } from "@/modules/cms/ui";
 import { MEMBER_HOME } from "@/modules/portal/model";
-import { completeDay, joinPlan, saveReflection, setSharing } from "@/modules/reading/actions";
-import { dayDate, todayIn } from "@/modules/reading/model";
+import { completeDay, joinPlan, savePreferences, saveReflection, setSharing } from "@/modules/reading/actions";
+import { completionPercent, dayDate, dayStatus, isPlanKind, messageFor, todayIn, type DayStatus } from "@/modules/reading/model";
 import { loadMyReading } from "@/modules/reading/queries";
 
 export const instant = false;
@@ -42,13 +42,18 @@ export default async function MyReadingPage() {
       {t("back")}
     </Link>
   );
-  const words = (list: { id: string; body: string; created_at: string }[]) =>
+  const formation = (
+    <Link href="/me/formation" className={buttonClasses("secondary")}>
+      {t("formationLink")}
+    </Link>
+  );
+  const words = (list: { id: string; body: string; body_en: string | null; created_at: string }[]) =>
     list.length > 0 && (
       <Panel title={t("words.title")}>
         <ul className="flex flex-col divide-y divide-neutral-200">
           {list.map((word) => (
             <li key={word.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-              <p className="text-body text-neutral-900">{word.body}</p>
+              <p className="text-body text-neutral-900">{messageFor(word, locale)}</p>
               <p className="text-body-sm text-neutral-600">{formatLongDate(word.created_at.slice(0, 10), locale, "UTC")}</p>
             </li>
           ))}
@@ -73,23 +78,39 @@ export default async function MyReadingPage() {
         ) : (
           mine.plans.map((plan) => (
             <Panel key={plan.id} title={plan.title} description={plan.description ?? undefined}>
-              <p className="text-body-sm text-neutral-600">{t("starts", { date: formatLongDate(plan.starts_on, locale, "UTC") })}</p>
+              <p className="text-body-sm text-neutral-600">
+                {t(`kinds.${isPlanKind(plan.kind) ? plan.kind : "custom"}`)} · {t("starts", { date: formatLongDate(plan.starts_on, locale, "UTC") })}
+                {plan.translation && ` · ${plan.translation}`}
+              </p>
               <ActionForm action={joinPlan.bind(null, plan.id)} labels={formLabels} submitLabel={t("join")} connected quiet />
               <p className="text-body-sm text-neutral-600">{t("joinNote")}</p>
             </Panel>
           ))
         )}
         {words(mine.words)}
+        <div>{formation}</div>
       </>
     );
   }
 
   const { plan, enrollment, days, done, todayDay, reflections } = mine;
   const isDone = (day: number) => done.includes(day);
+  const doneSet = new Set(done);
+  const notedSet = new Set(reflections.keys());
+  const statusOf = (day: number) => dayStatus(day, todayDay, doneSet, notedSet);
+  const percent = completionPercent(done.length, days.length);
+  const prefs = mine.preferences;
+  // The calendar: three weeks back, two ahead, within the plan.
+  const calendar = Array.from({ length: 35 }, (_, index) => todayDay - 20 + index).filter((day) => day >= 1 && day <= days.length);
+  const cell: Record<DayStatus, string> = {
+    completed: "border-success bg-success text-white",
+    inProgress: "border-brand bg-surface text-neutral-900",
+    missed: "border-neutral-400 border-dashed bg-surface text-neutral-600",
+    notStarted: "border-neutral-200 bg-surface text-neutral-600",
+  };
   const todays = days.find((day) => day.day_number === todayDay) ?? null;
-  const week = Array.from({ length: 7 }, (_, index) => todayDay - 6 + index).filter((day) => day >= 1 && day <= days.length);
   const toPickUp = days.filter((day) => day.day_number < todayDay && !isDone(day.day_number)).slice(-7).reverse();
-  const reading = (day: { day_number: number; reference: string; note: string | null }, main: boolean) => (
+  const reading = (day: { day_number: number; reference: string; note: string | null; reflection_question?: string | null; prayer_point?: string | null; devotional?: string | null }, main: boolean) => (
     <div key={day.day_number} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <p className="text-body-sm text-neutral-600">
@@ -97,7 +118,24 @@ export default async function MyReadingPage() {
         </p>
         <p className={main ? "text-h2 font-semibold text-neutral-900" : "text-body font-semibold text-neutral-900"}>{day.reference}</p>
         {day.note && <p className="text-body text-neutral-600">{day.note}</p>}
+        {main && plan.translation && <p className="text-body-sm text-neutral-600">{t("translation", { name: plan.translation })}</p>}
       </div>
+      {main && day.devotional && (
+        <div className="flex flex-col gap-1 rounded-md border border-neutral-200 p-3">
+          <p className="text-body-sm font-semibold text-neutral-900">{t("devotional")}</p>
+          <p className="text-body whitespace-pre-line text-neutral-900">{day.devotional}</p>
+        </div>
+      )}
+      {main && day.reflection_question && (
+        <p className="text-body text-neutral-900">
+          <span className="font-semibold">{t("question")}</span> {day.reflection_question}
+        </p>
+      )}
+      {main && day.prayer_point && (
+        <p className="text-body text-neutral-900">
+          <span className="font-semibold">{t("prayer")}</span> {day.prayer_point}
+        </p>
+      )}
       {isDone(day.day_number) ? (
         <div>
           <Badge tone="success" icon="check">
@@ -118,16 +156,38 @@ export default async function MyReadingPage() {
           <StatTile label={t("streak")} value={formatNumber(mine.streak, locale)} noDataLabel="—" />
           <StatTile label={t("total")} value={`${formatNumber(done.length, locale)} / ${formatNumber(days.length, locale)}`} noDataLabel="—" />
         </dl>
-        {week.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label={t("week")}>
-            {week.map((day) => (
-              <li key={day} className="flex min-w-11 flex-col items-center gap-1 rounded-md border border-neutral-200 px-2 py-1.5">
-                <span className="text-caption text-neutral-600">{formatLongDate(dayDate(plan.starts_on, day), locale, "UTC").slice(0, 3)}</span>
-                {isDone(day) ? <Icon name="check" className="size-4 text-success" /> : <span aria-hidden="true" className="size-3 rounded-full border-2 border-neutral-400" />}
-                <span className="sr-only">{isDone(day) ? t("done") : day === todayDay ? t("todayOpen") : t("toPickUp")}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-1">
+          <div className="h-3 w-full overflow-hidden rounded-full bg-neutral-200" role="img" aria-label={t("progress", { percent })}>
+            <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
+          </div>
+          <p className="text-body-sm text-neutral-600">{t("progress", { percent })}</p>
+        </div>
+        {calendar.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-body-sm font-semibold text-neutral-900">{t("calendar")}</p>
+            <ol className="grid grid-cols-7 gap-1.5">
+              {calendar.map((day) => {
+                const status = statusOf(day);
+                return (
+                  <li key={day} className={`flex aspect-square flex-col items-center justify-center rounded-md border text-caption tabular-nums ${cell[status]} ${day === todayDay ? "ring-2 ring-brand ring-offset-1" : ""}`}>
+                    <span aria-hidden="true">{Number(dayDate(plan.starts_on, day).slice(8))}</span>
+                    {status === "completed" && <Icon name="check" className="size-3" />}
+                    <span className="sr-only">
+                      {formatLongDate(dayDate(plan.starts_on, day), locale, "UTC")} : {t(`statuses.${status}`)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-neutral-600">
+              {(["completed", "inProgress", "missed", "notStarted"] as const).map((status) => (
+                <li key={status} className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className={`size-3 rounded-sm border ${cell[status]}`} />
+                  {t(`statuses.${status}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </Panel>
 
@@ -153,6 +213,34 @@ export default async function MyReadingPage() {
       )}
 
       {words(mine.words)}
+
+      {mine.history.length > 0 && (
+        <Panel title={t("history.title")}>
+          <ol className="flex flex-col divide-y divide-neutral-200">
+            {mine.history.map((row) => (
+              <li key={row.day_number} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+                <span className="text-body text-neutral-900">
+                  {t("day", { number: row.day_number })} · {days.find((day) => day.day_number === row.day_number)?.reference ?? ""}
+                </span>
+                <span className="text-body-sm text-neutral-600">{t("history.on", { date: formatLongDate(row.completed_at.slice(0, 10), locale, "UTC") })}</span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      )}
+
+      <Panel title={t("preferences.title")} description={t("preferences.body")}>
+        <ActionForm action={savePreferences} labels={formLabels} submitLabel={t("preferences.save")} variant="secondary" connected>
+          <Checkbox id="auto_messages" name="auto_messages" label={t("preferences.auto")} helper={t("preferences.autoHelper")} defaultChecked={prefs?.auto_messages ?? true} />
+          <Input id="reminder_time" name="reminder_time" type="time" label={t("preferences.time")} helper={t("preferences.timeHelper")} optionalLabel={t("preferences.optional")} defaultValue={prefs?.reminder_time?.slice(0, 5) ?? ""} />
+          <Checkbox id="channel_email" name="channel_email" label={t("preferences.email")} defaultChecked={prefs?.channel_email ?? false} />
+          <Checkbox id="channel_whatsapp" name="channel_whatsapp" label={t("preferences.whatsapp")} defaultChecked={prefs?.channel_whatsapp ?? false} />
+          <Checkbox id="channel_push" name="channel_push" label={t("preferences.push")} defaultChecked={prefs?.channel_push ?? false} />
+        </ActionForm>
+        <p className="text-body-sm text-neutral-600">{t("preferences.note")}</p>
+      </Panel>
+
+      <div>{formation}</div>
 
       <Panel title={t("sharing.title")} description={enrollment.share_progress ? t("sharing.on") : t("sharing.off")}>
         <ActionForm action={setSharing.bind(null, enrollment.id, !enrollment.share_progress)} labels={formLabels} submitLabel={enrollment.share_progress ? t("sharing.stop") : t("sharing.start")} variant="secondary" connected quiet />

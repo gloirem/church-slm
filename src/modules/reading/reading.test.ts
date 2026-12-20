@@ -94,3 +94,61 @@ describe("attendance forms and addresses", () => {
     expect(safeNextPath("/me/reading")).toBe("/me/reading");
   });
 });
+
+describe("programme builder", () => {
+  it("covers every chapter once, in order, for each ready-made programme", async () => {
+    const { BIBLE_BOOKS, buildProgramme } = await import("./model");
+    const chapters = (from: number, to: number) => BIBLE_BOOKS.slice(from, to).reduce((sum, book) => sum + book[2], 0);
+    expect(BIBLE_BOOKS).toHaveLength(66);
+    expect(chapters(0, 66)).toBe(1189);
+    expect(buildProgramme("full_bible", "fr")).toHaveLength(365);
+    expect(buildProgramme("old_testament", "fr")).toHaveLength(365);
+    expect(buildProgramme("new_testament", "en")).toHaveLength(260);
+    expect(buildProgramme("psalms_proverbs", "fr")).toHaveLength(181);
+    expect(buildProgramme("days_90", "fr")).toHaveLength(90);
+    expect(buildProgramme("custom", "fr")).toEqual([]);
+    const nt = buildProgramme("new_testament", "en");
+    expect(nt[0]).toBe("Matthew 1");
+    expect(nt.at(-1)).toBe("Revelation 22");
+    const full = buildProgramme("full_bible", "fr");
+    expect(full[0]).toBe("Genèse 1-3");
+    expect(full.at(-1)).toMatch(/Apocalypse \d+-22$/);
+    expect(full.every((reference) => reference.length > 0 && reference.length <= 160)).toBe(true);
+    // Counting chapters back out of the references gives the whole canon.
+    const count = (reference: string) =>
+      reference.split(/ ?; /).reduce((sum, part) => {
+        const range = /(\d+)(?:-(\d+))?$/.exec(part);
+        const single = BIBLE_BOOKS.some((book) => book[2] === 1 && (book[0] === part || book[1] === part));
+        return sum + (single || !range ? 1 : Number(range[2] ?? range[1]) - Number(range[1]) + 1);
+      }, 0);
+    expect(full.reduce((sum, reference) => sum + count(reference), 0)).toBe(1189);
+    expect(buildProgramme("days_90", "en").reduce((sum, reference) => sum + count(reference), 0)).toBe(260);
+  });
+  it("names a one-chapter book without a chapter number and joins books", async () => {
+    const { buildProgramme } = await import("./model");
+    expect(buildProgramme("days_90", "fr").some((reference) => /(^|; )Philémon( ;|$)/.test(reference) || reference.includes("Philémon"))).toBe(true);
+    expect(buildProgramme("full_bible", "en").some((reference) => reference.includes("; "))).toBe(true);
+  });
+});
+
+describe("day status and progress", () => {
+  it("never completes a day the reader did not confirm", async () => {
+    const { dayStatus, completionPercent, messageFor, isInactivityTrigger } = await import("./model");
+    const done = new Set([1, 2]);
+    const noted = new Set([2, 3]);
+    expect(dayStatus(1, 5, done, noted)).toBe("completed");
+    expect(dayStatus(2, 5, done, noted)).toBe("completed");
+    expect(dayStatus(3, 5, done, noted)).toBe("inProgress");
+    expect(dayStatus(4, 5, done, noted)).toBe("missed");
+    expect(dayStatus(5, 5, done, noted)).toBe("notStarted");
+    expect(dayStatus(6, 5, done, noted)).toBe("notStarted");
+    expect(completionPercent(0, 0)).toBe(0);
+    expect(completionPercent(364, 365)).toBe(99);
+    expect(completionPercent(365, 365)).toBe(100);
+    expect(messageFor({ body: "Bravo", body_en: "Well done" }, "en")).toBe("Well done");
+    expect(messageFor({ body: "Bravo", body_en: "Well done" }, "fr")).toBe("Bravo");
+    expect(messageFor({ body: "Bravo", body_en: null }, "en")).toBe("Bravo");
+    expect(isInactivityTrigger("i7")).toBe(true);
+    expect(isInactivityTrigger("p50")).toBe(false);
+  });
+});

@@ -1511,6 +1511,45 @@
         "stop": "Stop sharing",
         "start": "Share my progress",
         "note": "Your reflections stay private either way."
+      },
+      "formationLink": "Devotionals and formation programmes",
+      "kinds": {
+        "custom": "Custom programme",
+        "full_bible": "The whole Bible in a year",
+        "new_testament": "New Testament",
+        "old_testament": "Old Testament",
+        "psalms_proverbs": "Psalms and Proverbs",
+        "days_90": "New Testament in 90 days"
+      },
+      "translation": "Suggested translation: {name}",
+      "devotional": "Devotional of the day",
+      "question": "To reflect:",
+      "prayer": "To pray:",
+      "progress": "{percent}% of the programme read",
+      "calendar": "My reading calendar",
+      "statuses": {
+        "completed": "completed",
+        "inProgress": "in progress",
+        "missed": "missed",
+        "notStarted": "not started"
+      },
+      "history": {
+        "title": "My latest readings",
+        "on": "confirmed on {date}"
+      },
+      "preferences": {
+        "title": "My reminders and messages",
+        "body": "You decide what you receive.",
+        "auto": "Receive automatic encouragement messages",
+        "autoHelper": "One message a day at most, in your space.",
+        "time": "Preferred reminder time",
+        "timeHelper": "Your choice is saved.",
+        "optional": "optional",
+        "email": "I accept a reminder by e-mail",
+        "whatsapp": "I accept a reminder by WhatsApp",
+        "push": "I accept a notification on my phone",
+        "save": "Save my preferences",
+        "note": "Reminders by e-mail, WhatsApp and notification are not sent yet: your choices are saved for the day they are."
       }
     },
     "attendance": {
@@ -1625,6 +1664,50 @@
       },
       "joined": {
         "title": "My groups"
+      }
+    },
+    "formation": {
+      "title": "My formation",
+      "teaser": "The church’s devotionals and programmes of prayer, fasting or study.",
+      "open": "Open my formation",
+      "back": "Back to my space",
+      "body": "The church’s devotionals and the programmes you choose to follow.",
+      "noRecord": "Your account is not linked to a record yet.",
+      "devotionals": {
+        "title": "Devotionals",
+        "none": "{church} has not published a devotional yet.",
+        "questions": "To reflect",
+        "listen": "Listen",
+        "watch": "Watch the video",
+        "kinds": {
+          "daily": "Daily devotional",
+          "weekly": "Weekly devotional",
+          "monthly_theme": "Monthly theme",
+          "study": "Scripture study"
+        }
+      },
+      "programmes": {
+        "title": "Formation programmes",
+        "none": "{church} has not opened a programme yet.",
+        "join": "Follow this programme",
+        "joinNote": "Your leaders see how many people take part, never who, nor your notes.",
+        "progress": "steps done: {done} of {total}",
+        "checkIn": "I have done this step",
+        "note": "My note (private)",
+        "notePrivate": "Visible to you alone.",
+        "optional": "optional",
+        "done": "Done on {date}",
+        "leave": "Leave this programme",
+        "leaveConfirm": "Leave this programme? The steps you already did are kept.",
+        "kinds": {
+          "prayer": "Prayer",
+          "fasting": "Fasting",
+          "bible_study": "Bible study",
+          "discipleship": "Discipleship",
+          "reflection": "Personal reflection",
+          "memorization": "Scripture memorisation",
+          "leadership": "Leadership formation"
+        }
       }
     }
   },
@@ -1742,7 +1825,8 @@
     "plans": {
       "empty": "No reading plan",
       "emptyBody": "Create a plan, add its readings day by day, then publish it so that members can join.",
-      "starts": "Starts on {date}"
+      "starts": "Starts on {date}",
+      "oneBranch": "one local church"
     },
     "create": {
       "title": "New plan",
@@ -1752,7 +1836,16 @@
       "start": "First day",
       "startHelper": "The reading of day 1 falls on this date.",
       "about": "Introduction",
-      "submit": "Create the plan"
+      "submit": "Create the plan",
+      "kind": "Programme type",
+      "kindHelper": "A ready-made programme arrives with its daily readings; you can correct them before publishing.",
+      "language": "Language of the references",
+      "languageHelper": "Book names are written in this language.",
+      "translation": "Suggested translation",
+      "translationHelper": "For example: King James Version. Readers read in their own Bible.",
+      "branch": "For whom",
+      "branchHelper": "The whole church, or one local church.",
+      "allBranches": "The whole church"
     },
     "overview": {
       "title": "Participation",
@@ -1781,7 +1874,9 @@
       "none": "Nobody for now.",
       "last": "last reading {days} days ago",
       "notStarted": "has not started yet",
-      "action": "Send a word"
+      "action": "Send a word",
+      "run": "Send the reminders that are due",
+      "runHelper": "Sends the “3, 7 or 14 days without reading” messages the church switched on, once per reader. Nothing goes out by itself."
     },
     "word": {
       "label": "Your word",
@@ -1791,7 +1886,10 @@
     "log": {
       "title": "Words sent",
       "none": "No word sent for this plan.",
-      "reader": "a reader"
+      "reader": "a reader",
+      "personal": "personal word",
+      "automatic": "automatic message",
+      "read": "read by the reader"
     },
     "days": {
       "title": "Readings of the plan ({count})",
@@ -1801,7 +1899,16 @@
       "lines": "Readings to add",
       "linesHelper": "One reading per line, in day order. To add a word for the day: John 3:1-21 | For God so loved the world.",
       "add": "Add these readings",
-      "removeLast": "Remove the last reading"
+      "removeLast": "Remove the last reading",
+      "enriched": "Question, prayer point or devotional added",
+      "content": "Add a question, a prayer point or a devotional to a day",
+      "contentDay": "Day",
+      "contentDayHelper": "A number from 1 to {count}.",
+      "question": "Reflection question",
+      "prayer": "Prayer point",
+      "devotional": "Devotional of the day",
+      "devotionalHelper": "A text written by the church. Do not copy a protected Bible translation into it.",
+      "contentSave": "Save for this day"
     },
     "publish": {
       "title": "Publication",
@@ -1813,6 +1920,160 @@
       "archive": "Archive the plan",
       "archiveConfirm": "Archive this plan?",
       "reopen": "Publish the plan again"
+    },
+    "tools": {
+      "label": "Bible reading tools",
+      "dashboard": "Dashboard",
+      "devotionals": "Devotionals",
+      "formation": "Formation programmes",
+      "messages": "Automatic messages"
+    },
+    "kinds": {
+      "custom": "Custom programme",
+      "full_bible": "The whole Bible in a year",
+      "new_testament": "New Testament",
+      "old_testament": "Old Testament",
+      "psalms_proverbs": "Psalms and Proverbs",
+      "days_90": "New Testament in 90 days"
+    },
+    "kindDays": {
+      "full_bible": "365 days",
+      "new_testament": "260 days",
+      "old_testament": "365 days",
+      "psalms_proverbs": "181 days",
+      "days_90": "90 days"
+    },
+    "monitor": {
+      "title": "Reader monitoring",
+      "body": "Only readers who chose to share their progress, in alphabetical order. These figures describe participation, not a person’s spiritual life.",
+      "branch": "Local church",
+      "group": "Small group",
+      "all": "All",
+      "apply": "Filter",
+      "none": "No reader to show.",
+      "line": "{percent}% of the programme · {week} this week · {month} in 30 days",
+      "progress": "{percent}% of the programme read",
+      "last": "Last reading on {date}"
+    },
+    "followup": {
+      "title": "Planned pastoral follow-ups",
+      "body": "A reminder for you, never visible to the reader. A follow-up is there to encourage, not to penalise a missed reading.",
+      "plan": "Encourage or plan a follow-up",
+      "add": "Plan this follow-up",
+      "due": "Follow-up date",
+      "note": "Note",
+      "noteHelper": "For example: call after the service.",
+      "none": "No follow-up waiting.",
+      "done": "Follow-up done",
+      "doneCount": "Follow-ups already done: {count}"
+    },
+    "dashboard": {
+      "title": "Spiritual growth dashboard",
+      "body": "Participation figures, with no names.",
+      "participation": "Participation",
+      "readings30": "Confirmed readings (30 days)",
+      "completed": "Programmes completed",
+      "formation": "Formation participants",
+      "note": "These figures count confirmed readings. They do not measure spiritual maturity.",
+      "trend": "Eight-week trend",
+      "trendBody": "Confirmed readings and active readers, week by week.",
+      "noTrend": "No confirmed reading in the period.",
+      "week": "{readings} readings · {readers} readers",
+      "plans": "Published programmes",
+      "noPlans": "No published programme.",
+      "planLine": "{enrolled} enrolled · {active} active in 7 days ({share}%)",
+      "branches": "By local church",
+      "branchesBody": "In alphabetical order.",
+      "encouragement": "Encouragement (30 days)",
+      "personal": "Personal words sent",
+      "automatic": "Automatic messages",
+      "followups": "Follow-ups waiting"
+    },
+    "triggers": {
+      "title": "Automatic messages",
+      "body": "Choose which messages readers receive and their wording, in French and in English. A reader receives at most one automatic message a day, never the same one twice for a programme, and can switch them off.",
+      "channels": "These messages appear in the reader’s personal space. Sending by e-mail, notification or WhatsApp is not connected yet.",
+      "inactivity": "Off by default. Sent when a leader runs the reminders from the programme page.",
+      "enabled": "Send this message",
+      "fr": "French text",
+      "en": "English text",
+      "save": "Save",
+      "codes": {
+        "first": "First reading completed",
+        "d7": "7 days in a row",
+        "d30": "30 readings",
+        "p25": "25% of the programme",
+        "p50": "50% of the programme",
+        "p75": "75% of the programme",
+        "p100": "Programme completed",
+        "i3": "3 days without reading",
+        "i7": "7 days without reading",
+        "i14": "14 days without reading"
+      }
+    },
+    "devotionals": {
+      "title": "Devotionals",
+      "body": "Texts written by the church: daily or weekly devotionals, monthly themes, Scripture studies, with an audio or video link if you have one.",
+      "empty": "No devotional",
+      "emptyBody": "Write a first devotional below.",
+      "create": "New devotional",
+      "createBody": "It is created as a draft. Once published, members see it from its date.",
+      "name": "Title",
+      "kind": "Type",
+      "language": "Language",
+      "date": "Publication date",
+      "dateHelper": "Members see it from this day.",
+      "scripture": "Scripture passage",
+      "scriptureHelper": "The reference only, for example: John 15:1-8.",
+      "text": "Text",
+      "questions": "Reflection questions",
+      "audio": "Audio link",
+      "video": "Video link",
+      "linkHelper": "An address that starts with https://",
+      "save": "Create the devotional",
+      "publish": "Publish",
+      "archive": "Archive",
+      "hasAudio": "audio",
+      "hasVideo": "video",
+      "kinds": {
+        "daily": "Daily devotional",
+        "weekly": "Weekly devotional",
+        "monthly_theme": "Monthly theme",
+        "study": "Scripture study"
+      }
+    },
+    "formation": {
+      "title": "Formation programmes",
+      "body": "Prayer, fasting, Bible study, discipleship, personal reflection, Scripture memorisation, leadership formation. You see how many people take part, never who, nor their notes.",
+      "empty": "No programme",
+      "emptyBody": "Create a programme, add its steps, then publish it.",
+      "create": "New programme",
+      "createBody": "The programme is created as a draft.",
+      "name": "Programme name",
+      "nameHelper": "For example: 21 days of prayer.",
+      "kind": "Type",
+      "start": "Start",
+      "end": "End",
+      "save": "Create the programme",
+      "participants": "{count, plural, =0 {no participant} one {# participant} other {# participants}}",
+      "noSteps": "No step yet.",
+      "stepDone": "done {count} times",
+      "addStep": "Add a step",
+      "stepName": "Step title",
+      "stepHelper": "For example: Week 1, or a verse to memorise.",
+      "instructions": "Instructions",
+      "publish": "Publish",
+      "archive": "Archive",
+      "archiveConfirm": "Archive this programme? Members will no longer be able to join it.",
+      "kinds": {
+        "prayer": "Prayer",
+        "fasting": "Fasting",
+        "bible_study": "Bible study",
+        "discipleship": "Discipleship",
+        "reflection": "Personal reflection",
+        "memorization": "Scripture memorisation",
+        "leadership": "Leadership formation"
+      }
     }
   },
   "operations": {

@@ -1220,8 +1220,353 @@ export type Database = {
         }
         Relationships: []
       }
+      reading_triggers: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          message_en: string
+          message_fr: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          message_en: string
+          message_fr: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          message_en?: string
+          message_fr?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      reading_preferences: {
+        Row: {
+          auto_messages: boolean
+          channel_email: boolean
+          channel_push: boolean
+          channel_whatsapp: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          person_id: string
+          reminder_time: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          auto_messages?: boolean
+          channel_email?: boolean
+          channel_push?: boolean
+          channel_whatsapp?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          person_id: string
+          reminder_time?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_messages?: boolean
+          channel_email?: boolean
+          channel_push?: boolean
+          channel_whatsapp?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          person_id?: string
+          reminder_time?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      reading_followups: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          due_on: string
+          id: string
+          note: string | null
+          organization_id: string
+          person_id: string
+          plan_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_on: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          person_id: string
+          plan_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_on?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          person_id?: string
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      devotionals: {
+        Row: {
+          audio_url: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          language: string
+          organization_id: string
+          publish_on: string
+          reflection_questions: string | null
+          scripture_ref: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          video_url: string | null
+        }
+        Insert: {
+          audio_url?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          language?: string
+          organization_id: string
+          publish_on?: string
+          reflection_questions?: string | null
+          scripture_ref?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          audio_url?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          language?: string
+          organization_id?: string
+          publish_on?: string
+          reflection_questions?: string | null
+          scripture_ref?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      formation_programmes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_on: string | null
+          id: string
+          kind: string
+          organization_id: string
+          starts_on: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string | null
+          id?: string
+          kind?: string
+          organization_id: string
+          starts_on?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string | null
+          id?: string
+          kind?: string
+          organization_id?: string
+          starts_on?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      formation_steps: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          instructions: string | null
+          organization_id: string
+          programme_id: string
+          sort_order: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructions?: string | null
+          organization_id: string
+          programme_id: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructions?: string | null
+          organization_id?: string
+          programme_id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      formation_participants: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          joined_on: string
+          left_at: string | null
+          organization_id: string
+          person_id: string
+          programme_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          joined_on?: string
+          left_at?: string | null
+          organization_id: string
+          person_id: string
+          programme_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          joined_on?: string
+          left_at?: string | null
+          organization_id?: string
+          person_id?: string
+          programme_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      formation_checkins: {
+        Row: {
+          done_at: string
+          id: string
+          note: string | null
+          organization_id: string
+          participant_id: string
+          step_id: string
+        }
+        Insert: {
+          done_at?: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          participant_id: string
+          step_id: string
+        }
+        Update: {
+          done_at?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          participant_id?: string
+          step_id?: string
+        }
+        Relationships: []
+      }
       reading_plans: {
         Row: {
+          branch_id: string | null
+          kind: string
+          translation: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -1235,6 +1580,9 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          branch_id?: string | null
+          kind?: string
+          translation?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -1248,6 +1596,9 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          branch_id?: string | null
+          kind?: string
+          translation?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -1264,6 +1615,9 @@ export type Database = {
       }
       reading_plan_days: {
         Row: {
+          devotional: string | null
+          prayer_point: string | null
+          reflection_question: string | null
           created_at: string
           created_by: string | null
           day_number: number
@@ -1276,6 +1630,9 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          devotional?: string | null
+          prayer_point?: string | null
+          reflection_question?: string | null
           created_at?: string
           created_by?: string | null
           day_number: number
@@ -1288,6 +1645,9 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          devotional?: string | null
+          prayer_point?: string | null
+          reflection_question?: string | null
           created_at?: string
           created_by?: string | null
           day_number?: number
@@ -1402,6 +1762,7 @@ export type Database = {
       }
       reading_encouragements: {
         Row: {
+          body_en: string | null
           body: string
           branch_id: string
           created_at: string
@@ -1415,6 +1776,7 @@ export type Database = {
           sender_profile_id: string | null
         }
         Insert: {
+          body_en?: string | null
           body: string
           branch_id: string
           created_at?: string
@@ -1428,6 +1790,7 @@ export type Database = {
           sender_profile_id?: string | null
         }
         Update: {
+          body_en?: string | null
           body?: string
           branch_id?: string
           created_at?: string
@@ -4339,6 +4702,26 @@ export type Database = {
       send_encouragement: {
         Args: { p_person_id: string; p_body: string; p_plan_id?: string; p_milestone?: string }
         Returns: string
+      }
+      run_reading_nudges: { Args: { p_plan_id: string }; Returns: number }
+      reading_monitor: {
+        Args: { p_plan_id: string; p_branch_id?: string; p_group_id?: string }
+        Returns: {
+          person_id: string
+          first_name: string
+          last_name: string
+          branch_id: string
+          enrolled_on: string
+          completed: number
+          done_7d: number
+          done_30d: number
+          last_read_on: string | null
+        }[]
+      }
+      reading_dashboard: { Args: { p_organization_id: string }; Returns: Json }
+      formation_overview: {
+        Args: { p_programme_id: string }
+        Returns: { participants: number; step_id: string | null; step_title: string | null; sort_order: number | null; done: number }[]
       }
       reading_overview: {
         Args: { p_plan_id: string }

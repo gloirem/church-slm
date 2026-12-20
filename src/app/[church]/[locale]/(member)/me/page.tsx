@@ -226,6 +226,13 @@ export default async function MyPage() {
           </Link>
         </div>
       </Panel>
+      <Panel title={t("formation.title")} description={t("formation.teaser")}>
+        <div>
+          <Link href="/me/formation" className={buttonClasses("secondary")}>
+            {t("formation.open")}
+          </Link>
+        </div>
+      </Panel>
 
       <Panel title={t("attendance.title")} description={t("attendance.body")}>
         {attendance.length === 0 ? (
