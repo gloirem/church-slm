@@ -33,6 +33,7 @@ export type ActionError =
   | "conflict"
   | "insufficient"
   | "monthClosed"
+  | "duplicateReference"
   | "pendingEntries"
   | "failed";
 export type ActionResult =

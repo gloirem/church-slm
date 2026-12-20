@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractFinanceState, periodRange, summarizeFinanceState, topSlices } from "./model";
-import { budgetRows, circuitFor, lastMonths, occurrences, parseAmount } from "./model";
+import { budgetRows, circuitFor, lastMonths, occurrences, parseAmount, readPayment, signedSum } from "./model";
 
 describe("finance periods", () => {
   it("gives the range of each period ending today", () => {
@@ -80,5 +80,20 @@ describe("finance control", () => {
   });
   it("lists the last months, newest first", () => {
     expect(lastMonths("2027-02-10", 4)).toEqual(["2027-02", "2027-01", "2026-12", "2026-11"]);
+  });
+});
+
+describe("payments", () => {
+  it("requires operator and reference for mobile money", () => {
+    expect(readPayment({ payment_method: "mobile_money", payment_provider: "mpesa", payment_reference: " QX7ABC " })).toEqual({ ok: true, value: { payment_method: "mobile_money", payment_provider: "mpesa", payment_reference: "QX7ABC" } });
+    expect(readPayment({ payment_method: "mobile_money", payment_provider: "", payment_reference: "" })).toEqual({ ok: false, errors: { payment_provider: "required", payment_reference: "required" } });
+  });
+  it("clears the reference for cash and fills the bank for a bank payment", () => {
+    expect(readPayment({ payment_method: "cash", payment_reference: "x123" })).toEqual({ ok: true, value: { payment_method: "cash", payment_provider: null, payment_reference: null } });
+    expect(readPayment({ payment_method: "bank", payment_reference: "VIR-889" })).toEqual({ ok: true, value: { payment_method: "bank", payment_provider: "bank", payment_reference: "VIR-889" } });
+    expect(readPayment({})).toEqual({ ok: true, value: { payment_method: null, payment_provider: null, payment_reference: null } });
+  });
+  it("sums entries with their sign", () => {
+    expect(signedSum([{ direction: "in", amount: 1000 }, { direction: "out", amount: 200.1 }, { direction: "in", amount: 0.2 }])).toBe(800.1);
   });
 });

@@ -17,6 +17,7 @@ import { recordEntry } from "@/modules/finance/actions";
 import { CURRENCIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, isPeriod, isRubric, PERIODS, periodRange, RUBRICS, topSlices } from "@/modules/finance/model";
 import { loadFinanceDashboard } from "@/modules/finance/queries";
 import { FinanceNav } from "@/modules/finance/nav";
+import { PaymentFields } from "@/modules/finance/payment-fields";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -243,6 +244,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   <option key={currency}>{currency}</option>
                 ))}
               </Select>
+              <PaymentFields id="entry" />
               <Textarea id="note" name="note" rows={2} label={t("record.note")} helper={t("record.noteHelper")} maxLength={600} />
             </ActionForm>
           </Panel>

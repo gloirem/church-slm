@@ -2069,6 +2069,102 @@ export type Database = {
         }
         Relationships: []
       }
+      fin_reconciliations: {
+        Row: {
+          account_id: string
+          book_balance: number
+          branch_id: string
+          cleared_balance: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          difference: number
+          id: string
+          note: string | null
+          organization_id: string
+          prepared_by: string | null
+          prepared_by_name: string | null
+          statement_balance: number
+          statement_date: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          validated_at: string | null
+          validated_by: string | null
+          validated_by_name: string | null
+        }
+        Insert: {
+          account_id: string
+          book_balance: number
+          branch_id: string
+          cleared_balance: number
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          difference: number
+          id?: string
+          note?: string | null
+          organization_id: string
+          prepared_by?: string | null
+          prepared_by_name?: string | null
+          statement_balance: number
+          statement_date: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validated_by_name?: string | null
+        }
+        Update: {
+          account_id?: string
+          book_balance?: number
+          branch_id?: string
+          cleared_balance?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          difference?: number
+          id?: string
+          note?: string | null
+          organization_id?: string
+          prepared_by?: string | null
+          prepared_by_name?: string | null
+          statement_balance?: number
+          statement_date?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validated_by_name?: string | null
+        }
+        Relationships: []
+      }
+      fin_reconciliation_lines: {
+        Row: {
+          created_at: string
+          entry_id: string
+          id: string
+          organization_id: string
+          reconciliation_id: string
+        }
+        Insert: {
+          created_at?: string
+          entry_id: string
+          id?: string
+          organization_id: string
+          reconciliation_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          id?: string
+          organization_id?: string
+          reconciliation_id?: string
+        }
+        Relationships: []
+      }
       fin_recurring_items: {
         Row: {
           account_id: string
@@ -2196,6 +2292,10 @@ export type Database = {
           status: string
           transfer_group: string | null
           collection_id: string | null
+          payment_method: string | null
+          payment_provider: string | null
+          payment_reference: string | null
+          receipt_number: string | null
           request_id: string | null
           unjustified: boolean
           updated_at: string
@@ -2231,6 +2331,10 @@ export type Database = {
           status?: string
           transfer_group?: string | null
           collection_id?: string | null
+          payment_method?: string | null
+          payment_provider?: string | null
+          payment_reference?: string | null
+          receipt_number?: string | null
           request_id?: string | null
           unjustified?: boolean
           updated_at?: string
@@ -2266,6 +2370,10 @@ export type Database = {
           status?: string
           transfer_group?: string | null
           collection_id?: string | null
+          payment_method?: string | null
+          payment_provider?: string | null
+          payment_reference?: string | null
+          receipt_number?: string | null
           request_id?: string | null
           unjustified?: boolean
           updated_at?: string
@@ -5475,6 +5583,23 @@ export type Database = {
       fin_report: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
       fin_budget_report: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       fin_projects_report: { Args: { p_organization_id: string }; Returns: Json }
+      fin_find_givers: {
+        Args: { p_organization_id: string; p_query: string }
+        Returns: { id: string; first_name: string; last_name: string; other_names: string | null; member_number: string | null; branch_name: string }[]
+      }
+      fin_recent_gifts: {
+        Args: { p_organization_id: string }
+        Returns: { id: string; entry_date: string; category: string; currency: string; amount: number; status: string; receipt_number: string | null; person_id: string; giver: string; payment_method: string | null; payment_provider: string | null; payment_reference: string | null; entered_by: string | null; entered_by_name: string | null }[]
+      }
+      fin_giving_statement: { Args: { p_person: string; p_year: number }; Returns: Json }
+      fin_receipt: { Args: { p_entry: string }; Returns: Json }
+      fin_uncleared: {
+        Args: { p_account: string; p_currency: string; p_until: string }
+        Returns: { id: string; entry_date: string; direction: string; amount: number; category: string; note: string | null; payment_reference: string | null }[]
+      }
+      fin_book_balance: { Args: { p_account: string; p_currency: string; p_until: string }; Returns: number }
+      fin_reconcile: { Args: { p_account: string; p_currency: string; p_statement_date: string; p_statement_balance: number; p_entries: string[]; p_note: string | null }; Returns: string }
+      fin_decide_reconciliation: { Args: { p_reconciliation: string; p_decision: string }; Returns: string }
       home_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       formation_overview: {
         Args: { p_programme_id: string }

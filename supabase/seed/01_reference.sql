@@ -82,6 +82,7 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
   ('finance.manage',           'tenant',  'finance',    '{"en": "Manage accounts, rates, budget, recurring costs, projects and imports"}'),
   ('finance.request',          'tenant',  'finance',    '{"en": "Submit a disbursement request"}'),
+  ('finance.giving',           'tenant',  'finance',    '{"en": "See and record giving by named givers, and issue their receipts"}'),
   ('finance.approve',          'tenant',  'finance',    '{"en": "Give the pastoral approval on a disbursement request"}'),
   ('finance.authorize',        'tenant',  'finance',    '{"en": "Give the council authorization or counter-signature on a disbursement request"}'),
   -- Division 13. PROPOSED.
@@ -221,6 +222,9 @@ with wanted (role_code, permission_code) as (values
   ('board_chair', 'finance.manage'),
   ('auditor', 'finance.view'),
   ('treasurer', 'finance.request'),
+  ('treasurer', 'finance.giving'),
+  ('finance_officer', 'finance.giving'),
+  ('auditor', 'finance.giving'),
   ('finance_officer', 'finance.request'),
   ('senior_pastor', 'finance.request'),
   ('senior_pastor', 'finance.approve'),

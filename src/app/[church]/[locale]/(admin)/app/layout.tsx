@@ -122,12 +122,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   return (
     <div className={`staff flex flex-1 bg-neutral-50 ${church.staff ? `theme-${church.staff.theme}` : ""}`}>
       {/* A normal flex child, so its border and background run the full page height. */}
-      <aside className="rail hidden w-64 shrink-0 lg:block">
+      <aside className="rail hidden w-64 shrink-0 lg:block print:hidden">
         <div className="sticky top-0 flex h-dvh flex-col overflow-y-auto">{sidebar}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1">
+        <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1 print:hidden">
           <div className="flex min-h-14 items-center justify-between gap-3 px-4 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <AdminDrawer openLabel={t("openMenu")} closeLabel={t("closeMenu")}>
@@ -183,7 +183,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
 
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pt-6 pb-24 md:pb-10 lg:px-8">
           {church.slug === DEMO_CHURCH_SLUG && (
-            <Notice tone="info" title={t("demoTitle")}>
+            <Notice tone="info" title={t("demoTitle")} className="print:hidden">
               {t("demoBody")}
             </Notice>
           )}
@@ -195,13 +195,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           <Suspense fallback={<ContentSkeleton />}>
             {connected ? <SessionGate>{children}</SessionGate> : children}
           </Suspense>
-          <footer className="mt-auto border-t border-neutral-200 pt-4 text-center text-caption text-neutral-600">{t("poweredBy")}</footer>
+          <footer className="mt-auto border-t border-neutral-200 pt-4 text-center text-caption text-neutral-600 print:hidden">{t("poweredBy")}</footer>
         </main>
       </div>
 
       <nav
         aria-label={t("nav")}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-neutral-0 shadow-elev-1 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-neutral-0 shadow-elev-1 md:hidden print:hidden"
       >
         <ul className="grid auto-cols-fr grid-flow-col">
           {bottomNav.primary.map((section) => (

@@ -207,6 +207,7 @@ export interface FinanceReport {
   unjustified_count: number;
   unjustified: ReportEntry[];
   by_account: { name: string; income: number; expense: number }[];
+  by_branch: { name: string; income: number; expense: number; cash: number }[];
 }
 export interface ReportEntry {
   entry_date: string;
@@ -242,3 +243,52 @@ export function lastMonths(today: string, count = 12): string[] {
     return date.toISOString().slice(0, 7);
   });
 }
+
+/** How money reached the church. Mobile money always carries its operator and the transaction reference. */
+export const PAYMENT_METHODS = ["cash", "mobile_money", "bank", "other"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const isPaymentMethod = (value: unknown): value is PaymentMethod => typeof value === "string" && (PAYMENT_METHODS as readonly string[]).includes(value);
+export const PROVIDERS = ["mpesa", "airtel_money", "orange_money", "afrimoney", "bank", "other"] as const;
+export type Provider = (typeof PROVIDERS)[number];
+export const isProvider = (value: unknown): value is Provider => typeof value === "string" && (PROVIDERS as readonly string[]).includes(value);
+
+/** Checks the payment fields of an entry form. Returns the values to store, or the field errors. */
+export function readPayment(form: Record<string, string | undefined>): { ok: true; value: { payment_method: PaymentMethod | null; payment_provider: Provider | null; payment_reference: string | null } } | { ok: false; errors: Record<string, string> } {
+  const method = form.payment_method || null;
+  if (method !== null && !isPaymentMethod(method)) return { ok: false, errors: { payment_method: "required" } };
+  const reference = (form.payment_reference ?? "").trim().slice(0, 80) || null;
+  let provider: Provider | null = isProvider(form.payment_provider) ? form.payment_provider : null;
+  if (method === "bank" && provider === null) provider = "bank";
+  if (method === "cash") return { ok: true, value: { payment_method: "cash", payment_provider: null, payment_reference: null } };
+  const errors: Record<string, string> = {};
+  if (method === "mobile_money" && (provider === null || provider === "bank")) errors.payment_provider = "required";
+  if (method === "mobile_money" && reference === null) errors.payment_reference = "required";
+  if (reference !== null && reference.length < 3) errors.payment_reference = "tooShort";
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { payment_method: method, payment_provider: method === null ? null : provider, payment_reference: method === null ? null : reference } };
+}
+
+export interface GivingStatement {
+  person: { id: string; first_name: string; last_name: string; other_names: string | null; member_number: string | null };
+  year: number;
+  gifts: { id: string; entry_date: string; category: string; currency: "USD" | "CDF"; amount: number; status: string; receipt_number: string | null; payment_method: string | null; payment_provider: string | null; payment_reference: string | null }[];
+  totals: { currency: "USD" | "CDF"; amount: number }[];
+}
+export interface Receipt {
+  receipt_number: string;
+  entry_date: string;
+  category: string;
+  currency: "USD" | "CDF";
+  amount: number;
+  payment_method: string | null;
+  payment_provider: string | null;
+  payment_reference: string | null;
+  validated_by_name: string | null;
+  validated_at: string | null;
+  account: string;
+  person: { first_name: string; last_name: string; other_names: string | null; member_number: string | null };
+}
+export const fullName = (person: { first_name: string; last_name: string; other_names: string | null }) => [person.first_name, person.other_names, person.last_name].filter(Boolean).join(" ");
+
+/** Signed sum of entries (income positive), rounded to the cent. */
+export const signedSum = (rows: { direction: string; amount: number }[]) => Math.round(rows.reduce((sum, row) => sum + (row.direction === "in" ? 1 : -1) * Number(row.amount), 0) * 100) / 100;

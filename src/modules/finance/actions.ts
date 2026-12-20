@@ -5,7 +5,7 @@ import type { Json } from "@/services/supabase/types";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { BUDGET_EXPENSE, BUDGET_INCOME, CURRENCIES, EXPENSE_CATEGORIES, EXPENSE_KINDS, INCOME_CATEGORIES, OCCASIONS, extractFinanceState, isFrequency, isRubric, parseAmount } from "./model";
+import { BUDGET_EXPENSE, BUDGET_INCOME, CURRENCIES, readPayment, EXPENSE_CATEGORIES, EXPENSE_KINDS, INCOME_CATEGORIES, OCCASIONS, extractFinanceState, isFrequency, isRubric, parseAmount } from "./model";
 
 const validId = (value: string) => UUID_SCHEMA.safeParse(value).success;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -23,7 +23,9 @@ export async function recordEntry(formData: FormData): Promise<ActionResult> {
   if (!categories.includes(form.category ?? "")) errors.category = "required";
   if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
   if ((form.note ?? "").length > 600) errors.note = "tooLong";
-  if (Object.keys(errors).length > 0) return fail("invalid", errors);
+  const payment = readPayment(form);
+  if (!payment.ok) Object.assign(errors, payment.errors);
+  if (Object.keys(errors).length > 0 || !payment.ok) return fail("invalid", errors);
   const context = await staffContext();
   if (!context.ok) return context.result;
   const { data, error } = await context.supabase
@@ -38,6 +40,7 @@ export async function recordEntry(formData: FormData): Promise<ActionResult> {
       category: form.category,
       rubric: direction === "out" && isRubric(form.rubric) ? form.rubric : null,
       note: (form.note ?? "").trim() || null,
+      ...payment.value,
     })
     .select("id")
     .maybeSingle();
@@ -87,6 +90,7 @@ function refusal(error: { code?: string; message?: string }): ActionResult {
   if (error.code === "P0001" && (error.message ?? "").includes("insufficient balance")) return fail("insufficient");
   if (error.code === "P0001" && (error.message ?? "").includes("month closed")) return fail("monthClosed");
   if (error.code === "P0002") return fail("pendingEntries");
+  if (error.code === "23505" && (error.message ?? "").includes("payment_reference")) return fail("duplicateReference");
   return failure(error);
 }
 const text = (value: string | undefined, max: number) => (value ?? "").trim().slice(0, max);
@@ -451,4 +455,85 @@ export async function decideCount(countId: string, decision: "validated" | "reje
   if (error) return refusal(error);
   refresh();
   return { ok: true, id: countId };
+}
+
+/** A gift from a named giver. Once validated by another person it gets its receipt number. */
+export async function recordGift(personId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(personId)) return fail("invalid");
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const amount = parseAmount(form.amount);
+  if (!(INCOME_CATEGORIES as readonly string[]).includes(form.category ?? "")) errors.category = "required";
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (!DATE.test(form.entry_date ?? "")) errors.entry_date = "dateInvalid";
+  if (amount === null) errors.amount = "amountInvalid";
+  const payment = readPayment(form);
+  if (!payment.ok) Object.assign(errors, payment.errors);
+  if (Object.keys(errors).length > 0 || amount === null || !payment.ok) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase
+    .from("fin_entries")
+    .insert({
+      organization_id: context.organizationId,
+      account_id: form.account_id,
+      entry_date: form.entry_date,
+      direction: "in",
+      currency: form.currency,
+      amount: form.currency === "CDF" ? Math.round(amount) : amount,
+      category: form.category,
+      person_id: personId,
+      note: text(form.note, 300) || null,
+      ...payment.value,
+    })
+    .select("id")
+    .maybeSingle();
+  if (error) return refusal(error);
+  refresh();
+  return data ? { ok: true, id: data.id } : fail("notAllowed");
+}
+
+/** Reads a balance that may be zero or negative ("-1 250,50"). */
+function parseBalance(raw: string | undefined): number | null {
+  const cleaned = (raw ?? "").replace(/[\s\u00a0\u202f]/g, "").replace(",", ".").replace(/^\u2212/, "-");
+  if (!/^-?\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return Math.abs(value) <= 1e11 ? value : null;
+}
+
+/** Records a statement: its closing balance and the entries it shows. Another person then checks it. */
+export async function reconcileAccount(formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const balance = parseBalance(form.statement_balance);
+  const entries = formData.getAll("entry").map(String).filter(validId);
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (!DATE.test(form.statement_date ?? "")) errors.statement_date = "dateInvalid";
+  if (balance === null) errors.statement_balance = "amountInvalid";
+  if (Object.keys(errors).length > 0 || balance === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase.rpc("fin_reconcile", {
+    p_account: form.account_id,
+    p_currency: form.currency,
+    p_statement_date: form.statement_date,
+    p_statement_balance: balance,
+    p_entries: [...new Set(entries)],
+    p_note: text(form.note, 300) || null,
+  });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: data ?? undefined };
+}
+
+export async function decideReconciliation(reconciliationId: string, decision: "validated" | "rejected"): Promise<ActionResult> {
+  if (!validId(reconciliationId)) return fail("invalid");
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_decide_reconciliation", { p_reconciliation: reconciliationId, p_decision: decision });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: reconciliationId };
 }

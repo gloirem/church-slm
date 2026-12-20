@@ -577,7 +577,8 @@
       "witnessRequired": "le témoin du comptage est obligatoire pour un culte",
       "sameAccount": "choisissez une autre caisse ou une autre devise",
       "monthClosed": "Ce mois est clôturé : aucune écriture ne peut y être ajoutée ni validée.",
-      "pendingEntries": "Des écritures de ce mois attendent encore la validation."
+      "pendingEntries": "Des écritures de ce mois attendent encore la validation.",
+      "duplicateReference": "Cette référence de paiement est déjà enregistrée : la même transaction ne peut pas être saisie deux fois."
     },
     "status": {
       "draft": "Brouillon",
@@ -1744,6 +1745,11 @@
           "leadership": "Formation des responsables"
         }
       }
+    },
+    "giving": {
+      "title": "Mes dons",
+      "teaser": "Vos dons confirmés et leurs reçus.",
+      "open": "Voir mes dons"
     }
   },
   "attendance": {
@@ -3007,7 +3013,9 @@
       "imported": "Importée",
       "page": "Page {page} sur {pages}",
       "previous": "Précédent",
-      "next": "Suivant"
+      "next": "Suivant",
+      "receiptNumber": "reçu {number}",
+      "namedGift": "don nominatif"
     },
     "import": {
       "title": "Importer les données de finances",
@@ -3049,7 +3057,9 @@
       "projects": "Projets",
       "reports": "Rapports",
       "closing": "Clôture",
-      "audit": "Audit"
+      "audit": "Audit",
+      "giving": "Dons par fidèle",
+      "reconciliation": "Rapprochement"
     },
     "occasions": {
       "sunday": "Culte du dimanche",
@@ -3239,7 +3249,10 @@
       "unjustifiedNone": "Aucune dépense sans justification sur la période.",
       "unjustifiedMore": "Les {shown} plus importantes sur {count}.",
       "byAccount": "Par caisse",
-      "unjustifiedRest": "Voir les {count} suivantes"
+      "unjustifiedRest": "Voir les {count} suivantes",
+      "byBranch": "Par église locale",
+      "byBranchBody": "Recettes, dépenses et trésorerie de chaque église locale, en dollars.",
+      "branch": "Église locale"
     },
     "closing": {
       "title": "Clôture et inventaire de caisse",
@@ -3328,6 +3341,105 @@
       "handedByShort": "remis par {name}",
       "pending": "{count, plural, one {# écriture à valider} other {# écritures à valider}}",
       "rejected": "{count, plural, one {# rejetée} other {# rejetées}}"
+    },
+    "payment": {
+      "method": "Moyen de paiement",
+      "provider": "Opérateur",
+      "providerHelper": "Pour le mobile money.",
+      "reference": "Référence de la transaction",
+      "referenceHelper": "Code reçu par SMS, ou référence du virement.",
+      "methods": {
+        "cash": "Espèces",
+        "mobile_money": "Mobile money",
+        "bank": "Banque",
+        "other": "Autre"
+      },
+      "providers": {
+        "mpesa": "M-Pesa",
+        "airtel_money": "Airtel Money",
+        "orange_money": "Orange Money",
+        "afrimoney": "Afrimoney",
+        "bank": "Banque",
+        "other": "Autre"
+      }
+    },
+    "giving": {
+      "title": "Dons par fidèle",
+      "body": "Les dons nominatifs : retrouver le donateur, enregistrer le don, voir son année et imprimer ses reçus. Visible seulement par l’équipe des finances et par le donateur.",
+      "back": "Retour aux dons",
+      "find": "Retrouver un donateur",
+      "search": "Nom ou numéro de membre",
+      "searchHelper": "Au moins deux lettres.",
+      "searchSubmit": "Rechercher",
+      "noGiver": "Personne ne correspond. Le donateur doit d’abord être inscrit au registre des membres.",
+      "open": "Ouvrir",
+      "yearOf": "dons de {year}",
+      "printStatement": "Imprimer le relevé",
+      "total": "Total confirmé en {currency}",
+      "noGift": "Aucun don enregistré cette année.",
+      "receipt": "Reçu",
+      "record": "Enregistrer un don de {name}",
+      "recordBody": "Le don attend la validation d’une autre personne ; son reçu numéroté est créé à la validation.",
+      "submit": "Enregistrer le don",
+      "recent": "Derniers dons nominatifs",
+      "recentBody": "Les dons à valider apparaissent en premier.",
+      "noRecent": "Aucun don nominatif pour l’instant."
+    },
+    "receipt": {
+      "title": "Reçu de don",
+      "intro": "Nous avons bien reçu de {name} la somme de {amount}.",
+      "number": "Numéro du reçu",
+      "date": "Date du don",
+      "giver": "Donateur",
+      "for": "Affectation",
+      "amount": "Montant",
+      "how": "Moyen de paiement",
+      "account": "Caisse",
+      "checkedBy": "Vérifié par",
+      "thanks": "Merci pour votre fidélité et votre générosité. Que Dieu vous bénisse.",
+      "footer": "Reçu établi par EYANO Church OS · Powered by Eyano Tech"
+    },
+    "reconciliation": {
+      "title": "Rapprochement",
+      "body": "Comparer une caisse ou un compte avec son relevé (banque, mobile money) : cocher ce que le relevé montre, saisir son solde, puis faire vérifier par une autre personne.",
+      "choose": "Choisir le relevé",
+      "statementDate": "Date du relevé",
+      "open": "Ouvrir",
+      "statementOf": "{account} · relevé du {date}",
+      "book": "Solde du journal à cette date : {amount}",
+      "waiting": "Un rapprochement de ce compte attend déjà sa vérification. Il doit être vérifié avant d’en faire un nouveau.",
+      "submit": "Enregistrer le rapprochement",
+      "statement": "Solde final du relevé",
+      "statementHelper": "Tel qu’imprimé sur le relevé. Un solde négatif s’écrit avec un signe moins.",
+      "tick": "Sur le relevé",
+      "ticked": "Solde des opérations cochées",
+      "difference": "Écart avec le relevé",
+      "balanced": "Aucun écart",
+      "all": "Tout cocher",
+      "none": "Tout décocher",
+      "nothing": "Aucune opération ouverte à cette date.",
+      "note": "Explication de l’écart (facultatif)",
+      "noteHelper": "Frais bancaires, chèque non encore débité…",
+      "history": "Rapprochements",
+      "noHistory": "Aucun rapprochement pour l’instant.",
+      "line": "Relevé {statement} · coché {ticked} · journal {book}",
+      "by": "préparé par {name}",
+      "checkedBy": "vérifié par {name}"
+    },
+    "myGiving": {
+      "title": "Mes dons",
+      "body": "Vos dons confirmés par l’équipe des finances, avec leurs reçus.",
+      "back": "Retour à mon espace",
+      "backToList": "Retour à mes dons",
+      "yearLabel": "Année",
+      "year": "Année {year}",
+      "total": "Total en {currency}",
+      "none": "Aucun don confirmé cette année.",
+      "receipt": "Reçu {number}",
+      "print": "Imprimer le reçu",
+      "printStatement": "Imprimer le relevé de l’année",
+      "onlyConfirmed": "Seuls les dons enregistrés à votre nom et vérifiés apparaissent ici. Les offrandes déposées anonymement pendant le culte n’y figurent pas.",
+      "noRecord": "Votre fiche de membre n’est pas encore reliée à votre compte. Adressez-vous au secrétariat."
     }
   }
 }

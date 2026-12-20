@@ -1,6 +1,8 @@
 import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
-import { DEFAULT_THRESHOLDS, PAGE_SIZE, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds } from "./model";
+import { createSupabaseServerClient } from "@/services/supabase/server";
+import { connection } from "next/server";
+import { DEFAULT_THRESHOLDS, PAGE_SIZE, type GivingStatement, type Receipt, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds } from "./model";
 
 export async function loadFinanceDashboard(access: MembersAccess, from: string, to: string): Promise<FinanceDashboard | null> {
   if (!access.supabase || !access.organizationId) return null;
@@ -28,7 +30,7 @@ export async function loadEntries(access: MembersAccess, filter: EntryFilter) {
   if (!access.supabase || !access.organizationId) return { rows: [], total: 0 };
   let query = access.supabase
     .from("fin_entries")
-    .select("id, entry_date, direction, currency, amount, category, rubric, item_label, note, status, account_id, entered_by, entered_by_name, validated_by_name, unjustified, source", { count: "exact" })
+    .select("id, entry_date, direction, currency, amount, category, rubric, item_label, note, status, account_id, entered_by, entered_by_name, validated_by_name, unjustified, source, payment_method, payment_provider, payment_reference, receipt_number, person_id", { count: "exact" })
     .eq("organization_id", access.organizationId);
   if (filter.direction) query = query.eq("direction", filter.direction);
   if (filter.accountId) query = query.eq("account_id", filter.accountId);
@@ -198,4 +200,66 @@ export async function loadFinanceAudit(access: MembersAccess, page: number) {
   const { data: profiles } = actors.length > 0 ? await access.supabase.from("profiles").select("id, display_name").in("id", actors) : { data: [] };
   const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.display_name]));
   return { rows: (data ?? []).map((row) => ({ ...row, actor_name: row.actor_profile_id ? (names.get(row.actor_profile_id) ?? null) : null })), total: count ?? 0 };
+}
+
+export async function findGivers(access: MembersAccess, query: string) {
+  if (!access.supabase || !access.organizationId || query.trim().length < 2) return [];
+  const { data } = await access.supabase.rpc("fin_find_givers", { p_organization_id: access.organizationId, p_query: query.trim() });
+  return data ?? [];
+}
+
+export async function loadRecentGifts(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.rpc("fin_recent_gifts", { p_organization_id: access.organizationId });
+  return (data ?? []).map((row) => ({ ...row, amount: Number(row.amount) }));
+}
+
+export async function loadGivingStatement(access: MembersAccess, personId: string, year: number): Promise<GivingStatement | null> {
+  if (!access.supabase) return null;
+  const { data } = await access.supabase.rpc("fin_giving_statement", { p_person: personId, p_year: year });
+  return (data as unknown as GivingStatement | null) ?? null;
+}
+
+export async function loadReceipt(supabase: NonNullable<MembersAccess["supabase"]>, entryId: string): Promise<Receipt | null> {
+  const { data } = await supabase.rpc("fin_receipt", { p_entry: entryId });
+  return (data as unknown as Receipt | null) ?? null;
+}
+
+/** The signed-in member's own giving for a year, and one of their receipts when asked. */
+export async function loadMyGiving(churchSlug: string, year: number, receiptId: string | null) {
+  await connection();
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { state: "preview" } as const;
+  const [{ data: claims }, { data: organizations }] = await Promise.all([supabase.auth.getClaims(), supabase.rpc("resolve_organization", { p_slug: churchSlug })]);
+  const userId = claims?.claims.sub;
+  const organizationId = organizations?.[0]?.id;
+  if (!userId || !organizationId) return { state: "signedOut" } as const;
+  const { data: person } = await supabase.from("persons").select("id").eq("organization_id", organizationId).eq("profile_id", userId).is("archived_at", null).maybeSingle();
+  if (!person) return { state: "noRecord" } as const;
+  const [{ data: statement }, receipt] = await Promise.all([
+    supabase.rpc("fin_giving_statement", { p_person: person.id, p_year: year }),
+    receiptId ? loadReceipt(supabase, receiptId) : Promise.resolve(null),
+  ]);
+  return { state: "ready", statement: (statement as unknown as GivingStatement | null) ?? null, receipt } as const;
+}
+
+export async function loadUncleared(access: MembersAccess, accountId: string, currency: string, until: string) {
+  if (!access.supabase) return { entries: [], book: 0 };
+  const [{ data: entries }, { data: book }] = await Promise.all([
+    access.supabase.rpc("fin_uncleared", { p_account: accountId, p_currency: currency, p_until: until }),
+    access.supabase.rpc("fin_book_balance", { p_account: accountId, p_currency: currency, p_until: until }),
+  ]);
+  return { entries: (entries ?? []).map((entry) => ({ ...entry, amount: Number(entry.amount) })), book: Number(book ?? 0) };
+}
+
+export async function loadReconciliations(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase
+    .from("fin_reconciliations")
+    .select("id, account_id, currency, statement_date, statement_balance, book_balance, cleared_balance, difference, note, status, prepared_by, prepared_by_name, validated_by_name, created_at")
+    .eq("organization_id", access.organizationId)
+    .order("statement_date", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(30);
+  return (data ?? []).map((row) => ({ ...row, statement_balance: Number(row.statement_balance), book_balance: Number(row.book_balance), cleared_balance: Number(row.cleared_balance), difference: Number(row.difference) }));
 }

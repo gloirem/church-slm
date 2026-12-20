@@ -577,7 +577,8 @@
       "witnessRequired": "a counting witness is required for a service",
       "sameAccount": "choose another account or another currency",
       "monthClosed": "This month is closed: no entry can be added to it or validated in it.",
-      "pendingEntries": "Entries of this month still wait for validation."
+      "pendingEntries": "Entries of this month still wait for validation.",
+      "duplicateReference": "This payment reference is already recorded: the same transaction cannot be entered twice."
     },
     "status": {
       "draft": "Draft",
@@ -1744,6 +1745,11 @@
           "leadership": "Leadership formation"
         }
       }
+    },
+    "giving": {
+      "title": "My giving",
+      "teaser": "Your confirmed gifts and their receipts.",
+      "open": "See my giving"
     }
   },
   "attendance": {
@@ -3007,7 +3013,9 @@
       "imported": "Imported",
       "page": "Page {page} of {pages}",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "receiptNumber": "receipt {number}",
+      "namedGift": "named gift"
     },
     "import": {
       "title": "Import finance data",
@@ -3049,7 +3057,9 @@
       "projects": "Projects",
       "reports": "Reports",
       "closing": "Closing",
-      "audit": "Audit"
+      "audit": "Audit",
+      "giving": "Giving by member",
+      "reconciliation": "Reconciliation"
     },
     "occasions": {
       "sunday": "Sunday service",
@@ -3239,7 +3249,10 @@
       "unjustifiedNone": "No expense without justification in the period.",
       "unjustifiedMore": "The {shown} largest of {count}.",
       "byAccount": "By account",
-      "unjustifiedRest": "Show the next {count}"
+      "unjustifiedRest": "Show the next {count}",
+      "byBranch": "By local church",
+      "byBranchBody": "Income, expenses and cash of each local church, in dollars.",
+      "branch": "Local church"
     },
     "closing": {
       "title": "Closing and cash count",
@@ -3328,6 +3341,105 @@
       "handedByShort": "handed over by {name}",
       "pending": "{count, plural, one {# entry to validate} other {# entries to validate}}",
       "rejected": "{count, plural, one {# rejected} other {# rejected}}"
+    },
+    "payment": {
+      "method": "Payment method",
+      "provider": "Operator",
+      "providerHelper": "For mobile money.",
+      "reference": "Transaction reference",
+      "referenceHelper": "Code received by SMS, or the transfer reference.",
+      "methods": {
+        "cash": "Cash",
+        "mobile_money": "Mobile money",
+        "bank": "Bank",
+        "other": "Other"
+      },
+      "providers": {
+        "mpesa": "M-Pesa",
+        "airtel_money": "Airtel Money",
+        "orange_money": "Orange Money",
+        "afrimoney": "Afrimoney",
+        "bank": "Bank",
+        "other": "Other"
+      }
+    },
+    "giving": {
+      "title": "Giving by member",
+      "body": "Named gifts: find the giver, record the gift, see their year and print their receipts. Seen only by the finance team and by the giver.",
+      "back": "Back to giving",
+      "find": "Find a giver",
+      "search": "Name or member number",
+      "searchHelper": "At least two letters.",
+      "searchSubmit": "Search",
+      "noGiver": "Nobody matches. The giver must first be on the member register.",
+      "open": "Open",
+      "yearOf": "giving in {year}",
+      "printStatement": "Print the statement",
+      "total": "Confirmed total in {currency}",
+      "noGift": "No gift recorded this year.",
+      "receipt": "Receipt",
+      "record": "Record a gift from {name}",
+      "recordBody": "The gift waits for validation by another person; its numbered receipt is created on validation.",
+      "submit": "Save the gift",
+      "recent": "Latest named gifts",
+      "recentBody": "Gifts to validate come first.",
+      "noRecent": "No named gift yet."
+    },
+    "receipt": {
+      "title": "Gift receipt",
+      "intro": "We have received from {name} the sum of {amount}.",
+      "number": "Receipt number",
+      "date": "Date of the gift",
+      "giver": "Giver",
+      "for": "Purpose",
+      "amount": "Amount",
+      "how": "Payment method",
+      "account": "Account",
+      "checkedBy": "Checked by",
+      "thanks": "Thank you for your faithfulness and generosity. May God bless you.",
+      "footer": "Receipt issued by EYANO Church OS · Powered by Eyano Tech"
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "body": "Compare an account with its statement (bank, mobile money): tick what the statement shows, enter its balance, then have another person check it.",
+      "choose": "Choose the statement",
+      "statementDate": "Statement date",
+      "open": "Open",
+      "statementOf": "{account} · statement of {date}",
+      "book": "Journal balance on that date: {amount}",
+      "waiting": "A reconciliation of this account already waits for checking. It must be checked before a new one.",
+      "submit": "Save the reconciliation",
+      "statement": "Statement closing balance",
+      "statementHelper": "As printed on the statement. Write a negative balance with a minus sign.",
+      "tick": "On the statement",
+      "ticked": "Balance of the ticked operations",
+      "difference": "Gap with the statement",
+      "balanced": "No gap",
+      "all": "Tick all",
+      "none": "Untick all",
+      "nothing": "No open operation on that date.",
+      "note": "Explanation of the gap (optional)",
+      "noteHelper": "Bank charges, cheque not yet debited…",
+      "history": "Reconciliations",
+      "noHistory": "No reconciliation yet.",
+      "line": "Statement {statement} · ticked {ticked} · journal {book}",
+      "by": "prepared by {name}",
+      "checkedBy": "checked by {name}"
+    },
+    "myGiving": {
+      "title": "My giving",
+      "body": "Your gifts confirmed by the finance team, with their receipts.",
+      "back": "Back to my space",
+      "backToList": "Back to my giving",
+      "yearLabel": "Year",
+      "year": "Year {year}",
+      "total": "Total in {currency}",
+      "none": "No confirmed gift this year.",
+      "receipt": "Receipt {number}",
+      "print": "Print the receipt",
+      "printStatement": "Print the year's statement",
+      "onlyConfirmed": "Only gifts recorded in your name and checked appear here. Offerings placed anonymously during the service are not listed.",
+      "noRecord": "Your member record is not linked to your account yet. Please ask the church office."
     }
   }
 }

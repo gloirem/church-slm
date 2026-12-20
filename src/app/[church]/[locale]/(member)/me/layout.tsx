@@ -42,7 +42,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
 
   return (
     <div className="flex flex-1 flex-col bg-neutral-50">
-      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1">
+      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1 print:hidden">
         <div className="mx-auto flex min-h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-3">
             <ChurchLogo logo={logo} shortName={church.shortName} />

@@ -7,7 +7,7 @@ import type { ContentStatus } from "@/services/supabase/types";
 import type { ActionFormLabels } from "./action-form";
 import { STATUS_STYLE } from "./workflow";
 
-const ACTION_ERRORS = ["notConnected", "signedOut", "invalid", "notAllowed", "slugTaken", "duplicate", "refused", "conflict", "insufficient", "monthClosed", "pendingEntries", "failed"] as const;
+const ACTION_ERRORS = ["notConnected", "signedOut", "invalid", "notAllowed", "slugTaken", "duplicate", "refused", "conflict", "insufficient", "monthClosed", "pendingEntries", "duplicateReference", "failed"] as const;
 const FIELD_ERRORS = [
   "tooLong",
   "frRequired",

@@ -5,9 +5,11 @@ import type { MembersAccess } from "@/modules/members/access";
 const TABS = [
   { key: "overview", href: "/app/finance" },
   { key: "income", href: "/app/finance/income" },
+  { key: "giving", href: "/app/finance/giving", giving: true },
   { key: "requests", href: "/app/finance/requests" },
   { key: "recurring", href: "/app/finance/recurring" },
   { key: "transfers", href: "/app/finance/transfers" },
+  { key: "reconciliation", href: "/app/finance/reconciliation" },
   { key: "budget", href: "/app/finance/budget" },
   { key: "projects", href: "/app/finance/projects" },
   { key: "reports", href: "/app/finance/reports" },
@@ -22,10 +24,11 @@ export type FinanceTab = (typeof TABS)[number]["key"];
 export async function FinanceNav({ current, access }: { current: FinanceTab; access: Pick<MembersAccess, "can"> }) {
   const canManage = access.can("finance.manage");
   const canAudit = access.can("audit.view");
+  const canGiving = access.can("finance.giving");
   const t = await getTranslations("finance");
   return (
     <nav aria-label={t("nav.label")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
-      {TABS.filter((tab) => (!("manage" in tab) || canManage) && (!("audit" in tab) || canAudit)).map((tab) => (
+      {TABS.filter((tab) => (!("manage" in tab) || canManage) && (!("audit" in tab) || canAudit) && (!("giving" in tab) || canGiving)).map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}

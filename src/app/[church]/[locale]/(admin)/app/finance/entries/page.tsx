@@ -15,6 +15,7 @@ import { decideEntry } from "@/modules/finance/actions";
 import { isEntryStatus, isRubric, PAGE_SIZE } from "@/modules/finance/model";
 import { loadAccounts, loadEntries } from "@/modules/finance/queries";
 import { FinanceNav } from "@/modules/finance/nav";
+import { paymentLabel } from "@/modules/finance/payment-fields";
 import { getMembersAccess } from "@/modules/members/access";
 
 export const instant = false;
@@ -55,6 +56,8 @@ export default async function FinanceEntriesPage({ searchParams }: { searchParam
     return `/app/finance/entries${text ? `?${text}` : ""}`;
   };
   const tone = { pending: "warning", validated: "success", rejected: "danger" } as const;
+  const paid = new Map<string, string | null>();
+  for (const row of rows) paid.set(row.id, await paymentLabel(row));
 
   return (
     <>
@@ -119,6 +122,7 @@ export default async function FinanceEntriesPage({ searchParams }: { searchParam
                           </span>
                         )}
                         {entry.note && <span className="block text-caption text-neutral-600">{entry.note}</span>}
+                        {(paid.get(entry.id) || entry.receipt_number) && <span className="block text-caption text-neutral-600">{[paid.get(entry.id), entry.receipt_number ? t("entries.receiptNumber", { number: entry.receipt_number }) : null, entry.person_id ? t("entries.namedGift") : null].filter(Boolean).join(" · ")}</span>}
                         {status === "pending" && canDecide && entry.entered_by !== access.userId && (
                           <span className="mt-2 flex flex-wrap items-start gap-2">
                             <ActionForm action={decideEntry.bind(null, entry.id, "validated")} labels={formLabels} submitLabel={t("entries.validate")} variant="secondary" connected quiet />

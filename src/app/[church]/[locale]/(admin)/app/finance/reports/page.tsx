@@ -150,6 +150,34 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
           )}
         </Panel>
       </div>
+      {report.by_branch.length > 1 && (
+        <Panel title={t("reports.byBranch")} description={t("reports.byBranchBody")}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-body-sm tabular-nums">
+              <thead>
+                <tr className="border-b border-neutral-200 text-left text-caption tracking-wide text-neutral-600 uppercase">
+                  <th className="py-2 pr-3 font-medium">{t("reports.branch")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("income")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("expense")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("kpi.result")}</th>
+                  <th className="py-2 pl-3 text-right font-medium">{t("kpi.cash")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.by_branch.map((row) => (
+                  <tr key={row.name} className="border-b border-neutral-200 last:border-0">
+                    <td className="py-2 pr-3 font-medium text-neutral-900">{row.name}</td>
+                    <td className="px-3 py-2 text-right">{usd(Number(row.income))}</td>
+                    <td className="px-3 py-2 text-right">{usd(Number(row.expense))}</td>
+                    <td className={`px-3 py-2 text-right font-semibold ${Number(row.income) - Number(row.expense) < 0 ? "text-danger-ink" : "text-success-ink"}`}>{usd(Number(row.income) - Number(row.expense))}</td>
+                    <td className="py-2 pl-3 text-right">{usd(Number(row.cash))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
       <Panel title={t("reports.byAccount")}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-body-sm tabular-nums">

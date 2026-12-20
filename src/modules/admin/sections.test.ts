@@ -28,6 +28,8 @@ describe("workspace navigation", () => {
     expect(isAdminRoute({ packageId: "growth" }, "/app/more")).toBe(true);
     for (const tool of ["dashboard", "devotionals", "formation", "messages"]) expect(isAdminRoute({ packageId: "growth" }, `/app/reading/${tool}`)).toBe(true);
     expect(isAdminRoute({ packageId: "growth" }, "/app/reading/unknown")).toBe(false);
+    for (const tool of ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "budget", "projects", "reports", "closing", "audit", "entries", "import"]) expect(isAdminRoute({ packageId: "growth" }, `/app/finance/${tool}`)).toBe(true);
+    expect(isAdminRoute({ packageId: "growth" }, "/app/finance/unknown")).toBe(false);
     expect(isAdminRoute({ packageId: "growth" }, "/app/care/messages")).toBe(false);
     expect(isAdminRoute({ packageId: "growth" }, "/app/unknown")).toBe(false);
     expect(isAdminRoute({ packageId: "growth" }, "/app/members/123")).toBe(false);
