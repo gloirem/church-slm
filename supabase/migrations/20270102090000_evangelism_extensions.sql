@@ -377,6 +377,13 @@ create policy evangelism_resources_insert on public.evangelism_resources for ins
 create policy evangelism_resources_update on public.evangelism_resources for update to authenticated
   using (organization_id = any ((select app.evangelism_manage_org_ids())::uuid[])) with check (organization_id = any ((select app.evangelism_manage_org_ids())::uuid[]));
 
+-- Approval history: missions as well as campaigns, for those who see them.
+drop policy evangelism_approvals_select on public.evangelism_approvals;
+create policy evangelism_approvals_select on public.evangelism_approvals for select to authenticated
+  using (organization_id = any ((select app.permission_org_ids('evangelism.view'))::uuid[])
+         or exists (select 1 from public.evangelism_campaigns c where c.id = object_id and c.branch_id = any ((select app.branch_ids('evangelism.view'))::uuid[]))
+         or object_id = any ((select app.mission_read_ids())::uuid[]));
+
 grant insert, update on public.mission_partners, public.mission_projects, public.mission_participants, public.prayer_campaigns, public.evangelism_resources to authenticated;
 grant delete on public.mission_participants to authenticated;
 grant insert on public.mission_reports to authenticated;

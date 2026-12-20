@@ -42,6 +42,7 @@ select tests.login('overseer');
 select tests.affects('EF18 [+] … once it does, it is approved', $q$ select public.evangelism_decide('mission', tests.mission('Mission Likasi'), 'approved', null) $q$, 1);
 select tests.login('member1');
 select tests.row_count('EF19 [+] a participant sees the mission', $q$ select 1 from public.mission_projects where title = 'Mission Likasi' $q$, 1);
+select tests.row_count('EF19b [+] … and its approval history', $q$ select 1 from public.evangelism_approvals where object_id = tests.mission('Mission Likasi') $q$, 2);
 select tests.row_count('EF20 [+] … and only their own line of the team', $q$ select 1 from public.mission_participants $q$, 1);
 select tests.affects('EF21 [+] … and writes a field report', $q$ insert into public.mission_reports (organization_id, mission_id, kind, report_on, summary, people_reached) values (tests.org('org1'), tests.mission('Mission Likasi'), 'field', current_date, 'Culte en plein air et visites', 80) $q$, 1);
 select tests.rejects('EF22 [-] a report is not changed afterwards', $q$ update public.mission_reports set people_reached = 800 $q$);
