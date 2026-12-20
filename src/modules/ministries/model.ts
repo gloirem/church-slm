@@ -9,7 +9,7 @@ export const ACTIVITY_STATUSES = ["planned", "done", "cancelled"] as const;
 export const ITEM_KINDS = ["agenda", "minute", "decision", "action"] as const;
 export const TASK_PRIORITIES = ["low", "normal", "high"] as const;
 export const TASK_STATUSES = ["todo", "in_progress", "awaiting_approval", "done", "cancelled"] as const;
-export const OBJECTIVE_STATUSES = ["active", "achieved", "cancelled"] as const;
+export const OBJECTIVE_STATUSES = ["planned", "in_progress", "achieved", "not_achieved", "cancelled"] as const;
 export const REPORT_PERIODS = ["week", "month", "quarter", "year"] as const;
 /** Finance spending headings a ministry may budget and ask money under. */
 export const BUDGET_RUBRICS = ["prog", "culte", "logis", "social", "admin", "constr", "autres"] as const;

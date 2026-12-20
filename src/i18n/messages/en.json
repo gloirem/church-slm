@@ -3454,7 +3454,7 @@
     "empty": "No ministries yet",
     "emptyManage": "Create the church's ministries below, or start from the suggested list.",
     "emptyMember": "The church has not recorded its ministries yet.",
-    "inactive": "Inactive",
+    "inactive": "Archived",
     "wholeChurch": "Whole church",
     "back": "All ministries",
     "yearLabel": "Year",
@@ -3504,8 +3504,10 @@
       "high": "Urgent"
     },
     "objectiveStatus": {
-      "active": "In progress",
+      "planned": "Planned",
+      "in_progress": "In progress",
       "achieved": "Achieved",
+      "not_achieved": "Not achieved",
       "cancelled": "Dropped"
     },
     "reportStatus": {

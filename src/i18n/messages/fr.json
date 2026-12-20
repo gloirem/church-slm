@@ -3454,7 +3454,7 @@
     "empty": "Aucun ministère pour l'instant",
     "emptyManage": "Créez les ministères de l'église ci-dessous, ou partez de la liste proposée.",
     "emptyMember": "L'église n'a pas encore enregistré ses ministères.",
-    "inactive": "Inactif",
+    "inactive": "Archivé",
     "wholeChurch": "Toute l'église",
     "back": "Tous les ministères",
     "yearLabel": "Année",
@@ -3504,8 +3504,10 @@
       "high": "Urgente"
     },
     "objectiveStatus": {
-      "active": "En cours",
+      "planned": "Prévu",
+      "in_progress": "En cours",
       "achieved": "Atteint",
+      "not_achieved": "Non atteint",
       "cancelled": "Abandonné"
     },
     "reportStatus": {

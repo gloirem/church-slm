@@ -70,7 +70,7 @@ export async function createMinistry(formData: FormData): Promise<ActionResult> 
 export async function createDefaultMinistries(): Promise<ActionResult> {
   return write(null, null, (context) => context.supabase.rpc("ministries_create_defaults", { p_organization_id: context.organizationId }));
 }
-const editSchema = z.object({ name: required(120), purpose: text(1000), status: option(["active", "inactive"] as const) });
+const editSchema = z.object({ name: required(120), purpose: text(1000), status: option(["active", "archived"] as const) });
 export async function updateMinistry(ministryId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(ministryId)) return fail("invalid");
   return write(editSchema, formData, (context, values) => context.supabase.from("ministries").update(values).eq("id", ministryId).select("id").maybeSingle());
@@ -200,7 +200,7 @@ export async function removeAnnouncement(announcementId: string): Promise<Action
 
 // Plan ---------------------------------------------------------------------------
 
-const objectiveSchema = z.object({ year: z.coerce.number("optionInvalid").int().min(2020).max(2100), period: option(OBJECTIVE_PERIODS), title: required(200), expected_outcome: text(1000), owner_person_id: optionalUuid });
+const objectiveSchema = z.object({ year: z.coerce.number("optionInvalid").int().min(2020).max(2100), period: option(OBJECTIVE_PERIODS), title: required(200), expected_outcome: text(600), owner_person_id: optionalUuid });
 export async function addObjective(ministryId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(ministryId)) return fail("invalid");
   return write(objectiveSchema, formData, (context, values) =>

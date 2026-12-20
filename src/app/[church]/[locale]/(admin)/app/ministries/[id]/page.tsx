@@ -564,7 +564,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                 <Input id="st_name" name="name" label={t("create.name")} maxLength={120} defaultValue={ministry.name} required />
                 <Select id="st_status" name="status" label={t("fields.status")} defaultValue={ministry.status}>
                   <option value="active">{t("settings.active")}</option>
-                  <option value="inactive">{t("inactive")}</option>
+                  <option value="archived">{t("inactive")}</option>
                 </Select>
               </div>
               <Textarea id="st_purpose" name="purpose" label={t("create.purpose")} maxLength={1000} rows={2} defaultValue={ministry.purpose ?? ""} />
@@ -601,7 +601,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                     <span className="block text-caption text-neutral-600 first-letter:uppercase">{[periodLabel(row.period), row.owner_person_id && nameOf(row.owner_person_id)].filter(Boolean).join(" · ")}</span>
                   </p>
                   <span className="flex items-center gap-2">
-                    {row.status !== "active" && <Badge tone={row.status === "achieved" ? "success" : "neutral"}>{t(`objectiveStatus.${row.status}`)}</Badge>}
+                    {<Badge tone={row.status === "achieved" ? "success" : row.status === "not_achieved" ? "danger" : "neutral"}>{t(`objectiveStatus.${row.status}`)}</Badge>}
                     {progressBar(row.progress)}
                   </span>
                 </div>
@@ -634,7 +634,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                   </Select>
                   <Select id="ob_owner" name="owner_person_id" label={t("fields.owner")} defaultValue="">{personOptions}</Select>
                 </div>
-                <Textarea id="ob_outcome" name="expected_outcome" label={t("plan.expected")} maxLength={1000} rows={2} />
+                <Textarea id="ob_outcome" name="expected_outcome" label={t("plan.expected")} maxLength={600} rows={2} />
               </ActionForm>
             </details>
           )}
