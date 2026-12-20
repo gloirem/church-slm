@@ -806,6 +806,609 @@ export type Database = {
         }
         Relationships: []
       }
+      ministries: {
+        Row: {
+          branch_id: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          name: string
+          organization_id: string
+          purpose: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name: string
+          organization_id: string
+          purpose?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          organization_id?: string
+          purpose?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_members: {
+        Row: {
+          appointed_by: string | null
+          availability: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          joined_on: string
+          left_on: string | null
+          left_reason: string | null
+          ministry_id: string
+          organization_id: string
+          person_id: string
+          role: string
+          skills: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          appointed_by?: string | null
+          availability?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          joined_on?: string
+          left_on?: string | null
+          left_reason?: string | null
+          ministry_id: string
+          organization_id: string
+          person_id: string
+          role?: string
+          skills?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          appointed_by?: string | null
+          availability?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          joined_on?: string
+          left_on?: string | null
+          left_reason?: string | null
+          ministry_id?: string
+          organization_id?: string
+          person_id?: string
+          role?: string
+          skills?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_objectives: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expected_outcome: string | null
+          id: string
+          ministry_id: string
+          organization_id: string
+          owner_person_id: string | null
+          period: string
+          progress: number
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expected_outcome?: string | null
+          id?: string
+          ministry_id: string
+          organization_id: string
+          owner_person_id?: string | null
+          period?: string
+          progress?: number
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expected_outcome?: string | null
+          id?: string
+          ministry_id?: string
+          organization_id?: string
+          owner_person_id?: string | null
+          period?: string
+          progress?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      ministry_activities: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_on: string | null
+          id: string
+          kind: string
+          location: string | null
+          ministry_id: string
+          organization_id: string
+          outcome: string | null
+          participants: number | null
+          starts_at: string | null
+          starts_on: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string | null
+          id?: string
+          kind?: string
+          location?: string | null
+          ministry_id: string
+          organization_id: string
+          outcome?: string | null
+          participants?: number | null
+          starts_at?: string | null
+          starts_on: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string | null
+          id?: string
+          kind?: string
+          location?: string | null
+          ministry_id?: string
+          organization_id?: string
+          outcome?: string | null
+          participants?: number | null
+          starts_at?: string | null
+          starts_on?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_meeting_items: {
+        Row: {
+          activity_id: string
+          body: string
+          created_at: string
+          created_by: string | null
+          done: boolean
+          due_on: string | null
+          id: string
+          kind: string
+          organization_id: string
+          owner_person_id: string | null
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activity_id: string
+          body: string
+          created_at?: string
+          created_by?: string | null
+          done?: boolean
+          due_on?: string | null
+          id?: string
+          kind: string
+          organization_id: string
+          owner_person_id?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activity_id?: string
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          done?: boolean
+          due_on?: string | null
+          id?: string
+          kind?: string
+          organization_id?: string
+          owner_person_id?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_attendance: {
+        Row: {
+          activity_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          person_id: string
+          present: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activity_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          person_id: string
+          present?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          person_id?: string
+          present?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_tasks: {
+        Row: {
+          activity_id: string | null
+          approved_at: string | null
+          approved_by: string | null
+          assignee_person_id: string | null
+          created_at: string
+          created_by: string | null
+          depends_on: string | null
+          description: string | null
+          due_on: string | null
+          id: string
+          ministry_id: string
+          organization_id: string
+          priority: string
+          progress: number
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activity_id?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          assignee_person_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          depends_on?: string | null
+          description?: string | null
+          due_on?: string | null
+          id?: string
+          ministry_id: string
+          organization_id: string
+          priority?: string
+          progress?: number
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activity_id?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          assignee_person_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          depends_on?: string | null
+          description?: string | null
+          due_on?: string | null
+          id?: string
+          ministry_id?: string
+          organization_id?: string
+          priority?: string
+          progress?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_task_comments: {
+        Row: {
+          author: string | null
+          author_name: string | null
+          body: string
+          created_at: string
+          id: string
+          link: string | null
+          organization_id: string
+          task_id: string
+        }
+        Insert: {
+          author?: string | null
+          author_name?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          organization_id: string
+          task_id: string
+        }
+        Update: {
+          author?: string | null
+          author_name?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          organization_id?: string
+          task_id?: string
+        }
+        Relationships: []
+      }
+      ministry_announcements: {
+        Row: {
+          author_name: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          link: string | null
+          ministry_id: string
+          organization_id: string
+          pinned: boolean
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          author_name?: string | null
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link?: string | null
+          ministry_id: string
+          organization_id: string
+          pinned?: boolean
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          author_name?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link?: string | null
+          ministry_id?: string
+          organization_id?: string
+          pinned?: boolean
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_reports: {
+        Row: {
+          achievements: string | null
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          activities: string | null
+          challenges: string | null
+          created_at: string
+          created_by: string | null
+          expenditure_usd: number | null
+          feedback: string | null
+          id: string
+          ministry_id: string
+          organization_id: string
+          participation: number | null
+          period_kind: string
+          period_start: string
+          recommendations: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          achievements?: string | null
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          activities?: string | null
+          challenges?: string | null
+          created_at?: string
+          created_by?: string | null
+          expenditure_usd?: number | null
+          feedback?: string | null
+          id?: string
+          ministry_id: string
+          organization_id: string
+          participation?: number | null
+          period_kind: string
+          period_start: string
+          recommendations?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          achievements?: string | null
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          activities?: string | null
+          challenges?: string | null
+          created_at?: string
+          created_by?: string | null
+          expenditure_usd?: number | null
+          feedback?: string | null
+          id?: string
+          ministry_id?: string
+          organization_id?: string
+          participation?: number | null
+          period_kind?: string
+          period_start?: string
+          recommendations?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_budgets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decided_by_name: string | null
+          decision_note: string | null
+          id: string
+          ministry_id: string
+          note: string | null
+          organization_id: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          id?: string
+          ministry_id: string
+          note?: string | null
+          organization_id: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          id?: string
+          ministry_id?: string
+          note?: string | null
+          organization_id?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      ministry_budget_lines: {
+        Row: {
+          amount_usd: number
+          budget_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          organization_id: string
+          rubric: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount_usd: number
+          budget_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label: string
+          organization_id: string
+          rubric?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_usd?: number
+          budget_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          organization_id?: string
+          rubric?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       members: {
         Row: {
           archived_at: string | null
@@ -1829,6 +2432,7 @@ export type Database = {
           created_by: string | null
           currency: string
           due_on: string | null
+          ministry_id: string | null
           entry_id: string | null
           id: string
           justification: string
@@ -1859,6 +2463,7 @@ export type Database = {
           created_by?: string | null
           currency: string
           due_on?: string | null
+          ministry_id?: string | null
           entry_id?: string | null
           id?: string
           justification: string
@@ -1889,6 +2494,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           due_on?: string | null
+          ministry_id?: string | null
           entry_id?: string | null
           id?: string
           justification?: string
@@ -5587,6 +6193,19 @@ export type Database = {
         Args: { p_organization_id: string; p_query: string }
         Returns: { id: string; first_name: string; last_name: string; other_names: string | null; member_number: string | null; branch_name: string }[]
       }
+      ministries_create_defaults: { Args: { p_organization_id: string }; Returns: number }
+      ministry_set_member: { Args: { p_ministry: string; p_person: string; p_role: string }; Returns: string }
+      ministry_remove_member: { Args: { p_ministry: string; p_person: string; p_reason: string | null }; Returns: undefined }
+      ministry_transfer_member: { Args: { p_from: string; p_to: string; p_person: string }; Returns: string }
+      ministry_roster: { Args: { p_ministry: string; p_history?: boolean }; Returns: { person_id: string; name: string; role: string; joined_on: string; left_on: string | null; left_reason: string | null; skills: string | null; availability: string | null; is_me: boolean }[] }
+      ministries_mine: { Args: { p_organization_id: string }; Returns: { id: string; name: string; kind: string; branch_id: string | null; roles: string[] }[] }
+      ministry_member_details: { Args: { p_ministry: string; p_person: string; p_skills: string | null; p_availability: string | null }; Returns: undefined }
+      ministry_find_people: { Args: { p_ministry: string; p_query: string }; Returns: { id: string; first_name: string; last_name: string; other_names: string | null; member_number: string | null }[] }
+      ministry_update_my_task: { Args: { p_task: string; p_progress: number; p_ask_approval: boolean }; Returns: undefined }
+      fin_decide_ministry_budget: { Args: { p_budget: string; p_decision: string; p_note: string | null }; Returns: string }
+      ministry_submit_request: { Args: { p_ministry: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
+      ministry_dashboard: { Args: { p_ministry: string; p_year: number }; Returns: Json }
+      ministries_overview: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       fin_recent_gifts: {
         Args: { p_organization_id: string }
         Returns: { id: string; entry_date: string; category: string; currency: string; amount: number; status: string; receipt_number: string | null; person_id: string; giver: string; payment_method: string | null; payment_provider: string | null; payment_reference: string | null; entered_by: string | null; entered_by_name: string | null }[]

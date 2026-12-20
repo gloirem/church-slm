@@ -16,6 +16,10 @@ import { BUDGET_EXPENSE, BUDGET_INCOME, budgetRows, isRubric, occurrences, type 
 import { FinanceNav } from "@/modules/finance/nav";
 import { loadBudgetReport, loadRecurringItems } from "@/modules/finance/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { decideMinistryBudget } from "@/modules/ministries/actions";
+import { loadMinistryBudgets } from "@/modules/ministries/queries";
+import { Select, Textarea } from "@/components/ui/field";
+import { Badge } from "@/components/ui/status-chip";
 import { todayIn } from "@/modules/reading/model";
 
 export const instant = false;
@@ -35,7 +39,7 @@ export default async function FinanceBudgetPage({ searchParams }: { searchParams
   const thisYear = Number(todayIn(church.timeZone).slice(0, 4));
   const asked = Number(typeof query.year === "string" ? query.year : "");
   const year = Number.isInteger(asked) && asked >= 2020 && asked <= 2100 ? asked : thisYear;
-  const [report, items] = await Promise.all([loadBudgetReport(access, year), loadRecurringItems(access)]);
+  const [report, items, ministryBudgets, tm] = await Promise.all([loadBudgetReport(access, year), loadRecurringItems(access), loadMinistryBudgets(access, year), getTranslations("ministries")]);
   if (!report) return <NoAccess />;
   const rate = report.rate ?? 0;
   const fixed = items
@@ -134,6 +138,49 @@ export default async function FinanceBudgetPage({ searchParams }: { searchParams
               </fieldset>
             </div>
           </ActionForm>
+        </Panel>
+      )}
+      {access.can("finance.manage") && (
+        <Panel title={tm("financePanel.title", { year })} description={tm("financePanel.body")}>
+          {ministryBudgets.length === 0 ? (
+            <p className="text-body-sm text-neutral-600">{tm("financePanel.none")}</p>
+          ) : (
+            <ul className="flex flex-col gap-4">
+              {ministryBudgets.map((budget) => (
+                <li key={budget.id} className="flex flex-col gap-3 rounded-md border border-neutral-200 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link href={`/app/ministries/${budget.ministry_id}?tab=budget&year=${year}`} className="font-medium text-neutral-900 underline-offset-2 hover:underline">{budget.ministry}</Link>
+                    <span className="flex items-center gap-2 tabular-nums">
+                      <strong>{usd(budget.total)}</strong>
+                      <Badge tone={budget.status === "approved" ? "success" : budget.status === "returned" ? "danger" : "warning"}>{tm(`budgetStatus.${budget.status}`)}</Badge>
+                    </span>
+                  </div>
+                  <ul className="grid gap-x-6 gap-y-1 text-body-sm sm:grid-cols-2">
+                    {budget.lines.map((line, index) => (
+                      <li key={index} className="flex justify-between gap-3 border-b border-neutral-100 py-1">
+                        <span className="min-w-0 truncate text-neutral-800">{line.label} <span className="text-caption text-neutral-600">· {tm(`rubrics.${line.rubric}`)}</span></span>
+                        <span className="tabular-nums">{formatNumber(Number(line.amount_usd), locale)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {budget.decided_by_name && budget.status !== "submitted" && (
+                    <p className="text-caption text-neutral-600">{tm("financePanel.decided", { status: tm(`budgetStatus.${budget.status}`), name: budget.decided_by_name })}{budget.decision_note ? ` · ${budget.decision_note}` : ""}</p>
+                  )}
+                  {budget.status === "submitted" && (
+                    <ActionForm action={decideMinistryBudget.bind(null, budget.id)} labels={formLabels} submitLabel={tm("financePanel.decide")} variant="secondary" connected>
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <Select id={`md_${budget.id}`} name="decision" label={tm("financePanel.decision")} defaultValue="approved">
+                          <option value="approved">{tm("financePanel.approve")}</option>
+                          <option value="returned">{tm("financePanel.return")}</option>
+                        </Select>
+                        <Textarea id={`mn_${budget.id}`} name="note" label={tm("financePanel.note")} maxLength={500} rows={1} className="md:col-span-2" />
+                      </div>
+                    </ActionForm>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
       )}
     </>
