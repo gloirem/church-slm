@@ -1,0 +1,72 @@
+import "server-only";
+import type { MembersAccess } from "@/modules/members/access";
+import { displayName } from "@/modules/members/model";
+
+/** Calendars this reader may open, each with its agenda for the coming weeks. */
+export async function loadCalendars(access: MembersAccess, from: string, to: string) {
+  if (!access.supabase || !access.organizationId) return { calendars: [], delegates: [], staff: [] };
+  const { supabase, organizationId, userId } = access;
+  const [{ data: calendars }, { data: delegates }, { data: staff }] = await Promise.all([
+    supabase.rpc("my_calendars", { p_organization_id: organizationId }),
+    supabase.from("pastor_calendar_delegates").select("id, delegate_profile_id").eq("organization_id", organizationId).eq("owner_profile_id", userId ?? "").is("revoked_at", null),
+    supabase.rpc("staff_directory", { p_organization_id: organizationId }),
+  ]);
+  const withAgenda = await Promise.all(
+    (calendars ?? []).slice(0, 4).map(async (calendar) => {
+      const { data } = await supabase.rpc("pastor_agenda", { p_organization_id: organizationId, p_owner: calendar.owner_profile_id, p_from: from, p_to: to });
+      return { ownerId: calendar.owner_profile_id, name: calendar.display_name, mine: calendar.mine, canBook: calendar.can_book, entries: data ?? [] };
+    }),
+  );
+  const names = new Map((staff ?? []).map((row) => [row.profile_id, row.display_name]));
+  return {
+    calendars: withAgenda,
+    delegates: (delegates ?? []).map((row) => ({ id: row.id, name: names.get(row.delegate_profile_id) ?? "—", profileId: row.delegate_profile_id })),
+    staff: (staff ?? []).map((row) => ({ id: row.profile_id, name: row.display_name })),
+  };
+}
+
+/** Year plans, preaching schedule, guests and invitations, as far as this reader may see them. */
+export async function loadPlanning(access: MembersAccess, today: string) {
+  if (!access.supabase || !access.organizationId) return null;
+  const { supabase, organizationId } = access;
+  const [plans, items, slots, guests, invitations] = await Promise.all([
+    supabase.from("ministry_year_plans").select("id, year, theme, objectives, status, approved_at").eq("organization_id", organizationId).order("year", { ascending: false }).limit(3),
+    supabase.from("ministry_year_plan_items").select("plan_id, month, series, focus").eq("organization_id", organizationId).order("month"),
+    supabase.from("preaching_schedule").select("id, branch_id, service_date, service_label, preacher_person_id, guest_speaker_id, passage, series, title, status").eq("organization_id", organizationId).gte("service_date", today).order("service_date").limit(60),
+    supabase.from("guest_speakers").select("id, name, church").eq("organization_id", organizationId).is("archived_at", null).order("name"),
+    supabase.from("preaching_invitations").select("id, direction, counterpart, pastor_profile_id, event_date, end_date, place, theme, status, note").eq("organization_id", organizationId).order("event_date", { ascending: false }).limit(40),
+  ]);
+  const personIds = [...new Set((slots.data ?? []).map((row) => row.preacher_person_id).filter((id): id is string => Boolean(id)))];
+  const { data: persons } = personIds.length ? await supabase.from("persons").select("id, first_name, last_name, other_names").in("id", personIds) : { data: [] as { id: string; first_name: string; last_name: string; other_names: string | null }[] };
+  const names = new Map((persons ?? []).map((person) => [person.id, displayName({ firstName: person.first_name, lastName: person.last_name, otherNames: person.other_names })]));
+  const guestName = new Map((guests.data ?? []).map((guest) => [guest.id, guest.name]));
+  const open = (invitations.data ?? []).filter((row) => row.direction === "incoming" && !["declined", "completed", "cancelled"].includes(row.status)).slice(0, 8);
+  const clashes = new Map<string, { service_date: string; service_label: string }[]>();
+  await Promise.all(
+    open.map(async (row) => {
+      const { data } = await supabase.rpc("invitation_clashes", { p_invitation_id: row.id });
+      if (data?.length) clashes.set(row.id, data);
+    }),
+  );
+  return {
+    plans: (plans.data ?? []).map((plan) => ({ ...plan, items: (items.data ?? []).filter((item) => item.plan_id === plan.id) })),
+    slots: (slots.data ?? []).map((row) => ({ ...row, preacher: row.preacher_person_id ? (names.get(row.preacher_person_id) ?? "—") : row.guest_speaker_id ? (guestName.get(row.guest_speaker_id) ?? "—") : null, guest: Boolean(row.guest_speaker_id) })),
+    guests: guests.data ?? [],
+    invitations: (invitations.data ?? []).map((row) => ({ ...row, clashes: clashes.get(row.id) ?? [] })),
+  };
+}
+
+export async function loadSermonDrafts(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.from("sermon_drafts").select("id, title, passage, status, preach_on, updated_at").eq("organization_id", access.organizationId).is("archived_at", null).order("updated_at", { ascending: false }).limit(60);
+  return data ?? [];
+}
+
+export async function loadSermonDraft(access: MembersAccess, draftId: string) {
+  if (!access.supabase) return null;
+  const [{ data: draft }, { data: versions }] = await Promise.all([
+    access.supabase.from("sermon_drafts").select("id, title, passage, theme, series, language, body, status, preach_on, updated_at, archived_at").eq("id", draftId).maybeSingle(),
+    access.supabase.from("sermon_draft_versions").select("id, title, body, saved_at").eq("draft_id", draftId).order("saved_at", { ascending: false }).limit(10),
+  ]);
+  return draft ? { ...draft, versions: versions ?? [] } : null;
+}

@@ -416,3 +416,12 @@ Checked: `supabase/tests/run.sh` 1331 tests (178 in `care.test.sql`); `npm run c
 Not built: case attachments (Storage off), mobile and external channels, messages for reminders, time-based rules without an event (no scheduler), one-click case from a referral or request, editing or archiving pathways, stages and groups.
 
 Every follow-up rule is off until switched on in `/app/care`.
+
+## Division 13 — Pastoral leadership and planning, plain part (20 December 2026; NOT released)
+
+Built and pushed, not applied to the live database, not deployed.
+
+- Migration `20261224090000_pastoral_planning.sql`: pastor's calendar and delegates, year plan, preaching schedule, guest speakers, preaching invitations with history, sermon drafts with versions. New module `planning` (from the Essential plan), four permissions (PROPOSED) in `supabase/seed/01_reference.sql`.
+- Screens: `/app/planning` and `/app/planning/{id}` (sermon draft). Code: `src/modules/planning/`.
+- Checked: `supabase/tests/run.sh` 1405 tests (74 in `planning.test.sql`), `npm run check` 229 unit tests, both screens viewed at 390 and 1280 px with sample data. Not checked: any signed-in use.
+- Not built: the sermon preparation assistant and every other AI feature of document 07 (waiting for the owner's decisions on provider, key, budget and Bible texts); reminders by message; calendar-file export; letters for invitations; editing a calendar entry or a preaching slot after creation (remove and re-create).

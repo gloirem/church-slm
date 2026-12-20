@@ -2729,6 +2729,453 @@ export type Database = {
         }
         Relationships: []
       }
+      pastor_calendar_entries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          invitation_id: string | null
+          kind: string
+          note: string | null
+          organization_id: string
+          owner_profile_id: string
+          place: string | null
+          starts_at: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          visibility: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          invitation_id?: string | null
+          kind?: string
+          note?: string | null
+          organization_id: string
+          owner_profile_id: string
+          place?: string | null
+          starts_at: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          invitation_id?: string | null
+          kind?: string
+          note?: string | null
+          organization_id?: string
+          owner_profile_id?: string
+          place?: string | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+        }
+        Relationships: []
+      }
+      pastor_calendar_delegates: {
+        Row: {
+          can_book: boolean
+          created_at: string
+          created_by: string | null
+          delegate_profile_id: string
+          id: string
+          organization_id: string
+          owner_profile_id: string
+          revoked_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          can_book?: boolean
+          created_at?: string
+          created_by?: string | null
+          delegate_profile_id: string
+          id?: string
+          organization_id: string
+          owner_profile_id: string
+          revoked_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          can_book?: boolean
+          created_at?: string
+          created_by?: string | null
+          delegate_profile_id?: string
+          id?: string
+          organization_id?: string
+          owner_profile_id?: string
+          revoked_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ministry_year_plans: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          objectives: string | null
+          organization_id: string
+          status: string
+          theme: string
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          objectives?: string | null
+          organization_id: string
+          status?: string
+          theme: string
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          objectives?: string | null
+          organization_id?: string
+          status?: string
+          theme?: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      ministry_year_plan_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          focus: string | null
+          id: string
+          month: number
+          organization_id: string
+          plan_id: string
+          series: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          focus?: string | null
+          id?: string
+          month: number
+          organization_id: string
+          plan_id: string
+          series?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          focus?: string | null
+          id?: string
+          month?: number
+          organization_id?: string
+          plan_id?: string
+          series?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      guest_speakers: {
+        Row: {
+          archived_at: string | null
+          church: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          name: string
+          note: string | null
+          organization_id: string
+          phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          church?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          organization_id: string
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          church?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          organization_id?: string
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      preaching_schedule: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          guest_speaker_id: string | null
+          id: string
+          organization_id: string
+          passage: string | null
+          preacher_person_id: string | null
+          series: string | null
+          service_date: string
+          service_label: string
+          status: string
+          title: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          guest_speaker_id?: string | null
+          id?: string
+          organization_id: string
+          passage?: string | null
+          preacher_person_id?: string | null
+          series?: string | null
+          service_date: string
+          service_label?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          guest_speaker_id?: string | null
+          id?: string
+          organization_id?: string
+          passage?: string | null
+          preacher_person_id?: string | null
+          series?: string | null
+          service_date?: string
+          service_label?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      preaching_invitations: {
+        Row: {
+          counterpart: string
+          created_at: string
+          created_by: string | null
+          direction: string
+          end_date: string | null
+          event_date: string
+          guest_speaker_id: string | null
+          id: string
+          note: string | null
+          organization_id: string
+          pastor_profile_id: string | null
+          place: string | null
+          status: string
+          theme: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          counterpart: string
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          end_date?: string | null
+          event_date: string
+          guest_speaker_id?: string | null
+          id?: string
+          note?: string | null
+          organization_id: string
+          pastor_profile_id?: string | null
+          place?: string | null
+          status?: string
+          theme?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          counterpart?: string
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          end_date?: string | null
+          event_date?: string
+          guest_speaker_id?: string | null
+          id?: string
+          note?: string | null
+          organization_id?: string
+          pastor_profile_id?: string | null
+          place?: string | null
+          status?: string
+          theme?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      preaching_invitation_events: {
+        Row: {
+          actor_profile_id: string | null
+          from_status: string | null
+          id: string
+          invitation_id: string
+          occurred_at: string
+          organization_id: string
+          to_status: string
+        }
+        Insert: {
+          actor_profile_id?: string | null
+          from_status?: string | null
+          id?: string
+          invitation_id: string
+          occurred_at?: string
+          organization_id: string
+          to_status: string
+        }
+        Update: {
+          actor_profile_id?: string | null
+          from_status?: string | null
+          id?: string
+          invitation_id?: string
+          occurred_at?: string
+          organization_id?: string
+          to_status?: string
+        }
+        Relationships: []
+      }
+      sermon_drafts: {
+        Row: {
+          archived_at: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          language: string
+          organization_id: string
+          owner_profile_id: string
+          passage: string | null
+          preach_on: string | null
+          series: string | null
+          status: string
+          theme: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string
+          organization_id: string
+          owner_profile_id?: string
+          passage?: string | null
+          preach_on?: string | null
+          series?: string | null
+          status?: string
+          theme?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string
+          organization_id?: string
+          owner_profile_id?: string
+          passage?: string | null
+          preach_on?: string | null
+          series?: string | null
+          status?: string
+          theme?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      sermon_draft_versions: {
+        Row: {
+          body: string
+          draft_id: string
+          id: string
+          organization_id: string
+          saved_at: string
+          title: string
+        }
+        Insert: {
+          body: string
+          draft_id: string
+          id?: string
+          organization_id: string
+          saved_at?: string
+          title: string
+        }
+        Update: {
+          body?: string
+          draft_id?: string
+          id?: string
+          organization_id?: string
+          saved_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
       baptisms: {
         Row: {
           archived_at: string | null
@@ -3991,6 +4438,26 @@ export type Database = {
       care_dashboard: {
         Args: { p_organization_id: string }
         Returns: Json
+      }
+      pastor_agenda: {
+        Args: { p_organization_id: string; p_owner: string; p_from: string; p_to: string }
+        Returns: { entry_id: string; kind: string; title: string | null; starts_at: string; ends_at: string; place: string | null; is_private: boolean; source: string; conflict: boolean }[]
+      }
+      delegate_book: {
+        Args: { p_organization_id: string; p_owner: string; p_kind: string; p_title: string; p_starts_at: string; p_ends_at: string; p_place?: string }
+        Returns: string
+      }
+      my_calendars: {
+        Args: { p_organization_id: string }
+        Returns: { owner_profile_id: string; display_name: string; mine: boolean; can_book: boolean }[]
+      }
+      staff_directory: {
+        Args: { p_organization_id: string }
+        Returns: { profile_id: string; display_name: string }[]
+      }
+      invitation_clashes: {
+        Args: { p_invitation_id: string }
+        Returns: { service_date: string; service_label: string; branch_id: string }[]
       }
       my_household: {
         Args: { p_organization_id: string }

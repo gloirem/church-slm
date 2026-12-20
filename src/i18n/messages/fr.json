@@ -365,7 +365,8 @@
       "academy": "Académie",
       "reports": "Rapports",
       "more": "Plus",
-      "website": "Site web"
+      "website": "Site web",
+      "planning": "Planification"
     },
     "groups": {
       "people": "Personnes",
@@ -2410,6 +2411,174 @@
       "name": "Nom du groupe",
       "when": "Jour et heure habituels",
       "place": "Lieu"
+    }
+  },
+  "planning": {
+    "title": "Planification pastorale",
+    "description": "L’agenda du pasteur, le plan de l’année, le calendrier des prédications, les invitations et les brouillons de prédication.",
+    "preview": "Aperçu — non connecté : cet écran s’affichera dès que la base de données sera reliée.",
+    "optional": "(facultatif)",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "status": "État",
+    "date": "Date",
+    "from": "De",
+    "to": "À",
+    "place": "Lieu",
+    "branch": "Église locale",
+    "passage": "Passage biblique",
+    "series": "Série",
+    "kinds": {
+      "meeting": "Réunion",
+      "visit": "Visite",
+      "service": "Culte",
+      "preaching": "Prédication",
+      "travel": "Déplacement",
+      "study": "Étude et préparation",
+      "personal": "Personnel",
+      "other": "Autre"
+    },
+    "agenda": {
+      "mine": "Mon agenda (21 jours)",
+      "of": "Agenda de {name} (21 jours)",
+      "bodyMine": "Vous seul lisez tout. Vos délégués voient vos rendez-vous privés comme « Occupé », sans titre ni lieu.",
+      "bodyDelegate": "Vous gérez cet agenda par délégation. Les rendez-vous privés apparaissent comme « Occupé ».",
+      "none": "Rien de prévu dans les 21 jours.",
+      "busy": "Occupé",
+      "counselling": "entretien pastoral",
+      "conflict": "Chevauchement",
+      "private": "Privé",
+      "visible": "Visible par mes délégués",
+      "visibility": "Visibilité",
+      "visibilityHelper": "Privé : vos délégués voient seulement que vous êtes occupé.",
+      "removeConfirm": "Retirer ce rendez-vous ?",
+      "add": "Ajouter un rendez-vous",
+      "addSubmit": "Ajouter à l’agenda",
+      "what": "Objet",
+      "kind": "Type",
+      "allDay": "Toute la journée"
+    },
+    "delegates": {
+      "title": "Mes délégués",
+      "body": "Les personnes qui peuvent lire votre agenda et y inscrire des rendez-vous, par exemple un secrétariat.",
+      "none": "Aucun délégué.",
+      "who": "Personne",
+      "add": "Nommer délégué",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer cette délégation ?"
+    },
+    "schedule": {
+      "title": "Calendrier des prédications",
+      "body": "Qui prêche à quel culte, dans les semaines à venir.",
+      "none": "Aucune prédication programmée.",
+      "open": "prédicateur à désigner",
+      "guest": "invité",
+      "add": "Programmer une prédication",
+      "addSubmit": "Programmer",
+      "service": "Culte",
+      "serviceDefault": "Culte du dimanche",
+      "preacher": "Prédicateur de l’église",
+      "orGuest": "ou prédicateur invité",
+      "sermonTitle": "Titre de la prédication"
+    },
+    "slotStatus": {
+      "planned": "Prévu",
+      "confirmed": "Confirmé",
+      "done": "Fait",
+      "cancelled": "Annulé"
+    },
+    "guests": {
+      "add": "Prédicateurs invités ({count}) : en ajouter un",
+      "addSubmit": "Ajouter au répertoire",
+      "name": "Nom",
+      "church": "Église ou ministère",
+      "phone": "Téléphone",
+      "email": "E-mail"
+    },
+    "year": {
+      "title": "{year} — {theme}",
+      "draft": "Brouillon",
+      "approved": "Approuvé",
+      "month": "Renseigner un mois",
+      "monthLabel": "Mois",
+      "focus": "Accent du mois",
+      "edit": "Thème, objectifs et approbation",
+      "theme": "Thème de l’année",
+      "objectives": "Objectifs",
+      "create": "Nouveau plan annuel",
+      "createSubmit": "Créer le plan",
+      "year": "Année"
+    },
+    "invitations": {
+      "title": "Invitations à prêcher",
+      "body": "Les invitations reçues par les pasteurs de l’église et celles adressées à des prédicateurs invités.",
+      "none": "Aucune invitation enregistrée.",
+      "incoming": "Reçue",
+      "outgoing": "Envoyée par l’église",
+      "incomingLong": "Reçue : un pasteur de l’église est invité ailleurs",
+      "outgoingLong": "À envoyer : l’église invite un prédicateur",
+      "for": "pour {name}",
+      "clashTitle": "Ce pasteur est déjà au calendrier des prédications",
+      "add": "Enregistrer une invitation",
+      "addSubmit": "Enregistrer l’invitation",
+      "direction": "Sens",
+      "counterpart": "Église, ministère ou prédicateur",
+      "counterpartHelper": "Qui invite, ou qui est invité.",
+      "until": "Jusqu’au",
+      "pastor": "Pasteur invité",
+      "pastorHelper": "Pour une invitation reçue. Quand il l’accepte, ces dates sont bloquées dans son agenda.",
+      "theme": "Thème ou occasion",
+      "note": "Note",
+      "sentNote": "« Envoyée » signifie qu’une personne déclare l’avoir envoyée : la plateforme n’envoie aucune invitation elle-même pour l’instant."
+    },
+    "invitationStatus": {
+      "received": "Reçue",
+      "under_review": "À l’étude",
+      "tentative": "Provisoire",
+      "draft": "Brouillon",
+      "approved": "Approuvée",
+      "sent": "Envoyée",
+      "no_reply": "Sans réponse",
+      "accepted": "Acceptée",
+      "declined": "Déclinée",
+      "confirmed": "Confirmée",
+      "completed": "Réalisée",
+      "cancelled": "Annulée"
+    },
+    "drafts": {
+      "title": "Mes brouillons de prédication",
+      "body": "Lus par vous seul. Ni la direction ni l’administration n’y ont accès.",
+      "none": "Aucun brouillon.",
+      "draft": "Brouillon",
+      "final": "Définitif",
+      "preachOn": "à prêcher le {date}",
+      "savedOn": "enregistré le {date}",
+      "create": "Commencer un brouillon",
+      "titleLabel": "Titre",
+      "theme": "Thème"
+    },
+    "editor": {
+      "tabTitle": "Brouillon de prédication",
+      "back": "Retour",
+      "minutes": "{count, plural, =0 {texte vide} one {environ # minute à l’oral} other {environ # minutes à l’oral}}",
+      "text": "Texte",
+      "textBody": "Chaque enregistrement qui change le texte conserve la version précédente.",
+      "save": "Enregistrer",
+      "preachOn": "À prêcher le",
+      "language": "Langue",
+      "body": "Prédication",
+      "bodyHelper": "Écrivez librement. Les références bibliques sont à vérifier dans votre Bible : la plateforme n’insère pas encore le texte biblique.",
+      "assistant": {
+        "title": "Assistant de préparation : pas encore actif",
+        "body": "L’assistant (plans, références, illustrations, traduction) sera ajouté quand le fournisseur, le budget mensuel et les textes bibliques libres de droits auront été décidés. L’éditeur fonctionne entièrement sans lui."
+      },
+      "versions": {
+        "title": "Versions précédentes ({count})",
+        "body": "Les dix dernières. Ouvrez-en une pour relire ou copier un ancien texte.",
+        "none": "Aucune version précédente pour l’instant."
+      },
+      "archive": "Archiver ce brouillon",
+      "archiveConfirm": "Archiver ce brouillon ? Il disparaîtra de votre liste."
     }
   }
 }

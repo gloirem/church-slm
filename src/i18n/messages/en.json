@@ -365,7 +365,8 @@
       "academy": "Academy",
       "reports": "Reports",
       "more": "More",
-      "website": "Website"
+      "website": "Website",
+      "planning": "Planning"
     },
     "groups": {
       "people": "People",
@@ -2410,6 +2411,174 @@
       "name": "Group name",
       "when": "Usual day and time",
       "place": "Place"
+    }
+  },
+  "planning": {
+    "title": "Pastoral planning",
+    "description": "The pastor’s agenda, the year plan, the preaching schedule, invitations and sermon drafts.",
+    "preview": "Preview — not connected: this screen will appear once the database is connected.",
+    "optional": "(optional)",
+    "save": "Save",
+    "remove": "Remove",
+    "status": "Status",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "place": "Place",
+    "branch": "Local church",
+    "passage": "Bible passage",
+    "series": "Series",
+    "kinds": {
+      "meeting": "Meeting",
+      "visit": "Visit",
+      "service": "Service",
+      "preaching": "Preaching",
+      "travel": "Travel",
+      "study": "Study and preparation",
+      "personal": "Personal",
+      "other": "Other"
+    },
+    "agenda": {
+      "mine": "My agenda (21 days)",
+      "of": "Agenda of {name} (21 days)",
+      "bodyMine": "You alone read everything. Your delegates see your private entries as “Busy”, with no title or place.",
+      "bodyDelegate": "You manage this agenda as a delegate. Private entries appear as “Busy”.",
+      "none": "Nothing planned in the next 21 days.",
+      "busy": "Busy",
+      "counselling": "pastoral appointment",
+      "conflict": "Overlap",
+      "private": "Private",
+      "visible": "Visible to my delegates",
+      "visibility": "Visibility",
+      "visibilityHelper": "Private: your delegates only see that you are busy.",
+      "removeConfirm": "Remove this entry?",
+      "add": "Add an entry",
+      "addSubmit": "Add to the agenda",
+      "what": "Subject",
+      "kind": "Type",
+      "allDay": "All day"
+    },
+    "delegates": {
+      "title": "My delegates",
+      "body": "The people who may read your agenda and book entries in it, for example a secretary.",
+      "none": "No delegate.",
+      "who": "Person",
+      "add": "Name as delegate",
+      "remove": "Remove",
+      "removeConfirm": "Remove this delegation?"
+    },
+    "schedule": {
+      "title": "Preaching schedule",
+      "body": "Who preaches at which service in the coming weeks.",
+      "none": "No preaching scheduled.",
+      "open": "preacher to be named",
+      "guest": "guest",
+      "add": "Schedule a sermon",
+      "addSubmit": "Schedule",
+      "service": "Service",
+      "serviceDefault": "Sunday service",
+      "preacher": "Preacher of the church",
+      "orGuest": "or guest speaker",
+      "sermonTitle": "Sermon title"
+    },
+    "slotStatus": {
+      "planned": "Planned",
+      "confirmed": "Confirmed",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "guests": {
+      "add": "Guest speakers ({count}): add one",
+      "addSubmit": "Add to the directory",
+      "name": "Name",
+      "church": "Church or ministry",
+      "phone": "Phone",
+      "email": "E-mail"
+    },
+    "year": {
+      "title": "{year} — {theme}",
+      "draft": "Draft",
+      "approved": "Approved",
+      "month": "Fill in a month",
+      "monthLabel": "Month",
+      "focus": "Focus of the month",
+      "edit": "Theme, objectives and approval",
+      "theme": "Theme of the year",
+      "objectives": "Objectives",
+      "create": "New year plan",
+      "createSubmit": "Create the plan",
+      "year": "Year"
+    },
+    "invitations": {
+      "title": "Preaching invitations",
+      "body": "Invitations received by the church’s pastors and those sent to guest speakers.",
+      "none": "No invitation recorded.",
+      "incoming": "Received",
+      "outgoing": "Sent by the church",
+      "incomingLong": "Received: a pastor of the church is invited elsewhere",
+      "outgoingLong": "To send: the church invites a speaker",
+      "for": "for {name}",
+      "clashTitle": "This pastor is already on the preaching schedule",
+      "add": "Record an invitation",
+      "addSubmit": "Record the invitation",
+      "direction": "Direction",
+      "counterpart": "Church, ministry or speaker",
+      "counterpartHelper": "Who invites, or who is invited.",
+      "until": "Until",
+      "pastor": "Invited pastor",
+      "pastorHelper": "For a received invitation. When he accepts, these dates are blocked in his agenda.",
+      "theme": "Theme or occasion",
+      "note": "Note",
+      "sentNote": "“Sent” means a person says they sent it: the platform sends no invitation itself for now."
+    },
+    "invitationStatus": {
+      "received": "Received",
+      "under_review": "Under review",
+      "tentative": "Tentative",
+      "draft": "Draft",
+      "approved": "Approved",
+      "sent": "Sent",
+      "no_reply": "No reply",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "drafts": {
+      "title": "My sermon drafts",
+      "body": "Read by you alone. Neither leadership nor administration has access.",
+      "none": "No draft.",
+      "draft": "Draft",
+      "final": "Final",
+      "preachOn": "to preach on {date}",
+      "savedOn": "saved on {date}",
+      "create": "Start a draft",
+      "titleLabel": "Title",
+      "theme": "Theme"
+    },
+    "editor": {
+      "tabTitle": "Sermon draft",
+      "back": "Back",
+      "minutes": "{count, plural, =0 {empty text} one {about # minute spoken} other {about # minutes spoken}}",
+      "text": "Text",
+      "textBody": "Each save that changes the text keeps the previous version.",
+      "save": "Save",
+      "preachOn": "To preach on",
+      "language": "Language",
+      "body": "Sermon",
+      "bodyHelper": "Write freely. Check Bible references in your own Bible: the platform does not insert Bible text yet.",
+      "assistant": {
+        "title": "Preparation assistant: not active yet",
+        "body": "The assistant (outlines, references, illustrations, translation) will be added once the provider, the monthly budget and the public-domain Bible texts are decided. The editor works fully without it."
+      },
+      "versions": {
+        "title": "Earlier versions ({count})",
+        "body": "The latest ten. Open one to reread or copy an earlier text.",
+        "none": "No earlier version yet."
+      },
+      "archive": "Archive this draft",
+      "archiveConfirm": "Archive this draft? It will leave your list."
     }
   }
 }

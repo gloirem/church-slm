@@ -9,6 +9,7 @@ export const MODULE_KEYS = [
   "finance",
   "ministries",
   "reports",
+  "planning",
   "academy",
   "pastoralCare",
   "messaging",
