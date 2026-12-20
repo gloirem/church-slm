@@ -19,6 +19,7 @@ export interface AdminSection {
     | "ministries"
     | "social"
     | "evangelism"
+    | "hr"
     | "finance"
     | "academy"
     | "website"
@@ -43,6 +44,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "ministries", segment: "ministries", icon: "users", group: "operations", module: "ministries" },
   { key: "social", segment: "social", icon: "heart", group: "operations", module: "ministries" },
   { key: "evangelism", segment: "evangelism", icon: "megaphone", group: "operations", module: "ministries" },
+  { key: "hr", segment: "hr", icon: "file", group: "people", module: "hr" },
   { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
   { key: "website", segment: "website", icon: "globe", group: "operations", module: "website" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
@@ -53,7 +55,7 @@ export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
 /** Divisions 02 and 04: a list, and one record addressed by its id. */
-export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "finance", "ministries", "social", "evangelism"];
+export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "finance", "ministries", "social", "evangelism", "hr"];
 /** Screens of Division 02 below `/app/attendance`. */
 export const OPERATIONS_TOOLS = ["volunteers", "facilities", "tasks", "dashboard"];
 /** Screens of Division 03 below `/app/care`. */
@@ -85,7 +87,7 @@ export function adminHref(segment: string): string {
 }
 
 /** Sections included in the church's package. Hiding is a convenience: the database decides access. */
-export function getAdminSections(church: Pick<Church, "packageId">): AdminSection[] {
+export function getAdminSections(church: Pick<Church, "packageId" | "extraModules">): AdminSection[] {
   return SECTIONS.filter((section) => section.module === null || isModuleEnabled(church, section.module));
 }
 
@@ -99,7 +101,7 @@ export function splitForBottomNav(sections: AdminSection[]): { primary: AdminSec
 }
 
 /** Whether an application path (`/app`, `/app/members`, …) exists for this church. */
-export function isAdminRoute(church: Pick<Church, "packageId">, path: string): boolean {
+export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules">, path: string): boolean {
   const [, root, segment = "", ...deeper] = path.split("/");
   if (root !== "app") return false;
   const enabled = getAdminSections(church).some((section) => section.segment === segment);

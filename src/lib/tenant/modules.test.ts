@@ -31,4 +31,8 @@ describe("tenant list", () => {
   it("hides the demo tenant unless explicitly enabled", () => {
     expect(getChurch("demo")).toBeUndefined();
   });
+  it("adds a church's extra modules to its package", () => {
+    expect(isModuleEnabled({ packageId: "growth" }, "hr")).toBe(false);
+    expect(isModuleEnabled({ packageId: "growth", extraModules: ["hr"] }, "hr")).toBe(true);
+  });
 });

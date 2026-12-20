@@ -15,6 +15,7 @@ export const MODULE_KEYS = [
   "messaging",
   "networkFinance",
   "networkDashboard",
+  "hr",
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
@@ -50,6 +51,8 @@ export interface Church {
   /** IANA time zone used for every date and time shown for this church. */
   timeZone: string;
   packageId: PackageId;
+  /** Modules this church has beyond its package (kept in step with the modules enabled for it in the database). */
+  extraModules?: readonly ModuleKey[];
   /** Custom domains attached to this church, without scheme or port. */
   domains: string[];
   /** Default brand; the church's public profile overrides it once published. */

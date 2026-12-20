@@ -16,7 +16,7 @@ export function requestOrigin(church: Church, host: string | null): string {
 }
 
 /** Every indexable page of a church: built-in routes, then published content. `noindex` pages are left out. */
-export function sitemapPages(church: Pick<Church, "packageId">, index: SiteIndex): SitemapPage[] {
+export function sitemapPages(church: Pick<Church, "packageId" | "extraModules">, index: SiteIndex): SitemapPage[] {
   if (!isModuleEnabled(church, "website")) return [];
   const reserved = RESERVED_SLUGS as readonly string[];
   const overrides = new Map(index.pages.map((page) => [page.slug, page]));

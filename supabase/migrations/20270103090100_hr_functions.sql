@@ -399,8 +399,8 @@ begin
       v_lines := v_lines || jsonb_build_object('code', comp.code, 'name', comp.name, 'kind', comp.kind, 'calculation', comp.calculation, 'value', comp.v, 'amount', v_amount);
     end loop;
     if v_base + v_allow - v_ded < 0 then raise exception 'deductions exceed pay for %', e.employee_number using errcode = '23514'; end if;
-    insert into public.hr_payslips (organization_id, run_id, employee_id, currency, base_amount, allowances, gross, deductions, net, employer_cost, lines)
-    values (p_organization_id, v_run.id, e.id, v_cur, v_base, v_allow, v_base + v_allow, v_ded, v_base + v_allow - v_ded, v_emp, v_lines);
+    insert into public.hr_payslips (organization_id, run_id, employee_id, period, currency, base_amount, allowances, gross, deductions, net, employer_cost, lines)
+    values (p_organization_id, v_run.id, e.id, p_period, v_cur, v_base, v_allow, v_base + v_allow, v_ded, v_base + v_allow - v_ded, v_emp, v_lines);
     v_base := null;
   end loop;
   update public.hr_payroll_runs set totals = coalesce((

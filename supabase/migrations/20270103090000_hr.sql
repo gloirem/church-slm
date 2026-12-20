@@ -637,6 +637,7 @@ create table public.hr_payslips (
   organization_id   uuid not null references public.organizations (id),
   run_id            uuid not null,
   employee_id       uuid not null,
+  period            text not null check (period ~ '^\d{4}-(0[1-9]|1[0-2])$'),
   currency          text not null check (currency in ('USD', 'CDF')),
   base_amount       numeric(14, 2) not null,
   allowances        numeric(14, 2) not null,

@@ -63,6 +63,10 @@ export const MEMBER_PERMISSIONS = [
   "evangelism.view",
   "evangelism.manage",
   "evangelism.approve",
+  "hr.view",
+  "hr.manage",
+  "hr.payroll",
+  "hr.approve",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

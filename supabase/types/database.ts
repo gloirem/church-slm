@@ -3051,6 +3051,1444 @@ export type Database = {
         Relationships: []
       }
 
+      hr_settings: {
+        Row: {
+          contract_alert_days: number
+          created_at: string
+          created_by: string | null
+          organization_id: string
+          payroll_check_note: string | null
+          payroll_checked_by: string | null
+          payroll_checked_on: string | null
+          payroll_enabled: boolean
+          updated_at: string
+          updated_by: string | null
+          work_saturday: boolean
+        }
+        Insert: {
+          contract_alert_days?: number
+          created_at?: string
+          created_by?: string | null
+          organization_id: string
+          payroll_check_note?: string | null
+          payroll_checked_by?: string | null
+          payroll_checked_on?: string | null
+          payroll_enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          work_saturday?: boolean
+        }
+        Update: {
+          contract_alert_days?: number
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string
+          payroll_check_note?: string | null
+          payroll_checked_by?: string | null
+          payroll_checked_on?: string | null
+          payroll_enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          work_saturday?: boolean
+        }
+        Relationships: []
+      }
+      hr_holidays: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          on_date: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          on_date: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          on_date?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_departments: {
+        Row: {
+          active: boolean
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          ministry_id: string | null
+          name: string
+          organization_id: string
+          parent_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          ministry_id?: string | null
+          name: string
+          organization_id: string
+          parent_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          ministry_id?: string | null
+          name?: string
+          organization_id?: string
+          parent_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_positions: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          department_id: string
+          headcount: number
+          id: string
+          is_leadership: boolean
+          job_description: string | null
+          organization_id: string
+          reports_to_position_id: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          department_id: string
+          headcount?: number
+          id?: string
+          is_leadership?: boolean
+          job_description?: string | null
+          organization_id: string
+          reports_to_position_id?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          department_id?: string
+          headcount?: number
+          id?: string
+          is_leadership?: boolean
+          job_description?: string | null
+          organization_id?: string
+          reports_to_position_id?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_employees: {
+        Row: {
+          address: string | null
+          branch_id: string
+          category: string
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          email: string | null
+          employee_number: string
+          end_date: string | null
+          end_reason: string | null
+          first_name: string
+          id: string
+          last_name: string
+          organization_id: string
+          other_names: string | null
+          person_id: string | null
+          phone: string | null
+          photo_document_id: string | null
+          position_id: string | null
+          profile_id: string | null
+          start_date: string
+          status: string
+          supervisor_employee_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          branch_id: string
+          category: string
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          email?: string | null
+          employee_number?: string
+          end_date?: string | null
+          end_reason?: string | null
+          first_name: string
+          id?: string
+          last_name: string
+          organization_id: string
+          other_names?: string | null
+          person_id?: string | null
+          phone?: string | null
+          photo_document_id?: string | null
+          position_id?: string | null
+          profile_id?: string | null
+          start_date: string
+          status?: string
+          supervisor_employee_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          branch_id?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          email?: string | null
+          employee_number?: string
+          end_date?: string | null
+          end_reason?: string | null
+          first_name?: string
+          id?: string
+          last_name?: string
+          organization_id?: string
+          other_names?: string | null
+          person_id?: string | null
+          phone?: string | null
+          photo_document_id?: string | null
+          position_id?: string | null
+          profile_id?: string | null
+          start_date?: string
+          status?: string
+          supervisor_employee_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_emergency_contacts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          id: string
+          name: string
+          organization_id: string
+          phone: string
+          priority: number
+          relationship: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          id?: string
+          name: string
+          organization_id: string
+          phone: string
+          priority?: number
+          relationship?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          phone?: string
+          priority?: number
+          relationship?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_position_history: {
+        Row: {
+          appointment_id: string | null
+          branch_id: string
+          by_name: string | null
+          created_at: string
+          department_id: string | null
+          employee_id: string
+          from_date: string
+          id: string
+          note: string | null
+          organization_id: string
+          position_id: string | null
+          reason: string
+          supervisor_employee_id: string | null
+          to_date: string | null
+        }
+        Insert: {
+          appointment_id?: string | null
+          branch_id: string
+          by_name?: string | null
+          created_at?: string
+          department_id?: string | null
+          employee_id: string
+          from_date: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          position_id?: string | null
+          reason: string
+          supervisor_employee_id?: string | null
+          to_date?: string | null
+        }
+        Update: {
+          appointment_id?: string | null
+          branch_id?: string
+          by_name?: string | null
+          created_at?: string
+          department_id?: string | null
+          employee_id?: string
+          from_date?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          position_id?: string | null
+          reason?: string
+          supervisor_employee_id?: string | null
+          to_date?: string | null
+        }
+        Relationships: []
+      }
+      hr_vacancies: {
+        Row: {
+          branch_id: string
+          closes_on: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          openings: number
+          organization_id: string
+          position_id: string
+          requirements: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          closes_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          openings?: number
+          organization_id: string
+          position_id: string
+          requirements?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          closes_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          openings?: number
+          organization_id?: string
+          position_id?: string
+          requirements?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_candidates: {
+        Row: {
+          applied_on: string
+          created_at: string
+          created_by: string | null
+          email: string | null
+          full_name: string
+          id: string
+          notes: string | null
+          organization_id: string
+          person_id: string | null
+          phone: string | null
+          source: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          vacancy_id: string
+        }
+        Insert: {
+          applied_on?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          full_name: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          person_id?: string | null
+          phone?: string | null
+          source?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          vacancy_id: string
+        }
+        Update: {
+          applied_on?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          full_name?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          person_id?: string | null
+          phone?: string | null
+          source?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          vacancy_id?: string
+        }
+        Relationships: []
+      }
+      hr_interviews: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          created_by: string | null
+          evaluated_by: string | null
+          id: string
+          notes: string | null
+          organization_id: string
+          panel: string | null
+          place: string | null
+          recommendation: string | null
+          scheduled_at: string
+          score: number | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          created_by?: string | null
+          evaluated_by?: string | null
+          id?: string
+          notes?: string | null
+          organization_id: string
+          panel?: string | null
+          place?: string | null
+          recommendation?: string | null
+          scheduled_at: string
+          score?: number | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          created_by?: string | null
+          evaluated_by?: string | null
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          panel?: string | null
+          place?: string | null
+          recommendation?: string | null
+          scheduled_at?: string
+          score?: number | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_appointments: {
+        Row: {
+          branch_id: string
+          candidate_id: string | null
+          category: string | null
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decided_by_name: string | null
+          decision_note: string | null
+          employee_id: string | null
+          id: string
+          justification: string
+          kind: string
+          organization_id: string
+          position_id: string
+          proposed_by: string | null
+          proposed_by_name: string | null
+          result_employee_id: string | null
+          starts_on: string
+          status: string
+          supervisor_employee_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          candidate_id?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          employee_id?: string | null
+          id?: string
+          justification: string
+          kind: string
+          organization_id: string
+          position_id: string
+          proposed_by?: string | null
+          proposed_by_name?: string | null
+          result_employee_id?: string | null
+          starts_on: string
+          status?: string
+          supervisor_employee_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          candidate_id?: string | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          employee_id?: string | null
+          id?: string
+          justification?: string
+          kind?: string
+          organization_id?: string
+          position_id?: string
+          proposed_by?: string | null
+          proposed_by_name?: string | null
+          result_employee_id?: string | null
+          starts_on?: string
+          status?: string
+          supervisor_employee_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_contracts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          ends_on: string | null
+          hours_per_week: number | null
+          id: string
+          kind: string
+          notes: string | null
+          notice_days: number | null
+          organization_id: string
+          probation_ends_on: string | null
+          reference: string
+          renewed_from_id: string | null
+          signed_on: string | null
+          starts_on: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          ends_on?: string | null
+          hours_per_week?: number | null
+          id?: string
+          kind: string
+          notes?: string | null
+          notice_days?: number | null
+          organization_id: string
+          probation_ends_on?: string | null
+          reference: string
+          renewed_from_id?: string | null
+          signed_on?: string | null
+          starts_on: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          ends_on?: string | null
+          hours_per_week?: number | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          notice_days?: number | null
+          organization_id?: string
+          probation_ends_on?: string | null
+          reference?: string
+          renewed_from_id?: string | null
+          signed_on?: string | null
+          starts_on?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_documents: {
+        Row: {
+          candidate_id: string | null
+          category: string
+          confidentiality: string
+          contract_id: string | null
+          created_at: string
+          created_by: string | null
+          employee_id: string | null
+          expires_on: string | null
+          file_name: string
+          id: string
+          mime_type: string
+          organization_id: string
+          size_bytes: number | null
+          storage_path: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          uploaded_by_name: string | null
+          visible_to_employee: boolean
+        }
+        Insert: {
+          candidate_id?: string | null
+          category: string
+          confidentiality?: string
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string | null
+          expires_on?: string | null
+          file_name: string
+          id?: string
+          mime_type: string
+          organization_id: string
+          size_bytes?: number | null
+          storage_path?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_by_name?: string | null
+          visible_to_employee?: boolean
+        }
+        Update: {
+          candidate_id?: string | null
+          category?: string
+          confidentiality?: string
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string | null
+          expires_on?: string | null
+          file_name?: string
+          id?: string
+          mime_type?: string
+          organization_id?: string
+          size_bytes?: number | null
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_by_name?: string | null
+          visible_to_employee?: boolean
+        }
+        Relationships: []
+      }
+      hr_leave_types: {
+        Row: {
+          active: boolean
+          annual_days: number | null
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          max_carry_over: number | null
+          name: string
+          organization_id: string
+          paid: boolean
+          requires_document: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          annual_days?: number | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_carry_over?: number | null
+          name: string
+          organization_id: string
+          paid?: boolean
+          requires_document?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          annual_days?: number | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_carry_over?: number | null
+          name?: string
+          organization_id?: string
+          paid?: boolean
+          requires_document?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_leave_balances: {
+        Row: {
+          adjustment_days: number
+          carried_days: number
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          entitled_days: number
+          id: string
+          leave_type_id: string
+          note: string | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          adjustment_days?: number
+          carried_days?: number
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          entitled_days?: number
+          id?: string
+          leave_type_id: string
+          note?: string | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          adjustment_days?: number
+          carried_days?: number
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          entitled_days?: number
+          id?: string
+          leave_type_id?: string
+          note?: string | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      hr_leave_requests: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          days: number
+          decision_note: string | null
+          employee_id: string
+          ends_on: string
+          hr_at: string | null
+          hr_name: string | null
+          id: string
+          leave_type_id: string
+          organization_id: string
+          reason: string | null
+          requested_by_name: string | null
+          starts_on: string
+          status: string
+          supervisor_at: string | null
+          supervisor_name: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          days?: number
+          decision_note?: string | null
+          employee_id: string
+          ends_on: string
+          hr_at?: string | null
+          hr_name?: string | null
+          id?: string
+          leave_type_id: string
+          organization_id: string
+          reason?: string | null
+          requested_by_name?: string | null
+          starts_on: string
+          status?: string
+          supervisor_at?: string | null
+          supervisor_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          days?: number
+          decision_note?: string | null
+          employee_id?: string
+          ends_on?: string
+          hr_at?: string | null
+          hr_name?: string | null
+          id?: string
+          leave_type_id?: string
+          organization_id?: string
+          reason?: string | null
+          requested_by_name?: string | null
+          starts_on?: string
+          status?: string
+          supervisor_at?: string | null
+          supervisor_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_attendance: {
+        Row: {
+          check_in: string | null
+          check_out: string | null
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          id: string
+          note: string | null
+          organization_id: string
+          recorded_by_name: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          work_date: string
+        }
+        Insert: {
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          recorded_by_name?: string | null
+          status: string
+          updated_at?: string
+          updated_by?: string | null
+          work_date: string
+        }
+        Update: {
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          recorded_by_name?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          work_date?: string
+        }
+        Relationships: []
+      }
+      hr_review_cycles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_on: string
+          id: string
+          name: string
+          organization_id: string
+          starts_on: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_on: string
+          id?: string
+          name: string
+          organization_id: string
+          starts_on: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          starts_on?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_objectives: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          cycle_id: string | null
+          due_on: string | null
+          employee_id: string
+          id: string
+          measure: string | null
+          organization_id: string
+          set_by_name: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          weight: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          cycle_id?: string | null
+          due_on?: string | null
+          employee_id: string
+          id?: string
+          measure?: string | null
+          organization_id: string
+          set_by_name?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          weight?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          cycle_id?: string | null
+          due_on?: string | null
+          employee_id?: string
+          id?: string
+          measure?: string | null
+          organization_id?: string
+          set_by_name?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          weight?: number | null
+        }
+        Relationships: []
+      }
+      hr_reviews: {
+        Row: {
+          acknowledged_at: string | null
+          created_at: string
+          created_by: string | null
+          cycle_id: string
+          development_plan: string | null
+          employee_comment: string | null
+          employee_id: string
+          id: string
+          improvements: string | null
+          manager_assessment: string | null
+          organization_id: string
+          promotion_recommended: boolean
+          rating: number | null
+          reviewed_at: string | null
+          reviewed_by_name: string | null
+          reviewer_employee_id: string | null
+          self_assessment: string | null
+          status: string
+          strengths: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          cycle_id: string
+          development_plan?: string | null
+          employee_comment?: string | null
+          employee_id: string
+          id?: string
+          improvements?: string | null
+          manager_assessment?: string | null
+          organization_id: string
+          promotion_recommended?: boolean
+          rating?: number | null
+          reviewed_at?: string | null
+          reviewed_by_name?: string | null
+          reviewer_employee_id?: string | null
+          self_assessment?: string | null
+          status?: string
+          strengths?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          cycle_id?: string
+          development_plan?: string | null
+          employee_comment?: string | null
+          employee_id?: string
+          id?: string
+          improvements?: string | null
+          manager_assessment?: string | null
+          organization_id?: string
+          promotion_recommended?: boolean
+          rating?: number | null
+          reviewed_at?: string | null
+          reviewed_by_name?: string | null
+          reviewer_employee_id?: string | null
+          self_assessment?: string | null
+          status?: string
+          strengths?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_training_requirements: {
+        Row: {
+          active: boolean
+          applies_to: string
+          category: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          organization_id: string
+          position_id: string | null
+          programme_id: string | null
+          renew_months: number | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          applies_to?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          organization_id: string
+          position_id?: string | null
+          programme_id?: string | null
+          renew_months?: number | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          applies_to?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          organization_id?: string
+          position_id?: string | null
+          programme_id?: string | null
+          renew_months?: number | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_training: {
+        Row: {
+          certificate_document_id: string | null
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          expires_on: string | null
+          id: string
+          kind: string
+          note: string | null
+          organization_id: string
+          programme_id: string | null
+          provider: string | null
+          requirement_id: string | null
+          starts_on: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          certificate_document_id?: string | null
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          expires_on?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          organization_id: string
+          programme_id?: string | null
+          provider?: string | null
+          requirement_id?: string | null
+          starts_on?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          certificate_document_id?: string | null
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          expires_on?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          organization_id?: string
+          programme_id?: string | null
+          provider?: string | null
+          requirement_id?: string | null
+          starts_on?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_pay_components: {
+        Row: {
+          active: boolean
+          applies_to_all: boolean
+          calculation: string
+          code: string
+          created_at: string
+          created_by: string | null
+          default_value: number
+          id: string
+          kind: string
+          name: string
+          note: string | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          applies_to_all?: boolean
+          calculation: string
+          code: string
+          created_at?: string
+          created_by?: string | null
+          default_value?: number
+          id?: string
+          kind: string
+          name: string
+          note?: string | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          applies_to_all?: boolean
+          calculation?: string
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          default_value?: number
+          id?: string
+          kind?: string
+          name?: string
+          note?: string | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_salaries: {
+        Row: {
+          base_amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          effective_from: string
+          employee_id: string
+          grade: string | null
+          id: string
+          organization_id: string
+          reason: string | null
+          set_by_name: string | null
+        }
+        Insert: {
+          base_amount: number
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          effective_from: string
+          employee_id: string
+          grade?: string | null
+          id?: string
+          organization_id: string
+          reason?: string | null
+          set_by_name?: string | null
+        }
+        Update: {
+          base_amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          effective_from?: string
+          employee_id?: string
+          grade?: string | null
+          id?: string
+          organization_id?: string
+          reason?: string | null
+          set_by_name?: string | null
+        }
+        Relationships: []
+      }
+      hr_employee_components: {
+        Row: {
+          component_id: string
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          from_date: string
+          id: string
+          organization_id: string
+          to_date: string | null
+          updated_at: string
+          updated_by: string | null
+          value: number
+        }
+        Insert: {
+          component_id: string
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          from_date: string
+          id?: string
+          organization_id: string
+          to_date?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          value: number
+        }
+        Update: {
+          component_id?: string
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          from_date?: string
+          id?: string
+          organization_id?: string
+          to_date?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          value?: number
+        }
+        Relationships: []
+      }
+      hr_payroll_runs: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          approved_by_name: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          organization_id: string
+          period: string
+          prepared_by: string | null
+          prepared_by_name: string | null
+          status: string
+          totals: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          organization_id: string
+          period: string
+          prepared_by?: string | null
+          prepared_by_name?: string | null
+          status?: string
+          totals?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          organization_id?: string
+          period?: string
+          prepared_by?: string | null
+          prepared_by_name?: string | null
+          status?: string
+          totals?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      hr_payslips: {
+        Row: {
+          period: string
+          allowances: number
+          base_amount: number
+          created_at: string
+          currency: string
+          deductions: number
+          employee_id: string
+          employer_cost: number
+          gross: number
+          id: string
+          lines: Json
+          net: number
+          organization_id: string
+          run_id: string
+        }
+        Insert: {
+          period: string
+          allowances: number
+          base_amount: number
+          created_at?: string
+          currency: string
+          deductions: number
+          employee_id: string
+          employer_cost: number
+          gross: number
+          id?: string
+          lines?: Json
+          net: number
+          organization_id: string
+          run_id: string
+        }
+        Update: {
+          period?: string
+          allowances?: number
+          base_amount?: number
+          created_at?: string
+          currency?: string
+          deductions?: number
+          employee_id?: string
+          employer_cost?: number
+          gross?: number
+          id?: string
+          lines?: Json
+          net?: number
+          organization_id?: string
+          run_id?: string
+        }
+        Relationships: []
+      }
+
       campaign_reports: {
         Row: {
           by_name: string | null
@@ -4142,6 +5580,7 @@ export type Database = {
       }
       fin_requests: {
         Row: {
+          payroll_run_id: string | null
           mission_id: string | null
           account_id: string
           amount: number
@@ -4175,6 +5614,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          payroll_run_id?: string | null
           mission_id?: string | null
           account_id: string
           amount: number
@@ -4208,6 +5648,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          payroll_run_id?: string | null
           mission_id?: string | null
           account_id?: string
           amount?: number
@@ -7959,6 +9400,28 @@ export type Database = {
       evangelism_submit_request: { Args: { p_campaign: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
       evangelism_dashboard: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       campaign_summary: { Args: { p_campaign: string }; Returns: Json }
+      hr_setup: { Args: { p_organization_id: string }; Returns: undefined }
+      hr_save_settings: { Args: { p_organization_id: string; p_contract_alert_days: number; p_work_saturday: boolean }; Returns: undefined }
+      hr_set_payroll: { Args: { p_organization_id: string; p_enabled: boolean; p_checked_by: string | null; p_checked_on: string | null; p_note: string | null }; Returns: undefined }
+      hr_change_post: { Args: { p_employee: string; p_position: string | null; p_branch: string; p_supervisor: string | null; p_from: string; p_reason: string; p_note: string | null }; Returns: undefined }
+      hr_decide_appointment: { Args: { p_appointment: string; p_decision: string; p_note: string | null }; Returns: string | null }
+      hr_cancel_appointment: { Args: { p_appointment: string }; Returns: undefined }
+      hr_record_departure: { Args: { p_employee: string; p_end_date: string; p_reason: string; p_note: string | null }; Returns: undefined }
+      hr_renew_contract: { Args: { p_contract: string; p_reference: string; p_ends_on: string | null; p_notes: string | null }; Returns: string }
+      hr_leave_available: { Args: { p_employee: string; p_type: string; p_year: number }; Returns: number | null }
+      hr_decide_leave: { Args: { p_request: string; p_decision: string; p_note: string | null }; Returns: string }
+      hr_cancel_leave: { Args: { p_request: string }; Returns: undefined }
+      hr_check_in: { Args: { p_remote: boolean }; Returns: undefined }
+      hr_check_out: { Args: Record<string, never>; Returns: undefined }
+      hr_open_cycle: { Args: { p_cycle: string }; Returns: number }
+      hr_close_cycle: { Args: { p_cycle: string }; Returns: undefined }
+      hr_review_self: { Args: { p_review: string; p_text: string }; Returns: undefined }
+      hr_review_manager: { Args: { p_review: string; p_assessment: string; p_rating: number; p_strengths: string | null; p_improvements: string | null; p_plan: string | null; p_promotion: boolean }; Returns: undefined }
+      hr_review_acknowledge: { Args: { p_review: string; p_comment: string | null }; Returns: undefined }
+      hr_prepare_run: { Args: { p_organization_id: string; p_period: string }; Returns: string }
+      hr_run_action: { Args: { p_run: string; p_action: string; p_note: string | null }; Returns: string }
+      hr_find_people: { Args: { p_organization_id: string; p_query: string }; Returns: { id: string; name: string; branch_id: string; has_login: boolean; profile_id: string | null }[] }
+      hr_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       mission_submit_request: { Args: { p_mission: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
       mission_summary: { Args: { p_mission: string }; Returns: Json }
       evangelism_workers: { Args: { p_organization_id: string }; Returns: { id: string; name: string }[] }

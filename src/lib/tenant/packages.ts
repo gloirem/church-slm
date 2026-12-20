@@ -7,7 +7,7 @@ import type { ModuleKey, PackageId } from "./types";
 const ENTRY: ModuleKey[] = ["members", "visitors", "attendance", "bibleReading"];
 const ESSENTIAL: ModuleKey[] = [...ENTRY, "website", "finance", "ministries", "reports", "planning"];
 const GROWTH: ModuleKey[] = [...ESSENTIAL, "academy", "pastoralCare", "messaging"];
-const NETWORK: ModuleKey[] = [...GROWTH, "networkFinance", "networkDashboard"];
+const NETWORK: ModuleKey[] = [...GROWTH, "networkFinance", "networkDashboard", "hr"];
 
 export const PACKAGE_MODULES: Record<PackageId, readonly ModuleKey[]> = {
   entry: ENTRY,

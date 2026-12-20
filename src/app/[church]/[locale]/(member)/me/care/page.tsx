@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
-import { PACKAGE_MODULES } from "@/lib/tenant/packages";
+import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { requestAppointment, setAppointmentStatus, submitPrayerRequest, withdrawPrayerRequest } from "@/modules/care/actions";
 import { slotLabel, weekdayName } from "@/modules/care/format";
@@ -41,7 +41,7 @@ export default async function MyCarePage() {
       {t("back")}
     </Link>
   );
-  if (portal.state !== "ready" || !PACKAGE_MODULES[church.packageId].includes("pastoralCare")) {
+  if (portal.state !== "ready" || !isModuleEnabled(church, "pastoralCare")) {
     return (
       <>
         <PageHeader title={t("title")} actions={back} />

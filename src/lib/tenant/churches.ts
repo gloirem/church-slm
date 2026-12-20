@@ -13,6 +13,8 @@ const SLM: Church = {
   timeZone: "Africa/Lubumbashi",
   // Assumption: the pilot runs on the "growth" tier. To be confirmed by the owner.
   packageId: "growth",
+  // Division 10 (HR) is switched on for the pilot church in the database ahead of any package decision.
+  extraModules: ["hr"],
   domains: [],
   // No verified brand colours yet for the public site: the platform default brand applies there.
   brand: {},
