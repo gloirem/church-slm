@@ -30,7 +30,8 @@ insert into public.modules (code, name, is_core) values
   ('finance',       '{"fr": "Finances",                  "en": "Finance"}',           false),
   ('pastoral',      '{"fr": "Accompagnement pastoral",   "en": "Pastoral care"}',     false),
   ('academy',       '{"fr": "Académie",                  "en": "Academy"}',           false),
-  ('hr',            '{"fr": "Ressources humaines",       "en": "Human resources"}',   false)
+  ('hr',            '{"fr": "Ressources humaines",       "en": "Human resources"}',   false),
+  ('planning',      '{"fr": "Planification pastorale",   "en": "Pastoral planning"}', false)
 on conflict (code) do update set name = excluded.name, is_core = excluded.is_core;
 
 -- ---------------------------------------------------------------------------
@@ -75,6 +76,11 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('care.rules.manage',        'tenant',  'pastoral',   '{"en": "Switch the pastoral follow-up reminders on and off"}'),
   ('discipleship.manage',      'tenant',  'pastoral',   '{"en": "Create discipleship pathways, enrol people and name mentors"}'),
   ('groups.manage',            'tenant',  'pastoral',   '{"en": "Create small groups, name their leaders and members"}'),
+  -- Division 13. PROPOSED.
+  ('planning.calendar',        'tenant',  'planning',   '{"en": "Keep one''s own pastoral calendar and name delegates"}'),
+  ('planning.view',            'tenant',  'planning',   '{"en": "See the year plan and the preaching schedule"}'),
+  ('planning.manage',          'tenant',  'planning',   '{"en": "Write the year plan, the preaching schedule, guest speakers and invitations"}'),
+  ('sermons.draft',            'tenant',  'planning',   '{"en": "Write one''s own sermon drafts"}'),
   ('reading.manage',          'tenant',   'bible_reading', '{"en": "Create, publish and archive Bible reading plans"}'),
   ('reading.view',            'tenant',   'bible_reading', '{"en": "See the reading progress of members who share it (never their reflections)"}'),
   ('reading.encourage',       'tenant',   'bible_reading', '{"en": "Send a word of encouragement to a reader"}'),
@@ -188,6 +194,21 @@ with wanted (role_code, permission_code) as (values
   ('senior_pastor', 'access.view'),
   ('senior_pastor', 'persons.view'),
   ('senior_pastor', 'attendance.view'),
+  ('organization_administrator', 'planning.view'),
+  ('organization_administrator', 'planning.manage'),
+  ('senior_pastor', 'planning.calendar'),
+  ('senior_pastor', 'planning.view'),
+  ('senior_pastor', 'planning.manage'),
+  ('senior_pastor', 'sermons.draft'),
+  ('headquarters_administrator', 'planning.view'),
+  ('headquarters_administrator', 'planning.manage'),
+  ('branch_pastor', 'planning.calendar'),
+  ('branch_pastor', 'planning.view'),
+  ('branch_pastor', 'planning.manage'),
+  ('branch_pastor', 'sermons.draft'),
+  ('branch_administrator', 'planning.view'),
+  ('pastoral_counselor', 'planning.calendar'),
+  ('pastoral_counselor', 'planning.view'),
   ('organization_administrator', 'care.dashboard'),
   ('organization_administrator', 'care.rules.manage'),
   ('organization_administrator', 'discipleship.manage'),
@@ -318,6 +339,7 @@ with wanted (module_code, from_sort_order) as (values
   ('core',          10), ('people',        10), ('attendance',    10), ('website',       10),
   ('sermons',       10),
   ('ministries',    20), ('events',        20), ('communication', 20), ('bible_reading', 20),
+  ('planning',      20),
   ('finance',       30), ('pastoral',      30), ('academy',       30), ('custom_roles',  30),
   ('multi_site',    40), ('hr',            40)
 ),
