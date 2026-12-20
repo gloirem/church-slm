@@ -384,7 +384,9 @@
       "intro": "The other modules included in your church’s package."
     },
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "demoTitle": "Demonstration",
+    "demoBody": "Fictional church: every person and every figure shown here is invented."
   },
   "dashboard": {
     "title": "Dashboard",

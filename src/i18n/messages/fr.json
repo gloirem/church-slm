@@ -384,7 +384,9 @@
       "intro": "Les autres modules inclus dans la formule de votre église."
     },
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "demoTitle": "Démonstration",
+    "demoBody": "Église fictive : toutes les personnes et tous les chiffres affichés ici sont inventés."
   },
   "dashboard": {
     "title": "Tableau de bord",

@@ -1,3 +1,4 @@
+import { DEMO_CHURCH_SLUG } from "@/lib/tenant/churches";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
@@ -111,7 +112,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {!connected && (
+              {church.slug === DEMO_CHURCH_SLUG && (
+            <Notice tone="info" title={t("demoTitle")}>
+              {t("demoBody")}
+            </Notice>
+          )}
+          {!connected && (
                 <span className="hidden sm:block">
                   <Badge tone="warning" icon="info">
                     {t("previewTitle")}

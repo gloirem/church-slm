@@ -19,17 +19,19 @@ const SLM: Church = {
 };
 
 /**
- * Fictional tenant used to check theming, module gating and populated layouts.
- * Every value is a bracketed placeholder. Enabled only with ENABLE_DEMO_TENANT=true.
+ * Fictional church used to show every screen with invented records (the data is
+ * created by `supabase/demo/demo_church.sql`). Nothing about it is real.
+ * Enabled only with ENABLE_DEMO_TENANT=true, on its own demonstration site.
  */
 const DEMO: Church = {
   slug: DEMO_CHURCH_SLUG,
-  name: "[Nom de l’église]",
-  shortName: "[NE]",
-  location: { fr: "[Ville, pays]", en: "[City, country]" },
+  name: "Église Lumière (démonstration)",
+  shortName: "Lumière",
+  location: { fr: "Église fictive · données inventées", en: "Fictional church · invented data" },
   defaultLocale: "fr",
   timeZone: "Africa/Lubumbashi",
-  packageId: "essential",
+  // Every module is on, so that every screen can be shown.
+  packageId: "network",
   domains: [],
   brand: { primary: "#1F6F5C", accent: "#8A4B2A" },
 };

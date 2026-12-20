@@ -1,3 +1,4 @@
+import { DEMO_CHURCH_SLUG } from "@/lib/tenant/churches";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
@@ -67,6 +68,11 @@ export default async function MemberLayout({ children }: { children: ReactNode }
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-6 pb-10">
+        {church.slug === DEMO_CHURCH_SLUG && (
+          <Notice tone="info" title={admin("demoTitle")}>
+            {admin("demoBody")}
+          </Notice>
+        )}
         {!connected && (
           <Notice tone="pending" title={admin("previewTitle")}>
             {t("preview")}
