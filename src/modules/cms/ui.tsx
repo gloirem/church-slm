@@ -7,7 +7,7 @@ import type { ContentStatus } from "@/services/supabase/types";
 import type { ActionFormLabels } from "./action-form";
 import { STATUS_STYLE } from "./workflow";
 
-const ACTION_ERRORS = ["notConnected", "signedOut", "invalid", "notAllowed", "slugTaken", "duplicate", "refused", "conflict", "failed"] as const;
+const ACTION_ERRORS = ["notConnected", "signedOut", "invalid", "notAllowed", "slugTaken", "duplicate", "refused", "conflict", "insufficient", "failed"] as const;
 const FIELD_ERRORS = [
   "tooLong",
   "frRequired",
@@ -27,6 +27,10 @@ const FIELD_ERRORS = [
   "fileRequired",
   "fileTooLarge",
   "fileType",
+  "amountInvalid",
+  "tooShort",
+  "witnessRequired",
+  "sameAccount",
 ] as const;
 
 /** Labels every CMS form needs, resolved once per page on the server. */

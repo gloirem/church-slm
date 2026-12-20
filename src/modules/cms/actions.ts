@@ -31,6 +31,7 @@ export type ActionError =
   | "duplicate"
   | "refused"
   | "conflict"
+  | "insufficient"
   | "failed";
 export type ActionResult =
   | { ok: true; id?: string }

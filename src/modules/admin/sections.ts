@@ -57,7 +57,7 @@ export const CARE_TOOLS = ["discipleship", "groups"];
 /** Screens of Division 04 below `/app/reading`. */
 export const READING_TOOLS = ["dashboard", "devotionals", "formation", "messages"];
 /** Screens of Division 07 below `/app/finance`. */
-export const FINANCE_TOOLS = ["entries", "import"];
+export const FINANCE_TOOLS = ["income", "requests", "recurring", "transfers", "entries", "import"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Sections that are still placeholders (the website manager and the members module have their own screens). */
 export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(

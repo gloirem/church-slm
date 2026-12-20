@@ -569,7 +569,12 @@
       "fileRequired": "choose a file",
       "fileTooLarge": "file too large",
       "fileType": "format not accepted (JPEG, PNG, WebP, AVIF or GIF)",
-      "conflict": "Refused: this overlaps a booking or a service already planned at those times."
+      "conflict": "Refused: this overlaps a booking or a service already planned at those times.",
+      "insufficient": "The account balance is not enough for this operation.",
+      "amountInvalid": "invalid amount",
+      "tooShort": "text too short",
+      "witnessRequired": "a counting witness is required for a service",
+      "sameAccount": "choose another account or another currency"
     },
     "status": {
       "draft": "Draft",
@@ -2874,14 +2879,34 @@
     "description": "The church’s income, expenses and cash. Only validated entries are counted.",
     "preview": "Preview — not connected: finance will appear here once the database is linked.",
     "back": "Back to finance",
-    "income": "Income",
+    "income": {
+      "title": "Income entry",
+      "body": "After a service, or as soon as a contribution is handed over outside one, record here what was received, in dollars and in francs.",
+      "new": "New income sheet",
+      "submit": "Save the sheet",
+      "date": "Date received",
+      "occasion": "Occasion",
+      "witness": "Counting witness",
+      "witnessHelper": "Required for a service: the second person present at the count.",
+      "handedBy": "Handed over by",
+      "handedByHelper": "Outside a service: name at least who handed the money over, or a witness.",
+      "dollars": "Dollars",
+      "francs": "Francs",
+      "inDollars": "{category} in dollars",
+      "inFrancs": "{category} in francs",
+      "more": "Other categories",
+      "afterSave": "Each amount becomes an entry, counted in the balance once another person validates it.",
+      "readOnly": "Your role can read, not record.",
+      "recent": "Latest sheets",
+      "none": "No sheet recorded yet.",
+      "witnessShort": "witness {name}",
+      "handedByShort": "handed over by {name}",
+      "pending": "{count, plural, one {# entry to validate} other {# entries to validate}}",
+      "rejected": "{count, plural, one {# rejected} other {# rejected}}"
+    },
     "expense": "Expenses",
     "other": "Other",
     "noEntries": "No entry in the period.",
-    "tools": {
-      "entries": "Journal of entries",
-      "import": "Import data"
-    },
     "empty": {
       "title": "No account yet",
       "body": "Finance will appear here once the finance officer has created the accounts.",
@@ -3031,6 +3056,139 @@
         "notConnected": "No database is linked.",
         "signedOut": "Your session has expired. Sign in again and retry."
       }
+    },
+    "nav": {
+      "label": "Finance screens",
+      "overview": "Overview",
+      "income": "Income entry",
+      "requests": "Requests",
+      "recurring": "Scheduled costs",
+      "transfers": "Transfers and exchange",
+      "entries": "Journal",
+      "import": "Import"
+    },
+    "occasions": {
+      "sunday": "Sunday service",
+      "weekday": "Weekday service",
+      "vigil": "Prayer vigil",
+      "special": "Special service",
+      "outside": "Outside a service",
+      "other": "Other"
+    },
+    "kinds": {
+      "fixe": "Fixed cost",
+      "courante": "Current expense",
+      "ponctuelle": "One-off expense"
+    },
+    "frequencies": {
+      "hebdo": "Weekly",
+      "mensuel": "Monthly",
+      "trimestriel": "Quarterly",
+      "annuel": "Yearly"
+    },
+    "steps": {
+      "verify": "Financial verification",
+      "pastoral": "Pastoral approval",
+      "council": "Council authorization",
+      "countersign": "Council counter-signature",
+      "payment": "Payment"
+    },
+    "requests": {
+      "title": "Disbursement requests",
+      "body": "Every payment follows a circuit of signatures before the treasurer pays it out. The same person never signs twice.",
+      "filterLabel": "Filter requests",
+      "filters": {
+        "mine": "Waiting for me",
+        "in_progress": "In progress",
+        "authorized": "Authorized",
+        "paid": "Paid",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "status": {
+        "in_progress": "In progress",
+        "authorized": "Authorized",
+        "paid": "Paid",
+        "rejected": "Rejected"
+      },
+      "none": "No request in this list.",
+      "auto": "opened automatically",
+      "for": "for {name}",
+      "due": "due {date}",
+      "by": "requested by {name}",
+      "circuit": "Approval circuit",
+      "circuitBody": "Under {usdLow} or {cdfLow}: financial verification only. Usual amount: financial verification, pastor, then council. From {usdHigh} or {cdfHigh}: counter-signature by a second council member. Then payment by the treasurer.",
+      "thresholds": "Change the thresholds",
+      "saveThresholds": "Save the thresholds",
+      "lowUsd": "Lower threshold in dollars",
+      "highUsd": "Upper threshold in dollars",
+      "lowCdf": "Lower threshold in francs",
+      "highCdf": "Upper threshold in francs",
+      "rejectedFor": "Rejected: {reason}",
+      "approve": "Sign: {step}",
+      "comment": "Comment (optional)",
+      "pay": "Record the payment",
+      "payConfirm": "Take {amount} out of “{account}”?",
+      "paidOn": "Payment date",
+      "history": "{count, plural, one {History (# step)} other {History (# steps)}}",
+      "events": {
+        "submitted": "Request created",
+        "generated": "Opened automatically, 2 days before the due date",
+        "approved": "Signed, {step}",
+        "rejected": "Rejected, {step}",
+        "paid": "Payment made"
+      },
+      "new": "New one-off request",
+      "newBody": "It will follow the circuit its amount calls for.",
+      "submit": "Submit the request",
+      "subject": "Subject",
+      "chooseRubric": "Choose a heading",
+      "dueOn": "Due date (optional)",
+      "beneficiary": "Beneficiary (optional)",
+      "justification": "Justification",
+      "justificationHelper": "At least 15 characters; 30 for “Other expenses”."
+    },
+    "recurring": {
+      "title": "Fixed costs and current expenses",
+      "body": "The expenses that come back. Two days before each due date, the disbursement request opens by itself in the circuit.",
+      "list": "{count, plural, =0 {No scheduled expense} one {# scheduled expense} other {# scheduled expenses}}",
+      "none": "No scheduled expense yet.",
+      "next": "next due {date}",
+      "active": "Active",
+      "paused": "Paused",
+      "edit": "Edit",
+      "save": "Save",
+      "label": "Label",
+      "kind": "Type",
+      "frequency": "Frequency",
+      "startsOn": "First due date",
+      "startsOnHelper": "Later due dates are counted from this date.",
+      "state": "State",
+      "calendar": "Due in the next 60 days",
+      "calendarBody": "Total to plan for: {usd} and {cdf}.",
+      "nothingDue": "Nothing falls due in the next 60 days.",
+      "new": "Schedule an expense",
+      "newBody": "Rent, salaries, subscriptions, weekly fuel…",
+      "add": "Schedule"
+    },
+    "transfers": {
+      "title": "Transfers and exchange",
+      "body": "Move money between accounts, or change dollars into francs and back.",
+      "new": "New operation",
+      "submit": "Save the operation",
+      "from": "From account",
+      "fromCurrency": "Currency going out",
+      "to": "To account",
+      "toCurrency": "Currency received",
+      "amount": "Amount going out",
+      "rate": "Rate (francs for 1 dollar)",
+      "rateHelper": "Used only when the two currencies differ.",
+      "note": "Note (optional)",
+      "afterSave": "The operation takes effect once another person validates it. The starting balance must be enough.",
+      "recent": "Latest operations",
+      "none": "No transfer or exchange yet.",
+      "exchange": "exchange",
+      "transfer": "transfer"
     }
   }
 }

@@ -101,3 +101,62 @@ export function summarizeFinanceState(state: Record<string, unknown>): ImportSum
     to: dates[dates.length - 1] ?? null,
   };
 }
+
+/** Occasions of an income sheet, stored in French as in the church's earlier tool. */
+export const OCCASIONS = ["Culte du dimanche", "Culte de semaine", "Veillée de prière", "Culte spécial", "Hors culte", "Autre"] as const;
+export const OCCASION_KEYS = ["sunday", "weekday", "vigil", "special", "outside", "other"] as const;
+export const occasionKey = (value: string) => OCCASION_KEYS[(OCCASIONS as readonly string[]).indexOf(value)] ?? "other";
+/** The five categories shown first on an income sheet; the others sit behind "more". */
+export const MAIN_INCOME = ["Dîme", "Offrande", "Action de grâce", "Construction", "Autre contribution"] as const;
+
+export const REQUEST_STATUSES = ["in_progress", "authorized", "paid", "rejected"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export const isRequestStatus = (value: unknown): value is RequestStatus => typeof value === "string" && (REQUEST_STATUSES as readonly string[]).includes(value);
+export const REQUEST_FILTERS = ["mine", "in_progress", "authorized", "paid", "rejected", "all"] as const;
+export type RequestFilter = (typeof REQUEST_FILTERS)[number];
+export const isRequestFilter = (value: unknown): value is RequestFilter => typeof value === "string" && (REQUEST_FILTERS as readonly string[]).includes(value);
+/** Step codes of the approval circuit and the permission each one needs. */
+export const STEP_KEYS = ["verify", "pastoral", "council", "countersign"] as const;
+export const STEP_PERMISSIONS = ["finance.validate", "finance.approve", "finance.authorize", "finance.authorize"] as const;
+export const DEFAULT_THRESHOLDS = { usd_low: 50, usd_high: 1000, cdf_low: 150000, cdf_high: 3000000 };
+export type Thresholds = typeof DEFAULT_THRESHOLDS;
+
+/** The circuit a request of this amount follows: verification only, the usual three steps, or four with a counter-signature. */
+export function circuitFor(amount: number, currency: string, thresholds: Thresholds = DEFAULT_THRESHOLDS): number[] {
+  const low = currency === "USD" ? thresholds.usd_low : thresholds.cdf_low;
+  const high = currency === "USD" ? thresholds.usd_high : thresholds.cdf_high;
+  return amount < low ? [0] : amount >= high ? [0, 1, 2, 3] : [0, 1, 2];
+}
+
+export const FREQUENCIES = ["hebdo", "mensuel", "trimestriel", "annuel"] as const;
+export type Frequency = (typeof FREQUENCIES)[number];
+export const isFrequency = (value: unknown): value is Frequency => typeof value === "string" && (FREQUENCIES as readonly string[]).includes(value);
+export const EXPENSE_KINDS = ["fixe", "courante"] as const;
+
+const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+/** Adds months the way the database does: the day is kept, or pulled back to the month's last day. */
+function addMonths(iso: string, months: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + months, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))).toISOString().slice(0, 10);
+}
+/** Due dates of a scheduled cost between two ISO dates, both included. */
+export function occurrences(item: { starts_on: string; frequency: string }, from: string, to: string): string[] {
+  const step = item.frequency === "trimestriel" ? 3 : item.frequency === "annuel" ? 12 : 1;
+  const dates: string[] = [];
+  for (let k = 0; k < 3000; k += 1) {
+    const date = item.frequency === "hebdo" ? addDays(item.starts_on, 7 * k) : addMonths(item.starts_on, k * step);
+    if (date > to) break;
+    if (date >= from) dates.push(date);
+  }
+  return dates;
+}
+
+/** Reads an amount typed with spaces or a decimal comma. Null when it is not a positive amount. */
+export function parseAmount(text: string | undefined): number | null {
+  const cleaned = (text ?? "").replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return value > 0 && value <= 1e11 ? value : null;
+}

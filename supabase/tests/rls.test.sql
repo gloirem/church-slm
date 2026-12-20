@@ -19,8 +19,8 @@ select tests.row_count('A02 every public table has at least one policy',
   $q$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind in ('r', 'p')
         and not exists (select 1 from pg_policy p where p.polrelid = c.oid) $q$, 0);
-select tests.row_count('A03 the schema has the 106 expected tables (7 of Division 07 + 19 Phase 1 + 11 Phase 2 + website_sections + 10 of Division 01 + 14 of Division 04 + 15 of Division 02 + 19 of Division 03 + 10 of Division 13)',
-  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 106);
+select tests.row_count('A03 the schema has the 110 expected tables (11 of Division 07 + 19 Phase 1 + 11 Phase 2 + website_sections + 10 of Division 01 + 14 of Division 04 + 15 of Division 02 + 19 of Division 03 + 10 of Division 13)',
+  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 110);
 -- Phase 2 opened the public website to anon. A04-A06 pin down exactly how far:
 -- SELECT only, on the ten public-content tables only (nine of Phase 2 plus
 -- website_sections), through one policy each.

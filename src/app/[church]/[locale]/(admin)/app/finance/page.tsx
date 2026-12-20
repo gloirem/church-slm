@@ -16,6 +16,7 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { recordEntry } from "@/modules/finance/actions";
 import { CURRENCIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, isPeriod, isRubric, PERIODS, periodRange, RUBRICS, topSlices } from "@/modules/finance/model";
 import { loadFinanceDashboard } from "@/modules/finance/queries";
+import { FinanceNav } from "@/modules/finance/nav";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -44,24 +45,14 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     <PageHeader
       title={t("title")}
       description={t("description")}
-      actions={
-        <>
-          <Link href="/app/finance/entries" className={buttonClasses("secondary")}>
-            {t("tools.entries")}
-          </Link>
-          {access.can("finance.manage") && (
-            <Link href="/app/finance/import" className={buttonClasses("secondary")}>
-              {t("tools.import")}
-            </Link>
-          )}
-        </>
-      }
     />
   );
+  const nav = <FinanceNav current="overview" canManage={access.can("finance.manage")} />;
   if (!data || data.accounts.length === 0) {
     return (
       <>
         {header}
+        {nav}
         <EmptyState title={t("empty.title")} description={access.can("finance.manage") ? t("empty.manage") : t("empty.body")} />
       </>
     );
@@ -75,6 +66,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <>
       {header}
+      {nav}
       <nav aria-label={t("period.label")} className="flex flex-wrap gap-2">
         {PERIODS.map((key) => (
           <Link key={key} href={`/app/finance?p=${key}`} aria-current={key === period ? "page" : undefined} className={buttonClasses(key === period ? "primary" : "secondary", "min-h-9 px-3 py-1 text-body-sm")}>

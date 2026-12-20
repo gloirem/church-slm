@@ -569,7 +569,12 @@
       "fileRequired": "choisissez un fichier",
       "fileTooLarge": "fichier trop lourd",
       "fileType": "format non accepté (JPEG, PNG, WebP, AVIF ou GIF)",
-      "conflict": "Refusé : cela chevauche une réservation ou un service déjà prévu à ces heures."
+      "conflict": "Refusé : cela chevauche une réservation ou un service déjà prévu à ces heures.",
+      "insufficient": "Le solde de la caisse ne suffit pas pour cette opération.",
+      "amountInvalid": "montant non valide",
+      "tooShort": "texte trop court",
+      "witnessRequired": "le témoin du comptage est obligatoire pour un culte",
+      "sameAccount": "choisissez une autre caisse ou une autre devise"
     },
     "status": {
       "draft": "Brouillon",
@@ -2874,14 +2879,34 @@
     "description": "Recettes, dépenses et trésorerie de l’église. Seules les écritures validées sont comptées.",
     "preview": "Aperçu — non connecté : les finances s’afficheront ici dès que la base de données sera reliée.",
     "back": "Retour aux finances",
-    "income": "Recettes",
+    "income": {
+      "title": "Saisie des entrées",
+      "body": "Après un culte, ou dès qu’une contribution est remise en dehors du culte, saisissez ici ce qui a été reçu, en dollars et en francs.",
+      "new": "Nouvelle feuille d’entrées",
+      "submit": "Enregistrer la feuille",
+      "date": "Date de réception",
+      "occasion": "Occasion",
+      "witness": "Témoin du comptage",
+      "witnessHelper": "Obligatoire pour un culte : la seconde personne présente au comptage.",
+      "handedBy": "Remis par",
+      "handedByHelper": "Hors culte : indiquez au moins qui a remis l’argent, ou un témoin.",
+      "dollars": "Dollars",
+      "francs": "Francs",
+      "inDollars": "{category} en dollars",
+      "inFrancs": "{category} en francs",
+      "more": "Autres catégories",
+      "afterSave": "Chaque montant devient une écriture, comptée dans le solde après validation par une autre personne.",
+      "readOnly": "Votre rôle permet de consulter, pas de saisir.",
+      "recent": "Dernières feuilles",
+      "none": "Aucune feuille saisie pour l’instant.",
+      "witnessShort": "témoin {name}",
+      "handedByShort": "remis par {name}",
+      "pending": "{count, plural, one {# écriture à valider} other {# écritures à valider}}",
+      "rejected": "{count, plural, one {# rejetée} other {# rejetées}}"
+    },
     "expense": "Dépenses",
     "other": "Autres",
     "noEntries": "Aucune écriture sur la période.",
-    "tools": {
-      "entries": "Journal des écritures",
-      "import": "Importer les données"
-    },
     "empty": {
       "title": "Aucune caisse pour l’instant",
       "body": "Les finances apparaîtront ici quand le responsable des finances aura créé les caisses.",
@@ -3031,6 +3056,139 @@
         "notConnected": "Aucune base de données n’est reliée.",
         "signedOut": "Votre session a expiré. Reconnectez-vous puis réessayez."
       }
+    },
+    "nav": {
+      "label": "Écrans des finances",
+      "overview": "Vue d’ensemble",
+      "income": "Saisie des entrées",
+      "requests": "Demandes",
+      "recurring": "Coûts programmés",
+      "transfers": "Transferts et change",
+      "entries": "Journal",
+      "import": "Import"
+    },
+    "occasions": {
+      "sunday": "Culte du dimanche",
+      "weekday": "Culte de semaine",
+      "vigil": "Veillée de prière",
+      "special": "Culte spécial",
+      "outside": "Hors culte",
+      "other": "Autre"
+    },
+    "kinds": {
+      "fixe": "Coût fixe",
+      "courante": "Dépense courante",
+      "ponctuelle": "Dépense ponctuelle"
+    },
+    "frequencies": {
+      "hebdo": "Hebdomadaire",
+      "mensuel": "Mensuel",
+      "trimestriel": "Trimestriel",
+      "annuel": "Annuel"
+    },
+    "steps": {
+      "verify": "Vérification financière",
+      "pastoral": "Approbation pastorale",
+      "council": "Autorisation du conseil",
+      "countersign": "Contre-signature du conseil",
+      "payment": "Décaissement"
+    },
+    "requests": {
+      "title": "Demandes de décaissement",
+      "body": "Chaque sortie d’argent suit un circuit de signatures avant d’être payée par le ou la trésorier(ère). Une même personne ne signe jamais deux fois.",
+      "filterLabel": "Filtrer les demandes",
+      "filters": {
+        "mine": "À ma charge",
+        "in_progress": "En cours",
+        "authorized": "Autorisées",
+        "paid": "Décaissées",
+        "rejected": "Rejetées",
+        "all": "Toutes"
+      },
+      "status": {
+        "in_progress": "En cours",
+        "authorized": "Autorisée",
+        "paid": "Décaissée",
+        "rejected": "Rejetée"
+      },
+      "none": "Aucune demande dans cette liste.",
+      "auto": "ouverte automatiquement",
+      "for": "pour {name}",
+      "due": "échéance {date}",
+      "by": "demandée par {name}",
+      "circuit": "Circuit d’approbation",
+      "circuitBody": "Moins de {usdLow} ou {cdfLow} : vérification financière seule. Montant courant : vérification financière, pasteur, puis conseil. À partir de {usdHigh} ou {cdfHigh} : contre-signature d’un second membre du conseil. Ensuite, décaissement par le ou la trésorier(ère).",
+      "thresholds": "Modifier les seuils",
+      "saveThresholds": "Enregistrer les seuils",
+      "lowUsd": "Seuil bas en dollars",
+      "highUsd": "Seuil haut en dollars",
+      "lowCdf": "Seuil bas en francs",
+      "highCdf": "Seuil haut en francs",
+      "rejectedFor": "Rejetée : {reason}",
+      "approve": "Signer : {step}",
+      "comment": "Commentaire (facultatif)",
+      "pay": "Enregistrer le décaissement",
+      "payConfirm": "Sortir {amount} de « {account} » ?",
+      "paidOn": "Date du décaissement",
+      "history": "{count, plural, one {Historique (# étape)} other {Historique (# étapes)}}",
+      "events": {
+        "submitted": "Demande créée",
+        "generated": "Ouverte automatiquement, 2 jours avant l’échéance",
+        "approved": "Signée, {step}",
+        "rejected": "Rejetée, {step}",
+        "paid": "Décaissement effectué"
+      },
+      "new": "Nouvelle demande ponctuelle",
+      "newBody": "Elle suivra le circuit que son montant impose.",
+      "submit": "Soumettre la demande",
+      "subject": "Objet",
+      "chooseRubric": "Choisir un poste",
+      "dueOn": "Échéance (facultatif)",
+      "beneficiary": "Bénéficiaire (facultatif)",
+      "justification": "Justification",
+      "justificationHelper": "Au moins 15 caractères ; 30 pour « Autres dépenses »."
+    },
+    "recurring": {
+      "title": "Coûts fixes et dépenses courantes",
+      "body": "Les dépenses qui reviennent. Deux jours avant chaque échéance, la demande de décaissement s’ouvre toute seule dans le circuit.",
+      "list": "{count, plural, =0 {Aucune dépense programmée} one {# dépense programmée} other {# dépenses programmées}}",
+      "none": "Aucune dépense programmée pour l’instant.",
+      "next": "prochaine échéance {date}",
+      "active": "Active",
+      "paused": "Suspendue",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "label": "Libellé",
+      "kind": "Type",
+      "frequency": "Fréquence",
+      "startsOn": "Première échéance",
+      "startsOnHelper": "Les échéances suivantes se calculent à partir de cette date.",
+      "state": "État",
+      "calendar": "Échéances des 60 prochains jours",
+      "calendarBody": "Total à prévoir : {usd} et {cdf}.",
+      "nothingDue": "Aucune échéance dans les 60 prochains jours.",
+      "new": "Programmer une dépense",
+      "newBody": "Loyer, salaires, abonnements, carburant hebdomadaire…",
+      "add": "Programmer"
+    },
+    "transfers": {
+      "title": "Transferts et change",
+      "body": "Déplacer de l’argent entre caisses, ou changer des dollars en francs et inversement.",
+      "new": "Nouvelle opération",
+      "submit": "Enregistrer l’opération",
+      "from": "Caisse de départ",
+      "fromCurrency": "Devise sortante",
+      "to": "Caisse d’arrivée",
+      "toCurrency": "Devise reçue",
+      "amount": "Montant sortant",
+      "rate": "Taux (francs pour 1 dollar)",
+      "rateHelper": "Utilisé seulement si les deux devises diffèrent.",
+      "note": "Note (facultatif)",
+      "afterSave": "L’opération sera effective après validation par une autre personne. Le solde de départ doit suffire.",
+      "recent": "Dernières opérations",
+      "none": "Aucun transfert ni change pour l’instant.",
+      "exchange": "change",
+      "transfer": "transfert"
     }
   }
 }

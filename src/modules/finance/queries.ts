@@ -1,6 +1,6 @@
 import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
-import { PAGE_SIZE, type EntryStatus, type FinanceDashboard } from "./model";
+import { DEFAULT_THRESHOLDS, PAGE_SIZE, type EntryStatus, type FinanceDashboard, type Thresholds } from "./model";
 
 export async function loadFinanceDashboard(access: MembersAccess, from: string, to: string): Promise<FinanceDashboard | null> {
   if (!access.supabase || !access.organizationId) return null;
@@ -45,4 +45,89 @@ export async function loadEntries(access: MembersAccess, filter: EntryFilter) {
   const start = (filter.page - 1) * PAGE_SIZE;
   const { data, count } = await query.order("entry_date", { ascending: false }).order("created_at", { ascending: false }).range(start, start + PAGE_SIZE - 1);
   return { rows: data ?? [], total: count ?? 0 };
+}
+
+/** The last income sheets with what each one brought in and what still waits. */
+export async function loadCollections(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data: sheets } = await access.supabase
+    .from("fin_collections")
+    .select("id, received_on, occasion, witness, handed_by, account_id, recorded_by_name")
+    .eq("organization_id", access.organizationId)
+    .order("received_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (!sheets || sheets.length === 0) return [];
+  const { data: entries } = await access.supabase
+    .from("fin_entries")
+    .select("collection_id, currency, amount, status, category")
+    .in("collection_id", sheets.map((sheet) => sheet.id));
+  return sheets.map((sheet) => {
+    const own = (entries ?? []).filter((entry) => entry.collection_id === sheet.id);
+    const sum = (currency: string) => own.filter((entry) => entry.currency === currency && entry.status !== "rejected").reduce((total, entry) => total + Number(entry.amount), 0);
+    return { ...sheet, usd: sum("USD"), cdf: sum("CDF"), lines: own.length, pending: own.filter((entry) => entry.status === "pending").length, rejected: own.filter((entry) => entry.status === "rejected").length };
+  });
+}
+
+export async function loadThresholds(access: MembersAccess): Promise<Thresholds> {
+  if (!access.supabase || !access.organizationId) return DEFAULT_THRESHOLDS;
+  const { data } = await access.supabase.from("fin_settings").select("usd_low, usd_high, cdf_low, cdf_high").eq("organization_id", access.organizationId).maybeSingle();
+  return data ? { usd_low: Number(data.usd_low), usd_high: Number(data.usd_high), cdf_low: Number(data.cdf_low), cdf_high: Number(data.cdf_high) } : DEFAULT_THRESHOLDS;
+}
+
+/** Opens the requests of scheduled costs that fall due within two days, then returns the latest requests with their history. */
+export async function loadRequests(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  await access.supabase.rpc("fin_generate_due", { p_organization_id: access.organizationId });
+  const { data: requests } = await access.supabase
+    .from("fin_requests")
+    .select("id, reference, kind, rubric, subject, beneficiary, currency, amount, due_on, justification, auto, circuit, step, status, requested_by_name, reject_reason, paid_on, account_id, created_at")
+    .eq("organization_id", access.organizationId)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (!requests || requests.length === 0) return [];
+  const { data: events } = await access.supabase
+    .from("fin_request_events")
+    .select("request_id, action, step_code, actor, actor_name, note, created_at")
+    .in("request_id", requests.map((request) => request.id))
+    .order("created_at");
+  return requests.map((request) => ({ ...request, amount: Number(request.amount), events: (events ?? []).filter((event) => event.request_id === request.id) }));
+}
+export type RequestRow = Awaited<ReturnType<typeof loadRequests>>[number];
+
+export async function loadRecurringItems(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase
+    .from("fin_recurring_items")
+    .select("id, label, rubric, expense_kind, currency, amount, frequency, starts_on, active, account_id")
+    .eq("organization_id", access.organizationId)
+    .order("active", { ascending: false })
+    .order("label");
+  return (data ?? []).map((item) => ({ ...item, amount: Number(item.amount) }));
+}
+
+/** The latest transfers and exchanges, one row per operation (its outgoing and incoming side). */
+export async function loadTransfers(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase
+    .from("fin_entries")
+    .select("id, transfer_group, entry_date, direction, currency, amount, account_id, status, entered_by, entered_by_name, note, created_at")
+    .eq("organization_id", access.organizationId)
+    .not("transfer_group", "is", null)
+    .order("entry_date", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(80);
+  const groups = new Map<string, NonNullable<typeof data>>();
+  for (const entry of data ?? []) groups.set(entry.transfer_group!, [...(groups.get(entry.transfer_group!) ?? []), entry]);
+  return [...groups.values()].flatMap((pair) => {
+    const out = pair.find((entry) => entry.direction === "out");
+    const into = pair.find((entry) => entry.direction === "in");
+    return out && into ? [{ out, into }] : [];
+  });
+}
+
+export async function loadLatestRate(access: MembersAccess): Promise<number | null> {
+  if (!access.supabase || !access.organizationId) return null;
+  const { data } = await access.supabase.from("fin_exchange_rates").select("cdf_per_usd").eq("organization_id", access.organizationId).order("effective_on", { ascending: false }).limit(1).maybeSingle();
+  return data ? Number(data.cdf_per_usd) : null;
 }

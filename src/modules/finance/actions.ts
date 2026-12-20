@@ -5,7 +5,7 @@ import type { Json } from "@/services/supabase/types";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { CURRENCIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, extractFinanceState, isRubric } from "./model";
+import { CURRENCIES, EXPENSE_CATEGORIES, EXPENSE_KINDS, INCOME_CATEGORIES, OCCASIONS, extractFinanceState, isFrequency, isRubric, parseAmount } from "./model";
 
 const validId = (value: string) => UUID_SCHEMA.safeParse(value).success;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -53,16 +53,15 @@ export async function decideEntry(entryId: string, decision: "validated" | "reje
   if (decision === "rejected" && !reason) return fail("invalid", { reason: "required" });
   const context = await staffContext();
   if (!context.ok) return context.result;
-  const { data, error } = await context.supabase
-    .from("fin_entries")
-    .update({ status: decision, reject_reason: decision === "rejected" ? reason : null })
-    .eq("id", entryId)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
+  const { data: entry } = await context.supabase.from("fin_entries").select("id, transfer_group").eq("id", entryId).maybeSingle();
+  if (!entry) return fail("notAllowed");
+  // The two sides of a transfer or an exchange are decided together.
+  const change = context.supabase.from("fin_entries").update({ status: decision, reject_reason: decision === "rejected" ? reason : null });
+  const scoped = entry.transfer_group ? change.eq("transfer_group", entry.transfer_group) : change.eq("id", entryId);
+  const { data, error } = await scoped.eq("status", "pending").select("id");
   if (error) return failure(error);
   refresh();
-  return data ? { ok: true, id: data.id } : fail("notAllowed");
+  return data && data.length > 0 ? { ok: true, id: entryId } : fail("notAllowed");
 }
 
 export type ImportResult = { ok: true; added: Record<string, number> } | { ok: false; error: "notFinanceFile" | "notAllowed" | "failed" | "notConnected" | "signedOut" };
@@ -81,4 +80,200 @@ export async function importBooks(text: string): Promise<ImportResult> {
   }
   refresh();
   return { ok: true, added: (data ?? {}) as Record<string, number> };
+}
+
+/** Database refusals of the finance functions, in the forms' own words. */
+function refusal(error: { code?: string; message?: string }): ActionResult {
+  if (error.code === "P0001" && (error.message ?? "").includes("insufficient balance")) return fail("insufficient");
+  return failure(error);
+}
+const text = (value: string | undefined, max: number) => (value ?? "").trim().slice(0, max);
+
+/** An income sheet: what was received at a service or outside one, by category, in dollars and in francs. */
+export async function recordCollection(formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const occasion = form.occasion ?? "";
+  const witness = text(form.witness, 120);
+  const handedBy = text(form.handed_by, 160);
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!DATE.test(form.received_on ?? "")) errors.received_on = "dateInvalid";
+  if (!(OCCASIONS as readonly string[]).includes(occasion)) errors.occasion = "required";
+  const outside = occasion === "Hors culte" || occasion === "Autre";
+  if (!outside && !witness) errors.witness = "witnessRequired";
+  if (outside && !witness && !handedBy) errors.handed_by = "required";
+  const lines: { category: string; currency: string; amount: number }[] = [];
+  INCOME_CATEGORIES.forEach((category, index) => {
+    for (const currency of CURRENCIES) {
+      const raw = (form[`${currency.toLowerCase()}_${index}`] ?? "").trim();
+      if (!raw) continue;
+      const amount = parseAmount(raw);
+      if (amount === null) errors[`${currency.toLowerCase()}_${index}`] = "amountInvalid";
+      else lines.push({ category, currency, amount: currency === "CDF" ? Math.round(amount) : amount });
+    }
+  });
+  if (Object.keys(errors).length > 0) return fail("invalid", errors);
+  if (lines.length === 0) return fail("invalid", { usd_0: "required" });
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase.rpc("fin_record_collection", {
+    p_account: form.account_id,
+    p_received_on: form.received_on,
+    p_occasion: occasion,
+    p_witness: witness || null,
+    p_handed_by: handedBy || null,
+    p_lines: lines as unknown as Json,
+  });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: data ?? undefined };
+}
+
+/** Moves money between two accounts, or changes dollars into francs and back. Effective once validated. */
+export async function recordTransfer(formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const amount = parseAmount(form.amount);
+  const exchange = form.from_currency !== form.to_currency;
+  const rate = parseAmount(form.rate);
+  if (!validId(form.from_account ?? "")) errors.from_account = "required";
+  if (!validId(form.to_account ?? "")) errors.to_account = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.from_currency ?? "")) errors.from_currency = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.to_currency ?? "")) errors.to_currency = "required";
+  if (!DATE.test(form.entry_date ?? "")) errors.entry_date = "dateInvalid";
+  if (amount === null) errors.amount = "amountInvalid";
+  if (exchange && rate === null) errors.rate = "amountInvalid";
+  if (!exchange && form.from_account === form.to_account) errors.to_account = "sameAccount";
+  if (Object.keys(errors).length > 0 || amount === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_transfer", {
+    p_from: form.from_account,
+    p_to: form.to_account,
+    p_on: form.entry_date,
+    p_from_currency: form.from_currency,
+    p_amount: amount,
+    p_to_currency: form.to_currency,
+    p_rate: exchange ? rate : null,
+    p_note: text(form.note, 200) || null,
+  });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true };
+}
+
+/** A one-off disbursement request. It then follows the approval circuit its amount calls for. */
+export async function submitRequest(formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const amount = parseAmount(form.amount);
+  const justification = text(form.justification, 600);
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!isRubric(form.rubric)) errors.rubric = "required";
+  if (!text(form.subject, 160)) errors.subject = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (amount === null) errors.amount = "amountInvalid";
+  if (form.due_on && !DATE.test(form.due_on)) errors.due_on = "dateInvalid";
+  if (justification.length < (form.rubric === "autres" ? 30 : 15)) errors.justification = "tooShort";
+  if (Object.keys(errors).length > 0 || amount === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase.rpc("fin_submit_request", {
+    p_account: form.account_id,
+    p_rubric: form.rubric,
+    p_subject: text(form.subject, 160),
+    p_beneficiary: text(form.beneficiary, 160) || null,
+    p_currency: form.currency,
+    p_amount: amount,
+    p_due_on: form.due_on || null,
+    p_justification: justification,
+  });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: data ?? undefined };
+}
+
+/** One signature of the circuit, or a rejection with its reason. */
+export async function signRequest(requestId: string, decision: "approved" | "rejected", formData: FormData): Promise<ActionResult> {
+  if (!validId(requestId)) return fail("invalid");
+  const note = text(readForm(formData).note, 300);
+  if (decision === "rejected" && !note) return fail("invalid", { note: "required" });
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_sign_request", { p_request: requestId, p_decision: decision, p_note: note || null });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: requestId };
+}
+
+/** Pays an authorized request out of its account: the expense enters the journal, already validated by the circuit. */
+export async function payRequest(requestId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(requestId)) return fail("invalid");
+  const paidOn = readForm(formData).paid_on ?? "";
+  if (!DATE.test(paidOn)) return fail("invalid", { paid_on: "dateInvalid" });
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_pay_request", { p_request: requestId, p_on: paidOn });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: requestId };
+}
+
+/** The amounts that decide how many signatures a request needs. */
+export async function saveThresholds(formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const values = { usd_low: parseAmount(form.usd_low), usd_high: parseAmount(form.usd_high), cdf_low: parseAmount(form.cdf_low), cdf_high: parseAmount(form.cdf_high) };
+  const errors: Record<string, string> = {};
+  for (const [key, value] of Object.entries(values)) if (value === null) errors[key] = "amountInvalid";
+  if (values.usd_low !== null && values.usd_high !== null && values.usd_high <= values.usd_low) errors.usd_high = "amountInvalid";
+  if (values.cdf_low !== null && values.cdf_high !== null && values.cdf_high <= values.cdf_low) errors.cdf_high = "amountInvalid";
+  if (Object.keys(errors).length > 0) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase
+    .from("fin_settings")
+    .upsert({ organization_id: context.organizationId, usd_low: values.usd_low!, usd_high: values.usd_high!, cdf_low: values.cdf_low!, cdf_high: values.cdf_high! }, { onConflict: "organization_id" })
+    .select("id")
+    .maybeSingle();
+  if (error) return failure(error);
+  refresh();
+  return data ? { ok: true, id: data.id } : fail("notAllowed");
+}
+
+/** Adds a scheduled cost, or changes one. Its request opens by itself two days before each due date. */
+export async function saveRecurringItem(itemId: string | null, formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const amount = parseAmount(form.amount);
+  if (itemId !== null && !validId(itemId)) return fail("invalid");
+  if (!text(form.label, 160)) errors.label = "required";
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!isRubric(form.rubric)) errors.rubric = "required";
+  if (!(EXPENSE_KINDS as readonly string[]).includes(form.expense_kind ?? "")) errors.expense_kind = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (!isFrequency(form.frequency)) errors.frequency = "required";
+  if (!DATE.test(form.starts_on ?? "")) errors.starts_on = "dateInvalid";
+  if (amount === null) errors.amount = "amountInvalid";
+  if (Object.keys(errors).length > 0 || amount === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const values = {
+    label: text(form.label, 160),
+    account_id: form.account_id,
+    rubric: form.rubric,
+    expense_kind: form.expense_kind,
+    currency: form.currency,
+    amount,
+    frequency: form.frequency,
+    starts_on: form.starts_on,
+    active: form.active !== "off",
+  };
+  const query =
+    itemId === null
+      ? context.supabase.from("fin_recurring_items").insert({ ...values, organization_id: context.organizationId })
+      : context.supabase.from("fin_recurring_items").update(values).eq("id", itemId);
+  const { data, error } = await query.select("id").maybeSingle();
+  if (error) return failure(error);
+  refresh();
+  return data ? { ok: true, id: data.id } : fail("notAllowed");
 }

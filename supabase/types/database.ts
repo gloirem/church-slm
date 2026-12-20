@@ -1727,6 +1727,225 @@ export type Database = {
         }
         Relationships: []
       }
+      fin_settings: {
+        Row: {
+          cdf_high: number
+          cdf_low: number
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          usd_high: number
+          usd_low: number
+        }
+        Insert: {
+          cdf_high?: number
+          cdf_low?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          usd_high?: number
+          usd_low?: number
+        }
+        Update: {
+          cdf_high?: number
+          cdf_low?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          usd_high?: number
+          usd_low?: number
+        }
+        Relationships: []
+      }
+      fin_collections: {
+        Row: {
+          account_id: string
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          handed_by: string | null
+          id: string
+          occasion: string
+          organization_id: string
+          received_on: string
+          recorded_by: string | null
+          recorded_by_name: string | null
+          updated_at: string
+          updated_by: string | null
+          witness: string | null
+        }
+        Insert: {
+          account_id: string
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          handed_by?: string | null
+          id?: string
+          occasion: string
+          organization_id: string
+          received_on: string
+          recorded_by?: string | null
+          recorded_by_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          witness?: string | null
+        }
+        Update: {
+          account_id?: string
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          handed_by?: string | null
+          id?: string
+          occasion?: string
+          organization_id?: string
+          received_on?: string
+          recorded_by?: string | null
+          recorded_by_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          witness?: string | null
+        }
+        Relationships: []
+      }
+      fin_requests: {
+        Row: {
+          account_id: string
+          amount: number
+          auto: boolean
+          beneficiary: string | null
+          branch_id: string
+          circuit: number[]
+          created_at: string
+          created_by: string | null
+          currency: string
+          due_on: string | null
+          entry_id: string | null
+          id: string
+          justification: string
+          kind: string
+          organization_id: string
+          paid_by: string | null
+          paid_on: string | null
+          recurring_item_id: string | null
+          reference: string
+          reject_reason: string | null
+          requested_by: string | null
+          requested_by_name: string | null
+          rubric: string
+          status: string
+          step: number
+          subject: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          auto?: boolean
+          beneficiary?: string | null
+          branch_id: string
+          circuit: number[]
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          due_on?: string | null
+          entry_id?: string | null
+          id?: string
+          justification: string
+          kind?: string
+          organization_id: string
+          paid_by?: string | null
+          paid_on?: string | null
+          recurring_item_id?: string | null
+          reference: string
+          reject_reason?: string | null
+          requested_by?: string | null
+          requested_by_name?: string | null
+          rubric: string
+          status?: string
+          step?: number
+          subject: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          auto?: boolean
+          beneficiary?: string | null
+          branch_id?: string
+          circuit?: number[]
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          due_on?: string | null
+          entry_id?: string | null
+          id?: string
+          justification?: string
+          kind?: string
+          organization_id?: string
+          paid_by?: string | null
+          paid_on?: string | null
+          recurring_item_id?: string | null
+          reference?: string
+          reject_reason?: string | null
+          requested_by?: string | null
+          requested_by_name?: string | null
+          rubric?: string
+          status?: string
+          step?: number
+          subject?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_request_events: {
+        Row: {
+          action: string
+          actor: string | null
+          actor_name: string | null
+          created_at: string
+          id: string
+          note: string | null
+          organization_id: string
+          request_id: string
+          step_code: number | null
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          actor_name?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          request_id: string
+          step_code?: number | null
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          actor_name?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          request_id?: string
+          step_code?: number | null
+        }
+        Relationships: []
+      }
       fin_recurring_items: {
         Row: {
           account_id: string
@@ -1853,6 +2072,8 @@ export type Database = {
           source: string
           status: string
           transfer_group: string | null
+          collection_id: string | null
+          request_id: string | null
           unjustified: boolean
           updated_at: string
           updated_by: string | null
@@ -1886,6 +2107,8 @@ export type Database = {
           source?: string
           status?: string
           transfer_group?: string | null
+          collection_id?: string | null
+          request_id?: string | null
           unjustified?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -1919,6 +2142,8 @@ export type Database = {
           source?: string
           status?: string
           transfer_group?: string | null
+          collection_id?: string | null
+          request_id?: string | null
           unjustified?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -5114,6 +5339,12 @@ export type Database = {
       reading_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       fin_dashboard: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
       fin_import: { Args: { p_organization_id: string; p_state: Json }; Returns: Json }
+      fin_record_collection: { Args: { p_account: string; p_received_on: string; p_occasion: string; p_witness: string | null; p_handed_by: string | null; p_lines: Json }; Returns: string }
+      fin_transfer: { Args: { p_from: string; p_to: string; p_on: string; p_from_currency: string; p_amount: number; p_to_currency: string; p_rate: number | null; p_note: string | null }; Returns: string }
+      fin_submit_request: { Args: { p_account: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
+      fin_sign_request: { Args: { p_request: string; p_decision: string; p_note: string | null }; Returns: string }
+      fin_pay_request: { Args: { p_request: string; p_on: string }; Returns: string }
+      fin_generate_due: { Args: { p_organization_id: string }; Returns: number }
       home_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       formation_overview: {
         Args: { p_programme_id: string }

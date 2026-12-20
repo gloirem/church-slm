@@ -14,6 +14,7 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { decideEntry } from "@/modules/finance/actions";
 import { isEntryStatus, isRubric, PAGE_SIZE } from "@/modules/finance/model";
 import { loadAccounts, loadEntries } from "@/modules/finance/queries";
+import { FinanceNav } from "@/modules/finance/nav";
 import { getMembersAccess } from "@/modules/members/access";
 
 export const instant = false;
@@ -60,12 +61,8 @@ export default async function FinanceEntriesPage({ searchParams }: { searchParam
       <PageHeader
         title={t("entries.title")}
         description={t("entries.count", { count: total })}
-        actions={
-          <Link href="/app/finance" className={buttonClasses("secondary")}>
-            {t("back")}
-          </Link>
-        }
       />
+      <FinanceNav current="entries" canManage={access.can("finance.manage")} />
       <Panel>
         <form method="get" className="flex flex-wrap items-end gap-3">
           <Input id="q" name="q" type="search" label={t("entries.search")} defaultValue={filter.q ?? ""} maxLength={80} autoComplete="off" />

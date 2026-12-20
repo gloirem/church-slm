@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { Link } from "@/i18n/navigation";
 import { getCurrentChurch } from "@/lib/tenant/current";
 import { NoAccess, Panel } from "@/modules/cms/ui";
 import { ImportForm } from "@/modules/finance/import-form";
+import { FinanceNav } from "@/modules/finance/nav";
 import { getMembersAccess } from "@/modules/members/access";
 
 export const instant = false;
@@ -30,12 +29,8 @@ export default async function FinanceImportPage() {
       <PageHeader
         title={t("import.title")}
         description={t("import.body")}
-        actions={
-          <Link href="/app/finance" className={buttonClasses("secondary")}>
-            {t("back")}
-          </Link>
-        }
       />
+      <FinanceNav current="import" canManage={access.can("finance.manage")} />
       <Panel>
         <ImportForm labels={labels} />
         <p className="text-body-sm text-neutral-600">{t("import.safe")}</p>
