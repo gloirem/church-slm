@@ -254,6 +254,9 @@ declare
   v_staff boolean;
 begin
   if tg_op = 'INSERT' then
+    if v_api and not app._module_enabled(new.organization_id, 'pastoral') then
+      raise exception 'pastoral care is not part of this church''s plan' using errcode = '42501';
+    end if;
     if new.person_id is not null then
       new.branch_id := app.person_branch(new.person_id);
       if new.branch_id is null then raise exception 'unknown person' using errcode = '23503'; end if;
@@ -322,6 +325,9 @@ begin
   if tg_op = 'INSERT' then
     new.branch_id := app.person_branch(new.person_id);
     if new.branch_id is null then raise exception 'unknown person' using errcode = '23503'; end if;
+    if v_api and not app._module_enabled(new.organization_id, 'pastoral') then
+      raise exception 'pastoral care is not part of this church''s plan' using errcode = '42501';
+    end if;
     if v_api then
       new.requested_by := v_uid; new.rescheduled_count := 0; new.cancel_reason := null;
       v_counselor := app.has_permission('care.appointments.manage', new.organization_id, new.branch_id);

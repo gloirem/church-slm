@@ -394,3 +394,13 @@ Checked: `npm run check` (220 unit tests), `supabase/tests/run.sh` (1153 tests),
 Not built: offline capture, reminders, events and finance integration, printed child labels, file upload for the attendance import, editing or archiving a resource, template or volunteer profile.
 
 Defaults awaiting the owner: holders of the 7 new permissions; 2 hours assumed for a service with no end time; 5 wrong pickup codes lock the code; release without code needs a reason and an authorised guardian; under 18 or no date of birth counts as a child; bookings are checked for overlap at approval.
+
+## Division 03 — Pastoral Care & Discipleship, increment A (20 December 2026; NOT released)
+
+Built and pushed, not applied to the live database, not deployed (release rule: when the division is finished).
+
+- Migration `20261223090000_pastoral_care.sql`: prayer requests with routing, confidential pastoral cases, counselling appointments, counsellors' hours, the division's own trail (`pastoral_events`). Five permissions and the role Pastoral Counselor in `supabase/seed/01_reference.sql` (PROPOSED).
+- The rule: no permission shows a case. A case is visible to its lead and to the people the lead names. Notes are read only through `read_pastoral_case()`, which writes the access log. None of these tables feeds the general audit log.
+- Screens: `/app/care` (desk), `/app/care/{id}` (case file), `/me/care` (member: prayer request, appointment request). Code: `src/modules/care/`.
+- Checked: `supabase/tests/run.sh` 1258 tests (105 in `care.test.sql`), `npm run check` 224 unit tests, desk and case file viewed at 390 and 1280 px with sample data. Not checked: any signed-in use; `/me/care` was not viewed.
+- Not built yet: discipleship pathways, small groups, follow-up rules, dashboards (increments B and C); attachments (Storage is off); external channels and mobile app; reminders.

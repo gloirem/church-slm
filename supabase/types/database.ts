@@ -2000,6 +2000,279 @@ export type Database = {
         }
         Relationships: []
       }
+      prayer_requests: {
+        Row: {
+          assigned_at: string | null
+          assigned_profile_id: string | null
+          branch_id: string
+          category: string
+          closed_at: string | null
+          confidentiality: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          follow_up_on: string | null
+          id: string
+          organization_id: string
+          outcome_note: string | null
+          person_id: string | null
+          preferred_follow_up: string
+          requester_name: string | null
+          source: string
+          status: string
+          submitted_by: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_profile_id?: string | null
+          branch_id: string
+          category?: string
+          closed_at?: string | null
+          confidentiality?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          follow_up_on?: string | null
+          id?: string
+          organization_id: string
+          outcome_note?: string | null
+          person_id?: string | null
+          preferred_follow_up?: string
+          requester_name?: string | null
+          source?: string
+          status?: string
+          submitted_by?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_profile_id?: string | null
+          branch_id?: string
+          category?: string
+          closed_at?: string | null
+          confidentiality?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          follow_up_on?: string | null
+          id?: string
+          organization_id?: string
+          outcome_note?: string | null
+          person_id?: string | null
+          preferred_follow_up?: string
+          requester_name?: string | null
+          source?: string
+          status?: string
+          submitted_by?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      pastoral_cases: {
+        Row: {
+          branch_id: string
+          category: string
+          classification: string
+          closed_at: string | null
+          id: string
+          lead_profile_id: string
+          next_follow_up_on: string | null
+          opened_at: string
+          organization_id: string
+          person_id: string
+          prayer_request_id: string | null
+          reference: string
+          status: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          branch_id: string
+          category?: string
+          classification?: string
+          closed_at?: string | null
+          id?: string
+          lead_profile_id: string
+          next_follow_up_on?: string | null
+          opened_at?: string
+          organization_id: string
+          person_id: string
+          prayer_request_id?: string | null
+          reference: string
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          category?: string
+          classification?: string
+          closed_at?: string | null
+          id?: string
+          lead_profile_id?: string
+          next_follow_up_on?: string | null
+          opened_at?: string
+          organization_id?: string
+          person_id?: string
+          prayer_request_id?: string | null
+          reference?: string
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      counseling_appointments: {
+        Row: {
+          branch_id: string
+          cancel_reason: string | null
+          case_id: string | null
+          counselor_profile_id: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          location: string | null
+          meeting_link: string | null
+          mode: string
+          organization_id: string
+          person_id: string
+          preferred_times: string | null
+          requested_by: string | null
+          rescheduled_count: number
+          starts_at: string | null
+          status: string
+          topic: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          cancel_reason?: string | null
+          case_id?: string | null
+          counselor_profile_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          meeting_link?: string | null
+          mode?: string
+          organization_id: string
+          person_id: string
+          preferred_times?: string | null
+          requested_by?: string | null
+          rescheduled_count?: number
+          starts_at?: string | null
+          status?: string
+          topic?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          cancel_reason?: string | null
+          case_id?: string | null
+          counselor_profile_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          meeting_link?: string | null
+          mode?: string
+          organization_id?: string
+          person_id?: string
+          preferred_times?: string | null
+          requested_by?: string | null
+          rescheduled_count?: number
+          starts_at?: string | null
+          status?: string
+          topic?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      counseling_appointment_notes: {
+        Row: {
+          appointment_id: string
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          appointment_id: string
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          appointment_id?: string
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+        }
+        Relationships: []
+      }
+      counselor_availability: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          ends: string
+          id: string
+          mode: string
+          organization_id: string
+          profile_id: string
+          starts: string
+          updated_at: string
+          updated_by: string | null
+          weekday: number
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          ends: string
+          id?: string
+          mode?: string
+          organization_id: string
+          profile_id: string
+          starts: string
+          updated_at?: string
+          updated_by?: string | null
+          weekday: number
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          ends?: string
+          id?: string
+          mode?: string
+          organization_id?: string
+          profile_id?: string
+          starts?: string
+          updated_at?: string
+          updated_by?: string | null
+          weekday?: number
+        }
+        Relationships: []
+      }
       baptisms: {
         Row: {
           archived_at: string | null
@@ -3210,6 +3483,46 @@ export type Database = {
           dropped_by_name: string | null
           contacts: Json
         }[]
+      }
+      prayer_triage: {
+        Args: { p_organization_id: string }
+        Returns: { request_id: string; branch_id: string; category: string; preferred_follow_up: string; created_at: string }[]
+      }
+      assign_prayer_request: {
+        Args: { p_request_id: string; p_profile_id: string }
+        Returns: undefined
+      }
+      open_pastoral_case: {
+        Args: { p_person_id: string; p_category?: string; p_summary?: string; p_classification?: string; p_prayer_request_id?: string }
+        Returns: string
+      }
+      read_pastoral_case: {
+        Args: { p_case_id: string }
+        Returns: Json
+      }
+      add_case_note: {
+        Args: { p_case_id: string; p_kind: string; p_body: string }
+        Returns: string
+      }
+      update_pastoral_case: {
+        Args: { p_case_id: string; p_status: string; p_next_follow_up_on?: string; p_summary?: string }
+        Returns: undefined
+      }
+      set_case_access: {
+        Args: { p_case_id: string; p_profile_id: string; p_grant: boolean }
+        Returns: undefined
+      }
+      reassign_pastoral_case: {
+        Args: { p_case_id: string; p_new_lead: string; p_reason: string }
+        Returns: undefined
+      }
+      case_register: {
+        Args: { p_organization_id: string }
+        Returns: { case_id: string; reference: string; branch_id: string; lead_profile_id: string; status: string; opened_at: string; lead_active: boolean }[]
+      }
+      care_team: {
+        Args: { p_organization_id: string; p_branch_id: string }
+        Returns: { profile_id: string; display_name: string; cases: boolean; prayer: boolean; appointments: boolean }[]
       }
       my_household: {
         Args: { p_organization_id: string }

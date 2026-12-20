@@ -1535,6 +1535,50 @@
     "tasks": {
       "title": "My tasks",
       "done": "Done"
+    },
+    "care": {
+      "title": "Prayer and counsel",
+      "teaser": "Share a prayer request or ask to meet a pastor.",
+      "open": "Open",
+      "back": "My space",
+      "description": "What you share here is read by the pastoral team of {church}, never by administration.",
+      "noRecord": "Your account is not linked to a member record yet.",
+      "notOffered": "Your church does not offer this service for now.",
+      "prayer": {
+        "title": "Prayer request",
+        "body": "Write what you want to share. You choose who may read it.",
+        "subject": "Subject",
+        "words": "What you want to share",
+        "who": "Who may read it",
+        "levels": {
+          "shared": "The prayer team",
+          "pastoral": "The pastoral team only",
+          "private": "One pastor only"
+        },
+        "submit": "Send my request",
+        "status": {
+          "received": "Received",
+          "followed": "Followed by a pastor",
+          "done": "Closed"
+        },
+        "withdraw": "Withdraw",
+        "withdrawConfirm": "Withdraw this request?"
+      },
+      "appointments": {
+        "title": "Meet a pastor",
+        "body": "Ask for an appointment. A pastor or counsellor will propose a time.",
+        "hours": "Counselling hours",
+        "when": "When you are available",
+        "whenHelper": "For example: Saturday morning, or weekdays after 5 pm.",
+        "topic": "Subject, in a few words",
+        "topicHelper": "Nothing is required. Read by the counsellor only.",
+        "submit": "Ask for an appointment",
+        "waiting": "Waiting for a time",
+        "join": "Join the online meeting",
+        "cancel": "Cancel this appointment",
+        "cancelConfirm": "Cancel this appointment?",
+        "reason": "Reason"
+      }
     }
   },
   "attendance": {
@@ -1973,6 +2017,220 @@
       "recent": "Latest attendance",
       "noRecent": "No session recorded.",
       "attendance": "{named} by name · {counted} counted"
+    }
+  },
+  "care": {
+    "title": "Pastoral care",
+    "description": "Prayer requests, confidential cases and counselling appointments.",
+    "preview": "Preview — not connected: this screen will appear once the database is connected.",
+    "failed": "The data could not be read.",
+    "optional": "(optional)",
+    "save": "Save",
+    "remove": "Remove",
+    "status": "Status",
+    "category": "Category",
+    "person": "Person",
+    "branch": "Local church",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "mode": "Form",
+    "followUpOn": "Next follow-up on",
+    "followUpLabel": "Preferred follow-up",
+    "confidentialityLabel": "Confidentiality",
+    "classificationLabel": "Classification",
+    "classificationHelper": "Highly confidential: the notes are read by the lead only, even by the people the lead has named.",
+    "formerMember": "Former team member",
+    "adminOnly": {
+      "title": "This area is for the pastoral team",
+      "body": "Your role gives access to no prayer request, case or appointment: this is on purpose. To work here, you need the role of pastor or pastoral counselor."
+    },
+    "confidential": {
+      "title": "What you see here is yours alone",
+      "body": "A case appears only for its lead and the people the lead has named. An appointment appears only for the counsellor who holds it. Neither administration nor leadership sees this content."
+    },
+    "categories": {
+      "health": "Health",
+      "family": "Family",
+      "work": "Work",
+      "finances": "Finances",
+      "spiritual": "Spiritual life",
+      "grief": "Grief",
+      "thanksgiving": "Thanksgiving",
+      "other": "Other"
+    },
+    "confidentiality": {
+      "shared": "May be shared with the prayer team",
+      "pastoral": "Pastoral team",
+      "private": "Private"
+    },
+    "followUps": {
+      "prayer_only": "Prayer only",
+      "call": "A call",
+      "visit": "A visit",
+      "appointment": "An appointment",
+      "none": "No follow-up"
+    },
+    "prayerStatus": {
+      "submitted": "Submitted",
+      "under_review": "Under review",
+      "assigned": "Assigned",
+      "in_progress": "In progress",
+      "follow_up_required": "Follow-up required",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "caseCategories": {
+      "marriage_family": "Marriage and family",
+      "grief": "Grief",
+      "addiction": "Addiction",
+      "spiritual": "Spiritual life",
+      "conflict": "Conflict",
+      "health": "Health",
+      "financial": "Financial difficulty",
+      "youth": "Youth",
+      "other": "Other"
+    },
+    "caseStatus": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "follow_up": "Follow-up",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "classifications": {
+      "confidential": "Confidential",
+      "highly_confidential": "Highly confidential"
+    },
+    "modes": {
+      "in_person": "In person",
+      "online": "Online"
+    },
+    "appointmentStatus": {
+      "requested": "Requested",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "completed": "Held",
+      "missed": "Missed"
+    },
+    "prayer": {
+      "title": "Prayer requests ({count})",
+      "body": "The open requests you may read. Private requests appear only for the pastor they are assigned to.",
+      "triageTitle": "{count, plural, one {# private request is waiting for a pastor} other {# private requests are waiting for a pastor}}",
+      "triageBody": "You see neither the author nor the text: only the category and the date, to assign it to a pastor.",
+      "assign": "Assign",
+      "assignTo": "Assign to",
+      "none": "No open request.",
+      "heldBy": "assigned to {name}",
+      "unassigned": "unassigned",
+      "follow": "Follow this request",
+      "outcome": "Follow-up note",
+      "record": "Record a request received another way",
+      "recordSubmit": "Record the request",
+      "subject": "Subject",
+      "words": "Request"
+    },
+    "cases": {
+      "title": "My cases ({count})",
+      "body": "The cases you lead or have been named on.",
+      "none": "No case.",
+      "lead": "lead",
+      "named": "named by the lead",
+      "nextOn": "follow-up on {date}",
+      "open": "Open a case",
+      "openSubmit": "Open the case",
+      "summary": "Subject in one line",
+      "summaryHelper": "Visible to the people named on the case. Detail goes in the notes."
+    },
+    "appointments": {
+      "title": "Appointments",
+      "body": "Requests waiting for a counsellor, then your own diary. Once you take a request, your colleagues no longer see it.",
+      "take": "Take and confirm",
+      "location": "Place",
+      "link": "Online meeting link",
+      "diary": "My diary",
+      "none": "No confirmed appointment.",
+      "manage": "Manage this appointment",
+      "completed": "Held",
+      "missed": "Missed",
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel this appointment?",
+      "move": "Move",
+      "note": "Confidential note",
+      "noteHelper": "Read by you alone. It cannot be changed afterwards.",
+      "noteSubmit": "Add the note"
+    },
+    "availability": {
+      "title": "My counselling hours",
+      "add": "Add this slot",
+      "day": "Day"
+    },
+    "register": {
+      "title": "Case register",
+      "body": "References only: not the person, the category or the content. It exists to hand over a case whose lead has left. Handing over gives you no access.",
+      "none": "No case.",
+      "unknownLead": "lead outside the team",
+      "leadGone": "Lead has left",
+      "handOver": "Hand over",
+      "handOverSubmit": "Hand the case over",
+      "confirm": "Hand this case over to another lead?",
+      "newLead": "New lead",
+      "reason": "Reason"
+    },
+    "file": {
+      "tabTitle": "Pastoral case",
+      "back": "Back",
+      "ledBy": "lead: {name}",
+      "openedOn": "opened on {date}",
+      "notes": {
+        "title": "Notes",
+        "leadOnly": "Highly confidential case: the notes are read by the lead only.",
+        "add": "Add the note",
+        "kind": "Type",
+        "body": "Note",
+        "helper": "A note cannot be changed or deleted afterwards. To correct, add a new note.",
+        "none": "No note."
+      },
+      "kinds": {
+        "consultation": "Initial consultation",
+        "follow_up": "Follow-up",
+        "note": "Note",
+        "action": "Action"
+      },
+      "state": {
+        "title": "State of the case"
+      },
+      "access": {
+        "title": "Who else reads this case",
+        "body": "You alone decide. The people you name read the case and may add a note.",
+        "bodyHigh": "You alone decide. The people you name see that the case exists and its history, not the notes.",
+        "none": "Nobody but you.",
+        "withdraw": "Withdraw access",
+        "withdrawConfirm": "Withdraw this person’s access?",
+        "give": "Give access",
+        "who": "Pastor or counsellor"
+      },
+      "handOver": {
+        "title": "Hand the case over to another lead",
+        "submit": "Hand over",
+        "confirm": "Hand this case over? You will no longer have access unless the new lead names you.",
+        "newLead": "New lead",
+        "reason": "Reason"
+      },
+      "history": {
+        "title": "History and access",
+        "body": "Written by the system. Every reading of the case is listed."
+      },
+      "actions": {
+        "opened": "Case opened",
+        "viewed": "Case read",
+        "note_added": "Note added",
+        "status": "State changed",
+        "access_granted": "Access given",
+        "access_revoked": "Access withdrawn",
+        "reassigned": "Case handed over"
+      },
+      "attachments": "Attachments are not available yet: secure file storage is not switched on."
     }
   }
 }

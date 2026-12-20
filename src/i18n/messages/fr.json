@@ -1535,6 +1535,50 @@
     "tasks": {
       "title": "Mes tâches",
       "done": "C’est fait"
+    },
+    "care": {
+      "title": "Prière et écoute",
+      "teaser": "Confier une demande de prière ou demander à rencontrer un pasteur.",
+      "open": "Ouvrir",
+      "back": "Mon espace",
+      "description": "Ce que vous confiez ici est lu par l’équipe pastorale de {church}, jamais par l’administration.",
+      "noRecord": "Votre compte n’est pas encore relié à une fiche de membre.",
+      "notOffered": "Ce service n’est pas proposé par votre église pour le moment.",
+      "prayer": {
+        "title": "Demande de prière",
+        "body": "Écrivez ce que vous voulez confier. Vous choisissez qui peut la lire.",
+        "subject": "Sujet",
+        "words": "Ce que vous voulez confier",
+        "who": "Qui peut la lire",
+        "levels": {
+          "shared": "L’équipe de prière",
+          "pastoral": "L’équipe pastorale seulement",
+          "private": "Un seul pasteur"
+        },
+        "submit": "Envoyer ma demande",
+        "status": {
+          "received": "Reçue",
+          "followed": "Suivie par un pasteur",
+          "done": "Close"
+        },
+        "withdraw": "Retirer",
+        "withdrawConfirm": "Retirer cette demande ?"
+      },
+      "appointments": {
+        "title": "Rencontrer un pasteur",
+        "body": "Demandez un rendez-vous. Un pasteur ou un conseiller vous proposera une heure.",
+        "hours": "Heures de réception",
+        "when": "Vos disponibilités",
+        "whenHelper": "Par exemple : samedi matin, ou en semaine après 17 h.",
+        "topic": "Sujet, en quelques mots",
+        "topicHelper": "Rien d’obligatoire. Lu par le conseiller seulement.",
+        "submit": "Demander un rendez-vous",
+        "waiting": "En attente d’une heure",
+        "join": "Rejoindre la rencontre en ligne",
+        "cancel": "Annuler ce rendez-vous",
+        "cancelConfirm": "Annuler ce rendez-vous ?",
+        "reason": "Motif"
+      }
     }
   },
   "attendance": {
@@ -1973,6 +2017,220 @@
       "recent": "Dernières présences",
       "noRecent": "Aucune séance enregistrée.",
       "attendance": "{named} nommés · {counted} comptés"
+    }
+  },
+  "care": {
+    "title": "Accompagnement pastoral",
+    "description": "Demandes de prière, dossiers confidentiels et rendez-vous d’écoute.",
+    "preview": "Aperçu — non connecté : cet écran s’affichera dès que la base de données sera reliée.",
+    "failed": "Les données n’ont pas pu être lues.",
+    "optional": "(facultatif)",
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "status": "État",
+    "category": "Catégorie",
+    "person": "Personne",
+    "branch": "Église locale",
+    "date": "Date",
+    "from": "De",
+    "to": "À",
+    "mode": "Forme",
+    "followUpOn": "Prochain suivi le",
+    "followUpLabel": "Suite souhaitée",
+    "confidentialityLabel": "Confidentialité",
+    "classificationLabel": "Classification",
+    "classificationHelper": "Hautement confidentiel : les notes ne sont lues que par le responsable du dossier, même par les personnes qu’il a nommées.",
+    "formerMember": "Ancien membre de l’équipe",
+    "adminOnly": {
+      "title": "Cet espace est réservé à l’équipe pastorale",
+      "body": "Votre rôle ne donne accès à aucune demande de prière, aucun dossier ni aucun rendez-vous : c’est voulu. Pour y travailler, un rôle de pasteur ou de conseiller pastoral doit vous être attribué."
+    },
+    "confidential": {
+      "title": "Ce que vous voyez ici vous est personnel",
+      "body": "Un dossier n’apparaît que pour son responsable et les personnes qu’il a nommées. Un rendez-vous n’apparaît que pour le conseiller qui le tient. Ni l’administration ni la direction ne voient ces contenus."
+    },
+    "categories": {
+      "health": "Santé",
+      "family": "Famille",
+      "work": "Travail",
+      "finances": "Finances",
+      "spiritual": "Vie spirituelle",
+      "grief": "Deuil",
+      "thanksgiving": "Action de grâce",
+      "other": "Autre"
+    },
+    "confidentiality": {
+      "shared": "Peut être partagée à l’équipe de prière",
+      "pastoral": "Équipe pastorale",
+      "private": "Privée"
+    },
+    "followUps": {
+      "prayer_only": "Prière seulement",
+      "call": "Un appel",
+      "visit": "Une visite",
+      "appointment": "Un rendez-vous",
+      "none": "Aucune suite"
+    },
+    "prayerStatus": {
+      "submitted": "Reçue",
+      "under_review": "À l’étude",
+      "assigned": "Confiée",
+      "in_progress": "En cours",
+      "follow_up_required": "Suivi à faire",
+      "resolved": "Résolue",
+      "closed": "Close"
+    },
+    "caseCategories": {
+      "marriage_family": "Couple et famille",
+      "grief": "Deuil",
+      "addiction": "Dépendance",
+      "spiritual": "Vie spirituelle",
+      "conflict": "Conflit",
+      "health": "Santé",
+      "financial": "Difficulté financière",
+      "youth": "Jeunesse",
+      "other": "Autre"
+    },
+    "caseStatus": {
+      "open": "Ouvert",
+      "in_progress": "En cours",
+      "follow_up": "En suivi",
+      "resolved": "Résolu",
+      "closed": "Clos"
+    },
+    "classifications": {
+      "confidential": "Confidentiel",
+      "highly_confidential": "Hautement confidentiel"
+    },
+    "modes": {
+      "in_person": "En personne",
+      "online": "En ligne"
+    },
+    "appointmentStatus": {
+      "requested": "Demandé",
+      "confirmed": "Confirmé",
+      "cancelled": "Annulé",
+      "completed": "Tenu",
+      "missed": "Manqué"
+    },
+    "prayer": {
+      "title": "Demandes de prière ({count})",
+      "body": "Les demandes ouvertes que vous pouvez lire. Les demandes privées n’apparaissent que pour le pasteur à qui elles sont confiées.",
+      "triageTitle": "{count, plural, one {# demande privée attend un pasteur} other {# demandes privées attendent un pasteur}}",
+      "triageBody": "Vous ne voyez ni l’auteur ni le texte : seulement la catégorie et la date, pour la confier à un pasteur.",
+      "assign": "Confier",
+      "assignTo": "Confier à",
+      "none": "Aucune demande ouverte.",
+      "heldBy": "confiée à {name}",
+      "unassigned": "non confiée",
+      "follow": "Suivre cette demande",
+      "outcome": "Note de suivi",
+      "record": "Enregistrer une demande reçue autrement",
+      "recordSubmit": "Enregistrer la demande",
+      "subject": "Sujet",
+      "words": "Demande"
+    },
+    "cases": {
+      "title": "Mes dossiers ({count})",
+      "body": "Les dossiers dont vous êtes responsable ou sur lesquels vous avez été nommé.",
+      "none": "Aucun dossier.",
+      "lead": "responsable",
+      "named": "nommé par le responsable",
+      "nextOn": "suivi le {date}",
+      "open": "Ouvrir un dossier",
+      "openSubmit": "Ouvrir le dossier",
+      "summary": "Objet en une ligne",
+      "summaryHelper": "Visible par les personnes nommées sur le dossier. Le détail va dans les notes."
+    },
+    "appointments": {
+      "title": "Rendez-vous",
+      "body": "Les demandes qui attendent un conseiller, puis votre propre agenda. Une demande prise disparaît pour vos collègues.",
+      "take": "Prendre et confirmer",
+      "location": "Lieu",
+      "link": "Lien de la rencontre en ligne",
+      "diary": "Mon agenda",
+      "none": "Aucun rendez-vous confirmé.",
+      "manage": "Gérer ce rendez-vous",
+      "completed": "Tenu",
+      "missed": "Manqué",
+      "cancel": "Annuler",
+      "cancelConfirm": "Annuler ce rendez-vous ?",
+      "move": "Déplacer",
+      "note": "Note confidentielle",
+      "noteHelper": "Lue par vous seul. Elle ne peut plus être modifiée ensuite.",
+      "noteSubmit": "Ajouter la note"
+    },
+    "availability": {
+      "title": "Mes heures de réception",
+      "add": "Ajouter ce créneau",
+      "day": "Jour"
+    },
+    "register": {
+      "title": "Registre des dossiers",
+      "body": "Références seulement : ni la personne, ni la catégorie, ni le contenu. Il sert à transmettre un dossier dont le responsable est parti. Transmettre ne vous donne aucun accès.",
+      "none": "Aucun dossier.",
+      "unknownLead": "responsable hors de l’équipe",
+      "leadGone": "Responsable parti",
+      "handOver": "Transmettre",
+      "handOverSubmit": "Transmettre le dossier",
+      "confirm": "Transmettre ce dossier à un autre responsable ?",
+      "newLead": "Nouveau responsable",
+      "reason": "Motif"
+    },
+    "file": {
+      "tabTitle": "Dossier pastoral",
+      "back": "Retour",
+      "ledBy": "responsable : {name}",
+      "openedOn": "ouvert le {date}",
+      "notes": {
+        "title": "Notes",
+        "leadOnly": "Dossier hautement confidentiel : les notes ne sont lues que par le responsable.",
+        "add": "Ajouter la note",
+        "kind": "Type",
+        "body": "Note",
+        "helper": "Une note ne peut plus être modifiée ni supprimée. Pour corriger, ajoutez une nouvelle note.",
+        "none": "Aucune note."
+      },
+      "kinds": {
+        "consultation": "Première consultation",
+        "follow_up": "Suivi",
+        "note": "Note",
+        "action": "Action"
+      },
+      "state": {
+        "title": "État du dossier"
+      },
+      "access": {
+        "title": "Qui d’autre lit ce dossier",
+        "body": "Vous seul décidez. Les personnes nommées lisent le dossier et peuvent y ajouter une note.",
+        "bodyHigh": "Vous seul décidez. Les personnes nommées voient l’existence du dossier et son historique, pas les notes.",
+        "none": "Personne d’autre que vous.",
+        "withdraw": "Retirer l’accès",
+        "withdrawConfirm": "Retirer l’accès de cette personne ?",
+        "give": "Donner accès",
+        "who": "Pasteur ou conseiller"
+      },
+      "handOver": {
+        "title": "Transmettre le dossier à un autre responsable",
+        "submit": "Transmettre",
+        "confirm": "Transmettre ce dossier ? Vous n’y aurez plus accès, sauf si le nouveau responsable vous nomme.",
+        "newLead": "Nouveau responsable",
+        "reason": "Motif"
+      },
+      "history": {
+        "title": "Historique et accès",
+        "body": "Écrit par le système. Chaque lecture du dossier y figure."
+      },
+      "actions": {
+        "opened": "Dossier ouvert",
+        "viewed": "Dossier lu",
+        "note_added": "Note ajoutée",
+        "status": "État modifié",
+        "access_granted": "Accès donné",
+        "access_revoked": "Accès retiré",
+        "reassigned": "Dossier transmis"
+      },
+      "attachments": "Les pièces jointes ne sont pas encore disponibles : le stockage sécurisé des fichiers n’est pas activé."
     }
   }
 }

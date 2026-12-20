@@ -258,5 +258,7 @@ insert into public.role_assignments (organization_id, profile_id, role_id, scope
 select tests.login('org2_admin');
 select tests.rejects('PD01 [-] a church whose plan has no pastoral module cannot open a case, even with the role',
   $q$ select public.open_pastoral_case(tests.person('Gamma'), 'other', 'x') $q$);
+select tests.rejects('PD03 [-] … and its people cannot file prayer requests or appointment requests',
+  $q$ insert into public.prayer_requests (organization_id, branch_id, person_id, title) values (tests.org('org2'), tests.branch('C1'), tests.person('Gamma'), 'x') $q$);
 select tests.sees_nothing('PD02 [-] … and has no care team', $q$ select 1 from public.care_team(tests.org('org2'), tests.branch('C1')) $q$);
 rollback;

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
+import { PACKAGE_MODULES } from "@/lib/tenant/packages";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
@@ -205,6 +206,16 @@ export default async function MyPage() {
               </li>
             ))}
           </ul>
+        </Panel>
+      )}
+
+      {PACKAGE_MODULES[church.packageId].includes("pastoralCare") && (
+        <Panel title={t("care.title")} description={t("care.teaser")}>
+          <div>
+            <Link href="/me/care" className={buttonClasses("primary")}>
+              {t("care.open")}
+            </Link>
+          </div>
         </Panel>
       )}
 

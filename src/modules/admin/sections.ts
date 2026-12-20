@@ -47,7 +47,7 @@ export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
 /** Divisions 02 and 04: a list, and one record addressed by its id. */
-export const RECORD_SEGMENTS = ["attendance", "reading"];
+export const RECORD_SEGMENTS = ["attendance", "reading", "care"];
 /** Screens of Division 02 below `/app/attendance`. */
 export const OPERATIONS_TOOLS = ["volunteers", "facilities", "tasks", "dashboard"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

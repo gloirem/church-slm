@@ -39,6 +39,11 @@ export const MEMBER_PERMISSIONS = [
   "facilities.book",
   "facilities.manage",
   "tasks.manage",
+  "care.prayer.manage",
+  "care.cases.open",
+  "care.cases.reassign",
+  "care.appointments.manage",
+  "care.dashboard",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

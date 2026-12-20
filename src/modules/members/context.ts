@@ -33,5 +33,5 @@ export async function staffContext() {
   const organizationId = organizations?.[0]?.id;
   if (!claims?.claims.sub) return { ok: false, result: fail("signedOut") } as const;
   if (!organizationId) return { ok: false, result: fail("notAllowed") } as const;
-  return { ok: true, supabase, organizationId } as const;
+  return { ok: true, supabase, organizationId, userId: claims.claims.sub } as const;
 }
