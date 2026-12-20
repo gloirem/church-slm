@@ -93,7 +93,7 @@ quiet run_sql "$ADMIN" "$HERE/sql/06_membership_fixtures.sql"
 # gaps.test.sql = Phase 2 gaps: homepage sections, end times, public branches, my_permissions.
 # images.test.sql = Phase 2b: static media paths, event images, main services.
 # membership.test.sql = Phase 3: households, members, history, registration, status, transfer, directory.
-TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql" "$HERE/gaps.test.sql" "$HERE/images.test.sql" "$HERE/membership.test.sql" "$HERE/followup.test.sql" "$HERE/households.test.sql" "$HERE/portal.test.sql" "$HERE/lifecycle.test.sql" "$HERE/insights.test.sql" "$HERE/attendance.test.sql" "$HERE/reading.test.sql" "$HERE/formation.test.sql" "$HERE/finance.test.sql" "$HERE/finance_ops.test.sql" "$HERE/services.test.sql" "$HERE/operations.test.sql" "$HERE/care.test.sql" "$HERE/planning.test.sql")
+TEST_FILES=("$HERE/rls.test.sql" "$HERE/cms.test.sql" "$HERE/gaps.test.sql" "$HERE/images.test.sql" "$HERE/membership.test.sql" "$HERE/followup.test.sql" "$HERE/households.test.sql" "$HERE/portal.test.sql" "$HERE/lifecycle.test.sql" "$HERE/insights.test.sql" "$HERE/attendance.test.sql" "$HERE/reading.test.sql" "$HERE/formation.test.sql" "$HERE/finance.test.sql" "$HERE/finance_ops.test.sql" "$HERE/finance_control.test.sql" "$HERE/services.test.sql" "$HERE/operations.test.sql" "$HERE/care.test.sql" "$HERE/planning.test.sql")
 OUT="$WORK/results.txt"
 : >"$OUT"
 PSQL_EXIT=0

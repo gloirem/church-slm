@@ -22,7 +22,8 @@ import {
 } from "@/modules/admin/sections";
 import { signOut } from "@/modules/auth/actions";
 import { getProfile } from "@/modules/website/repository";
-import { getSessionUserId } from "@/services/supabase/server";
+import { createSupabaseServerClient, getSessionUserId } from "@/services/supabase/server";
+import Image from "next/image";
 import { isSupabaseConfigured } from "@/services/supabase/config";
 
 export const metadata = { robots: { index: false } };
@@ -37,6 +38,29 @@ async function SessionGate({ children }: { children: ReactNode }) {
     redirect(localizePath(await getCurrentLocale(), "/sign-in"));
   }
   return children;
+}
+
+/** Who is signed in: their initials on a disc (a photo will take its place once profiles hold one) and their name. */
+async function SignedIn() {
+  const userId = await getSessionUserId();
+  if (!userId) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = supabase ? await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle() : { data: null };
+  const name = (data?.display_name ?? "").trim();
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-caption font-bold text-white">
+        {initials || "•"}
+      </span>
+      {name && <span className="hidden max-w-40 truncate text-body-sm font-semibold text-neutral-900 sm:block">{name}</span>}
+    </span>
+  );
 }
 
 function ContentSkeleton() {
@@ -70,13 +94,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   const sidebar = (
     <div className="rail flex min-h-full flex-col gap-5 px-3 py-4">
       <div className="flex items-center gap-3 px-2">
-        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent font-display text-body-sm font-bold text-brand">
-          EC
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="font-display text-body font-bold tracking-wide text-white">EYANO Church OS</span>
-          <span className="truncate text-caption text-white/70">{church.name}</span>
-        </span>
+        {church.staff?.logo ? (
+          <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+            <Image src={church.staff.logo} alt="" width={88} height={88} sizes="44px" className="size-10 object-contain" />
+          </span>
+        ) : (
+          <ChurchLogo logo={logo} shortName={church.shortName} className="size-11" />
+        )}
+        <span className="font-display text-body leading-tight font-bold text-white">{church.name}</span>
       </div>
       <nav aria-label={t("nav")} className="flex flex-col gap-4">
         <ul className="flex flex-col gap-1">{sections.filter((section) => section.group === null).map(link)}</ul>
@@ -95,7 +120,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   );
 
   return (
-    <div className="staff flex flex-1 bg-neutral-50">
+    <div className={`staff flex flex-1 bg-neutral-50 ${church.staff ? `theme-${church.staff.theme}` : ""}`}>
       {/* A normal flex child, so its border and background run the full page height. */}
       <aside className="rail hidden w-64 shrink-0 lg:block">
         <div className="sticky top-0 flex h-dvh flex-col overflow-y-auto">{sidebar}</div>
@@ -108,13 +133,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
               <AdminDrawer openLabel={t("openMenu")} closeLabel={t("closeMenu")}>
                 {sidebar}
               </AdminDrawer>
-              <span className="md:hidden">
-                <ChurchLogo logo={logo} shortName={church.shortName} />
+              <span className="lg:hidden">
+                {church.staff?.logo ? (
+                  <span className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-white shadow-elev-1">
+                    <Image src={church.staff.logo} alt="" width={80} height={80} sizes="40px" className="size-9 object-contain" />
+                  </span>
+                ) : (
+                  <ChurchLogo logo={logo} shortName={church.shortName} className="size-10" />
+                )}
               </span>
-              <p className="flex min-w-0 flex-col">
-                <span className="text-caption font-medium text-neutral-600">{t("scope")}</span>
-                <span className="truncate text-body-sm font-semibold">{church.name}</span>
-              </p>
+              <p className="truncate font-display text-body font-bold text-neutral-900">{church.name}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {church.slug === DEMO_CHURCH_SLUG && (
@@ -135,6 +163,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                 label={common("language")}
                 names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
               />
+              {connected && (
+                <Suspense fallback={null}>
+                  <SignedIn />
+                </Suspense>
+              )}
               {connected && (
                 <form action={signOut}>
                   <input type="hidden" name="locale" value={locale} />
@@ -162,6 +195,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           <Suspense fallback={<ContentSkeleton />}>
             {connected ? <SessionGate>{children}</SessionGate> : children}
           </Suspense>
+          <footer className="mt-auto border-t border-neutral-200 pt-4 text-center text-caption text-neutral-600">{t("poweredBy")}</footer>
         </main>
       </div>
 

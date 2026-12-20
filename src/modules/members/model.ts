@@ -51,6 +51,7 @@ export const MEMBER_PERMISSIONS = [
   "planning.view",
   "planning.manage",
   "sermons.draft",
+  "audit.view",
   "finance.view",
   "finance.enter",
   "finance.validate",

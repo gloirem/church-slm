@@ -20,7 +20,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("finance");
-  return { title: t("income.title") };
+  return { title: t("incomeSheet.title") };
 }
 
 /** Income sheet: what was received at a service or outside one. Each amount becomes an entry awaiting validation. */
@@ -42,10 +42,10 @@ export default async function FinanceIncomePage() {
           {category}
         </th>
         <td className="px-1 py-2">
-          <input name={`usd_${index}`} inputMode="decimal" placeholder="0" aria-label={t("income.inDollars", { category })} autoComplete="off" className="min-h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3 text-right text-body tabular-nums focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none" />
+          <input name={`usd_${index}`} inputMode="decimal" placeholder="0" aria-label={t("incomeSheet.inDollars", { category })} autoComplete="off" className="min-h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3 text-right text-body tabular-nums focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none" />
         </td>
         <td className="py-2 pl-1">
-          <input name={`cdf_${index}`} inputMode="numeric" placeholder="0" aria-label={t("income.inFrancs", { category })} autoComplete="off" className="min-h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3 text-right text-body tabular-nums focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none" />
+          <input name={`cdf_${index}`} inputMode="numeric" placeholder="0" aria-label={t("incomeSheet.inFrancs", { category })} autoComplete="off" className="min-h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3 text-right text-body tabular-nums focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none" />
         </td>
       </tr>
     );
@@ -53,15 +53,15 @@ export default async function FinanceIncomePage() {
 
   return (
     <>
-      <PageHeader title={t("income.title")} description={t("income.body")} />
-      <FinanceNav current="income" canManage={access.can("finance.manage")} />
+      <PageHeader title={t("incomeSheet.title")} description={t("incomeSheet.body")} />
+      <FinanceNav current="income" access={access} />
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
         {access.can("finance.enter") && accounts.length > 0 ? (
-          <Panel title={t("income.new")}>
-            <ActionForm action={recordCollection} labels={formLabels} submitLabel={t("income.submit")} connected resetOnSuccess>
+          <Panel title={t("incomeSheet.new")}>
+            <ActionForm action={recordCollection} labels={formLabels} submitLabel={t("incomeSheet.submit")} connected resetOnSuccess>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input id="received_on" name="received_on" type="date" label={t("income.date")} defaultValue={today} max={today} required />
-                <Select id="occasion" name="occasion" label={t("income.occasion")} defaultValue={sunday ? OCCASIONS[0] : "Hors culte"}>
+                <Input id="received_on" name="received_on" type="date" label={t("incomeSheet.date")} defaultValue={today} max={today} required />
+                <Select id="occasion" name="occasion" label={t("incomeSheet.occasion")} defaultValue={sunday ? OCCASIONS[0] : "Hors culte"}>
                   {OCCASIONS.map((occasion) => (
                     <option key={occasion} value={occasion}>
                       {t(`occasions.${occasionKey(occasion)}`)}
@@ -75,36 +75,36 @@ export default async function FinanceIncomePage() {
                     </option>
                   ))}
                 </Select>
-                <Input id="witness" name="witness" label={t("income.witness")} helper={t("income.witnessHelper")} maxLength={120} autoComplete="off" />
+                <Input id="witness" name="witness" label={t("incomeSheet.witness")} helper={t("incomeSheet.witnessHelper")} maxLength={120} autoComplete="off" />
               </div>
-              <Input id="handed_by" name="handed_by" label={t("income.handedBy")} helper={t("income.handedByHelper")} maxLength={160} autoComplete="off" />
+              <Input id="handed_by" name="handed_by" label={t("incomeSheet.handedBy")} helper={t("incomeSheet.handedByHelper")} maxLength={160} autoComplete="off" />
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-neutral-200 text-caption tracking-wide text-neutral-600 uppercase">
                     <th className="py-2 pr-3 text-left font-medium">{t("record.category")}</th>
-                    <th className="px-1 py-2 text-right font-medium">{t("income.dollars")}</th>
-                    <th className="py-2 pl-1 text-right font-medium">{t("income.francs")}</th>
+                    <th className="px-1 py-2 text-right font-medium">{t("incomeSheet.dollars")}</th>
+                    <th className="py-2 pl-1 text-right font-medium">{t("incomeSheet.francs")}</th>
                   </tr>
                 </thead>
                 <tbody>{MAIN_INCOME.map(row)}</tbody>
               </table>
               <details>
-                <summary className="cursor-pointer py-2 text-body-sm font-semibold text-link">{t("income.more")}</summary>
+                <summary className="cursor-pointer py-2 text-body-sm font-semibold text-link">{t("incomeSheet.more")}</summary>
                 <table className="w-full">
                   <tbody>{INCOME_CATEGORIES.filter((category) => !(MAIN_INCOME as readonly string[]).includes(category)).map(row)}</tbody>
                 </table>
               </details>
-              <p className="text-body-sm text-neutral-600">{t("income.afterSave")}</p>
+              <p className="text-body-sm text-neutral-600">{t("incomeSheet.afterSave")}</p>
             </ActionForm>
           </Panel>
         ) : (
-          <Panel title={t("income.new")}>
-            <p className="text-body-sm text-neutral-600">{accounts.length === 0 ? t("empty.body") : t("income.readOnly")}</p>
+          <Panel title={t("incomeSheet.new")}>
+            <p className="text-body-sm text-neutral-600">{accounts.length === 0 ? t("empty.body") : t("incomeSheet.readOnly")}</p>
           </Panel>
         )}
-        <Panel title={t("income.recent")}>
+        <Panel title={t("incomeSheet.recent")}>
           {sheets.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("income.none")}</p>
+            <p className="text-body-sm text-neutral-600">{t("incomeSheet.none")}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-neutral-200">
               {sheets.map((sheet) => (
@@ -117,12 +117,12 @@ export default async function FinanceIncomePage() {
                   </div>
                   <p className="text-caption text-neutral-600">
                     {formatLongDate(sheet.received_on, locale, "UTC")} · {accountName.get(sheet.account_id) ?? "—"}
-                    {sheet.witness && ` · ${t("income.witnessShort", { name: sheet.witness })}`}
-                    {sheet.handed_by && ` · ${t("income.handedByShort", { name: sheet.handed_by })}`}
+                    {sheet.witness && ` · ${t("incomeSheet.witnessShort", { name: sheet.witness })}`}
+                    {sheet.handed_by && ` · ${t("incomeSheet.handedByShort", { name: sheet.handed_by })}`}
                   </p>
                   <p className="flex flex-wrap gap-2">
-                    {sheet.pending > 0 && <Badge tone="warning">{t("income.pending", { count: sheet.pending })}</Badge>}
-                    {sheet.rejected > 0 && <Badge tone="danger">{t("income.rejected", { count: sheet.rejected })}</Badge>}
+                    {sheet.pending > 0 && <Badge tone="warning">{t("incomeSheet.pending", { count: sheet.pending })}</Badge>}
+                    {sheet.rejected > 0 && <Badge tone="danger">{t("incomeSheet.rejected", { count: sheet.rejected })}</Badge>}
                     {sheet.pending === 0 && sheet.rejected === 0 && <Badge tone="success">{t("status.validated")}</Badge>}
                   </p>
                 </li>

@@ -54,4 +54,6 @@ export interface Church {
   domains: string[];
   /** Default brand; the church's public profile overrides it once published. */
   brand: ChurchBrand;
+  /** Look of the staff and finance screens: a named palette and the church's own logo. Omitted: the platform's green. */
+  staff?: { theme: "navy"; logo?: string };
 }

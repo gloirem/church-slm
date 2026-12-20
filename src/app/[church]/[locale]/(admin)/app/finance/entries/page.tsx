@@ -62,7 +62,7 @@ export default async function FinanceEntriesPage({ searchParams }: { searchParam
         title={t("entries.title")}
         description={t("entries.count", { count: total })}
       />
-      <FinanceNav current="entries" canManage={access.can("finance.manage")} />
+      <FinanceNav current="entries" access={access} />
       <Panel>
         <form method="get" className="flex flex-wrap items-end gap-3">
           <Input id="q" name="q" type="search" label={t("entries.search")} defaultValue={filter.q ?? ""} maxLength={80} autoComplete="off" />

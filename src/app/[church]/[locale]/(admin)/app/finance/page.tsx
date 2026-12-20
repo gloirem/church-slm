@@ -47,7 +47,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       description={t("description")}
     />
   );
-  const nav = <FinanceNav current="overview" canManage={access.can("finance.manage")} />;
+  const nav = <FinanceNav current="overview" access={access} />;
   if (!data || data.accounts.length === 0) {
     return (
       <>

@@ -44,7 +44,7 @@ export default async function FinanceTransfersPage() {
   return (
     <>
       <PageHeader title={t("transfers.title")} description={t("transfers.body")} />
-      <FinanceNav current="transfers" canManage={access.can("finance.manage")} />
+      <FinanceNav current="transfers" access={access} />
       <div className="grid gap-6 xl:grid-cols-[2fr_3fr] [&>*]:min-w-0">
         {access.can("finance.enter") && accounts.length > 0 ? (
           <Panel title={t("transfers.new")}>
@@ -76,7 +76,7 @@ export default async function FinanceTransfersPage() {
           </Panel>
         ) : (
           <Panel title={t("transfers.new")}>
-            <p className="text-body-sm text-neutral-600">{accounts.length === 0 ? t("empty.body") : t("income.readOnly")}</p>
+            <p className="text-body-sm text-neutral-600">{accounts.length === 0 ? t("empty.body") : t("incomeSheet.readOnly")}</p>
           </Panel>
         )}
         <Panel title={t("transfers.recent")}>

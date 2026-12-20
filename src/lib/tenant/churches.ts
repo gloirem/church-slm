@@ -14,8 +14,10 @@ const SLM: Church = {
   // Assumption: the pilot runs on the "growth" tier. To be confirmed by the owner.
   packageId: "growth",
   domains: [],
-  // No verified brand colours yet: the platform default brand applies.
+  // No verified brand colours yet for the public site: the platform default brand applies there.
   brand: {},
+  // Colours, fonts and logo of the church's own finance tool, supplied by the owner on 20 Dec 2026.
+  staff: { theme: "navy", logo: "/churches/slm/logo.jpg" },
 };
 
 /**

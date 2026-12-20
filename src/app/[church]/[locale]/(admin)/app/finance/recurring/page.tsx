@@ -93,7 +93,7 @@ export default async function FinanceRecurringPage() {
   return (
     <>
       <PageHeader title={t("recurring.title")} description={t("recurring.body")} />
-      <FinanceNav current="recurring" canManage={canManage} />
+      <FinanceNav current="recurring" access={access} />
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
         <Panel title={t("recurring.list", { count: items.length })}>
           {items.length === 0 ? (

@@ -160,3 +160,85 @@ export function parseAmount(text: string | undefined): number | null {
   const value = Number(cleaned);
   return value > 0 && value <= 1e11 ? value : null;
 }
+
+/** Income lines of the yearly budget, as in the church's earlier tool. */
+export const BUDGET_INCOME = ["Dîme", "Offrande", "Action de grâce", "Construction", "Autre contribution"] as const;
+/** Expense headings budgeted by hand. Fixed costs come from the scheduled costs; the tithe of tithes is 10 % of tithes and offerings. */
+export const BUDGET_EXPENSE = ["dpast", "social", "culte", "logis", "admin", "prog", "constr", "autres"] as const;
+export const TITHE_OF_TITHES = 0.1;
+
+export interface BudgetReport {
+  allowed: boolean;
+  lines: { direction: "in" | "out"; key: string; amount: number }[];
+  income: { key: string; usd: number }[];
+  expense: { key: string; usd: number }[];
+  rate: number | null;
+}
+export interface BudgetRow {
+  key: string;
+  budget: number;
+  actual: number;
+  computed?: boolean;
+}
+/**
+ * Budget against actual for one year, in dollars. `fixed` is the year's total of
+ * scheduled fixed costs. Income categories with no budget line are listed after the budgeted ones.
+ */
+export function budgetRows(report: BudgetReport, fixed: number): { income: BudgetRow[]; expense: BudgetRow[] } {
+  const line = (direction: string, key: string) => Number(report.lines.find((row) => row.direction === direction && row.key === key)?.amount ?? 0);
+  const actualIn = new Map(report.income.map((row) => [row.key, Number(row.usd)]));
+  const actualOut = new Map(report.expense.map((row) => [row.key, Number(row.usd)]));
+  const income: BudgetRow[] = BUDGET_INCOME.map((key) => ({ key, budget: line("in", key), actual: actualIn.get(key) ?? 0 }));
+  for (const [key, actual] of actualIn) if (!(BUDGET_INCOME as readonly string[]).includes(key)) income.push({ key, budget: 0, actual });
+  const tithes = Math.round((line("in", "Dîme") + line("in", "Offrande")) * TITHE_OF_TITHES * 100) / 100;
+  const expense: BudgetRow[] = [
+    { key: "fixes", budget: Math.round(fixed * 100) / 100, actual: actualOut.get("fixes") ?? 0, computed: true },
+    { key: "dimes", budget: tithes, actual: actualOut.get("dimes") ?? 0, computed: true },
+    ...BUDGET_EXPENSE.map((key) => ({ key, budget: line("out", key), actual: actualOut.get(key) ?? 0 })),
+  ];
+  if ((actualOut.get("none") ?? 0) > 0) expense.push({ key: "none", budget: 0, actual: actualOut.get("none") ?? 0 });
+  return { income, expense };
+}
+
+export interface FinanceReport {
+  allowed: boolean;
+  months: { month: string; income: number; expense: number }[];
+  top_expenses: ReportEntry[];
+  unjustified_count: number;
+  unjustified: ReportEntry[];
+  by_account: { name: string; income: number; expense: number }[];
+}
+export interface ReportEntry {
+  entry_date: string;
+  category: string;
+  rubric: string | null;
+  note: string | null;
+  currency: string;
+  amount: number;
+  usd: number;
+}
+export interface ProjectReport {
+  id: string;
+  name: string;
+  category: string | null;
+  description: string | null;
+  target: number;
+  currency: "USD" | "CDF";
+  lead_name: string | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  status: string;
+  progress: number;
+  account_id: string | null;
+  collected: number;
+  pending: number;
+  pledges: { id: string; name: string; phone: string | null; amount: number; pledged_on: string | null; paid: number }[];
+}
+/** Twelve months back from the current one, newest first, as YYYY-MM. */
+export function lastMonths(today: string, count = 12): string[] {
+  const [year, month] = today.split("-").map(Number);
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(Date.UTC(year, month - 1 - index, 1));
+    return date.toISOString().slice(0, 7);
+  });
+}

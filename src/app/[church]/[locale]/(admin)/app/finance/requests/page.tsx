@@ -56,7 +56,7 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
   return (
     <>
       <PageHeader title={t("requests.title")} description={t("requests.body")} />
-      <FinanceNav current="requests" canManage={access.can("finance.manage")} />
+      <FinanceNav current="requests" access={access} />
       <nav aria-label={t("requests.filterLabel")} className="flex flex-wrap gap-2">
         {REQUEST_FILTERS.map((key) => (
           <Link key={key} href={`/app/finance/requests?f=${key}`} aria-current={key === filter ? "page" : undefined} className={buttonClasses(key === filter ? "primary" : "secondary", "min-h-9 px-3 py-1 text-body-sm")}>

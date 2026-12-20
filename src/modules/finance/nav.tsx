@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import type { MembersAccess } from "@/modules/members/access";
 
 const TABS = [
   { key: "overview", href: "/app/finance" },
@@ -7,17 +8,24 @@ const TABS = [
   { key: "requests", href: "/app/finance/requests" },
   { key: "recurring", href: "/app/finance/recurring" },
   { key: "transfers", href: "/app/finance/transfers" },
+  { key: "budget", href: "/app/finance/budget" },
+  { key: "projects", href: "/app/finance/projects" },
+  { key: "reports", href: "/app/finance/reports" },
+  { key: "closing", href: "/app/finance/closing" },
   { key: "entries", href: "/app/finance/entries" },
+  { key: "audit", href: "/app/finance/audit", audit: true },
   { key: "import", href: "/app/finance/import", manage: true },
 ] as const;
 export type FinanceTab = (typeof TABS)[number]["key"];
 
 /** The tabs shared by every finance screen. */
-export async function FinanceNav({ current, canManage }: { current: FinanceTab; canManage: boolean }) {
+export async function FinanceNav({ current, access }: { current: FinanceTab; access: Pick<MembersAccess, "can"> }) {
+  const canManage = access.can("finance.manage");
+  const canAudit = access.can("audit.view");
   const t = await getTranslations("finance");
   return (
     <nav aria-label={t("nav.label")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
-      {TABS.filter((tab) => !("manage" in tab) || canManage).map((tab) => (
+      {TABS.filter((tab) => (!("manage" in tab) || canManage) && (!("audit" in tab) || canAudit)).map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}

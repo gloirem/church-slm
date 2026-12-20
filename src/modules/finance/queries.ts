@@ -1,6 +1,6 @@
 import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
-import { DEFAULT_THRESHOLDS, PAGE_SIZE, type EntryStatus, type FinanceDashboard, type Thresholds } from "./model";
+import { DEFAULT_THRESHOLDS, PAGE_SIZE, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds } from "./model";
 
 export async function loadFinanceDashboard(access: MembersAccess, from: string, to: string): Promise<FinanceDashboard | null> {
   if (!access.supabase || !access.organizationId) return null;
@@ -130,4 +130,72 @@ export async function loadLatestRate(access: MembersAccess): Promise<number | nu
   if (!access.supabase || !access.organizationId) return null;
   const { data } = await access.supabase.from("fin_exchange_rates").select("cdf_per_usd").eq("organization_id", access.organizationId).order("effective_on", { ascending: false }).limit(1).maybeSingle();
   return data ? Number(data.cdf_per_usd) : null;
+}
+
+export async function loadBudgetReport(access: MembersAccess, year: number): Promise<BudgetReport | null> {
+  if (!access.supabase || !access.organizationId) return null;
+  const { data } = await access.supabase.rpc("fin_budget_report", { p_organization_id: access.organizationId, p_year: year });
+  return (data as unknown as BudgetReport | null) ?? null;
+}
+
+export async function loadFinanceReport(access: MembersAccess, from: string, to: string): Promise<FinanceReport | null> {
+  if (!access.supabase || !access.organizationId) return null;
+  const { data } = await access.supabase.rpc("fin_report", { p_organization_id: access.organizationId, p_from: from, p_to: to });
+  return (data as unknown as FinanceReport | null) ?? null;
+}
+
+export async function loadProjects(access: MembersAccess): Promise<ProjectReport[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.rpc("fin_projects_report", { p_organization_id: access.organizationId });
+  return (data as unknown as ProjectReport[] | null) ?? [];
+}
+
+export async function loadClosings(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase
+    .from("fin_closings")
+    .select("month, status, closed_by_name, closed_at, reopened_by_name, reopened_at, reopen_reason")
+    .eq("organization_id", access.organizationId)
+    .order("month", { ascending: false })
+    .limit(36);
+  return data ?? [];
+}
+
+/** How many entries still wait for validation in each month (YYYY-MM). */
+export async function loadPendingByMonth(access: MembersAccess): Promise<Map<string, number>> {
+  const months = new Map<string, number>();
+  if (!access.supabase || !access.organizationId) return months;
+  const { data } = await access.supabase.from("fin_entries").select("entry_date").eq("organization_id", access.organizationId).eq("status", "pending").limit(2000);
+  for (const row of data ?? []) months.set(row.entry_date.slice(0, 7), (months.get(row.entry_date.slice(0, 7)) ?? 0) + 1);
+  return months;
+}
+
+export async function loadCounts(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase
+    .from("fin_counts")
+    .select("id, account_id, counted_on, currency, counted, expected, witness, note, status, counted_by, counted_by_name, validated_by_name")
+    .eq("organization_id", access.organizationId)
+    .order("counted_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(30);
+  return (data ?? []).map((row) => ({ ...row, counted: Number(row.counted), expected: Number(row.expected) }));
+}
+
+const AUDIT_TABLES = ["fin_entries", "fin_requests", "fin_collections", "fin_recurring_items", "fin_budget_lines", "fin_projects", "fin_pledges", "fin_accounts", "fin_exchange_rates", "fin_settings", "fin_closings", "fin_counts"];
+/** One page of the audit trail of the finance tables, newest first, with the names of those who acted. */
+export async function loadFinanceAudit(access: MembersAccess, page: number) {
+  if (!access.supabase || !access.organizationId) return { rows: [], total: 0 };
+  const from = (page - 1) * PAGE_SIZE;
+  const { data, count } = await access.supabase
+    .from("audit_logs")
+    .select("id, occurred_at, action, table_name, actor_profile_id, changed_columns, new_values, old_values", { count: "estimated" })
+    .eq("organization_id", access.organizationId)
+    .in("table_name", AUDIT_TABLES)
+    .order("occurred_at", { ascending: false })
+    .range(from, from + PAGE_SIZE - 1);
+  const actors = [...new Set((data ?? []).map((row) => row.actor_profile_id).filter((id): id is string => Boolean(id)))];
+  const { data: profiles } = actors.length > 0 ? await access.supabase.from("profiles").select("id, display_name").in("id", actors) : { data: [] };
+  const names = new Map((profiles ?? []).map((profile) => [profile.id, profile.display_name]));
+  return { rows: (data ?? []).map((row) => ({ ...row, actor_name: row.actor_profile_id ? (names.get(row.actor_profile_id) ?? null) : null })), total: count ?? 0 };
 }

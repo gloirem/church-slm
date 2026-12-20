@@ -30,7 +30,7 @@ export default async function FinanceImportPage() {
         title={t("import.title")}
         description={t("import.body")}
       />
-      <FinanceNav current="import" canManage={access.can("finance.manage")} />
+      <FinanceNav current="import" access={access} />
       <Panel>
         <ImportForm labels={labels} />
         <p className="text-body-sm text-neutral-600">{t("import.safe")}</p>

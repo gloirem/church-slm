@@ -5,7 +5,7 @@ import type { Json } from "@/services/supabase/types";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { CURRENCIES, EXPENSE_CATEGORIES, EXPENSE_KINDS, INCOME_CATEGORIES, OCCASIONS, extractFinanceState, isFrequency, isRubric, parseAmount } from "./model";
+import { BUDGET_EXPENSE, BUDGET_INCOME, CURRENCIES, EXPENSE_CATEGORIES, EXPENSE_KINDS, INCOME_CATEGORIES, OCCASIONS, extractFinanceState, isFrequency, isRubric, parseAmount } from "./model";
 
 const validId = (value: string) => UUID_SCHEMA.safeParse(value).success;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -59,7 +59,7 @@ export async function decideEntry(entryId: string, decision: "validated" | "reje
   const change = context.supabase.from("fin_entries").update({ status: decision, reject_reason: decision === "rejected" ? reason : null });
   const scoped = entry.transfer_group ? change.eq("transfer_group", entry.transfer_group) : change.eq("id", entryId);
   const { data, error } = await scoped.eq("status", "pending").select("id");
-  if (error) return failure(error);
+  if (error) return refusal(error);
   refresh();
   return data && data.length > 0 ? { ok: true, id: entryId } : fail("notAllowed");
 }
@@ -85,6 +85,8 @@ export async function importBooks(text: string): Promise<ImportResult> {
 /** Database refusals of the finance functions, in the forms' own words. */
 function refusal(error: { code?: string; message?: string }): ActionResult {
   if (error.code === "P0001" && (error.message ?? "").includes("insufficient balance")) return fail("insufficient");
+  if (error.code === "P0001" && (error.message ?? "").includes("month closed")) return fail("monthClosed");
+  if (error.code === "P0002") return fail("pendingEntries");
   return failure(error);
 }
 const text = (value: string | undefined, max: number) => (value ?? "").trim().slice(0, max);
@@ -276,4 +278,177 @@ export async function saveRecurringItem(itemId: string | null, formData: FormDat
   if (error) return failure(error);
   refresh();
   return data ? { ok: true, id: data.id } : fail("notAllowed");
+}
+
+/** The year's budget: income lines and the expense headings budgeted by hand, in dollars. */
+export async function saveBudget(year: number, formData: FormData): Promise<ActionResult> {
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) return fail("invalid");
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const rows: { direction: "in" | "out"; line_key: string; amount: number }[] = [];
+  const read = (direction: "in" | "out", key: string, field: string) => {
+    const raw = (form[field] ?? "").trim();
+    const amount = raw === "" || /^0+([.,]0+)?$/.test(raw) ? 0 : parseAmount(raw);
+    if (amount === null) errors[field] = "amountInvalid";
+    else rows.push({ direction, line_key: key, amount });
+  };
+  BUDGET_INCOME.forEach((key, index) => read("in", key, `in_${index}`));
+  BUDGET_EXPENSE.forEach((key) => read("out", key, `out_${key}`));
+  if (Object.keys(errors).length > 0) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase
+    .from("fin_budget_lines")
+    .upsert(rows.map((row) => ({ ...row, year, organization_id: context.organizationId })), { onConflict: "organization_id,year,direction,line_key" })
+    .select("id");
+  if (error) return failure(error);
+  refresh();
+  return data && data.length > 0 ? { ok: true } : fail("notAllowed");
+}
+
+/** Creates a special project, or updates its description, target, progress and status. */
+export async function saveProject(projectId: string | null, formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  if (projectId !== null && !validId(projectId)) return fail("invalid");
+  const target = (form.target_amount ?? "").trim() === "" ? 0 : parseAmount(form.target_amount);
+  const progress = Number(form.progress ?? "0");
+  if (!text(form.name, 160)) errors.name = "required";
+  if (target === null) errors.target_amount = "amountInvalid";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (!Number.isInteger(progress) || progress < 0 || progress > 100) errors.progress = "numberInvalid";
+  if (form.account_id && !validId(form.account_id)) errors.account_id = "required";
+  for (const field of ["starts_on", "ends_on"]) if (form[field] && !DATE.test(form[field]!)) errors[field] = "dateInvalid";
+  if (Object.keys(errors).length > 0 || target === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const values = {
+    name: text(form.name, 160),
+    category: text(form.category, 80) || null,
+    description: text(form.description, 2000) || null,
+    target_amount: target,
+    currency: form.currency,
+    lead_name: text(form.lead_name, 120) || null,
+    starts_on: form.starts_on || null,
+    ends_on: form.ends_on || null,
+    progress,
+    status: form.status === "closed" ? "closed" : "open",
+    account_id: form.account_id || null,
+  };
+  if (projectId === null) {
+    const { data: account } = values.account_id ? await context.supabase.from("fin_accounts").select("branch_id").eq("id", values.account_id).maybeSingle() : { data: null };
+    const { data: first } = account ? { data: account } : await context.supabase.from("fin_accounts").select("branch_id").eq("organization_id", context.organizationId).order("created_at").limit(1).maybeSingle();
+    if (!first) return fail("invalid", { account_id: "required" });
+    const { data, error } = await context.supabase.from("fin_projects").insert({ ...values, organization_id: context.organizationId, branch_id: first.branch_id }).select("id").maybeSingle();
+    if (error) return failure(error);
+    refresh();
+    return data ? { ok: true, id: data.id } : fail("notAllowed");
+  }
+  const { data, error } = await context.supabase.from("fin_projects").update(values).eq("id", projectId).select("id").maybeSingle();
+  if (error) return failure(error);
+  refresh();
+  return data ? { ok: true, id: data.id } : fail("notAllowed");
+}
+
+/** A pledge made towards a project. */
+export async function addPledge(projectId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(projectId)) return fail("invalid");
+  const form = readForm(formData);
+  const amount = parseAmount(form.amount);
+  const errors: Record<string, string> = {};
+  if (!text(form.pledger_name, 160)) errors.pledger_name = "required";
+  if (amount === null) errors.amount = "amountInvalid";
+  if (form.pledged_on && !DATE.test(form.pledged_on)) errors.pledged_on = "dateInvalid";
+  if (Object.keys(errors).length > 0 || amount === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase
+    .from("fin_pledges")
+    .insert({ organization_id: context.organizationId, project_id: projectId, pledger_name: text(form.pledger_name, 160), phone: text(form.phone, 40) || null, amount, pledged_on: form.pledged_on || null })
+    .select("id")
+    .maybeSingle();
+  if (error) return failure(error);
+  refresh();
+  return data ? { ok: true, id: data.id } : fail("notAllowed");
+}
+
+/** Money received against a pledge. It enters the journal as a special offering, awaiting validation. */
+export async function recordRelease(projectId: string, pledgeId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(projectId) || !validId(pledgeId)) return fail("invalid");
+  const form = readForm(formData);
+  const amount = parseAmount(form.amount);
+  const errors: Record<string, string> = {};
+  if (amount === null) errors.amount = "amountInvalid";
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (!DATE.test(form.entry_date ?? "")) errors.entry_date = "dateInvalid";
+  if (Object.keys(errors).length > 0 || amount === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data: pledge } = await context.supabase.from("fin_pledges").select("id, pledger_name").eq("id", pledgeId).eq("project_id", projectId).maybeSingle();
+  if (!pledge) return fail("notAllowed");
+  const { data, error } = await context.supabase
+    .from("fin_entries")
+    .insert({ organization_id: context.organizationId, account_id: form.account_id, entry_date: form.entry_date, direction: "in", currency: form.currency, amount, category: "Offrande spéciale", note: `Libération de souscription · ${pledge.pledger_name}`.slice(0, 600), project_id: projectId, pledge_id: pledgeId })
+    .select("id")
+    .maybeSingle();
+  if (error) return refusal(error);
+  refresh();
+  return data ? { ok: true, id: data.id } : fail("notAllowed");
+}
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** Closes a month: no entry can be added to it or validated in it afterwards. */
+export async function closeMonth(formData: FormData): Promise<ActionResult> {
+  const month = readForm(formData).month ?? "";
+  if (!MONTH.test(month)) return fail("invalid", { month: "dateInvalid" });
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_close_month", { p_organization_id: context.organizationId, p_month: `${month}-01` });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true };
+}
+
+/** Reopens a closed month, with the reason. For the council only. */
+export async function reopenMonth(month: string, formData: FormData): Promise<ActionResult> {
+  if (!MONTH.test(month)) return fail("invalid");
+  const reason = text(readForm(formData).reason, 300);
+  if (!reason) return fail("invalid", { reason: "required" });
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_reopen_month", { p_organization_id: context.organizationId, p_month: `${month}-01`, p_reason: reason });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true };
+}
+
+/** A cash count: what is in the box, to set against what the journal expects. */
+export async function recordCount(formData: FormData): Promise<ActionResult> {
+  const form = readForm(formData);
+  const errors: Record<string, string> = {};
+  const raw = (form.counted ?? "").trim();
+  const counted = /^0+([.,]0+)?$/.test(raw) ? 0 : parseAmount(raw);
+  if (!validId(form.account_id ?? "")) errors.account_id = "required";
+  if (!(CURRENCIES as readonly string[]).includes(form.currency ?? "")) errors.currency = "required";
+  if (!DATE.test(form.counted_on ?? "")) errors.counted_on = "dateInvalid";
+  if (counted === null) errors.counted = "amountInvalid";
+  if (!text(form.witness, 120)) errors.witness = "required";
+  if (Object.keys(errors).length > 0 || counted === null) return fail("invalid", errors);
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { data, error } = await context.supabase.rpc("fin_record_count", { p_account: form.account_id, p_on: form.counted_on, p_currency: form.currency, p_counted: counted, p_witness: text(form.witness, 120), p_note: text(form.note, 300) || null });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: data ?? undefined };
+}
+
+export async function decideCount(countId: string, decision: "validated" | "rejected"): Promise<ActionResult> {
+  if (!validId(countId)) return fail("invalid");
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("fin_decide_count", { p_count: countId, p_decision: decision });
+  if (error) return refusal(error);
+  refresh();
+  return { ok: true, id: countId };
 }

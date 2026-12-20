@@ -71,7 +71,7 @@ export function BarPairs({ label, data, names, format }: { label: string; data: 
               {([d.a, d.b] as const).map((value, k) => {
                 const h = (inner.h * value) / top;
                 return (
-                  <rect key={k} x={x + (k === 0 ? -bar - 1 : 1)} y={PAD.top + inner.h - h} width={bar} height={Math.max(0, h)} rx="3" fill={COLORS[k === 0 ? 1 : 4]}>
+                  <rect key={k} x={x + (k === 0 ? -bar - 1 : 1)} y={PAD.top + inner.h - h} width={bar} height={Math.max(0, h)} rx="3" fill={COLORS[k === 0 ? 0 : 2]}>
                     <title>{`${d.label} · ${names[k]} : ${format(value)}`}</title>
                   </rect>
                 );
@@ -86,7 +86,7 @@ export function BarPairs({ label, data, names, format }: { label: string; data: 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-neutral-600">
         {names.map((name, k) => (
           <li key={name} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: COLORS[k === 0 ? 1 : 4] }} />
+            <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: COLORS[k === 0 ? 0 : 2] }} />
             {name}
           </li>
         ))}
@@ -110,7 +110,7 @@ export function AreaLines({ label, labels, series, format }: { label: string; la
           const points = s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ");
           return (
             <g key={s.name}>
-              <polygon points={`${x(0)},${y(0)} ${points} ${x(s.values.length - 1)},${y(0)}`} fill={COLORS[k === 0 ? 1 : 2]} opacity="0.14" />
+              <polygon points={`${x(0)},${y(0)} ${points} ${x(s.values.length - 1)},${y(0)}`} fill={COLORS[k === 0 ? 0 : 2]} opacity="0.14" />
               <polyline points={points} fill="none" stroke={COLORS[k === 0 ? 0 : 2]} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
               {s.values.map((v, i) => (
                 <circle key={i} cx={x(i)} cy={y(v)} r={i === s.values.length - 1 ? 4 : 2.5} fill={COLORS[k === 0 ? 0 : 2]}>

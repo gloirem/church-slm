@@ -492,20 +492,55 @@ html:has(#mobile-menu) {
   --chart-4: #7fb89f;
   --chart-5: #d9c08a;
 }
+.staff {
+  --rail-bg: #143d2f;
+  --rail-hover: #1c5240;
+  --rail-ink: #dbe7df;
+  --rail-eyebrow: #8fb09f;
+}
 .rail {
-  background: #143d2f;
-  color: #e8efe9;
+  background: var(--rail-bg);
+  color: var(--rail-ink);
 }
 .rail .eyebrow {
-  color: #8fb09f;
+  color: var(--rail-eyebrow);
 }
 .rail nav a {
-  color: #dbe7df;
+  color: var(--rail-ink);
 }
 .rail nav a:hover {
-  background: #1c5240;
+  background: var(--rail-hover);
 }
 .rail nav a[aria-current] {
   background: #ffffff;
-  color: #143d2f;
+  color: var(--rail-bg);
+}
+/* A church's own staff look, named in its tenant record (Church.staff.theme). */
+.staff.theme-navy {
+  --brand-primary: #8e1b2c;
+  --brand-primary-hover: #741624;
+  --brand-primary-soft: #f6e7ea;
+  --brand-accent: #c9a24a;
+  --accent-on-light: #8a6a1f;
+  --link: #1d3a5f;
+  --chart-1: #1d3a5f;
+  --chart-2: #8e1b2c;
+  --chart-3: #c9a24a;
+  --chart-4: #7f9cc0;
+  --chart-5: #dccb9f;
+  --rail-bg: #1d3a5f;
+  --rail-hover: #27497a;
+  --rail-ink: #e6ecf4;
+  --rail-eyebrow: #a9bdd6;
+  --font-inter: var(--font-source-sans);
+  --font-bricolage: var(--font-josefin);
+  --font-heading: var(--font-josefin);
+  background: #eef1f5;
+  color: #14202e;
+  font-family: var(--font-source-sans), system-ui, sans-serif;
+}
+.staff.theme-navy :is(h1, h2, h3) {
+  color: #1d3a5f;
+  font-family: var(--font-josefin), system-ui, sans-serif;
+  font-weight: 700;
 }

@@ -1946,6 +1946,129 @@ export type Database = {
         }
         Relationships: []
       }
+      fin_closings: {
+        Row: {
+          closed_at: string
+          closed_by: string | null
+          closed_by_name: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          month: string
+          organization_id: string
+          reopen_reason: string | null
+          reopened_at: string | null
+          reopened_by: string | null
+          reopened_by_name: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          closed_at?: string
+          closed_by?: string | null
+          closed_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          month: string
+          organization_id: string
+          reopen_reason?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          reopened_by_name?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          closed_at?: string
+          closed_by?: string | null
+          closed_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          month?: string
+          organization_id?: string
+          reopen_reason?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          reopened_by_name?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_counts: {
+        Row: {
+          account_id: string
+          branch_id: string
+          counted: number
+          counted_by: string | null
+          counted_by_name: string | null
+          counted_on: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          expected: number
+          id: string
+          note: string | null
+          organization_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          validated_at: string | null
+          validated_by: string | null
+          validated_by_name: string | null
+          witness: string | null
+        }
+        Insert: {
+          account_id: string
+          branch_id: string
+          counted: number
+          counted_by?: string | null
+          counted_by_name?: string | null
+          counted_on: string
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          expected: number
+          id?: string
+          note?: string | null
+          organization_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validated_by_name?: string | null
+          witness?: string | null
+        }
+        Update: {
+          account_id?: string
+          branch_id?: string
+          counted?: number
+          counted_by?: string | null
+          counted_by_name?: string | null
+          counted_on?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expected?: number
+          id?: string
+          note?: string | null
+          organization_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validated_by_name?: string | null
+          witness?: string | null
+        }
+        Relationships: []
+      }
       fin_recurring_items: {
         Row: {
           account_id: string
@@ -5345,6 +5468,13 @@ export type Database = {
       fin_sign_request: { Args: { p_request: string; p_decision: string; p_note: string | null }; Returns: string }
       fin_pay_request: { Args: { p_request: string; p_on: string }; Returns: string }
       fin_generate_due: { Args: { p_organization_id: string }; Returns: number }
+      fin_close_month: { Args: { p_organization_id: string; p_month: string }; Returns: string }
+      fin_reopen_month: { Args: { p_organization_id: string; p_month: string; p_reason: string }; Returns: string }
+      fin_record_count: { Args: { p_account: string; p_on: string; p_currency: string; p_counted: number; p_witness: string; p_note: string | null }; Returns: string }
+      fin_decide_count: { Args: { p_count: string; p_decision: string }; Returns: string }
+      fin_report: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
+      fin_budget_report: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
+      fin_projects_report: { Args: { p_organization_id: string }; Returns: Json }
       home_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       formation_overview: {
         Args: { p_programme_id: string }

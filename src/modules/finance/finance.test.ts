@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractFinanceState, periodRange, summarizeFinanceState, topSlices } from "./model";
-import { circuitFor, occurrences, parseAmount } from "./model";
+import { budgetRows, circuitFor, lastMonths, occurrences, parseAmount } from "./model";
 
 describe("finance periods", () => {
   it("gives the range of each period ending today", () => {
@@ -62,5 +62,23 @@ describe("finance operations", () => {
     expect(parseAmount("0")).toBeNull();
     expect(parseAmount("12,345")).toBeNull();
     expect(parseAmount("abc")).toBeNull();
+  });
+});
+
+describe("finance control", () => {
+  it("builds budget against actual, with computed fixed costs and tithe of tithes", () => {
+    const rows = budgetRows(
+      { allowed: true, rate: 2500, lines: [{ direction: "in", key: "Dîme", amount: 30000 }, { direction: "in", key: "Offrande", amount: 12000 }, { direction: "out", key: "logis", amount: 6000 }], income: [{ key: "Dîme", usd: 26400 }, { key: "Don", usd: 500 }], expense: [{ key: "logis", usd: 5400 }, { key: "none", usd: 20 }, { key: "fixes", usd: 14200 }] },
+      15000,
+    );
+    expect(rows.income.find((row) => row.key === "Dîme")).toEqual({ key: "Dîme", budget: 30000, actual: 26400 });
+    expect(rows.income.at(-1)).toEqual({ key: "Don", budget: 0, actual: 500 });
+    expect(rows.expense[0]).toEqual({ key: "fixes", budget: 15000, actual: 14200, computed: true });
+    expect(rows.expense[1]).toEqual({ key: "dimes", budget: 4200, actual: 0, computed: true });
+    expect(rows.expense.find((row) => row.key === "logis")).toEqual({ key: "logis", budget: 6000, actual: 5400 });
+    expect(rows.expense.at(-1)).toEqual({ key: "none", budget: 0, actual: 20 });
+  });
+  it("lists the last months, newest first", () => {
+    expect(lastMonths("2027-02-10", 4)).toEqual(["2027-02", "2027-01", "2026-12", "2026-11"]);
   });
 });

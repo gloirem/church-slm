@@ -32,6 +32,8 @@ export type ActionError =
   | "refused"
   | "conflict"
   | "insufficient"
+  | "monthClosed"
+  | "pendingEntries"
   | "failed";
 export type ActionResult =
   | { ok: true; id?: string }
