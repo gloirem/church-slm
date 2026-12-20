@@ -15,7 +15,13 @@ export const OPEN_FOLLOW_UP = ["awaiting_assignment", "assigned", "first_contact
 export const INTERACTION_KINDS = ["call", "visit", "message", "meeting", "attempt"] as const;
 export const REFERRAL_TARGETS = ["bible_study", "new_believers", "pathway", "programme", "small_group", "mentor"] as const;
 export const PERIODS = ["q1", "q2", "q3", "q4", ...Array.from({ length: 12 }, (_, index) => `m${index + 1}`)] as const;
-export const EVANGELISM_TABS = ["overview", "campaigns", "followup", "strategy", "field", "settings"] as const;
+export const EVANGELISM_TABS = ["overview", "campaigns", "missions", "prayer", "followup", "digital", "strategy", "field", "settings"] as const;
+export const MISSION_SCOPES = ["local", "regional", "national", "international"] as const;
+export const PARTNER_KINDS = ["host_church", "organisation", "sponsor", "other"] as const;
+export const PARTICIPANT_ROLES = ["leader", "pastor", "member", "medical", "logistics", "media", "intercessor", "other"] as const;
+export const PRAYER_CONFIDENTIALITY = ["private", "pastoral", "shared"] as const;
+export const RESOURCE_KINDS = ["video", "audio", "text", "tract", "image", "link"] as const;
+export const REFERRAL_SOURCES = ["website", "facebook", "whatsapp", "youtube", "instagram", "tiktok", "radio", "friend", "other"] as const;
 export type EvangelismTab = (typeof EVANGELISM_TABS)[number];
 export const isEvangelismTab = (value: unknown): value is EvangelismTab => typeof value === "string" && (EVANGELISM_TABS as readonly string[]).includes(value);
 
@@ -48,6 +54,12 @@ export interface EvangelismDashboard {
   by_month: { month: number; reached: number; responses: number }[];
   by_branch: { branch_id: string; reached: number; responses: number }[];
   spent_usd: number;
+  online: number;
+  by_source: Record<string, number>;
+  reporters: number;
+  interactions: number;
+  missions: { by_status: Record<string, number>; participants: number; reached: number };
+  prayer: { campaigns: number; participants: number; commitments: number; prayed: number };
   strategy: { id: string; title: string; status: string; target_reached: number | null; target_responses: number | null; target_followed: number | null } | null;
 }
 
@@ -63,6 +75,36 @@ export interface CampaignSummary {
   paid_usd: number;
   requests: { reference: string | null; subject: string; amount: number; currency: string; status: string }[];
 }
+
+export interface MissionSummary {
+  participants: number;
+  confirmed: number;
+  minors: number;
+  vetted: number;
+  reports: number;
+  reached: number;
+  missing: string | null;
+  committed_usd: number;
+  paid_usd: number;
+  requests: { reference: string | null; subject: string; amount: number; currency: string; status: string }[];
+}
+
+export interface PrayerSummary {
+  participants: number;
+  commitments: number;
+  prayed: number;
+  requests: number;
+  by_day: { day: string; commitments: number; prayed: number }[];
+}
+
+/** Which safeguard a mission still lacks, as the database words it, mapped to a wording key. */
+export const MISSING_KEYS: Record<string, string> = {
+  "a mission needs its leader": "leader",
+  "a mission needs its emergency plan": "emergency",
+  "minors take part: declare it": "declare",
+  "a mission with minors needs its safeguarding arrangements": "safeguarding",
+  "a mission with minors needs at least one vetted adult": "vetted",
+};
 
 /** A field record waiting on the phone until the network comes back. */
 export interface QueuedRecord {

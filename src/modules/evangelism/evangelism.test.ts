@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contactAllowed, parseQueue, share } from "./model";
+import fr from "@/i18n/messages/fr.json";
+import en from "@/i18n/messages/en.json";
+import { contactAllowed, MISSING_KEYS, parseQueue, share } from "./model";
 
 describe("evangelism model", () => {
   it("keeps contact details only with consent, and a guardian's for a minor", () => {
@@ -16,5 +19,15 @@ describe("evangelism model", () => {
     expect(parseQueue(null)).toEqual([]);
     expect(parseQueue("not json")).toEqual([]);
     expect(parseQueue(JSON.stringify([{ kind: "activity", clientRef: "a", campaignId: "c", savedAt: "x", data: {} }, { junk: 1 }]))).toHaveLength(1);
+  });
+  it("names every safeguard the database can report as missing, in both languages", () => {
+    const sql = readFileSync("supabase/migrations/20270102090000_evangelism_extensions.sql", "utf8");
+    const block = sql.slice(sql.indexOf("create function app.mission_missing"), sql.indexOf("revoke all on function app.mission_missing"));
+    const messages = [...block.matchAll(/then '([^']+)'/g)].map((match) => match[1]);
+    expect(messages.sort()).toEqual(Object.keys(MISSING_KEYS).sort());
+    for (const key of Object.values(MISSING_KEYS)) {
+      expect(fr.evangelism.missions.missing).toHaveProperty(key);
+      expect(en.evangelism.missions.missing).toHaveProperty(key);
+    }
   });
 });

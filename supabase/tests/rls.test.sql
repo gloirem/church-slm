@@ -19,8 +19,8 @@ select tests.row_count('A02 every public table has at least one policy',
   $q$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind in ('r', 'p')
         and not exists (select 1 from pg_policy p where p.polrelid = c.oid) $q$, 0);
-select tests.row_count('A03 the schema has the 151 expected tables (12 of Division 14 + 13 of the social department + 12 of Division 06 + 15 of Division 07 + 19 Phase 1 + 11 Phase 2 + website_sections + 10 of Division 01 + 14 of Division 04 + 15 of Division 02 + 19 of Division 03 + 10 of Division 13)',
-  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 151);
+select tests.row_count('A03 the schema has the 158 expected tables (19 of Division 14 + 13 of the social department + 12 of Division 06 + 15 of Division 07 + 19 Phase 1 + 11 Phase 2 + website_sections + 10 of Division 01 + 14 of Division 04 + 15 of Division 02 + 19 of Division 03 + 10 of Division 13)',
+  $q$ select 1 from pg_tables where schemaname = 'public' $q$, 158);
 -- Phase 2 opened the public website to anon. A04-A06 pin down exactly how far:
 -- SELECT only, on the ten public-content tables only (nine of Phase 2 plus
 -- website_sections), through one policy each.
@@ -40,13 +40,13 @@ select tests.row_count('A05b anon holds no privilege at all on contact_inquiries
   $q$ select 1 from information_schema.column_privileges
       where table_schema = 'public' and grantee in ('anon', 'PUBLIC')
         and table_name <> all (tests.public_content_tables()) $q$, 0);
-select tests.row_count('A06 anon can execute exactly four functions: resolve_organization, submit_contact_inquiry, public_branches, app.public_org_ids',
+select tests.row_count('A06 anon can execute exactly six functions: resolve_organization, submit_contact_inquiry, public_branches, app.public_org_ids, public_campaign_form, submit_gospel_response',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute')
-        and p.proname not in ('resolve_organization', 'submit_contact_inquiry', 'public_branches', 'public_org_ids') $q$, 0);
-select tests.row_count('A06b … and those four exist and are executable by anon',
+        and p.proname not in ('resolve_organization', 'submit_contact_inquiry', 'public_branches', 'public_org_ids', 'public_campaign_form', 'submit_gospel_response') $q$, 0);
+select tests.row_count('A06b … and those six exist and are executable by anon',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 4);
+      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 6);
 select tests.row_count('A07 every SECURITY DEFINER function pins search_path',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and p.prosecdef

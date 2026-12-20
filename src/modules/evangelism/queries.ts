@@ -21,21 +21,23 @@ export async function loadEvangelism(access: MembersAccess, year: number, tab: E
     wants("settings") ? supabase.from("evangelism_settings").select("first_contact_days, retention_months").eq("organization_id", organizationId).maybeSingle() : Promise.resolve({ data: null }),
     wants("field") ? supabase.from("campaign_locations").select("id, campaign_id, name").eq("organization_id", organizationId).order("name") : Promise.resolve({ data: [] }),
   ]);
-  const [{ count: fieldCount, ids: fieldIds }, { count: assignedCount }] = await Promise.all([
+  const [{ count: fieldCount, ids: fieldIds }, { count: assignedCount }, { count: myMissions }] = await Promise.all([
     supabase.rpc("evangelism_my_campaigns").then((result) => ({ count: (result.data ?? []).length, ids: (result.data ?? []) as string[] })),
     me ? supabase.from("gospel_responses").select("id", { count: "exact", head: true }).eq("worker_person_id", me.id) : Promise.resolve({ count: 0 }),
+    me ? supabase.from("mission_participants").select("id", { count: "exact", head: true }).eq("person_id", me.id) : Promise.resolve({ count: 0 }),
   ]);
   const selected = responseId ? (responses.data ?? []).find((row) => row.id === responseId) ?? null : null;
   const [interactions, referrals, workers] = await Promise.all([
     selected ? supabase.from("follow_up_interactions").select("id, kind, happened_on, outcome, notes, next_on, by_name").eq("response_id", selected.id).order("happened_on") : Promise.resolve({ data: [] }),
     selected ? supabase.from("discipleship_referrals").select("id, target, target_label, status, by_name, created_at").eq("response_id", selected.id).order("created_at") : Promise.resolve({ data: [] }),
-    canManage && wants("followup") ? supabase.from("persons").select("id, first_name, last_name").eq("organization_id", organizationId).not("profile_id", "is", null).is("archived_at", null).order("last_name").limit(500) : Promise.resolve({ data: [] }),
+    canManage && wants("followup") ? supabase.rpc("evangelism_workers", { p_organization_id: organizationId }) : Promise.resolve({ data: [] as { id: string; name: string }[] }),
   ]);
   return {
     me: me?.id ?? null,
     fieldCount: fieldCount ?? 0,
     fieldIds: new Set(fieldIds),
     assignedCount: assignedCount ?? 0,
+    myMissions: myMissions ?? 0,
     canView,
     canManage,
     canApprove: access.can("evangelism.approve"),
@@ -45,7 +47,7 @@ export async function loadEvangelism(access: MembersAccess, year: number, tab: E
     selected,
     interactions: interactions.data ?? [],
     referrals: referrals.data ?? [],
-    workers: (workers.data ?? []).map((row) => ({ id: row.id, name: `${row.first_name} ${row.last_name}` })),
+    workers: workers.data ?? [],
     strategies: strategies.data ?? [],
     plans: plans.data ?? [],
     settings: settings.data,
@@ -71,7 +73,7 @@ export async function loadCampaign(access: MembersAccess, campaignId: string, pe
     supabase.from("evangelism_plans").select("id, title, period").eq("organization_id", organizationId).order("period"),
   ]);
   const personIds = [...new Set([campaign.pastor_person_id, campaign.coordinator_person_id, ...(assignments.data ?? []).map((row) => row.person_id)].filter((id): id is string => Boolean(id)))];
-  const { data: persons } = personIds.length ? await supabase.from("persons").select("id, first_name, last_name").in("id", personIds) : { data: [] as { id: string; first_name: string; last_name: string }[] };
+  const { data: persons } = personIds.length ? await supabase.rpc("evangelism_person_names", { p_organization_id: organizationId, p_ids: personIds }) : { data: [] as { id: string; name: string }[] };
   return {
     campaign,
     locations: locations.data ?? [],
@@ -83,6 +85,6 @@ export async function loadCampaign(access: MembersAccess, campaignId: string, pe
     ministries: ministries.data ?? [],
     people: people.data ?? [],
     plans: plans.data ?? [],
-    personName: new Map((persons ?? []).map((row) => [row.id, `${row.first_name} ${row.last_name}`])),
+    personName: new Map((persons ?? []).map((row) => [row.id, row.name])),
   };
 }

@@ -2221,6 +2221,8 @@ export type Database = {
       }
       evangelism_campaigns: {
         Row: {
+          online_form: boolean
+          public_code: string | null
           bible_refs: string | null
           branch_id: string
           budget_usd: number | null
@@ -2249,6 +2251,8 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          online_form?: boolean
+          public_code?: string | null
           bible_refs?: string | null
           branch_id: string
           budget_usd?: number | null
@@ -2277,6 +2281,8 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          online_form?: boolean
+          public_code?: string | null
           bible_refs?: string | null
           branch_id?: string
           budget_usd?: number | null
@@ -2452,6 +2458,8 @@ export type Database = {
       }
       gospel_responses: {
         Row: {
+          source: string
+          referral_source: string | null
           activity_id: string | null
           age_band: string
           anonymised_at: string | null
@@ -2487,6 +2495,8 @@ export type Database = {
           worker_person_id: string | null
         }
         Insert: {
+          source?: string
+          referral_source?: string | null
           activity_id?: string | null
           age_band?: string
           anonymised_at?: string | null
@@ -2522,6 +2532,8 @@ export type Database = {
           worker_person_id?: string | null
         }
         Update: {
+          source?: string
+          referral_source?: string | null
           activity_id?: string | null
           age_band?: string
           anonymised_at?: string | null
@@ -2648,6 +2660,397 @@ export type Database = {
         }
         Relationships: []
       }
+      mission_partners: {
+        Row: {
+          active: boolean
+          city: string | null
+          contact_name: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          kind: string
+          name: string
+          notes: string | null
+          organization_id: string
+          phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          city?: string | null
+          contact_name?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          kind?: string
+          name: string
+          notes?: string | null
+          organization_id: string
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          city?: string | null
+          contact_name?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          notes?: string | null
+          organization_id?: string
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      mission_projects: {
+        Row: {
+          accommodation: string | null
+          activities_plan: string | null
+          branch_id: string
+          budget_usd: number | null
+          created_at: string
+          created_by: string | null
+          destination: string
+          emergency_plan: string | null
+          ends_on: string
+          equipment: string | null
+          evaluation: string | null
+          host_partner_id: string | null
+          id: string
+          leader_person_id: string | null
+          minors_involved: boolean
+          organization_id: string
+          purpose: string | null
+          safeguarding_note: string | null
+          scope: string
+          starts_on: string
+          status: string
+          title: string
+          travel: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          accommodation?: string | null
+          activities_plan?: string | null
+          branch_id: string
+          budget_usd?: number | null
+          created_at?: string
+          created_by?: string | null
+          destination: string
+          emergency_plan?: string | null
+          ends_on: string
+          equipment?: string | null
+          evaluation?: string | null
+          host_partner_id?: string | null
+          id?: string
+          leader_person_id?: string | null
+          minors_involved?: boolean
+          organization_id: string
+          purpose?: string | null
+          safeguarding_note?: string | null
+          scope: string
+          starts_on: string
+          status?: string
+          title: string
+          travel?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          accommodation?: string | null
+          activities_plan?: string | null
+          branch_id?: string
+          budget_usd?: number | null
+          created_at?: string
+          created_by?: string | null
+          destination?: string
+          emergency_plan?: string | null
+          ends_on?: string
+          equipment?: string | null
+          evaluation?: string | null
+          host_partner_id?: string | null
+          id?: string
+          leader_person_id?: string | null
+          minors_involved?: boolean
+          organization_id?: string
+          purpose?: string | null
+          safeguarding_note?: string | null
+          scope?: string
+          starts_on?: string
+          status?: string
+          title?: string
+          travel?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      mission_participants: {
+        Row: {
+          confirmed: boolean
+          created_at: string
+          created_by: string | null
+          emergency_contact: string | null
+          guardian_consent: boolean
+          guardian_name: string | null
+          id: string
+          is_minor: boolean
+          mission_id: string
+          notes: string | null
+          organization_id: string
+          person_id: string
+          role: string
+          safeguarding_checked: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          confirmed?: boolean
+          created_at?: string
+          created_by?: string | null
+          emergency_contact?: string | null
+          guardian_consent?: boolean
+          guardian_name?: string | null
+          id?: string
+          is_minor?: boolean
+          mission_id: string
+          notes?: string | null
+          organization_id: string
+          person_id: string
+          role?: string
+          safeguarding_checked?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          confirmed?: boolean
+          created_at?: string
+          created_by?: string | null
+          emergency_contact?: string | null
+          guardian_consent?: boolean
+          guardian_name?: string | null
+          id?: string
+          is_minor?: boolean
+          mission_id?: string
+          notes?: string | null
+          organization_id?: string
+          person_id?: string
+          role?: string
+          safeguarding_checked?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      mission_reports: {
+        Row: {
+          by_name: string | null
+          challenges: string | null
+          created_at: string
+          created_by: string | null
+          expenditure_usd: number | null
+          id: string
+          kind: string
+          mission_id: string
+          organization_id: string
+          people_reached: number | null
+          report_on: string
+          summary: string
+        }
+        Insert: {
+          by_name?: string | null
+          challenges?: string | null
+          created_at?: string
+          created_by?: string | null
+          expenditure_usd?: number | null
+          id?: string
+          kind: string
+          mission_id: string
+          organization_id: string
+          people_reached?: number | null
+          report_on: string
+          summary: string
+        }
+        Update: {
+          by_name?: string | null
+          challenges?: string | null
+          created_at?: string
+          created_by?: string | null
+          expenditure_usd?: number | null
+          id?: string
+          kind?: string
+          mission_id?: string
+          organization_id?: string
+          people_reached?: number | null
+          report_on?: string
+          summary?: string
+        }
+        Relationships: []
+      }
+      prayer_campaigns: {
+        Row: {
+          branch_id: string | null
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          ends_on: string
+          id: string
+          meeting_place: string | null
+          mission_id: string | null
+          organization_id: string
+          prayer_points: string | null
+          schedule: string | null
+          starts_on: string
+          status: string
+          team_ministry_id: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on: string
+          id?: string
+          meeting_place?: string | null
+          mission_id?: string | null
+          organization_id: string
+          prayer_points?: string | null
+          schedule?: string | null
+          starts_on: string
+          status?: string
+          team_ministry_id?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string
+          id?: string
+          meeting_place?: string | null
+          mission_id?: string | null
+          organization_id?: string
+          prayer_points?: string | null
+          schedule?: string | null
+          starts_on?: string
+          status?: string
+          team_ministry_id?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      prayer_commitments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          person_id: string
+          prayed: boolean
+          prayer_campaign_id: string
+          slot_label: string
+          slot_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          person_id: string
+          prayed?: boolean
+          prayer_campaign_id: string
+          slot_label?: string
+          slot_on: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          person_id?: string
+          prayed?: boolean
+          prayer_campaign_id?: string
+          slot_label?: string
+          slot_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      evangelism_resources: {
+        Row: {
+          active: boolean
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          kind: string
+          language: string | null
+          organization_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind: string
+          language?: string | null
+          organization_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          url: string
+        }
+        Update: {
+          active?: boolean
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind?: string
+          language?: string | null
+          organization_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
+
       campaign_reports: {
         Row: {
           by_name: string | null
@@ -3739,6 +4142,7 @@ export type Database = {
       }
       fin_requests: {
         Row: {
+          mission_id: string | null
           account_id: string
           amount: number
           auto: boolean
@@ -3771,6 +4175,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          mission_id?: string | null
           account_id: string
           amount: number
           auto?: boolean
@@ -3803,6 +4208,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          mission_id?: string | null
           account_id?: string
           amount?: number
           auto?: boolean
@@ -5140,6 +5546,7 @@ export type Database = {
       }
       prayer_requests: {
         Row: {
+          prayer_campaign_id: string | null
           assigned_at: string | null
           assigned_profile_id: string | null
           branch_id: string
@@ -5164,6 +5571,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          prayer_campaign_id?: string | null
           assigned_at?: string | null
           assigned_profile_id?: string | null
           branch_id: string
@@ -5188,6 +5596,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          prayer_campaign_id?: string | null
           assigned_at?: string | null
           assigned_profile_id?: string | null
           branch_id?: string
@@ -7550,6 +7959,17 @@ export type Database = {
       evangelism_submit_request: { Args: { p_campaign: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
       evangelism_dashboard: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       campaign_summary: { Args: { p_campaign: string }; Returns: Json }
+      mission_submit_request: { Args: { p_mission: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
+      mission_summary: { Args: { p_mission: string }; Returns: Json }
+      evangelism_workers: { Args: { p_organization_id: string }; Returns: { id: string; name: string }[] }
+      evangelism_person_names: { Args: { p_organization_id: string; p_ids: string[] }; Returns: { id: string; name: string }[] }
+      prayer_campaign_summary: { Args: { p_campaign: string }; Returns: Json }
+      evangelism_set_online_form: { Args: { p_campaign: string; p_open: boolean }; Returns: string | null }
+      public_campaign_form: { Args: { p_slug: string; p_code: string }; Returns: Json }
+      submit_gospel_response: {
+        Args: { p_slug: string; p_code: string; p_name: string | null; p_requests: string[]; p_consent: boolean; p_phone: string | null; p_email: string | null; p_channel: string | null; p_language: string | null; p_age_band: string; p_prayer: string | null; p_referral: string | null; p_trap?: string | null }
+        Returns: undefined
+      }
       evangelism_people: { Args: { p_organization_id: string; p_query: string }; Returns: { id: string; name: string; has_login: boolean }[] }
       fin_recent_gifts: {
         Args: { p_organization_id: string }

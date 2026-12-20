@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
@@ -46,6 +47,10 @@ import {
   share,
   type EvangelismTab,
 } from "@/modules/evangelism/model";
+import { DigitalView } from "@/modules/evangelism/digital-view";
+import { loadDigital, loadMissions, loadPrayer } from "@/modules/evangelism/extension-queries";
+import { MissionsView } from "@/modules/evangelism/missions-view";
+import { PrayerView } from "@/modules/evangelism/prayer-view";
 import { loadEvangelism } from "@/modules/evangelism/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
@@ -83,7 +88,13 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
           ? data.canManage && access.branchesFor("evangelism.manage").length === access.branches.length
           : tab === "followup"
             ? data.canManage || inField || data.assignedCount > 0
-            : inField || data.canManage,
+            : tab === "missions"
+              ? data.canView || data.canManage || data.myMissions > 0
+              : tab === "prayer"
+                ? true
+                : tab === "digital"
+                  ? data.canView || data.canManage || inField
+                  : inField || data.canManage,
   );
   if (allowed.length === 0) return <NoAccess />;
   const tab: EvangelismTab = allowed.includes(requested) ? requested : allowed[0];
@@ -163,9 +174,17 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
             <p className="text-body-sm text-neutral-600">{t("overview.moneyBody")}</p>
           </Panel>
         </div>
+        <dl className="grid grid-cols-2 gap-3 xl:grid-cols-6 [&>*]:min-w-0">
+          <Kpi label={t("kpi.missions")} value={number(Object.entries(d.missions.by_status).filter(([status]) => ["approved", "completed"].includes(status)).reduce((sum, [, n]) => sum + n, 0))} note={t("kpi.missionTeam", { count: d.missions.participants })} />
+          <Kpi label={t("kpi.missionReached")} value={number(d.missions.reached)} note={t("kpi.selfReported")} />
+          <Kpi label={t("kpi.prayer")} value={number(d.prayer.participants)} note={t("kpi.prayerCommitments", { count: d.prayer.commitments })} />
+          <Kpi label={t("kpi.online")} value={number(d.online)} />
+          <Kpi label={t("kpi.reporters")} value={number(d.reporters)} />
+          <Kpi label={t("kpi.interactions")} value={number(d.interactions)} />
+        </dl>
         <Panel title={t("definitions.title")}>
           <dl className="grid gap-3 text-body-sm md:grid-cols-2">
-            {(["reached", "responses", "consented", "assigned", "contacted", "connected"] as const).map((key) => (
+            {(["reached", "responses", "consented", "assigned", "contacted", "connected", "online", "reporters", "interactions", "missionReached", "prayer"] as const).map((key) => (
               <div key={key}><dt className="font-semibold text-neutral-900">{t(`kpi.${key}`)}</dt><dd className="text-neutral-700">{t(`definitions.${key}`)}</dd></div>
             ))}
           </dl>
@@ -551,7 +570,19 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
     </Panel>
   );
 
-  const sections: Record<EvangelismTab, () => React.ReactNode> = { overview, campaigns, followup, strategy, field, settings };
+  const personQuery = typeof query.q === "string" ? query.q.slice(0, 60) : "";
+  const pick = (key: string) => (typeof query[key] === "string" && UUID_SCHEMA.safeParse(query[key]).success ? (query[key] as string) : null);
+  const [missionData, prayerData, digitalData] = await Promise.all([
+    tab === "missions" ? loadMissions(access, pick("m"), personQuery) : null,
+    tab === "prayer" ? loadPrayer(access, pick("p")) : null,
+    tab === "digital" ? loadDigital(access, year) : null,
+  ]);
+  const host = tab === "digital" ? (await headers()).get("host") : null;
+  const origin = host ? `${host.startsWith("localhost") ? "http" : "https"}://${host}` : "";
+  const missions = () => (missionData ? <MissionsView access={access} data={missionData} year={year} locale={locale} today={today} formLabels={formLabels} personQuery={personQuery} yearNav={yearNav} /> : <NoAccess />);
+  const prayer = () => (prayerData ? <PrayerView access={access} data={prayerData} year={year} locale={locale} today={today} formLabels={formLabels} /> : <NoAccess />);
+  const digital = () => (digitalData ? <DigitalView access={access} data={digitalData} year={year} locale={locale} today={today} formLabels={formLabels} origin={origin} /> : <NoAccess />);
+  const sections: Record<EvangelismTab, () => React.ReactNode> = { overview, campaigns, missions, prayer, followup, digital, strategy, field, settings };
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
