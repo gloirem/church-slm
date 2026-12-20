@@ -76,6 +76,11 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('care.rules.manage',        'tenant',  'pastoral',   '{"en": "Switch the pastoral follow-up reminders on and off"}'),
   ('discipleship.manage',      'tenant',  'pastoral',   '{"en": "Create discipleship pathways, enrol people and name mentors"}'),
   ('groups.manage',            'tenant',  'pastoral',   '{"en": "Create small groups, name their leaders and members"}'),
+  -- Division 07. PROPOSED.
+  ('finance.view',             'tenant',  'finance',    '{"en": "See the finance dashboards, accounts and journal"}'),
+  ('finance.enter',            'tenant',  'finance',    '{"en": "Record income and expense entries"}'),
+  ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
+  ('finance.manage',           'tenant',  'finance',    '{"en": "Manage accounts, rates, budget, recurring costs, projects and imports"}'),
   -- Division 13. PROPOSED.
   ('planning.calendar',        'tenant',  'planning',   '{"en": "Keep one''s own pastoral calendar and name delegates"}'),
   ('planning.view',            'tenant',  'planning',   '{"en": "See the year plan and the preaching schedule"}'),
@@ -116,7 +121,12 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'member',                     '{"fr": "Membre",                        "en": "Member"}',                     true, 'organization'),
   (null, 'website_author',             '{"fr": "Rédacteur du site",             "en": "Website Author"}',             true, 'organization'),
   (null, 'website_editor',             '{"fr": "Éditeur du site",               "en": "Website Editor"}',             true, 'organization'),
-  (null, 'website_publisher',          '{"fr": "Responsable de publication",    "en": "Website Publisher"}',          true, 'organization')
+  (null, 'website_publisher',          '{"fr": "Responsable de publication",    "en": "Website Publisher"}',          true, 'organization'),
+  -- Finance roles, as named in the finance tool SLM already uses. PROPOSED.
+  (null, 'treasurer',                  '{"fr": "Trésorier(ère)",                "en": "Treasurer"}',                  true, 'organization'),
+  (null, 'finance_officer',            '{"fr": "Responsable des finances",      "en": "Finance Officer"}',            true, 'organization'),
+  (null, 'board_chair',                '{"fr": "Président(e) du conseil",       "en": "Board Chair"}',                true, 'organization'),
+  (null, 'auditor',                    '{"fr": "Auditeur",                      "en": "Auditor"}',                    true, 'organization')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -194,6 +204,19 @@ with wanted (role_code, permission_code) as (values
   ('senior_pastor', 'access.view'),
   ('senior_pastor', 'persons.view'),
   ('senior_pastor', 'attendance.view'),
+  ('organization_administrator', 'finance.view'),
+  ('organization_administrator', 'finance.manage'),
+  ('senior_pastor', 'finance.view'),
+  ('treasurer', 'finance.view'),
+  ('treasurer', 'finance.enter'),
+  ('finance_officer', 'finance.view'),
+  ('finance_officer', 'finance.enter'),
+  ('finance_officer', 'finance.validate'),
+  ('finance_officer', 'finance.manage'),
+  ('board_chair', 'finance.view'),
+  ('board_chair', 'finance.manage'),
+  ('auditor', 'finance.view'),
+  ('auditor', 'audit.view'),
   ('organization_administrator', 'planning.view'),
   ('organization_administrator', 'planning.manage'),
   ('senior_pastor', 'planning.calendar'),

@@ -1535,6 +1535,399 @@ export type Database = {
         }
         Relationships: []
       }
+      fin_accounts: {
+        Row: {
+          archived_at: string | null
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          kind: string
+          legacy_id: string | null
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind?: string
+          legacy_id?: string | null
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind?: string
+          legacy_id?: string | null
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_exchange_rates: {
+        Row: {
+          cdf_per_usd: number
+          created_at: string
+          created_by: string | null
+          effective_on: string
+          id: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cdf_per_usd: number
+          created_at?: string
+          created_by?: string | null
+          effective_on: string
+          id?: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cdf_per_usd?: number
+          created_at?: string
+          created_by?: string | null
+          effective_on?: string
+          id?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_projects: {
+        Row: {
+          account_id: string | null
+          branch_id: string
+          category: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          ends_on: string | null
+          id: string
+          lead_name: string | null
+          legacy_id: string | null
+          name: string
+          organization_id: string
+          progress: number
+          starts_on: string | null
+          status: string
+          target_amount: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          account_id?: string | null
+          branch_id: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          ends_on?: string | null
+          id?: string
+          lead_name?: string | null
+          legacy_id?: string | null
+          name: string
+          organization_id: string
+          progress?: number
+          starts_on?: string | null
+          status?: string
+          target_amount?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          branch_id?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          ends_on?: string | null
+          id?: string
+          lead_name?: string | null
+          legacy_id?: string | null
+          name?: string
+          organization_id?: string
+          progress?: number
+          starts_on?: string | null
+          status?: string
+          target_amount?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_pledges: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          legacy_id: string | null
+          organization_id: string
+          person_id: string | null
+          phone: string | null
+          pledged_on: string | null
+          pledger_name: string
+          project_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legacy_id?: string | null
+          organization_id: string
+          person_id?: string | null
+          phone?: string | null
+          pledged_on?: string | null
+          pledger_name: string
+          project_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legacy_id?: string | null
+          organization_id?: string
+          person_id?: string | null
+          phone?: string | null
+          pledged_on?: string | null
+          pledger_name?: string
+          project_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_recurring_items: {
+        Row: {
+          account_id: string
+          active: boolean
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          expense_kind: string
+          frequency: string
+          id: string
+          label: string
+          last_generated_on: string | null
+          legacy_id: string | null
+          organization_id: string
+          rubric: string
+          starts_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          account_id: string
+          active?: boolean
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expense_kind?: string
+          frequency?: string
+          id?: string
+          label: string
+          last_generated_on?: string | null
+          legacy_id?: string | null
+          organization_id: string
+          rubric?: string
+          starts_on: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account_id?: string
+          active?: boolean
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expense_kind?: string
+          frequency?: string
+          id?: string
+          label?: string
+          last_generated_on?: string | null
+          legacy_id?: string | null
+          organization_id?: string
+          rubric?: string
+          starts_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_budget_lines: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          direction: string
+          id: string
+          line_key: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          year: number
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          id?: string
+          line_key: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          year: number
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          id?: string
+          line_key?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      fin_entries: {
+        Row: {
+          account_id: string
+          amount: number
+          branch_id: string
+          category: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          direction: string
+          entered_by: string | null
+          entered_by_name: string | null
+          entry_date: string
+          id: string
+          item_label: string | null
+          legacy_id: string | null
+          note: string | null
+          organization_id: string
+          person_id: string | null
+          pledge_id: string | null
+          project_id: string | null
+          reject_reason: string | null
+          rubric: string | null
+          service_label: string | null
+          source: string
+          status: string
+          transfer_group: string | null
+          unjustified: boolean
+          updated_at: string
+          updated_by: string | null
+          validated_at: string | null
+          validated_by: string | null
+          validated_by_name: string | null
+        }
+        Insert: {
+          account_id: string
+          amount: number
+          branch_id?: string
+          category: string
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          direction: string
+          entered_by?: string | null
+          entered_by_name?: string | null
+          entry_date: string
+          id?: string
+          item_label?: string | null
+          legacy_id?: string | null
+          note?: string | null
+          organization_id: string
+          person_id?: string | null
+          pledge_id?: string | null
+          project_id?: string | null
+          reject_reason?: string | null
+          rubric?: string | null
+          service_label?: string | null
+          source?: string
+          status?: string
+          transfer_group?: string | null
+          unjustified?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validated_by_name?: string | null
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          branch_id?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          direction?: string
+          entered_by?: string | null
+          entered_by_name?: string | null
+          entry_date?: string
+          id?: string
+          item_label?: string | null
+          legacy_id?: string | null
+          note?: string | null
+          organization_id?: string
+          person_id?: string | null
+          pledge_id?: string | null
+          project_id?: string | null
+          reject_reason?: string | null
+          rubric?: string | null
+          service_label?: string | null
+          source?: string
+          status?: string
+          transfer_group?: string | null
+          unjustified?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+          validated_by_name?: string | null
+        }
+        Relationships: []
+      }
       formation_checkins: {
         Row: {
           done_at: string
@@ -4719,6 +5112,9 @@ export type Database = {
         }[]
       }
       reading_dashboard: { Args: { p_organization_id: string }; Returns: Json }
+      fin_dashboard: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
+      fin_import: { Args: { p_organization_id: string; p_state: Json }; Returns: Json }
+      home_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       formation_overview: {
         Args: { p_programme_id: string }
         Returns: { participants: number; step_id: string | null; step_title: string | null; sort_order: number | null; done: number }[]

@@ -390,27 +390,52 @@
   },
   "dashboard": {
     "title": "Tableau de bord",
-    "thisWeek": "Cette semaine",
-    "attendance": "Présence",
-    "visitors": "Visiteurs",
-    "newMembers": "Nouveaux membres",
-    "noSync": "Aucune donnée synchronisée pour le moment",
-    "todo": {
-      "title": "À faire",
-      "empty": "Rien à traiter pour l’instant",
-      "emptyBody": "Les visiteurs à recontacter, les demandes de prière et les approbations en attente apparaîtront ici."
-    },
-    "chart": {
-      "title": "Présence · 8 semaines",
-      "empty": "Pas encore de présences enregistrées",
-      "emptyBody": "Le graphique s’affichera après la première saisie de présence."
-    },
-    "events": {
-      "title": "Prochains événements",
-      "empty": "Aucun événement à venir"
-    },
+    "subtitle": "{church} · {count, plural, =0 {vue d’ensemble} one {# église locale} other {# églises locales}}",
+    "preview": "Aperçu — non connecté : le tableau de bord s’affichera dès que la base de données sera reliée.",
+    "noAccess": "Votre rôle ne donne pas accès à ces chiffres.",
+    "other": "Autres",
     "recordAttendance": "Saisir la présence",
-    "recordAttendanceHint": "La saisie de la présence sera disponible avec le module Présences."
+    "addMember": "Ajouter un membre",
+    "kpi": {
+      "members": "Membres actifs",
+      "newMembers": "+{count} en 30 jours",
+      "attendance": "Présence au dernier culte",
+      "followups": "Parcours d’accueil en cours",
+      "late": "{count} en retard",
+      "onTime": "à jour",
+      "readers": "Lecteurs actifs (7 jours)",
+      "enrolled": "sur {count} inscrits",
+      "prayer": "Demandes de prière ouvertes",
+      "toFollow": "à suivre",
+      "finance": "Écritures à valider",
+      "toValidate": "à valider",
+      "upToDate": "à jour"
+    },
+    "charts": {
+      "attendance": "Présence aux cultes",
+      "attendanceBody": "Douze derniers cultes clôturés, adultes et enfants.",
+      "attendanceEmpty": "Le graphique s’affichera après deux cultes clôturés.",
+      "adults": "Adultes",
+      "children": "Enfants",
+      "branches": "Membres par église locale",
+      "branchesBody": "{count, plural, one {# membre actif} other {# membres actifs}}",
+      "finance": "Recettes et dépenses",
+      "financeBody": "Six derniers mois, en dollars, écritures validées.",
+      "financeEmpty": "Aucune écriture validée sur les six derniers mois.",
+      "income": "Recettes",
+      "expense": "Dépenses",
+      "openFinance": "Ouvrir les finances"
+    },
+    "upcoming": {
+      "title": "Prochains cultes",
+      "none": "Aucun culte ouvert à venir."
+    },
+    "branches": {
+      "title": "Églises locales",
+      "name": "Église locale",
+      "attendance": "Dernier culte",
+      "rate": "Taux de présence"
+    }
   },
   "designSystem": {
     "title": "Système de design",
@@ -2842,6 +2867,170 @@
       },
       "archive": "Archiver ce brouillon",
       "archiveConfirm": "Archiver ce brouillon ? Il disparaîtra de votre liste."
+    }
+  },
+  "finance": {
+    "title": "Finances",
+    "description": "Recettes, dépenses et trésorerie de l’église. Seules les écritures validées sont comptées.",
+    "preview": "Aperçu — non connecté : les finances s’afficheront ici dès que la base de données sera reliée.",
+    "back": "Retour aux finances",
+    "income": "Recettes",
+    "expense": "Dépenses",
+    "other": "Autres",
+    "noEntries": "Aucune écriture sur la période.",
+    "tools": {
+      "entries": "Journal des écritures",
+      "import": "Importer les données"
+    },
+    "empty": {
+      "title": "Aucune caisse pour l’instant",
+      "body": "Les finances apparaîtront ici quand le responsable des finances aura créé les caisses.",
+      "manage": "Importez les données de votre outil de finances précédent pour retrouver vos caisses, vos écritures, votre budget et vos projets."
+    },
+    "period": {
+      "label": "Période affichée",
+      "month": "Ce mois",
+      "quarter": "Ce trimestre",
+      "year": "Cette année",
+      "all": "Tout"
+    },
+    "kpi": {
+      "income": "Recettes",
+      "expense": "Dépenses",
+      "result": "Résultat",
+      "surplus": "excédent",
+      "deficit": "déficit",
+      "cash": "Trésorerie",
+      "cashNote": "toutes caisses, en dollars",
+      "pending": "Écritures à valider",
+      "toValidate": "à valider",
+      "upToDate": "à jour",
+      "unjustified": "Dépenses sans justification",
+      "toDocument": "à justifier",
+      "none": "aucune"
+    },
+    "charts": {
+      "months": "Recettes et dépenses par mois",
+      "monthsBody": "Douze derniers mois, en dollars. Les francs sont convertis au taux du jour de l’écriture.",
+      "income": "Origine des recettes",
+      "expenses": "Dépenses par poste",
+      "periodBody": "Sur la période choisie, en dollars."
+    },
+    "accounts": {
+      "title": "Caisses et comptes",
+      "body": "Solde de chaque caisse, dollars et francs séparés.",
+      "name": "Caisse",
+      "kinds": {
+        "cash": "Caisse",
+        "bank": "Compte bancaire",
+        "mobile_money": "Mobile money",
+        "project": "Caisse de projet"
+      }
+    },
+    "budget": {
+      "title": "Budget {year}",
+      "body": "Montants prévus pour l’année, en dollars.",
+      "none": "Aucun budget enregistré pour {year}.",
+      "income": "Recettes prévues",
+      "expense": "Dépenses prévues"
+    },
+    "projects": {
+      "title": "Projets spéciaux",
+      "body": "Montant encaissé par rapport à l’objectif.",
+      "none": "Aucun projet spécial.",
+      "status": {
+        "open": "Ouvert",
+        "closed": "Clôturé"
+      },
+      "collectedShare": "{share} % de l’objectif encaissé",
+      "line": "Encaissé {collected} sur {target} · souscrit {pledged} · avancement {progress} %"
+    },
+    "recent": {
+      "title": "Dernières écritures de la période",
+      "all": "Voir tout le journal"
+    },
+    "record": {
+      "title": "Saisir une écriture",
+      "body": "L’écriture attend la validation d’une autre personne avant d’être comptée.",
+      "submit": "Enregistrer l’écriture",
+      "direction": "Sens",
+      "category": "Catégorie",
+      "categoryHelper": "Choisissez une catégorie du même sens.",
+      "rubric": "Poste de dépense",
+      "rubricHelper": "Pour une dépense seulement.",
+      "noRubric": "Non classée",
+      "account": "Caisse",
+      "date": "Date",
+      "amount": "Montant",
+      "currency": "Devise",
+      "note": "Explication",
+      "noteHelper": "Qui, quoi, pour quel culte ou quelle activité."
+    },
+    "rubrics": {
+      "fixes": "Personnel et charges fixes",
+      "dimes": "Dîme des dîmes",
+      "dpast": "Dîme du pasteur",
+      "social": "Assistance sociale",
+      "culte": "Services de culte",
+      "logis": "Logistique et maintenance",
+      "admin": "Administration",
+      "prog": "Programmes spéciaux",
+      "constr": "Construction",
+      "autres": "Autres dépenses"
+    },
+    "status": {
+      "pending": "À valider",
+      "validated": "Validée",
+      "rejected": "Rejetée"
+    },
+    "entries": {
+      "title": "Journal des écritures",
+      "count": "{count, plural, =0 {Aucune écriture} one {# écriture} other {# écritures}}",
+      "search": "Rechercher",
+      "direction": "Sens",
+      "status": "Statut",
+      "month": "Mois",
+      "all": "Tous",
+      "apply": "Filtrer",
+      "none": "Aucune écriture ne correspond. Modifiez la recherche ou les filtres.",
+      "date": "Date",
+      "what": "Écriture",
+      "unjustified": "Sans justification",
+      "validate": "Valider",
+      "reject": "Rejeter",
+      "rejectConfirm": "Confirmer le rejet",
+      "reason": "Motif du rejet",
+      "imported": "Importée",
+      "page": "Page {page} sur {pages}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "import": {
+      "title": "Importer les données de finances",
+      "body": "Reprenez les caisses, les écritures, le budget, les coûts fixes, les projets et les souscriptions de votre outil de finances précédent.",
+      "choose": "Fichier de l’outil de finances",
+      "chooseHelper": "Le fichier « Finances SLM » enregistré depuis l’outil, ou son export.",
+      "notFinanceFile": "Ce fichier ne contient pas de données de finances reconnues.",
+      "found": "Ce fichier contient",
+      "entries": "Écritures",
+      "accounts": "Caisses",
+      "projects": "Projets",
+      "pledges": "Souscriptions",
+      "recurring": "Coûts programmés",
+      "budgetYears": "Années de budget",
+      "period": "Période des écritures :",
+      "start": "Importer ces données",
+      "working": "Import en cours…",
+      "done": "Import terminé.",
+      "added": "Ajouté :",
+      "nothingNew": "Tout était déjà présent : rien n’a été ajouté.",
+      "safe": "L’import peut être relancé sans risque : ce qui existe déjà n’est pas ajouté une seconde fois. Les écritures arrivent telles qu’elles étaient, déjà validées.",
+      "errors": {
+        "notAllowed": "Votre rôle ne permet pas d’importer les données de finances.",
+        "failed": "L’import a échoué. Rien n’a été ajouté ; réessayez.",
+        "notConnected": "Aucune base de données n’est reliée.",
+        "signedOut": "Votre session a expiré. Reconnectez-vous puis réessayez."
+      }
     }
   }
 }

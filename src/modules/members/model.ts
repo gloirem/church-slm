@@ -51,6 +51,10 @@ export const MEMBER_PERMISSIONS = [
   "planning.view",
   "planning.manage",
   "sermons.draft",
+  "finance.view",
+  "finance.enter",
+  "finance.validate",
+  "finance.manage",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

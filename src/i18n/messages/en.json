@@ -390,27 +390,52 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "thisWeek": "This week",
-    "attendance": "Attendance",
-    "visitors": "Visitors",
-    "newMembers": "New members",
-    "noSync": "No data synchronised yet",
-    "todo": {
-      "title": "To do",
-      "empty": "Nothing to handle for now",
-      "emptyBody": "Visitors to follow up, prayer requests and pending approvals will appear here."
-    },
-    "chart": {
-      "title": "Attendance · 8 weeks",
-      "empty": "No attendance recorded yet",
-      "emptyBody": "The chart will appear after the first attendance entry."
-    },
-    "events": {
-      "title": "Upcoming events",
-      "empty": "No upcoming events"
-    },
+    "subtitle": "{church} · {count, plural, =0 {overview} one {# local church} other {# local churches}}",
+    "preview": "Preview — not connected: the dashboard will appear once the database is linked.",
+    "noAccess": "Your role does not give access to these figures.",
+    "other": "Other",
     "recordAttendance": "Record attendance",
-    "recordAttendanceHint": "Attendance entry will be available with the Attendance module."
+    "addMember": "Add a member",
+    "kpi": {
+      "members": "Active members",
+      "newMembers": "+{count} in 30 days",
+      "attendance": "Attendance at the last service",
+      "followups": "Welcome journeys in progress",
+      "late": "{count} late",
+      "onTime": "up to date",
+      "readers": "Active readers (7 days)",
+      "enrolled": "of {count} enrolled",
+      "prayer": "Open prayer requests",
+      "toFollow": "to follow up",
+      "finance": "Entries to validate",
+      "toValidate": "to validate",
+      "upToDate": "up to date"
+    },
+    "charts": {
+      "attendance": "Service attendance",
+      "attendanceBody": "Last twelve closed services, adults and children.",
+      "attendanceEmpty": "The chart appears after two closed services.",
+      "adults": "Adults",
+      "children": "Children",
+      "branches": "Members by local church",
+      "branchesBody": "{count, plural, one {# active member} other {# active members}}",
+      "finance": "Income and expenses",
+      "financeBody": "Last six months, in dollars, validated entries.",
+      "financeEmpty": "No validated entry in the last six months.",
+      "income": "Income",
+      "expense": "Expenses",
+      "openFinance": "Open finance"
+    },
+    "upcoming": {
+      "title": "Next services",
+      "none": "No open service ahead."
+    },
+    "branches": {
+      "title": "Local churches",
+      "name": "Local church",
+      "attendance": "Last service",
+      "rate": "Attendance rate"
+    }
   },
   "designSystem": {
     "title": "Design system",
@@ -2842,6 +2867,170 @@
       },
       "archive": "Archive this draft",
       "archiveConfirm": "Archive this draft? It will leave your list."
+    }
+  },
+  "finance": {
+    "title": "Finance",
+    "description": "The church’s income, expenses and cash. Only validated entries are counted.",
+    "preview": "Preview — not connected: finance will appear here once the database is linked.",
+    "back": "Back to finance",
+    "income": "Income",
+    "expense": "Expenses",
+    "other": "Other",
+    "noEntries": "No entry in the period.",
+    "tools": {
+      "entries": "Journal of entries",
+      "import": "Import data"
+    },
+    "empty": {
+      "title": "No account yet",
+      "body": "Finance will appear here once the finance officer has created the accounts.",
+      "manage": "Import the data of your earlier finance tool to get your accounts, entries, budget and projects back."
+    },
+    "period": {
+      "label": "Period shown",
+      "month": "This month",
+      "quarter": "This quarter",
+      "year": "This year",
+      "all": "All"
+    },
+    "kpi": {
+      "income": "Income",
+      "expense": "Expenses",
+      "result": "Result",
+      "surplus": "surplus",
+      "deficit": "deficit",
+      "cash": "Cash position",
+      "cashNote": "all accounts, in dollars",
+      "pending": "Entries to validate",
+      "toValidate": "to validate",
+      "upToDate": "up to date",
+      "unjustified": "Expenses without justification",
+      "toDocument": "to document",
+      "none": "none"
+    },
+    "charts": {
+      "months": "Income and expenses by month",
+      "monthsBody": "Last twelve months, in dollars. Francs are converted at the rate of the entry’s date.",
+      "income": "Where income comes from",
+      "expenses": "Expenses by heading",
+      "periodBody": "Over the chosen period, in dollars."
+    },
+    "accounts": {
+      "title": "Cash and bank accounts",
+      "body": "Balance of each account, dollars and francs kept apart.",
+      "name": "Account",
+      "kinds": {
+        "cash": "Cash",
+        "bank": "Bank account",
+        "mobile_money": "Mobile money",
+        "project": "Project account"
+      }
+    },
+    "budget": {
+      "title": "{year} budget",
+      "body": "Amounts planned for the year, in dollars.",
+      "none": "No budget recorded for {year}.",
+      "income": "Planned income",
+      "expense": "Planned expenses"
+    },
+    "projects": {
+      "title": "Special projects",
+      "body": "Amount collected against the target.",
+      "none": "No special project.",
+      "status": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "collectedShare": "{share}% of the target collected",
+      "line": "Collected {collected} of {target} · pledged {pledged} · progress {progress}%"
+    },
+    "recent": {
+      "title": "Latest entries of the period",
+      "all": "See the whole journal"
+    },
+    "record": {
+      "title": "Record an entry",
+      "body": "The entry waits for validation by another person before it is counted.",
+      "submit": "Save the entry",
+      "direction": "Direction",
+      "category": "Category",
+      "categoryHelper": "Choose a category of the same direction.",
+      "rubric": "Expense heading",
+      "rubricHelper": "For an expense only.",
+      "noRubric": "Unclassified",
+      "account": "Account",
+      "date": "Date",
+      "amount": "Amount",
+      "currency": "Currency",
+      "note": "Explanation",
+      "noteHelper": "Who, what, for which service or activity."
+    },
+    "rubrics": {
+      "fixes": "Staff and fixed costs",
+      "dimes": "Tithe of tithes",
+      "dpast": "Pastor’s tithe",
+      "social": "Social assistance",
+      "culte": "Worship services",
+      "logis": "Logistics and maintenance",
+      "admin": "Administration",
+      "prog": "Special programmes",
+      "constr": "Construction",
+      "autres": "Other expenses"
+    },
+    "status": {
+      "pending": "To validate",
+      "validated": "Validated",
+      "rejected": "Rejected"
+    },
+    "entries": {
+      "title": "Journal of entries",
+      "count": "{count, plural, =0 {No entry} one {# entry} other {# entries}}",
+      "search": "Search",
+      "direction": "Direction",
+      "status": "Status",
+      "month": "Month",
+      "all": "All",
+      "apply": "Filter",
+      "none": "No entry matches. Change the search or the filters.",
+      "date": "Date",
+      "what": "Entry",
+      "unjustified": "No justification",
+      "validate": "Validate",
+      "reject": "Reject",
+      "rejectConfirm": "Confirm the rejection",
+      "reason": "Reason for rejection",
+      "imported": "Imported",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "import": {
+      "title": "Import finance data",
+      "body": "Bring in the accounts, entries, budget, fixed costs, projects and pledges of your earlier finance tool.",
+      "choose": "File of the finance tool",
+      "chooseHelper": "The “Finances SLM” file saved from the tool, or its export.",
+      "notFinanceFile": "This file holds no finance data we recognise.",
+      "found": "This file holds",
+      "entries": "Entries",
+      "accounts": "Accounts",
+      "projects": "Projects",
+      "pledges": "Pledges",
+      "recurring": "Scheduled costs",
+      "budgetYears": "Budget years",
+      "period": "Period of the entries:",
+      "start": "Import this data",
+      "working": "Importing…",
+      "done": "Import finished.",
+      "added": "Added:",
+      "nothingNew": "Everything was already there: nothing was added.",
+      "safe": "The import can be run again safely: what already exists is not added twice. Entries arrive as they were, already validated.",
+      "errors": {
+        "notAllowed": "Your role does not allow importing finance data.",
+        "failed": "The import failed. Nothing was added; try again.",
+        "notConnected": "No database is linked.",
+        "signedOut": "Your session has expired. Sign in again and retry."
+      }
     }
   }
 }

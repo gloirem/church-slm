@@ -472,3 +472,40 @@ html:has(.theme-cinematic) body {
 html:has(#mobile-menu) {
   overflow: hidden;
 }
+
+/*
+ * Staff area: the EYANO Church OS product identity (forest green, warm canvas,
+ * gold accent). A church's own colours stay on its public website; inside the
+ * management area every church gets the same product look. Unlayered on
+ * purpose, so these rules win over the utility classes of the navigation links.
+ */
+.staff {
+  --brand-primary: #143d2f;
+  --brand-primary-hover: #1c5240;
+  --brand-primary-soft: #e4f0ea;
+  --brand-accent: #c79a3a;
+  --accent-on-light: #8a6a1f;
+  --link: #1c5240;
+  --chart-1: #143d2f;
+  --chart-2: #2f8f6b;
+  --chart-3: #b8892b;
+  --chart-4: #7fb89f;
+  --chart-5: #d9c08a;
+}
+.rail {
+  background: #143d2f;
+  color: #e8efe9;
+}
+.rail .eyebrow {
+  color: #8fb09f;
+}
+.rail nav a {
+  color: #dbe7df;
+}
+.rail nav a:hover {
+  background: #1c5240;
+}
+.rail nav a[aria-current] {
+  background: #ffffff;
+  color: #143d2f;
+}

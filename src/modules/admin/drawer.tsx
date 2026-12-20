@@ -48,14 +48,14 @@ export function AdminDrawer({
             role="dialog"
             aria-modal="true"
             aria-label={openLabel}
-            className="relative z-10 flex w-72 max-w-[85vw] flex-col gap-4 overflow-y-auto border-r border-neutral-200 bg-neutral-0 px-3 py-4 shadow-elev-3"
+            className="rail relative z-10 flex w-72 max-w-[85vw] flex-col overflow-y-auto shadow-elev-3"
           >
             <button
               type="button"
               autoFocus
               aria-label={closeLabel}
               onClick={() => setOpenedOn(null)}
-              className="flex size-11 items-center justify-center self-end rounded-md text-neutral-900 hover:bg-neutral-100"
+              className="mt-2 mr-2 flex size-11 items-center justify-center self-end rounded-md text-white hover:bg-white/10"
             >
               <Icon name="close" className="size-6" />
             </button>

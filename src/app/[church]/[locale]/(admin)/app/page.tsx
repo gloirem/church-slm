@@ -1,80 +1,187 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Icon } from "@/components/ui/icon";
+import { buttonClasses } from "@/components/ui/button";
+import { AreaLines, BarPairs, Donut, Kpi } from "@/components/ui/charts";
+import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { StatTile } from "@/components/ui/stat-tile";
-import { getCurrentChurch } from "@/lib/tenant/current";
+import { Link } from "@/i18n/navigation";
+import { formatLongDate, formatMonthYear, formatNumber } from "@/lib/format";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { Panel } from "@/modules/cms/ui";
+import { topSlices } from "@/modules/finance/model";
+import { getMembersAccess } from "@/modules/members/access";
+
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboard");
   return { title: t("title") };
 }
 
-function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <Card role="region" aria-labelledby={id} className="flex flex-col gap-4 p-4 md:p-5">
-      <h2 id={id} className="eyebrow text-neutral-600">
-        {title}
-      </h2>
-      {children}
-    </Card>
-  );
+interface Home {
+  members: number | null;
+  members_new_30d: number | null;
+  followups_open: number | null;
+  followups_late: number | null;
+  by_branch: { branch_id: string; name: string; members: number; last_attendance: number | null }[];
+  attendance: { date: string; adults: number; children: number; first_time: number }[] | null;
+  upcoming: { id: string; title: string; date: string }[];
+  readers_enrolled: number | null;
+  readers_active_7d: number | null;
+  prayer_open: number | null;
+  finance_pending: number | null;
+  finance_months: { month: string; income: number; expense: number }[] | null;
 }
 
-/**
- * Branch dashboard (doc 03, wireframe 5.4). No data source is connected in
- * Phase 1, so every figure is "no data" and every list is an honest empty state.
- */
+/** The whole church on one screen, from one database call. A figure the signed-in person may not see shows a dash. */
 export default async function DashboardPage() {
-  const [church, t, common] = await Promise.all([
-    getCurrentChurch(),
-    getTranslations("dashboard"),
-    getTranslations("common"),
-  ]);
-  const noData = common("noData");
+  const [church, locale, t] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("dashboard")]);
+  const access = await getMembersAccess(church.slug);
+  if (!access.connected || !access.supabase || !access.organizationId) {
+    return (
+      <>
+        <PageHeader title={t("title")} description={church.name} />
+        <Notice tone="info">{t("preview")}</Notice>
+      </>
+    );
+  }
+  await connection();
+  const { data: raw } = await access.supabase.rpc("home_dashboard", { p_organization_id: access.organizationId });
+  const home = raw as unknown as Home | null;
+  const number = (value: number | null | undefined) => (value === null || value === undefined ? null : formatNumber(Number(value), locale));
+  const short = (value: number) => formatNumber(Math.round(value), locale);
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const attendance = home?.attendance ?? [];
+  const last = attendance[attendance.length - 1];
+  const previous = attendance[attendance.length - 2];
+  const lastTotal = last ? Number(last.adults) + Number(last.children) : null;
+  const previousTotal = previous ? Number(previous.adults) + Number(previous.children) : null;
+  const delta = lastTotal !== null && previousTotal ? Math.round(((lastTotal - previousTotal) * 1000) / previousTotal) / 10 : null;
+  const late = Number(home?.followups_late ?? 0);
+  const branches = home?.by_branch ?? [];
+  const money = (home?.finance_months ?? []).some((month) => Number(month.income) > 0 || Number(month.expense) > 0);
 
   return (
     <>
-      <PageHeader title={t("title")} description={church.name} />
+      <PageHeader
+        title={t("title")}
+        description={t("subtitle", { church: church.name, count: branches.length })}
+        actions={
+          <>
+            {access.can("attendance.record") && (
+              <Link href="/app/attendance" className={buttonClasses("secondary")}>
+                {t("recordAttendance")}
+              </Link>
+            )}
+            {access.can("persons.create") && (
+              <Link href="/app/members/new" className={buttonClasses("primary")}>
+                {t("addMember")}
+              </Link>
+            )}
+          </>
+        }
+      />
 
-      <Panel id="this-week" title={t("thisWeek")}>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-          <StatTile label={t("attendance")} value={null} noDataLabel={noData} />
-          <StatTile label={t("visitors")} value={null} noDataLabel={noData} />
-          <StatTile label={t("newMembers")} value={null} noDataLabel={noData} />
-        </dl>
-        <p className="flex items-center gap-1.5 text-caption font-medium text-neutral-600">
-          <Icon name="clock" className="size-3.5" />
-          {t("noSync")}
-        </p>
-      </Panel>
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi label={t("kpi.members")} value={number(home?.members)} note={home?.members_new_30d ? t("kpi.newMembers", { count: Number(home.members_new_30d) }) : undefined} tone="good" />
+        <Kpi label={t("kpi.attendance")} value={number(lastTotal)} note={delta === null ? undefined : `${delta > 0 ? "+" : ""}${formatNumber(delta, locale, 1)} %`} tone={delta !== null && delta < 0 ? "bad" : "good"} />
+        <Kpi label={t("kpi.followups")} value={number(home?.followups_open)} note={late > 0 ? t("kpi.late", { count: late }) : home?.followups_open ? t("kpi.onTime") : undefined} tone={late > 0 ? "warn" : "good"} />
+        <Kpi label={t("kpi.readers")} value={number(home?.readers_active_7d)} note={home?.readers_enrolled ? t("kpi.enrolled", { count: Number(home.readers_enrolled) }) : undefined} />
+        <Kpi label={t("kpi.prayer")} value={number(home?.prayer_open)} note={Number(home?.prayer_open ?? 0) > 0 ? t("kpi.toFollow") : undefined} tone="warn" />
+        <Kpi label={t("kpi.finance")} value={number(home?.finance_pending)} note={Number(home?.finance_pending ?? 0) > 0 ? t("kpi.toValidate") : home?.finance_pending === 0 ? t("kpi.upToDate") : undefined} tone={Number(home?.finance_pending ?? 0) > 0 ? "warn" : "good"} />
+      </dl>
 
-      <Panel id="todo" title={t("todo.title")}>
-        <EmptyState title={t("todo.empty")} description={t("todo.emptyBody")} />
-      </Panel>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel id="attendance-chart" title={t("chart.title")}>
-          <EmptyState title={t("chart.empty")} description={t("chart.emptyBody")} />
+      <div className="grid gap-6 xl:grid-cols-[2fr_1fr] [&>*]:min-w-0">
+        <Panel title={t("charts.attendance")} description={t("charts.attendanceBody")}>
+          {attendance.length < 2 ? (
+            <p className="text-body-sm text-neutral-600">{home?.attendance === null ? t("noAccess") : t("charts.attendanceEmpty")}</p>
+          ) : (
+            <AreaLines label={t("charts.attendance")} format={short} labels={attendance.map((row) => day.format(new Date(`${row.date}T00:00:00Z`)))} series={[{ name: t("charts.adults"), values: attendance.map((row) => Number(row.adults)) }, { name: t("charts.children"), values: attendance.map((row) => Number(row.children)) }]} />
+          )}
         </Panel>
-        <Panel id="upcoming-events" title={t("events.title")}>
-          <EmptyState title={t("events.empty")} />
+        <Panel title={t("charts.branches")} description={home?.members === null || home?.members === undefined ? undefined : t("charts.branchesBody", { count: Number(home.members) })}>
+          {branches.length === 0 ? (
+            <p className="text-body-sm text-neutral-600">{t("noAccess")}</p>
+          ) : (
+            <Donut label={t("charts.branches")} format={short} centre={number(home?.members) ?? undefined} slices={topSlices(branches.map((branch) => ({ label: branch.name, value: Number(branch.members) })), 5, t("other"))} />
+          )}
         </Panel>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Button disabled aria-describedby="record-attendance-hint" className="self-stretch sm:self-start">
-          <Icon name="plus" />
-          {t("recordAttendance")}
-        </Button>
-        <p id="record-attendance-hint" className="text-body-sm text-neutral-600">
-          {t("recordAttendanceHint")}
-        </p>
+      <div className="grid gap-6 xl:grid-cols-[2fr_1fr] [&>*]:min-w-0">
+        <Panel title={t("charts.finance")} description={t("charts.financeBody")}>
+          {home?.finance_months === null || home?.finance_months === undefined ? (
+            <p className="text-body-sm text-neutral-600">{t("noAccess")}</p>
+          ) : !money ? (
+            <p className="text-body-sm text-neutral-600">{t("charts.financeEmpty")}</p>
+          ) : (
+            <BarPairs label={t("charts.finance")} names={[t("charts.income"), t("charts.expense")]} format={short} data={home.finance_months.map((month) => ({ label: formatMonthYear(month.month, locale).slice(0, 3), a: Number(month.income), b: Number(month.expense) }))} />
+          )}
+          {access.can("finance.view") && (
+            <Link href="/app/finance" className="text-body-sm font-semibold text-link underline underline-offset-4">
+              {t("charts.openFinance")}
+            </Link>
+          )}
+        </Panel>
+        <Panel title={t("upcoming.title")}>
+          {(home?.upcoming ?? []).length === 0 ? (
+            <p className="text-body-sm text-neutral-600">{t("upcoming.none")}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-neutral-200">
+              {(home?.upcoming ?? []).map((service) => (
+                <li key={service.id} className="py-2.5 first:pt-0 last:pb-0">
+                  <Link href={`/app/attendance/${service.id}`} className="text-body-sm font-semibold text-link underline underline-offset-4">
+                    {service.title}
+                  </Link>
+                  <span className="block text-caption text-neutral-600">{formatLongDate(service.date, locale, "UTC")}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
+
+      {branches.length > 0 && (
+        <Panel title={t("branches.title")}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-body-sm tabular-nums">
+              <thead>
+                <tr className="border-b border-neutral-200 text-left text-caption tracking-wide text-neutral-600 uppercase">
+                  <th className="py-2 pr-3 font-medium">{t("branches.name")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("kpi.members")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("branches.attendance")}</th>
+                  <th className="py-2 pl-3 font-medium">{t("branches.rate")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {branches.map((branch) => {
+                  const rate = branch.last_attendance !== null && Number(branch.members) > 0 ? Math.round((Number(branch.last_attendance) * 100) / Number(branch.members)) : null;
+                  return (
+                    <tr key={branch.branch_id} className="border-b border-neutral-200 last:border-0">
+                      <td className="py-2.5 pr-3 font-medium text-neutral-900">{branch.name}</td>
+                      <td className="px-3 py-2.5 text-right">{number(branch.members)}</td>
+                      <td className="px-3 py-2.5 text-right">{number(branch.last_attendance) ?? "—"}</td>
+                      <td className="py-2.5 pl-3">
+                        {rate === null ? (
+                          "—"
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            <span className="h-2 w-24 overflow-hidden rounded-full bg-neutral-100">
+                              <span className="block h-full rounded-full" style={{ width: `${Math.min(100, rate)}%`, background: "var(--chart-2)" }} />
+                            </span>
+                            {rate} %
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
     </>
   );
 }

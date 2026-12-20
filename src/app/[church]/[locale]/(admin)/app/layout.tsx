@@ -68,10 +68,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
 
   // Rendered twice: in the desktop sidebar and in the tablet drawer.
   const sidebar = (
-    <>
+    <div className="rail flex min-h-full flex-col gap-5 px-3 py-4">
       <div className="flex items-center gap-3 px-2">
-        <ChurchLogo logo={logo} shortName={church.shortName} />
-        <span className="truncate text-body-sm font-semibold">{church.name}</span>
+        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent font-display text-body-sm font-bold text-brand">
+          EC
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="font-display text-body font-bold tracking-wide text-white">EYANO Church OS</span>
+          <span className="truncate text-caption text-white/70">{church.name}</span>
+        </span>
       </div>
       <nav aria-label={t("nav")} className="flex flex-col gap-4">
         <ul className="flex flex-col gap-1">{sections.filter((section) => section.group === null).map(link)}</ul>
@@ -80,20 +85,20 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           if (items.length === 0) return null;
           return (
             <div key={group} className="flex flex-col gap-1">
-              <p className="eyebrow px-3 pb-1 text-neutral-600">{t(`groups.${group}`)}</p>
+              <p className="eyebrow px-3 pb-1">{t(`groups.${group}`)}</p>
               <ul className="flex flex-col gap-1">{items.map(link)}</ul>
             </div>
           );
         })}
       </nav>
-    </>
+    </div>
   );
 
   return (
-    <div className="flex flex-1 bg-neutral-50">
+    <div className="staff flex flex-1 bg-neutral-50">
       {/* A normal flex child, so its border and background run the full page height. */}
-      <aside className="hidden w-64 shrink-0 border-r border-neutral-200 bg-neutral-0 lg:block">
-        <div className="sticky top-0 flex max-h-dvh flex-col gap-4 overflow-y-auto px-3 py-4">{sidebar}</div>
+      <aside className="rail hidden w-64 shrink-0 lg:block">
+        <div className="sticky top-0 flex h-dvh flex-col overflow-y-auto">{sidebar}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -113,11 +118,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {church.slug === DEMO_CHURCH_SLUG && (
-            <Notice tone="info" title={t("demoTitle")}>
-              {t("demoBody")}
-            </Notice>
-          )}
-          {!connected && (
+                <span className="hidden sm:block">
+                  <Badge tone="info" icon="info">
+                    {t("demoTitle")}
+                  </Badge>
+                </span>
+              )}
+              {!connected && (
                 <span className="hidden sm:block">
                   <Badge tone="warning" icon="info">
                     {t("previewTitle")}
@@ -141,7 +148,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           <OfflineBanner label={t("offline")} />
         </header>
 
-        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-24 md:pb-10 lg:px-8">
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pt-6 pb-24 md:pb-10 lg:px-8">
+          {church.slug === DEMO_CHURCH_SLUG && (
+            <Notice tone="info" title={t("demoTitle")}>
+              {t("demoBody")}
+            </Notice>
+          )}
           {!connected && (
             <Notice tone="pending" title={t("previewTitle")}>
               {t("previewBody")}
