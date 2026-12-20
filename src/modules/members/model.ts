@@ -67,6 +67,10 @@ export const MEMBER_PERMISSIONS = [
   "hr.manage",
   "hr.payroll",
   "hr.approve",
+  "academy.view",
+  "academy.manage",
+  "academy.finance",
+  "academy.certify",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

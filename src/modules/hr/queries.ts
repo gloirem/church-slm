@@ -34,7 +34,7 @@ export async function loadHr(access: MembersAccess, tab: HrTab, options: { vacan
   const { supabase, organizationId } = access;
   const shared = await base(supabase, organizationId);
   const want = (...tabs: HrTab[]) => tabs.includes(tab);
-  const [dashboard, vacancies, candidates, interviews, appointments, leaveTypes, holidays, requests, balances, attendance, cycles, reviews, requirements, training, programmes, components, runs, payslips] =
+  const [dashboard, vacancies, candidates, interviews, appointments, leaveTypes, holidays, requests, balances, attendance, cycles, reviews, requirements, training, programmes, courses, components, runs, payslips] =
     await Promise.all([
       want("overview") ? supabase.rpc("hr_dashboard", { p_organization_id: organizationId }) : Promise.resolve({ data: null }),
       want("recruitment") ? supabase.from("hr_vacancies").select("id, title, position_id, branch_id, description, requirements, openings, closes_on, status, created_at").eq("organization_id", organizationId).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
@@ -58,9 +58,10 @@ export async function loadHr(access: MembersAccess, tab: HrTab, options: { vacan
       want("performance") && options.cycleId
         ? supabase.from("hr_reviews").select("id, employee_id, reviewer_employee_id, status, rating, promotion_recommended, reviewed_by_name").eq("cycle_id", options.cycleId)
         : Promise.resolve({ data: [] }),
-      want("training") ? supabase.from("hr_training_requirements").select("id, title, kind, applies_to, category, position_id, programme_id, renew_months, active").eq("organization_id", organizationId).order("title") : Promise.resolve({ data: [] }),
+      want("training") ? supabase.from("hr_training_requirements").select("id, title, kind, applies_to, category, position_id, programme_id, course_id, renew_months, active").eq("organization_id", organizationId).order("title") : Promise.resolve({ data: [] }),
       want("training") ? supabase.from("hr_training").select("id, employee_id, requirement_id, title, kind, status, completed_on, expires_on").eq("organization_id", organizationId) : Promise.resolve({ data: [] }),
       want("training") ? supabase.from("formation_programmes").select("id, title").eq("organization_id", organizationId).order("title").limit(200) : Promise.resolve({ data: [] }),
+      want("training") ? supabase.from("academy_courses").select("id, code, title").eq("organization_id", organizationId).neq("status", "archived").order("code").limit(300) : Promise.resolve({ data: [] }),
       want("payroll") ? supabase.from("hr_pay_components").select("id, code, name, kind, calculation, default_value, applies_to_all, note, active").eq("organization_id", organizationId).order("kind").order("code") : Promise.resolve({ data: [] }),
       want("payroll") ? supabase.from("hr_payroll_runs").select("id, period, status, totals, prepared_by, prepared_by_name, approved_by_name, approved_at, note").eq("organization_id", organizationId).order("period", { ascending: false }).limit(36) : Promise.resolve({ data: [] }),
       want("payroll") && options.runId
@@ -86,6 +87,7 @@ export async function loadHr(access: MembersAccess, tab: HrTab, options: { vacan
     requirements: requirements.data ?? [],
     training: training.data ?? [],
     programmes: (programmes.data ?? []) as { id: string; title: string }[],
+    courses: (courses.data ?? []) as { id: string; code: string; title: string }[],
     components: components.data ?? [],
     runs: runs.data ?? [],
     payslips: payslips.data ?? [],
@@ -114,7 +116,7 @@ export async function loadEmployee(access: MembersAccess, employeeId: string, pe
       supabase.from("hr_objectives").select("id, cycle_id, title, measure, weight, due_on, status, set_by_name").eq("employee_id", employeeId).order("created_at", { ascending: false }),
       supabase.from("hr_reviews").select("*").eq("employee_id", employeeId).order("created_at", { ascending: false }),
       supabase.from("hr_review_cycles").select("id, name, status, starts_on, ends_on").eq("organization_id", organizationId).order("starts_on", { ascending: false }),
-      supabase.from("hr_training").select("id, requirement_id, programme_id, title, kind, provider, starts_on, completed_on, expires_on, status, note").eq("employee_id", employeeId).order("created_at", { ascending: false }),
+      supabase.from("hr_training").select("id, requirement_id, programme_id, course_id, title, kind, provider, starts_on, completed_on, expires_on, status, note").eq("employee_id", employeeId).order("created_at", { ascending: false }),
       supabase.from("hr_training_requirements").select("id, title, kind").eq("organization_id", organizationId).eq("active", true).order("title"),
       supabase.from("formation_programmes").select("id, title").eq("organization_id", organizationId).order("title").limit(200),
       access.can("hr.payroll") ? supabase.from("hr_salaries").select("id, grade, base_amount, currency, effective_from, reason, set_by_name").eq("employee_id", employeeId).order("effective_from", { ascending: false }) : Promise.resolve({ data: [] }),

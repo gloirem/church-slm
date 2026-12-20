@@ -324,6 +324,7 @@ export async function TrainingView({ access, data, formLabels, today }: ViewCont
   const leadershipPosts = new Set(data.positions.filter((row) => row.is_leadership).map((row) => row.id));
   const current = data.staff.filter((row) => row.status !== "left");
   const programme = new Map(data.programmes.map((row) => [row.id, row.title]));
+  const course = new Map(data.courses.map((row) => [row.id, `${row.code} · ${row.title}`]));
   const coverage = data.requirements.filter((row) => row.active).map((requirement) => {
     const applies = current.filter((person) =>
       requirement.applies_to === "all" ? true
@@ -344,7 +345,7 @@ export async function TrainingView({ access, data, formLabels, today }: ViewCont
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     <span className="font-medium text-neutral-900">{requirement.title}</span>
-                    <span className="block text-caption text-neutral-600">{[t(`trainingKinds.${requirement.kind}`), t(`scopes.${requirement.applies_to}`), requirement.programme_id ? t("training.academy", { title: programme.get(requirement.programme_id) ?? "—" }) : null, requirement.renew_months ? t("training.renew", { count: requirement.renew_months }) : null].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-caption text-neutral-600">{[t(`trainingKinds.${requirement.kind}`), t(`scopes.${requirement.applies_to}`), requirement.programme_id ? t("training.academy", { title: programme.get(requirement.programme_id) ?? "—" }) : null, requirement.course_id ? t("training.course", { title: course.get(requirement.course_id) ?? "—" }) : null, requirement.renew_months ? t("training.renew", { count: requirement.renew_months }) : null].filter(Boolean).join(" · ")}</span>
                   </span>
                   <Badge tone={missing.length === 0 ? "success" : "warning"}>{applies.length - missing.length}/{applies.length}</Badge>
                 </div>
@@ -377,6 +378,10 @@ export async function TrainingView({ access, data, formLabels, today }: ViewCont
               <Select id="tr_prog" name="programme_id" label={t("training.programme")} defaultValue="">
                 <option value="">—</option>
                 {data.programmes.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}
+              </Select>
+              <Select id="tr_course" name="course_id" label={t("training.academyCourse")} defaultValue="">
+                <option value="">—</option>
+                {data.courses.map((row) => <option key={row.id} value={row.id}>{row.code} · {row.title}</option>)}
               </Select>
               <Input id="tr_renew" name="renew_months" type="number" min={1} max={120} label={t("training.renewMonths")} />
             </div>

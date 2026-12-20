@@ -156,9 +156,27 @@ export async function signUpForInvitation(locale: string, token: string, values:
   }
   if (!signedIn) return { notice: "checkEmail" };
 
+  const redeemed = await redeemInvitation(supabase, token);
+  if (redeemed.error) return { error: "invitationInvalid" };
+  redirect(localized(locale, redeemed.landing ?? MEMBER_HOME));
+}
+
+/**
+ * An invitation link is either an Academy one (external student or instructor,
+ * no church role) or a church one. The Academy is tried first: it answers null
+ * when the token is not one of its own, and the church invitation is redeemed.
+ */
+async function redeemInvitation(supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>, token: string): Promise<{ error: boolean; landing?: string }> {
+  const academy = await supabase.rpc("academy_accept_invitation", { p_token: token });
+  if (academy.error) {
+    console.error("[auth] academy_accept_invitation", academy.error.code);
+    return { error: true };
+  }
+  if (academy.data === "student") return { error: false, landing: "/me/academy" };
+  if (academy.data === "instructor") return { error: false, landing: "/me/teach" };
   const { error } = await supabase.rpc("accept_invitation", { p_token: token });
-  if (error) return { error: "invitationInvalid" };
-  redirect(localized(locale, MEMBER_HOME));
+  if (error) console.error("[auth] accept_invitation", error.code);
+  return { error: Boolean(error) };
 }
 
 /** Redeems an invitation for the signed-in person. The database checks the token, the e-mail address and the expiry. */
@@ -166,14 +184,13 @@ export async function acceptInvitation(locale: string, token: string): Promise<A
   if (!isInvitationToken(token)) return { error: "invitationInvalid" };
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { error: "notConfigured" };
+  let target: string | undefined;
   try {
-    const { error } = await supabase.rpc("accept_invitation", { p_token: token });
-    if (error) {
-      console.error("[auth] accept_invitation", error.code);
-      return { error: "invitationInvalid" };
-    }
+    const redeemed = await redeemInvitation(supabase, token);
+    if (redeemed.error) return { error: "invitationInvalid" };
+    target = redeemed.landing;
   } catch {
     return { error: "network" };
   }
-  redirect(localized(locale, await landing(supabase)));
+  redirect(localized(locale, target ?? (await landing(supabase))));
 }

@@ -27,7 +27,6 @@ export function navPath(key: NavKey): string {
 export const COMING_SOON = {
   giving: "giving",
   prayer: "prayer",
-  academy: "academy",
   "bible-reading": "bibleReading",
 } as const;
 
@@ -50,6 +49,7 @@ export const RESERVED_SLUGS = [
   "forgot-password",
   "reset-password",
   "invitation",
+  "academy",
   "auth",
   "me",
   "app",

@@ -72,8 +72,11 @@ export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
     segment !== WEBSITE_SEGMENT &&
     segment !== MEMBERS_SEGMENT &&
     segment !== VISITORS_SEGMENT &&
-    !RECORD_SEGMENTS.includes(segment),
+    !RECORD_SEGMENTS.includes(segment) &&
+    segment !== "academy",
 );
+/** Records below `/app/academy`. */
+export const ACADEMY_RECORDS = ["courses", "classes", "students"];
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
 const FIXED_SEGMENTS = [MORE_SEGMENT, "design-system"];
@@ -109,6 +112,8 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules">,
   if (segment === MEMBERS_SEGMENT) return enabled && isMembersRoute(deeper);
   // Visitors: the list, `new`, or one journey.
   if (segment === VISITORS_SEGMENT) return enabled && deeper.length <= 1 && isMembersRoute(deeper);
+  // Academy: the workspace, or one course, class or student.
+  if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
   if (RECORD_SEGMENTS.includes(segment)) {
     const tool = deeper.length === 1 && ((segment === "attendance" && OPERATIONS_TOOLS.includes(deeper[0])) || (segment === "care" && CARE_TOOLS.includes(deeper[0])) || (segment === "reading" && READING_TOOLS.includes(deeper[0])) || (segment === "finance" && FINANCE_TOOLS.includes(deeper[0])));
     return enabled && (deeper.length === 0 || tool || (deeper.length === 1 && UUID.test(deeper[0])));

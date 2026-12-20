@@ -61,6 +61,15 @@ export default async function MyPage() {
     </Link>
   );
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
+  const academyPanel = isModuleEnabled(church, "academy") ? (
+    <Panel title={t("academy.title")} description={t("academy.teaser")}>
+      <div>
+        <Link href="/me/academy" className={buttonClasses("secondary")}>
+          {t("academy.open")}
+        </Link>
+      </div>
+    </Panel>
+  ) : null;
   if (portal.state === "noRecord") {
     return (
       <>
@@ -70,6 +79,7 @@ export default async function MyPage() {
           description={portal.staff ? t("noRecord.staff") : t("noRecord.body", { church: church.name })}
           action={portal.staff ? staffLink : undefined}
         />
+        {academyPanel}
       </>
     );
   }
@@ -218,6 +228,8 @@ export default async function MyPage() {
           </div>
         </Panel>
       )}
+
+      {academyPanel}
 
       {isModuleEnabled(church, "hr") && (
         <Panel title={t("hr.title")} description={t("hr.teaser")}>

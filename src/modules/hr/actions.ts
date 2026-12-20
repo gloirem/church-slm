@@ -478,6 +478,7 @@ const requirementSchema = z.object({
   category: optionalOption(CATEGORIES),
   position_id: optionalUuid,
   programme_id: optionalUuid,
+  course_id: optionalUuid,
   renew_months: z.string().trim().default("").transform((value) => (value === "" ? null : Number(value))).pipe(z.number().int().min(1).max(120).nullable()),
 });
 export async function addRequirement(formData: FormData): Promise<ActionResult> {
@@ -494,6 +495,7 @@ const trainingSchema = z.object({
   kind: option(TRAINING_KINDS),
   requirement_id: optionalUuid,
   programme_id: optionalUuid,
+  course_id: optionalUuid,
   provider: text(160),
   starts_on: optionalDate,
   completed_on: optionalDate,
