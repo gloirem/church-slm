@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,6 +14,7 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { requestAppointment, setAppointmentStatus, submitPrayerRequest, withdrawPrayerRequest } from "@/modules/care/actions";
 import { slotLabel, weekdayName } from "@/modules/care/format";
 import { APPOINTMENT_MODES, APPOINTMENT_STATUSES, CONFIDENTIALITY, FOLLOW_UPS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "@/modules/care/model";
+import { MyGrowth } from "@/modules/care/my-growth";
 import { loadMyCare } from "@/modules/care/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
@@ -20,6 +22,7 @@ import { getMembersAccess } from "@/modules/members/access";
 import { oneOf } from "@/modules/operations/model";
 import { MEMBER_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
+import { todayIn } from "@/modules/reading/model";
 
 export const instant = false;
 
@@ -47,6 +50,7 @@ export default async function MyCarePage() {
     );
   }
   const access = await getMembersAccess(church.slug);
+  await connection();
   const mine = await loadMyCare(access, portal.person.id, portal.person.primary_branch_id);
   if (!mine) return <Notice tone="error">{c("failed")}</Notice>;
 
@@ -98,6 +102,8 @@ export default async function MyCarePage() {
           </ul>
         )}
       </Panel>
+
+      <MyGrowth access={access} personId={portal.person.id} locale={locale} today={todayIn(church.timeZone)} />
 
       <Panel title={t("appointments.title")} description={t("appointments.body")}>
         {mine.availability.length > 0 && (

@@ -2273,6 +2273,462 @@ export type Database = {
         }
         Relationships: []
       }
+      discipleship_pathways: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      pathway_stages: {
+        Row: {
+          activities: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          objectives: string | null
+          organization_id: string
+          pathway_id: string
+          sort_order: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activities?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          objectives?: string | null
+          organization_id: string
+          pathway_id: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activities?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          objectives?: string | null
+          organization_id?: string
+          pathway_id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      pathway_enrollments: {
+        Row: {
+          branch_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          mentor_person_id: string | null
+          organization_id: string
+          pathway_id: string
+          person_id: string
+          started_on: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mentor_person_id?: string | null
+          organization_id: string
+          pathway_id: string
+          person_id: string
+          started_on?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mentor_person_id?: string | null
+          organization_id?: string
+          pathway_id?: string
+          person_id?: string
+          started_on?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      stage_completions: {
+        Row: {
+          completed_on: string
+          created_at: string
+          enrollment_id: string
+          id: string
+          note: string | null
+          organization_id: string
+          recorded_by: string | null
+          stage_id: string
+        }
+        Insert: {
+          completed_on?: string
+          created_at?: string
+          enrollment_id: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          recorded_by?: string | null
+          stage_id: string
+        }
+        Update: {
+          completed_on?: string
+          created_at?: string
+          enrollment_id?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          recorded_by?: string | null
+          stage_id?: string
+        }
+        Relationships: []
+      }
+      small_groups: {
+        Row: {
+          archived_at: string | null
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          leader_person_id: string | null
+          meeting_day: string | null
+          name: string
+          organization_id: string
+          place: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          leader_person_id?: string | null
+          meeting_day?: string | null
+          name: string
+          organization_id: string
+          place?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          leader_person_id?: string | null
+          meeting_day?: string | null
+          name?: string
+          organization_id?: string
+          place?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      small_group_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          group_id: string
+          id: string
+          joined_on: string
+          left_on: string | null
+          organization_id: string
+          person_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          group_id: string
+          id?: string
+          joined_on?: string
+          left_on?: string | null
+          organization_id: string
+          person_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string
+          id?: string
+          joined_on?: string
+          left_on?: string | null
+          organization_id?: string
+          person_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      small_group_meetings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          group_id: string
+          held_on: string
+          id: string
+          notes: string | null
+          organization_id: string
+          starts_at: string | null
+          topic: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          group_id: string
+          held_on: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          starts_at?: string | null
+          topic?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string
+          held_on?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          starts_at?: string | null
+          topic?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      small_group_attendance: {
+        Row: {
+          created_at: string
+          id: string
+          meeting_id: string
+          organization_id: string
+          person_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          meeting_id: string
+          organization_id: string
+          person_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          organization_id?: string
+          person_id?: string
+        }
+        Relationships: []
+      }
+      pastoral_referrals: {
+        Row: {
+          branch_id: string
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          group_id: string | null
+          id: string
+          kind: string
+          message: string | null
+          organization_id: string
+          person_id: string
+          raised_by: string | null
+          status: string
+          taken_at: string | null
+          taken_by: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          id?: string
+          kind?: string
+          message?: string | null
+          organization_id: string
+          person_id: string
+          raised_by?: string | null
+          status?: string
+          taken_at?: string | null
+          taken_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          id?: string
+          kind?: string
+          message?: string | null
+          organization_id?: string
+          person_id?: string
+          raised_by?: string | null
+          status?: string
+          taken_at?: string | null
+          taken_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      care_rules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          days_after: number
+          enabled: boolean
+          id: string
+          organization_id: string
+          trigger: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          days_after?: number
+          enabled?: boolean
+          id?: string
+          organization_id: string
+          trigger: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          days_after?: number
+          enabled?: boolean
+          id?: string
+          organization_id?: string
+          trigger?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      care_reminders: {
+        Row: {
+          assigned_profile_id: string | null
+          branch_id: string
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          due_on: string
+          id: string
+          organization_id: string
+          person_id: string
+          restricted: boolean
+          source_id: string
+          source_type: string
+          status: string
+          trigger: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_profile_id?: string | null
+          branch_id: string
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          due_on: string
+          id?: string
+          organization_id: string
+          person_id: string
+          restricted?: boolean
+          source_id: string
+          source_type: string
+          status?: string
+          trigger: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_profile_id?: string | null
+          branch_id?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          due_on?: string
+          id?: string
+          organization_id?: string
+          person_id?: string
+          restricted?: boolean
+          source_id?: string
+          source_type?: string
+          status?: string
+          trigger?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       baptisms: {
         Row: {
           archived_at: string | null
@@ -3523,6 +3979,18 @@ export type Database = {
       care_team: {
         Args: { p_organization_id: string; p_branch_id: string }
         Returns: { profile_id: string; display_name: string; cases: boolean; prayer: boolean; appointments: boolean }[]
+      }
+      group_roster: {
+        Args: { p_group_id: string }
+        Returns: { person_id: string; first_name: string; last_name: string; phone: string | null; joined_on: string }[]
+      }
+      my_mentees: {
+        Args: { p_organization_id: string }
+        Returns: { enrollment_id: string; person_id: string; first_name: string; last_name: string; pathway_id: string; status: string }[]
+      }
+      care_dashboard: {
+        Args: { p_organization_id: string }
+        Returns: Json
       }
       my_household: {
         Args: { p_organization_id: string }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
+import { buttonClasses } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -8,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { addAvailability, assignPrayerRequest, confirmAppointment, openCase, reassignCase, removeAvailability, setAppointmentStatus, submitPrayerRequest, updatePrayerRequest, addAppointmentNote } from "@/modules/care/actions";
+import { CareFollowUp } from "@/modules/care/follow-up";
 import { slotLabel, weekdayName } from "@/modules/care/format";
 import { APPOINTMENT_MODES, CASE_CATEGORIES, CASE_STATUSES, CLASSIFICATIONS, CONFIDENTIALITY, FOLLOW_UPS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "@/modules/care/model";
 import { loadCareDesk, loadCareTeams } from "@/modules/care/queries";
@@ -16,6 +19,7 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { oneOf } from "@/modules/operations/model";
 import { loadPeople } from "@/modules/operations/queries";
+import { todayIn } from "@/modules/reading/model";
 
 export const instant = false;
 
@@ -37,10 +41,11 @@ export default async function CarePage() {
   const canCases = access.can("care.cases.open");
   const canAppointments = access.can("care.appointments.manage");
   const canReassign = access.can("care.cases.reassign");
-  if (!canPrayer && !canCases && !canAppointments && !canReassign) {
-    return access.can("care.dashboard") ? <Notice tone="info" title={t("adminOnly.title")}>{t("adminOnly.body")}</Notice> : <NoAccess />;
-  }
+  const canGrowth = access.can("discipleship.manage") || access.can("groups.manage");
+  const pastoral = canPrayer || canCases || canAppointments || canReassign;
+  if (!pastoral && !canGrowth && !access.can("care.dashboard") && !access.can("care.rules.manage")) return <NoAccess />;
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
+  await connection();
   const desk = await loadCareDesk(access);
   if (!desk) return <Notice tone="error">{t("failed")}</Notice>;
   const myBranches = [...access.branchesFor("care.prayer.manage"), ...access.branchesFor("care.cases.open"), ...access.branchesFor("care.cases.reassign")].map((branch) => branch.id);
@@ -65,9 +70,30 @@ export default async function CarePage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <Notice tone="info" title={t("confidential.title")}>
-        {t("confidential.body")}
-      </Notice>
+      {canGrowth && (
+        <nav aria-label={t("tools")} className="flex flex-wrap gap-2">
+          {access.can("discipleship.manage") && (
+            <Link href="/app/care/discipleship" className={buttonClasses("secondary")}>
+              {t("toolLinks.discipleship")}
+            </Link>
+          )}
+          {access.can("groups.manage") && (
+            <Link href="/app/care/groups" className={buttonClasses("secondary")}>
+              {t("toolLinks.groups")}
+            </Link>
+          )}
+        </nav>
+      )}
+      {pastoral ? (
+        <Notice tone="info" title={t("confidential.title")}>
+          {t("confidential.body")}
+        </Notice>
+      ) : (
+        <Notice tone="info" title={t("adminOnly.title")}>
+          {t("adminOnly.body")}
+        </Notice>
+      )}
+      <CareFollowUp access={access} locale={locale} today={todayIn(church.timeZone)} />
 
       {canPrayer && (
         <Panel title={t("prayer.title", { count: desk.prayers.length })} description={t("prayer.body")}>

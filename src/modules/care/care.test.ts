@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isAdminRoute } from "@/modules/admin/sections";
 import { slotLabel, weekdayName } from "./format";
-import { parseCaseFile } from "./model";
+import { parseCareTotals, parseCaseFile } from "./model";
 
 describe("pastoral care helpers", () => {
   it("reads a case file and refuses anything that is not one", () => {
@@ -38,6 +38,19 @@ describe("pastoral care helpers", () => {
     expect(isAdminRoute(church, "/app/care")).toBe(true);
     expect(isAdminRoute(church, "/app/care/00000000-0000-4000-8000-000000000001")).toBe(true);
     expect(isAdminRoute(church, "/app/care/cases")).toBe(false);
+    expect(isAdminRoute(church, "/app/care/discipleship")).toBe(true);
+    expect(isAdminRoute(church, "/app/care/groups")).toBe(true);
+    expect(isAdminRoute(church, "/app/attendance/groups")).toBe(false);
     expect(isAdminRoute({ packageId: "entry" } as const, "/app/care")).toBe(false);
+  });
+
+  it("lets only numbers and months through the totals", () => {
+    const totals = parseCareTotals({ cases_open: 3, prayer_pending: "7", reminders_open: -2, groups: 2.9, names: ["Aline"], trend: [{ month: "2026-12", opened: 2, resolved: 1 }, { month: "Aline", opened: 9 }] });
+    expect(totals.cases_open).toBe(3);
+    expect(totals.prayer_pending).toBe(0);
+    expect(totals.reminders_open).toBe(0);
+    expect(totals.groups).toBe(2);
+    expect(totals.trend).toEqual([{ month: "2026-12", opened: 2, resolved: 1 }]);
+    expect(JSON.stringify(totals)).not.toContain("Aline");
   });
 });

@@ -1537,7 +1537,7 @@
       "done": "C’est fait"
     },
     "care": {
-      "title": "Prière et écoute",
+      "title": "Prière, écoute et croissance",
       "teaser": "Confier une demande de prière ou demander à rencontrer un pasteur.",
       "open": "Ouvrir",
       "back": "Mon espace",
@@ -1578,6 +1578,52 @@
         "cancel": "Annuler ce rendez-vous",
         "cancelConfirm": "Annuler ce rendez-vous ?",
         "reason": "Motif"
+      }
+    },
+    "growth": {
+      "pathway": "Mon parcours : {name}",
+      "progress": "Étapes validées : {done} sur {total}",
+      "done": "Validée",
+      "ahead": "À venir",
+      "mentees": {
+        "title": "Les personnes que j’accompagne",
+        "body": "Validez une étape quand elle est acquise. La dernière étape termine le parcours.",
+        "record": "Valider",
+        "undo": "Annuler"
+      },
+      "led": {
+        "title": "Mon groupe : {name}",
+        "body": "Vous voyez les membres de votre groupe, et eux seuls.",
+        "people": "{count, plural, =0 {Aucun membre} one {# membre} other {# membres}}",
+        "present": "{count, plural, =0 {aucun présent} one {# présent} other {# présents}}",
+        "who": "Qui était présent",
+        "notes": "Activités du groupe",
+        "notesHelper": "Ce qui s’est fait, en général. Rien de personnel ni de confidentiel ici : utilisez la demande au pasteur.",
+        "save": "Enregistrer la rencontre",
+        "schedule": "Prévoir une rencontre",
+        "date": "Date",
+        "topic": "Thème"
+      },
+      "refer": {
+        "title": "Demander un pasteur pour un membre",
+        "submit": "Envoyer au pasteur",
+        "person": "Membre",
+        "kind": "Nature",
+        "kinds": {
+          "follow_up": "Suivi pastoral",
+          "confidential": "Sujet confidentiel"
+        },
+        "message": "Message au pasteur",
+        "helper": "Pour un sujet confidentiel, n’écrivez pas le détail : dites seulement que la personne souhaite être contactée.",
+        "mine": "Mes demandes au pasteur",
+        "status": {
+          "open": "Envoyée",
+          "taken": "Un pasteur s’en occupe",
+          "closed": "Close"
+        }
+      },
+      "joined": {
+        "title": "Mes groupes"
       }
     }
   },
@@ -2042,8 +2088,8 @@
     "classificationHelper": "Hautement confidentiel : les notes ne sont lues que par le responsable du dossier, même par les personnes qu’il a nommées.",
     "formerMember": "Ancien membre de l’équipe",
     "adminOnly": {
-      "title": "Cet espace est réservé à l’équipe pastorale",
-      "body": "Votre rôle ne donne accès à aucune demande de prière, aucun dossier ni aucun rendez-vous : c’est voulu. Pour y travailler, un rôle de pasteur ou de conseiller pastoral doit vous être attribué."
+      "title": "Les contenus pastoraux ne vous sont pas ouverts",
+      "body": "Votre rôle ne donne accès à aucune demande de prière, aucun dossier ni aucun rendez-vous : c’est voulu. Vous voyez ici ce qui relève de votre rôle. Pour l’accompagnement lui-même, un rôle de pasteur ou de conseiller pastoral est nécessaire."
     },
     "confidential": {
       "title": "Ce que vous voyez ici vous est personnel",
@@ -2231,6 +2277,139 @@
         "reassigned": "Dossier transmis"
       },
       "attachments": "Les pièces jointes ne sont pas encore disponibles : le stockage sécurisé des fichiers n’est pas activé."
+    },
+    "tools": "Outils de l’accompagnement",
+    "toolLinks": {
+      "discipleship": "Parcours de disciple",
+      "groups": "Petits groupes"
+    },
+    "followUp": {
+      "triggers": {
+        "new_member": "Nouveau membre",
+        "first_time_visitor": "Première visite",
+        "prayer_request": "Demande de prière",
+        "missed_appointment": "Rendez-vous manqué",
+        "follow_up_deadline": "Échéance de suivi",
+        "discipleship_milestone": "Parcours terminé"
+      },
+      "totals": {
+        "title": "Vue d’ensemble",
+        "body": "Des nombres seulement, pour les églises locales où vous y êtes autorisé. Aucun nom, aucun classement de personnes.",
+        "cases": "Dossiers ouverts",
+        "casesDue": "dont {count} à suivre maintenant",
+        "prayer": "Demandes de prière en attente",
+        "prayerProgress": "{count} en cours de suivi",
+        "appointments": "Rendez-vous à venir",
+        "appointmentsRequested": "{count} demandes en attente",
+        "reminders": "Rappels ouverts",
+        "remindersLate": "dont {count} en retard",
+        "disciples": "Parcours en cours",
+        "disciplesDone": "{count} terminés",
+        "groups": "Petits groupes",
+        "referrals": "Demandes des responsables de groupe",
+        "trend": "Dossiers ouverts et résolus, six derniers mois",
+        "month": "Mois",
+        "opened": "Ouverts",
+        "resolved": "Résolus"
+      },
+      "reminders": {
+        "title": "Rappels ({count})",
+        "body": "Créés par les règles de suivi. Un rappel ne fait rien d’autre que vous rappeler quelqu’un.",
+        "none": "Aucun rappel.",
+        "late": "En retard",
+        "yours": "Pour vous seul",
+        "done": "Fait",
+        "dismiss": "Écarter"
+      },
+      "referrals": {
+        "title": "Demandes des responsables de groupe ({count})",
+        "body": "Une demande confidentielle prise par un pasteur disparaît pour les autres. Pour aller plus loin, ouvrez un dossier.",
+        "kinds": {
+          "follow_up": "Suivi pastoral",
+          "confidential": "Confidentiel"
+        },
+        "open": "À prendre",
+        "taken": "Prise",
+        "take": "Je m’en occupe",
+        "close": "Clore",
+        "closeConfirm": "Clore cette demande ?"
+      },
+      "rules": {
+        "title": "Règles de suivi",
+        "body": "Chaque règle activée crée un rappel pour l’équipe pastorale quand l’événement se produit.",
+        "promise": "Une règle ne décide jamais rien : elle n’assigne personne, n’ouvre aucun dossier et ne change aucun état. Les demandes privées, les dossiers et les rendez-vous ne rappellent que le pasteur concerné.",
+        "on": "Activée",
+        "off": "Désactivée",
+        "state": "État",
+        "days": "Rappel après (jours)",
+        "save": "Enregistrer la règle",
+        "what": {
+          "new_member": "Quand une personne devient membre : penser à l’accueillir.",
+          "first_time_visitor": "Quand un suivi de visiteur est ouvert : penser à prendre contact.",
+          "prayer_request": "Quand une demande de prière non privée arrive : vérifier qu’elle a reçu une réponse.",
+          "missed_appointment": "Quand un rendez-vous est marqué manqué : rappeler au conseiller de reprendre contact.",
+          "follow_up_deadline": "À la date de suivi fixée sur une demande de prière ou un dossier.",
+          "discipleship_milestone": "Quand une personne termine un parcours : penser à la suite."
+        }
+      }
+    },
+    "discipleship": {
+      "title": "Parcours de disciple",
+      "description": "Les parcours de l’église, leurs étapes, les personnes qui les suivent et leurs mentors.",
+      "back": "Accompagnement",
+      "noStage": "Aucune étape pour l’instant.",
+      "objectives": "Objectifs",
+      "activities": "Activités",
+      "addStage": "Ajouter une étape",
+      "addStageSubmit": "Ajouter l’étape",
+      "stageTitle": "Titre de l’étape",
+      "enrolled": "{count, plural, =0 {Personne n’est inscrit} one {# personne inscrite} other {# personnes inscrites}}",
+      "status": {
+        "active": "En cours",
+        "paused": "En pause",
+        "completed": "Terminé",
+        "withdrawn": "Arrêté"
+      },
+      "progress": "étapes validées : {done} sur {total}",
+      "mentoredBy": "mentor : {name}",
+      "noMentor": "sans mentor",
+      "completedOn": "terminé le {date}",
+      "manage": "Étapes et suivi",
+      "record": "Valider",
+      "undo": "Annuler la validation",
+      "mentor": "Mentor",
+      "mentorHelper": "Le mentor voit ce parcours dans son espace et valide les étapes.",
+      "enroll": "Inscrire une personne",
+      "enrollSubmit": "Inscrire",
+      "create": "Nouveau parcours",
+      "createBody": "Par exemple : Nouveau croyant, Fondements de la foi, Maturité chrétienne, Formation des responsables, Préparation au ministère.",
+      "createSubmit": "Créer le parcours",
+      "name": "Nom du parcours",
+      "nameHelper": "Les membres le voient sous ce nom.",
+      "purpose": "À quoi sert ce parcours"
+    },
+    "groups": {
+      "title": "Petits groupes",
+      "description": "Qui conduit chaque groupe et qui en fait partie. Le responsable anime les rencontres depuis son propre espace.",
+      "back": "Accompagnement",
+      "none": "Aucun groupe pour l’instant.",
+      "ledBy": "conduit par {name}",
+      "noLeader": "Sans responsable",
+      "members": "{count, plural, =0 {Aucun membre} one {# membre} other {# membres}}",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer cette personne du groupe ?",
+      "add": "Ajouter au groupe",
+      "addPerson": "Personne à ajouter",
+      "leader": "Responsable",
+      "leaderHelper": "Doit avoir un compte relié à sa fiche pour animer le groupe en ligne.",
+      "setLeader": "Changer le responsable",
+      "meetings": "Dernières rencontres",
+      "present": "{count, plural, =0 {aucun présent} one {# présent} other {# présents}}",
+      "create": "Nouveau groupe",
+      "createSubmit": "Créer le groupe",
+      "name": "Nom du groupe",
+      "when": "Jour et heure habituels",
+      "place": "Lieu"
     }
   }
 }

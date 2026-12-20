@@ -1537,7 +1537,7 @@
       "done": "Done"
     },
     "care": {
-      "title": "Prayer and counsel",
+      "title": "Prayer, counsel and growth",
       "teaser": "Share a prayer request or ask to meet a pastor.",
       "open": "Open",
       "back": "My space",
@@ -1578,6 +1578,52 @@
         "cancel": "Cancel this appointment",
         "cancelConfirm": "Cancel this appointment?",
         "reason": "Reason"
+      }
+    },
+    "growth": {
+      "pathway": "My pathway: {name}",
+      "progress": "{done} of {total} stages",
+      "done": "Recorded",
+      "ahead": "Ahead",
+      "mentees": {
+        "title": "The people I mentor",
+        "body": "Record a stage when it is acquired. The last stage completes the pathway.",
+        "record": "Record",
+        "undo": "Take back"
+      },
+      "led": {
+        "title": "My group: {name}",
+        "body": "You see the members of your group, and them alone.",
+        "people": "{count, plural, =0 {No member} one {# member} other {# members}}",
+        "present": "{count, plural, =0 {nobody present} one {# present} other {# present}}",
+        "who": "Who was present",
+        "notes": "Group activities",
+        "notesHelper": "What was done, in general. Nothing personal or confidential here: use the request to the pastor.",
+        "save": "Save the meeting",
+        "schedule": "Schedule a meeting",
+        "date": "Date",
+        "topic": "Topic"
+      },
+      "refer": {
+        "title": "Ask a pastor for a member",
+        "submit": "Send to the pastor",
+        "person": "Member",
+        "kind": "Kind",
+        "kinds": {
+          "follow_up": "Pastoral follow-up",
+          "confidential": "Confidential matter"
+        },
+        "message": "Message to the pastor",
+        "helper": "For a confidential matter, do not write the detail: only say that the person wishes to be contacted.",
+        "mine": "My requests to the pastor",
+        "status": {
+          "open": "Sent",
+          "taken": "A pastor is handling it",
+          "closed": "Closed"
+        }
+      },
+      "joined": {
+        "title": "My groups"
       }
     }
   },
@@ -2042,8 +2088,8 @@
     "classificationHelper": "Highly confidential: the notes are read by the lead only, even by the people the lead has named.",
     "formerMember": "Former team member",
     "adminOnly": {
-      "title": "This area is for the pastoral team",
-      "body": "Your role gives access to no prayer request, case or appointment: this is on purpose. To work here, you need the role of pastor or pastoral counselor."
+      "title": "Pastoral content is not open to you",
+      "body": "Your role gives access to no prayer request, case or appointment: this is on purpose. You see here what belongs to your role. For pastoral care itself, the role of pastor or pastoral counselor is needed."
     },
     "confidential": {
       "title": "What you see here is yours alone",
@@ -2231,6 +2277,139 @@
         "reassigned": "Case handed over"
       },
       "attachments": "Attachments are not available yet: secure file storage is not switched on."
+    },
+    "tools": "Care tools",
+    "toolLinks": {
+      "discipleship": "Discipleship pathways",
+      "groups": "Small groups"
+    },
+    "followUp": {
+      "triggers": {
+        "new_member": "New member",
+        "first_time_visitor": "First-time visitor",
+        "prayer_request": "Prayer request",
+        "missed_appointment": "Missed appointment",
+        "follow_up_deadline": "Follow-up deadline",
+        "discipleship_milestone": "Pathway completed"
+      },
+      "totals": {
+        "title": "Overview",
+        "body": "Numbers only, for the local churches where you are allowed. No names, no ranking of people.",
+        "cases": "Open cases",
+        "casesDue": "of which {count} to follow up now",
+        "prayer": "Prayer requests waiting",
+        "prayerProgress": "{count} being followed",
+        "appointments": "Coming appointments",
+        "appointmentsRequested": "{count} requests waiting",
+        "reminders": "Open reminders",
+        "remindersLate": "of which {count} late",
+        "disciples": "Pathways in progress",
+        "disciplesDone": "{count} completed",
+        "groups": "Small groups",
+        "referrals": "Requests from group leaders",
+        "trend": "Cases opened and resolved, last six months",
+        "month": "Month",
+        "opened": "Opened",
+        "resolved": "Resolved"
+      },
+      "reminders": {
+        "title": "Reminders ({count})",
+        "body": "Created by the follow-up rules. A reminder does nothing but remind you of someone.",
+        "none": "No reminder.",
+        "late": "Late",
+        "yours": "For you alone",
+        "done": "Done",
+        "dismiss": "Dismiss"
+      },
+      "referrals": {
+        "title": "Requests from group leaders ({count})",
+        "body": "A confidential request taken by one pastor disappears for the others. To go further, open a case.",
+        "kinds": {
+          "follow_up": "Pastoral follow-up",
+          "confidential": "Confidential"
+        },
+        "open": "To take",
+        "taken": "Taken",
+        "take": "I will handle it",
+        "close": "Close",
+        "closeConfirm": "Close this request?"
+      },
+      "rules": {
+        "title": "Follow-up rules",
+        "body": "Each rule switched on creates a reminder for the pastoral team when the event happens.",
+        "promise": "A rule never decides anything: it assigns nobody, opens no case and changes no status. Private requests, cases and appointments remind only the pastor concerned.",
+        "on": "On",
+        "off": "Off",
+        "state": "State",
+        "days": "Remind after (days)",
+        "save": "Save the rule",
+        "what": {
+          "new_member": "When someone becomes a member: remember to welcome them.",
+          "first_time_visitor": "When a visitor follow-up is opened: remember to make contact.",
+          "prayer_request": "When a prayer request that is not private arrives: check that it was answered.",
+          "missed_appointment": "When an appointment is marked missed: remind the counsellor to make contact again.",
+          "follow_up_deadline": "On the follow-up date set on a prayer request or a case.",
+          "discipleship_milestone": "When someone completes a pathway: think about what comes next."
+        }
+      }
+    },
+    "discipleship": {
+      "title": "Discipleship pathways",
+      "description": "The church’s pathways, their stages, the people who follow them and their mentors.",
+      "back": "Pastoral care",
+      "noStage": "No stage yet.",
+      "objectives": "Objectives",
+      "activities": "Activities",
+      "addStage": "Add a stage",
+      "addStageSubmit": "Add the stage",
+      "stageTitle": "Stage title",
+      "enrolled": "{count, plural, =0 {Nobody is enrolled} one {# person enrolled} other {# people enrolled}}",
+      "status": {
+        "active": "In progress",
+        "paused": "Paused",
+        "completed": "Completed",
+        "withdrawn": "Stopped"
+      },
+      "progress": "{done} of {total} stages",
+      "mentoredBy": "mentor: {name}",
+      "noMentor": "no mentor",
+      "completedOn": "completed on {date}",
+      "manage": "Stages and follow-up",
+      "record": "Record",
+      "undo": "Take back",
+      "mentor": "Mentor",
+      "mentorHelper": "The mentor sees this pathway in their own space and records the stages.",
+      "enroll": "Enrol a person",
+      "enrollSubmit": "Enrol",
+      "create": "New pathway",
+      "createBody": "For example: New believer, Foundations of faith, Christian maturity, Leadership development, Ministry preparation.",
+      "createSubmit": "Create the pathway",
+      "name": "Pathway name",
+      "nameHelper": "Members see it under this name.",
+      "purpose": "What this pathway is for"
+    },
+    "groups": {
+      "title": "Small groups",
+      "description": "Who leads each group and who belongs to it. The leader runs the meetings from their own space.",
+      "back": "Pastoral care",
+      "none": "No group yet.",
+      "ledBy": "led by {name}",
+      "noLeader": "No leader",
+      "members": "{count, plural, =0 {No member} one {# member} other {# members}}",
+      "remove": "Remove",
+      "removeConfirm": "Remove this person from the group?",
+      "add": "Add to the group",
+      "addPerson": "Person to add",
+      "leader": "Leader",
+      "leaderHelper": "Needs a login linked to their record to run the group online.",
+      "setLeader": "Change the leader",
+      "meetings": "Latest meetings",
+      "present": "{count, plural, =0 {nobody present} one {# present} other {# present}}",
+      "create": "New group",
+      "createSubmit": "Create the group",
+      "name": "Group name",
+      "when": "Usual day and time",
+      "place": "Place"
     }
   }
 }

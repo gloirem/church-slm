@@ -153,3 +153,128 @@ export async function removeAvailability(id: string): Promise<ActionResult> {
   if (!validId(id)) return fail("invalid");
   return write(null, null, (context) => context.supabase.from("counselor_availability").delete().eq("id", id).select("id").maybeSingle());
 }
+
+// ---------------------------------------------------------------------------
+// Increments B and C: discipleship, small groups, referrals, reminders, rules
+// ---------------------------------------------------------------------------
+const whole = (max: number) => z.string().trim().default("").pipe(z.string().regex(/^\d{0,4}$/, "numberInvalid")).transform((value) => (value === "" ? null : Math.min(Number(value), max)));
+const optionalUuid = z.string().default("").refine((value) => value === "" || validId(value), "optionInvalid").transform((value) => value || null);
+
+const pathwaySchema = z.object({ name: required(120), description: text(600) });
+export async function createPathway(formData: FormData): Promise<ActionResult> {
+  return write(pathwaySchema, formData, (context, values) => context.supabase.from("discipleship_pathways").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle());
+}
+const stageSchema = z.object({ title: required(160), objectives: text(1000), activities: text(1000), sort_order: whole(9999) });
+export async function addStage(pathwayId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(pathwayId)) return fail("invalid");
+  return write(stageSchema, formData, async (context, values) => {
+    const last = await context.supabase.from("pathway_stages").select("sort_order").eq("pathway_id", pathwayId).order("sort_order", { ascending: false }).limit(1);
+    return context.supabase
+      .from("pathway_stages")
+      .insert({ organization_id: context.organizationId, pathway_id: pathwayId, title: values.title, objectives: values.objectives, activities: values.activities, sort_order: values.sort_order || Math.min((last.data?.[0]?.sort_order ?? 0) + 10, 9999) })
+      .select("id")
+      .maybeSingle();
+  });
+}
+const enrollSchema = z.object({ pathway_id: uuid, person_id: uuid, mentor_person_id: optionalUuid });
+export async function enrollPerson(formData: FormData): Promise<ActionResult> {
+  return write(enrollSchema, formData, async (context, values) => {
+    const { data: person } = await context.supabase.from("persons").select("primary_branch_id").eq("id", values.person_id).maybeSingle();
+    if (!person) return { error: { code: "42501" } };
+    return context.supabase.from("pathway_enrollments").insert({ organization_id: context.organizationId, branch_id: person.primary_branch_id, ...values }).select("id").maybeSingle();
+  });
+}
+const enrollmentUpdate = z.object({ status: z.enum(["active", "paused", "withdrawn"], "optionInvalid"), mentor_person_id: optionalUuid });
+export async function updateEnrollment(enrollmentId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(enrollmentId)) return fail("invalid");
+  return write(enrollmentUpdate, formData, (context, values) => context.supabase.from("pathway_enrollments").update(values).eq("id", enrollmentId).select("id").maybeSingle());
+}
+/** A mentor (or discipleship staff) records a stage, or takes it back. The last stage completes the pathway. */
+export async function setStageDone(enrollmentId: string, stageId: string, done: boolean): Promise<ActionResult> {
+  if (!validId(enrollmentId) || !validId(stageId)) return fail("invalid");
+  return write(null, null, (context) =>
+    done
+      ? context.supabase.from("stage_completions").insert({ organization_id: context.organizationId, enrollment_id: enrollmentId, stage_id: stageId }).select("id").maybeSingle()
+      : context.supabase.from("stage_completions").delete().eq("enrollment_id", enrollmentId).eq("stage_id", stageId).select("id").maybeSingle());
+}
+
+const groupSchema = z.object({ branch_id: uuid, name: required(120), leader_person_id: optionalUuid, meeting_day: text(120), place: text(160) });
+export async function createGroup(formData: FormData): Promise<ActionResult> {
+  return write(groupSchema, formData, (context, values) => context.supabase.from("small_groups").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle());
+}
+const leaderSchema = z.object({ leader_person_id: optionalUuid });
+export async function setGroupLeader(groupId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(groupId)) return fail("invalid");
+  return write(leaderSchema, formData, (context, values) => context.supabase.from("small_groups").update(values).eq("id", groupId).select("id").maybeSingle());
+}
+const memberSchema = z.object({ person_id: uuid });
+export async function addGroupMember(groupId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(groupId)) return fail("invalid");
+  return write(memberSchema, formData, (context, values) => context.supabase.from("small_group_members").insert({ organization_id: context.organizationId, group_id: groupId, person_id: values.person_id }).select("id").maybeSingle());
+}
+export async function removeGroupMember(membershipId: string): Promise<ActionResult> {
+  if (!validId(membershipId)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("small_group_members").update({ left_on: new Date().toISOString().slice(0, 10) }).eq("id", membershipId).select("id").maybeSingle());
+}
+
+const meetingSchema = z.object({ held_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateInvalid"), topic: text(200) });
+export async function scheduleMeeting(groupId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(groupId)) return fail("invalid");
+  return write(meetingSchema, formData, (context, values) => context.supabase.from("small_group_meetings").insert({ organization_id: context.organizationId, group_id: groupId, ...values }).select("id").maybeSingle());
+}
+/** Saves a meeting's general notes and who took part (the ticked people replace the previous list). */
+export async function recordMeeting(meetingId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(meetingId)) return fail("invalid");
+  const present = [...new Set(formData.getAll("present").filter((value): value is string => typeof value === "string" && validId(value)))].slice(0, 200);
+  const notes = formData.get("notes");
+  const cleaned = typeof notes === "string" ? notes.trim().slice(0, 2000) : "";
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const updated = await context.supabase.from("small_group_meetings").update({ notes: cleaned || null }).eq("id", meetingId).select("id").maybeSingle();
+  if (updated.error) return failure(updated.error);
+  if (!updated.data) return fail("notAllowed");
+  const existing = await context.supabase.from("small_group_attendance").select("person_id").eq("meeting_id", meetingId);
+  if (existing.error) return failure(existing.error);
+  const had = new Set((existing.data ?? []).map((row) => row.person_id));
+  const add = present.filter((id) => !had.has(id));
+  const remove = [...had].filter((id) => !present.includes(id));
+  if (add.length > 0) {
+    const { error } = await context.supabase.from("small_group_attendance").insert(add.map((person_id) => ({ organization_id: context.organizationId, meeting_id: meetingId, person_id })));
+    if (error) return failure(error);
+  }
+  if (remove.length > 0) {
+    const { error } = await context.supabase.from("small_group_attendance").delete().eq("meeting_id", meetingId).in("person_id", remove);
+    if (error) return failure(error);
+  }
+  refresh();
+  return { ok: true, id: meetingId };
+}
+
+const referralSchema = z.object({ group_id: uuid, person_id: uuid, kind: z.enum(["follow_up", "confidential"], "optionInvalid"), message: text(600) });
+/** A group leader asks for a pastoral follow-up, or refers a confidential matter to the pastors. */
+export async function raiseReferral(formData: FormData): Promise<ActionResult> {
+  return write(referralSchema, formData, async (context, values) => {
+    const { data: group } = await context.supabase.from("small_groups").select("branch_id").eq("id", values.group_id).maybeSingle();
+    if (!group) return { error: { code: "42501" } };
+    return context.supabase.from("pastoral_referrals").insert({ organization_id: context.organizationId, branch_id: group.branch_id, ...values }).select("id").maybeSingle();
+  });
+}
+export async function setReferralStatus(referralId: string, status: "taken" | "closed"): Promise<ActionResult> {
+  if (!validId(referralId)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("pastoral_referrals").update({ status }).eq("id", referralId).select("id").maybeSingle());
+}
+export async function setReminderStatus(reminderId: string, status: "done" | "dismissed"): Promise<ActionResult> {
+  if (!validId(reminderId)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("care_reminders").update({ status }).eq("id", reminderId).select("id").maybeSingle());
+}
+const ruleSchema = z.object({ enabled: z.enum(["on", "off"], "optionInvalid"), days_after: z.string().regex(/^\d{1,2}$/, "numberInvalid").transform(Number) });
+export async function saveRule(trigger: string, formData: FormData): Promise<ActionResult> {
+  const known = ["new_member", "first_time_visitor", "prayer_request", "missed_appointment", "follow_up_deadline", "discipleship_milestone"];
+  if (!known.includes(trigger)) return fail("invalid");
+  return write(ruleSchema, formData, (context, values) =>
+    context.supabase
+      .from("care_rules")
+      .upsert({ organization_id: context.organizationId, trigger, enabled: values.enabled === "on", days_after: Math.min(values.days_after, 90) }, { onConflict: "organization_id,trigger" })
+      .select("id")
+      .maybeSingle());
+}
