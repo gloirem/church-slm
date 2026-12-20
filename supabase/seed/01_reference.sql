@@ -89,6 +89,11 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('hr.manage',                'tenant',  'hr',         '{"en": "Manage staff files, contracts, documents, recruitment, leave, reviews and training"}'),
   ('hr.payroll',               'tenant',  'hr',         '{"en": "See and prepare salaries, payroll runs and payslips"}'),
   ('hr.approve',               'tenant',  'hr',         '{"en": "Approve appointments and payroll runs"}'),
+  -- Division 05. Instructors and students need no permission: their access comes from their own records.
+  ('academy.view',             'tenant',  'academy',    '{"en": "See students, classes, results and Academy reports"}'),
+  ('academy.manage',           'tenant',  'academy',    '{"en": "Manage the catalogue, students, applications, instructors, classes and enrolments"}'),
+  ('academy.finance',          'tenant',  'academy',    '{"en": "Manage Academy fees, scholarships and payments"}'),
+  ('academy.certify',          'tenant',  'academy',    '{"en": "Issue, revoke and reissue Academy certificates"}'),
   ('finance.view',             'tenant',  'finance',    '{"en": "See the finance dashboards, accounts and journal"}'),
   ('finance.enter',            'tenant',  'finance',    '{"en": "Record income and expense entries"}'),
   ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
@@ -145,7 +150,9 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'auditor',                    '{"fr": "Auditeur",                      "en": "Auditor"}',                    true, 'organization'),
   (null, 'board_member',               '{"fr": "Membre du conseil",             "en": "Board Member"}',               true, 'organization'),
   (null, 'evangelism_coordinator',     '{"fr": "Coordinateur de l''évangélisation", "en": "Evangelism Coordinator"}', true, 'organization'),
-  (null, 'hr_officer',                 '{"fr": "Responsable des ressources humaines", "en": "HR Officer"}', true, 'organization')
+  (null, 'hr_officer',                 '{"fr": "Responsable des ressources humaines", "en": "HR Officer"}', true, 'organization'),
+  (null, 'academy_director',           '{"fr": "Directeur de l''Académie", "en": "Academy Director"}', true, 'organization'),
+  (null, 'academy_registrar',          '{"fr": "Secrétaire académique", "en": "Academy Registrar"}', true, 'branch')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -252,6 +259,20 @@ with wanted (role_code, permission_code) as (values
   ('branch_administrator', 'evangelism.view'),
   ('evangelism_coordinator', 'evangelism.view'),
   ('evangelism_coordinator', 'evangelism.manage'),
+  ('academy_director', 'academy.view'),
+  ('academy_director', 'academy.manage'),
+  ('academy_director', 'academy.finance'),
+  ('academy_director', 'academy.certify'),
+  ('academy_registrar', 'academy.view'),
+  ('academy_registrar', 'academy.manage'),
+  ('academy_registrar', 'academy.finance'),
+  ('senior_pastor', 'academy.view'),
+  ('senior_pastor', 'academy.certify'),
+  ('organization_administrator', 'academy.view'),
+  ('organization_administrator', 'academy.manage'),
+  ('headquarters_administrator', 'academy.view'),
+  ('branch_administrator', 'academy.view'),
+  ('branch_pastor', 'academy.view'),
   ('hr_officer', 'hr.view'),
   ('hr_officer', 'hr.manage'),
   ('hr_officer', 'hr.payroll'),

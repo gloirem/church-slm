@@ -3924,6 +3924,1495 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_settings: {
+        Row: {
+          applications_open: boolean
+          certificate_prefix: string
+          certificate_requires_payment: boolean
+          created_at: string
+          created_by: string | null
+          default_pass_mark: number
+          finance_account_id: string | null
+          grade_bands: Json
+          organization_id: string
+          student_prefix: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          applications_open?: boolean
+          certificate_prefix?: string
+          certificate_requires_payment?: boolean
+          created_at?: string
+          created_by?: string | null
+          default_pass_mark?: number
+          finance_account_id?: string | null
+          grade_bands?: Json
+          organization_id: string
+          student_prefix?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          applications_open?: boolean
+          certificate_prefix?: string
+          certificate_requires_payment?: boolean
+          created_at?: string
+          created_by?: string | null
+          default_pass_mark?: number
+          finance_account_id?: string | null
+          grade_bands?: Json
+          organization_id?: string
+          student_prefix?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_signatories: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          signature_path: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          signature_path?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          signature_path?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_schools: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_programmes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          open_to_external: boolean
+          organization_id: string
+          school_id: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          open_to_external?: boolean
+          organization_id: string
+          school_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          open_to_external?: boolean
+          organization_id?: string
+          school_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_courses: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          duration_hours: number | null
+          id: string
+          min_attendance_percent: number
+          min_lesson_percent: number
+          objectives: string | null
+          open_to_external: boolean
+          organization_id: string
+          pass_mark: number | null
+          school_id: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_hours?: number | null
+          id?: string
+          min_attendance_percent?: number
+          min_lesson_percent?: number
+          objectives?: string | null
+          open_to_external?: boolean
+          organization_id: string
+          pass_mark?: number | null
+          school_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_hours?: number | null
+          id?: string
+          min_attendance_percent?: number
+          min_lesson_percent?: number
+          objectives?: string | null
+          open_to_external?: boolean
+          organization_id?: string
+          pass_mark?: number | null
+          school_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_programme_courses: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          programme_id: string
+          required: boolean
+          sort_order: number
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          programme_id: string
+          required?: boolean
+          sort_order?: number
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          programme_id?: string
+          required?: boolean
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      academy_prerequisites: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          required_course_id: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          required_course_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          required_course_id?: string
+        }
+        Relationships: []
+      }
+      academy_modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          sort_order: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_lessons: {
+        Row: {
+          body: string | null
+          course_id: string
+          created_at: string
+          created_by: string | null
+          duration_minutes: number | null
+          id: string
+          kind: string
+          module_id: string
+          organization_id: string
+          published: boolean
+          sort_order: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+          video_url: string | null
+        }
+        Insert: {
+          body?: string | null
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number | null
+          id?: string
+          kind: string
+          module_id: string
+          organization_id: string
+          published?: boolean
+          sort_order?: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          body?: string | null
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          duration_minutes?: number | null
+          id?: string
+          kind?: string
+          module_id?: string
+          organization_id?: string
+          published?: boolean
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
+      academy_resources: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          lesson_id: string | null
+          mime_type: string
+          organization_id: string
+          size_bytes: number | null
+          storage_path: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          uploaded_by_name: string | null
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          lesson_id?: string | null
+          mime_type: string
+          organization_id: string
+          size_bytes?: number | null
+          storage_path: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_by_name?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          lesson_id?: string | null
+          mime_type?: string
+          organization_id?: string
+          size_bytes?: number | null
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_by_name?: string | null
+        }
+        Relationships: []
+      }
+      academy_students: {
+        Row: {
+          branch_id: string
+          city: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          external: boolean
+          first_name: string
+          id: string
+          invite_email: string | null
+          invite_expires_at: string | null
+          invite_token_hash: string | null
+          last_name: string
+          note: string | null
+          organization_id: string
+          person_id: string | null
+          phone: string | null
+          profile_id: string | null
+          status: string
+          student_number: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          external?: boolean
+          first_name: string
+          id?: string
+          invite_email?: string | null
+          invite_expires_at?: string | null
+          invite_token_hash?: string | null
+          last_name: string
+          note?: string | null
+          organization_id: string
+          person_id?: string | null
+          phone?: string | null
+          profile_id?: string | null
+          status?: string
+          student_number?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          external?: boolean
+          first_name?: string
+          id?: string
+          invite_email?: string | null
+          invite_expires_at?: string | null
+          invite_token_hash?: string | null
+          last_name?: string
+          note?: string | null
+          organization_id?: string
+          person_id?: string | null
+          phone?: string | null
+          profile_id?: string | null
+          status?: string
+          student_number?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_applications: {
+        Row: {
+          church_background: string | null
+          city: string | null
+          course_id: string | null
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by_name: string | null
+          decision_note: string | null
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          motivation: string | null
+          organization_id: string
+          phone: string | null
+          programme_id: string | null
+          status: string
+          student_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          church_background?: string | null
+          city?: string | null
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          email: string
+          first_name: string
+          id?: string
+          last_name: string
+          motivation?: string | null
+          organization_id: string
+          phone?: string | null
+          programme_id?: string | null
+          status?: string
+          student_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          church_background?: string | null
+          city?: string | null
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          email?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          motivation?: string | null
+          organization_id?: string
+          phone?: string | null
+          programme_id?: string | null
+          status?: string
+          student_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_instructors: {
+        Row: {
+          approved_at: string | null
+          approved_by_name: string | null
+          bio: string | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          first_name: string
+          id: string
+          invite_email: string | null
+          invite_expires_at: string | null
+          invite_token_hash: string | null
+          kind: string
+          last_name: string
+          organization_id: string
+          person_id: string | null
+          phone: string | null
+          profile_id: string | null
+          qualifications: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by_name?: string | null
+          bio?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_name: string
+          id?: string
+          invite_email?: string | null
+          invite_expires_at?: string | null
+          invite_token_hash?: string | null
+          kind: string
+          last_name: string
+          organization_id: string
+          person_id?: string | null
+          phone?: string | null
+          profile_id?: string | null
+          qualifications?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by_name?: string | null
+          bio?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_name?: string
+          id?: string
+          invite_email?: string | null
+          invite_expires_at?: string | null
+          invite_token_hash?: string | null
+          kind?: string
+          last_name?: string
+          organization_id?: string
+          person_id?: string | null
+          phone?: string | null
+          profile_id?: string | null
+          qualifications?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_classes: {
+        Row: {
+          branch_id: string
+          capacity: number | null
+          course_id: string
+          created_at: string
+          created_by: string | null
+          delivery: string
+          ends_on: string | null
+          id: string
+          meeting_url: string | null
+          organization_id: string
+          pace: string
+          place: string | null
+          self_enrol: boolean
+          starts_on: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          capacity?: number | null
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          delivery: string
+          ends_on?: string | null
+          id?: string
+          meeting_url?: string | null
+          organization_id: string
+          pace: string
+          place?: string | null
+          self_enrol?: boolean
+          starts_on?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          capacity?: number | null
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          delivery?: string
+          ends_on?: string | null
+          id?: string
+          meeting_url?: string | null
+          organization_id?: string
+          pace?: string
+          place?: string | null
+          self_enrol?: boolean
+          starts_on?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_class_instructors: {
+        Row: {
+          can_grade: boolean
+          class_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          instructor_id: string
+          organization_id: string
+          role: string
+        }
+        Insert: {
+          can_grade?: boolean
+          class_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructor_id: string
+          organization_id: string
+          role?: string
+        }
+        Update: {
+          can_grade?: boolean
+          class_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructor_id?: string
+          organization_id?: string
+          role?: string
+        }
+        Relationships: []
+      }
+      academy_programme_enrolments: {
+        Row: {
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          enrolled_on: string
+          id: string
+          organization_id: string
+          programme_id: string
+          status: string
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          enrolled_on?: string
+          id?: string
+          organization_id: string
+          programme_id: string
+          status?: string
+          student_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          enrolled_on?: string
+          id?: string
+          organization_id?: string
+          programme_id?: string
+          status?: string
+          student_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_enrolments: {
+        Row: {
+          attendance_percent: number | null
+          class_id: string
+          completed_on: string | null
+          course_id: string
+          created_at: string
+          created_by: string | null
+          decided_by_name: string | null
+          enrolled_on: string | null
+          final_grade: string | null
+          final_score: number | null
+          id: string
+          lesson_percent: number | null
+          organization_id: string
+          override_note: string | null
+          programme_enrolment_id: string | null
+          status: string
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          attendance_percent?: number | null
+          class_id: string
+          completed_on?: string | null
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          decided_by_name?: string | null
+          enrolled_on?: string | null
+          final_grade?: string | null
+          final_score?: number | null
+          id?: string
+          lesson_percent?: number | null
+          organization_id: string
+          override_note?: string | null
+          programme_enrolment_id?: string | null
+          status?: string
+          student_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          attendance_percent?: number | null
+          class_id?: string
+          completed_on?: string | null
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_by_name?: string | null
+          enrolled_on?: string | null
+          final_grade?: string | null
+          final_score?: number | null
+          id?: string
+          lesson_percent?: number | null
+          organization_id?: string
+          override_note?: string | null
+          programme_enrolment_id?: string | null
+          status?: string
+          student_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_sessions: {
+        Row: {
+          class_id: string
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          held_by: string | null
+          id: string
+          kind: string
+          meeting_url: string | null
+          organization_id: string
+          place: string | null
+          recording_url: string | null
+          starts_at: string
+          status: string
+          topic: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          class_id: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          held_by?: string | null
+          id?: string
+          kind: string
+          meeting_url?: string | null
+          organization_id: string
+          place?: string | null
+          recording_url?: string | null
+          starts_at: string
+          status?: string
+          topic: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          held_by?: string | null
+          id?: string
+          kind?: string
+          meeting_url?: string | null
+          organization_id?: string
+          place?: string | null
+          recording_url?: string | null
+          starts_at?: string
+          status?: string
+          topic?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_attendance: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enrolment_id: string
+          id: string
+          organization_id: string
+          recorded_by_name: string | null
+          session_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enrolment_id: string
+          id?: string
+          organization_id: string
+          recorded_by_name?: string | null
+          session_id: string
+          status: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enrolment_id?: string
+          id?: string
+          organization_id?: string
+          recorded_by_name?: string | null
+          session_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_lesson_progress: {
+        Row: {
+          completed_at: string
+          enrolment_id: string
+          id: string
+          lesson_id: string
+          organization_id: string
+        }
+        Insert: {
+          completed_at?: string
+          enrolment_id: string
+          id?: string
+          lesson_id: string
+          organization_id: string
+        }
+        Update: {
+          completed_at?: string
+          enrolment_id?: string
+          id?: string
+          lesson_id?: string
+          organization_id?: string
+        }
+        Relationships: []
+      }
+      academy_assessments: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string | null
+          file_allowed: boolean
+          id: string
+          instructions: string | null
+          kind: string
+          max_attempts: number
+          max_score: number
+          module_id: string | null
+          organization_id: string
+          published: boolean
+          required: boolean
+          retake_rule: string
+          time_limit_minutes: number | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+          weight: number
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          file_allowed?: boolean
+          id?: string
+          instructions?: string | null
+          kind: string
+          max_attempts?: number
+          max_score?: number
+          module_id?: string | null
+          organization_id: string
+          published?: boolean
+          required?: boolean
+          retake_rule?: string
+          time_limit_minutes?: number | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          weight?: number
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_allowed?: boolean
+          id?: string
+          instructions?: string | null
+          kind?: string
+          max_attempts?: number
+          max_score?: number
+          module_id?: string | null
+          organization_id?: string
+          published?: boolean
+          required?: boolean
+          retake_rule?: string
+          time_limit_minutes?: number | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          weight?: number
+        }
+        Relationships: []
+      }
+      academy_questions: {
+        Row: {
+          answer_key: Json | null
+          assessment_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          options: Json | null
+          organization_id: string
+          points: number
+          prompt: string
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          answer_key?: Json | null
+          assessment_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          options?: Json | null
+          organization_id: string
+          points?: number
+          prompt: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          answer_key?: Json | null
+          assessment_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          options?: Json | null
+          organization_id?: string
+          points?: number
+          prompt?: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_submissions: {
+        Row: {
+          answers: Json
+          assessment_id: string
+          attempt: number
+          auto_score: number | null
+          created_at: string
+          created_by: string | null
+          deadline_at: string | null
+          enrolment_id: string
+          feedback: string | null
+          file_path: string | null
+          graded_at: string | null
+          graded_by_name: string | null
+          id: string
+          organization_id: string
+          score: number | null
+          started_at: string
+          status: string
+          submitted_at: string | null
+          text_answer: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          answers?: Json
+          assessment_id: string
+          attempt: number
+          auto_score?: number | null
+          created_at?: string
+          created_by?: string | null
+          deadline_at?: string | null
+          enrolment_id: string
+          feedback?: string | null
+          file_path?: string | null
+          graded_at?: string | null
+          graded_by_name?: string | null
+          id?: string
+          organization_id: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          text_answer?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          answers?: Json
+          assessment_id?: string
+          attempt?: number
+          auto_score?: number | null
+          created_at?: string
+          created_by?: string | null
+          deadline_at?: string | null
+          enrolment_id?: string
+          feedback?: string | null
+          file_path?: string | null
+          graded_at?: string | null
+          graded_by_name?: string | null
+          id?: string
+          organization_id?: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          submitted_at?: string | null
+          text_answer?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_certificates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          enrolment_id: string | null
+          final_grade: string | null
+          id: string
+          issued_by_name: string | null
+          issued_on: string
+          kind: string
+          number: string
+          organization_id: string
+          programme_enrolment_id: string | null
+          reissued_from: string | null
+          signatories: Json
+          status: string
+          status_reason: string | null
+          student_id: string
+          student_name: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          verification_code: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          enrolment_id?: string | null
+          final_grade?: string | null
+          id?: string
+          issued_by_name?: string | null
+          issued_on: string
+          kind: string
+          number: string
+          organization_id: string
+          programme_enrolment_id?: string | null
+          reissued_from?: string | null
+          signatories?: Json
+          status?: string
+          status_reason?: string | null
+          student_id: string
+          student_name: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          verification_code: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          enrolment_id?: string | null
+          final_grade?: string | null
+          id?: string
+          issued_by_name?: string | null
+          issued_on?: string
+          kind?: string
+          number?: string
+          organization_id?: string
+          programme_enrolment_id?: string | null
+          reissued_from?: string | null
+          signatories?: Json
+          status?: string
+          status_reason?: string | null
+          student_id?: string
+          student_name?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          verification_code?: string
+        }
+        Relationships: []
+      }
+      academy_certificate_events: {
+        Row: {
+          by_name: string | null
+          certificate_id: string
+          created_at: string
+          event: string
+          id: string
+          organization_id: string
+          reason: string | null
+        }
+        Insert: {
+          by_name?: string | null
+          certificate_id: string
+          created_at?: string
+          event: string
+          id?: string
+          organization_id: string
+          reason?: string | null
+        }
+        Update: {
+          by_name?: string | null
+          certificate_id?: string
+          created_at?: string
+          event?: string
+          id?: string
+          organization_id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      academy_verifications: {
+        Row: {
+          certificate_id: string | null
+          created_at: string
+          found: boolean
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          certificate_id?: string | null
+          created_at?: string
+          found: boolean
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          certificate_id?: string | null
+          created_at?: string
+          found?: boolean
+          id?: string
+          organization_id?: string
+        }
+        Relationships: []
+      }
+      academy_fees: {
+        Row: {
+          active: boolean
+          amount: number
+          course_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          external_only: boolean
+          id: string
+          kind: string
+          label: string
+          organization_id: string
+          programme_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          amount: number
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          external_only?: boolean
+          id?: string
+          kind: string
+          label: string
+          organization_id: string
+          programme_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          external_only?: boolean
+          id?: string
+          kind?: string
+          label?: string
+          organization_id?: string
+          programme_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_charges: {
+        Row: {
+          amount: number
+          by_name: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          enrolment_id: string | null
+          fee_id: string | null
+          id: string
+          kind: string
+          label: string
+          organization_id: string
+          programme_enrolment_id: string | null
+          reason: string | null
+          sponsor: string | null
+          status: string
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          enrolment_id?: string | null
+          fee_id?: string | null
+          id?: string
+          kind: string
+          label: string
+          organization_id: string
+          programme_enrolment_id?: string | null
+          reason?: string | null
+          sponsor?: string | null
+          status?: string
+          student_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          enrolment_id?: string | null
+          fee_id?: string | null
+          id?: string
+          kind?: string
+          label?: string
+          organization_id?: string
+          programme_enrolment_id?: string | null
+          reason?: string | null
+          sponsor?: string | null
+          status?: string
+          student_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          fin_entry_id: string
+          fin_status: string
+          id: string
+          method: string
+          organization_id: string
+          receipt_number: string
+          received_by_name: string | null
+          received_on: string
+          reference: string | null
+          student_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          fin_entry_id: string
+          fin_status?: string
+          id?: string
+          method: string
+          organization_id: string
+          receipt_number: string
+          received_by_name?: string | null
+          received_on: string
+          reference?: string | null
+          student_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          fin_entry_id?: string
+          fin_status?: string
+          id?: string
+          method?: string
+          organization_id?: string
+          receipt_number?: string
+          received_by_name?: string | null
+          received_on?: string
+          reference?: string | null
+          student_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      academy_announcements: {
+        Row: {
+          body: string
+          by_name: string | null
+          class_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body: string
+          by_name?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          by_name?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+
       hr_attendance: {
         Row: {
           check_in: string | null
@@ -4136,6 +5625,7 @@ export type Database = {
       }
       hr_training_requirements: {
         Row: {
+          course_id: string | null
           active: boolean
           applies_to: string
           category: string | null
@@ -4152,6 +5642,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          course_id?: string | null
           active?: boolean
           applies_to?: string
           category?: string | null
@@ -4168,6 +5659,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          course_id?: string | null
           active?: boolean
           applies_to?: string
           category?: string | null
@@ -4187,6 +5679,7 @@ export type Database = {
       }
       hr_training: {
         Row: {
+          course_id: string | null
           certificate_document_id: string | null
           completed_on: string | null
           created_at: string
@@ -4207,6 +5700,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          course_id?: string | null
           certificate_document_id?: string | null
           completed_on?: string | null
           created_at?: string
@@ -4227,6 +5721,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          course_id?: string | null
           certificate_document_id?: string | null
           completed_on?: string | null
           created_at?: string
@@ -9422,6 +10917,38 @@ export type Database = {
       hr_run_action: { Args: { p_run: string; p_action: string; p_note: string | null }; Returns: string }
       hr_find_people: { Args: { p_organization_id: string; p_query: string }; Returns: { id: string; name: string; branch_id: string; has_login: boolean; profile_id: string | null }[] }
       hr_dashboard: { Args: { p_organization_id: string }; Returns: Json }
+      academy_setup: { Args: { p_organization_id: string }; Returns: undefined }
+      academy_save_settings: { Args: { p_organization_id: string; p_student_prefix: string; p_certificate_prefix: string; p_pass_mark: number; p_grade_bands: Json | null; p_applications_open: boolean; p_requires_payment: boolean; p_finance_account: string | null }; Returns: undefined }
+      academy_finance_accounts: { Args: { p_organization_id: string }; Returns: { id: string; name: string; kind: string }[] }
+      academy_find_people: { Args: { p_organization_id: string; p_query: string }; Returns: { id: string; name: string; branch_id: string; has_login: boolean; phone: string | null; email: string | null }[] }
+      academy_join: { Args: { p_organization_id: string }; Returns: string }
+      academy_invite_student: { Args: { p_student: string; p_email: string; p_token_hash: string }; Returns: undefined }
+      academy_invite_instructor: { Args: { p_instructor: string; p_email: string; p_token_hash: string }; Returns: undefined }
+      academy_accept_invitation: { Args: { p_token: string }; Returns: string | null }
+      academy_set_instructor_status: { Args: { p_instructor: string; p_status: string }; Returns: undefined }
+      academy_public_catalogue: { Args: { p_slug: string }; Returns: Json }
+      submit_academy_application: { Args: { p_slug: string; p_first_name: string; p_last_name: string; p_phone: string | null; p_email: string; p_city: string | null; p_programme: string | null; p_course: string | null; p_motivation: string | null; p_background: string | null; p_trap?: string | null }; Returns: undefined }
+      academy_decide_application: { Args: { p_application: string; p_decision: string; p_branch: string; p_note: string | null }; Returns: string | null }
+      academy_verify_certificate: { Args: { p_slug: string; p_code: string }; Returns: Json }
+      academy_request_enrolment: { Args: { p_class: string }; Returns: string }
+      academy_enrol: { Args: { p_student: string; p_class: string; p_programme_enrolment: string | null; p_override: string | null }; Returns: string }
+      academy_decide_enrolment: { Args: { p_enrolment: string; p_decision: string; p_note: string | null }; Returns: undefined }
+      academy_withdraw: { Args: { p_enrolment: string; p_note: string | null }; Returns: undefined }
+      academy_enrol_programme: { Args: { p_student: string; p_programme: string }; Returns: string }
+      academy_mark_lesson: { Args: { p_enrolment: string; p_lesson: string; p_done: boolean }; Returns: undefined }
+      academy_take: { Args: { p_assessment: string; p_enrolment: string }; Returns: Json }
+      academy_submit: { Args: { p_submission: string; p_answers: Json | null; p_text: string | null; p_file_path: string | null }; Returns: string }
+      academy_grade: { Args: { p_submission: string; p_score: number; p_feedback: string | null }; Returns: undefined }
+      academy_record_practical: { Args: { p_assessment: string; p_enrolment: string; p_score: number; p_feedback: string | null }; Returns: string }
+      academy_course_result: { Args: { p_enrolment: string }; Returns: Json }
+      academy_complete: { Args: { p_enrolment: string; p_decision: string; p_note: string | null }; Returns: undefined }
+      academy_balance: { Args: { p_student: string }; Returns: Json }
+      academy_record_payment: { Args: { p_student: string; p_amount: number; p_currency: string; p_received_on: string; p_method: string; p_reference: string | null }; Returns: string }
+      academy_issue_certificate: { Args: { p_enrolment: string | null; p_programme_enrolment: string | null }; Returns: string }
+      academy_revoke_certificate: { Args: { p_certificate: string; p_reason: string }; Returns: undefined }
+      academy_reissue_certificate: { Args: { p_certificate: string; p_reason: string }; Returns: string }
+      academy_class_report: { Args: { p_class: string }; Returns: Json }
+      academy_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       mission_submit_request: { Args: { p_mission: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
       mission_summary: { Args: { p_mission: string }; Returns: Json }
       evangelism_workers: { Args: { p_organization_id: string }; Returns: { id: string; name: string }[] }
