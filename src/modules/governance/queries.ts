@@ -344,3 +344,106 @@ export async function loadMyMeetings(access: MembersAccess) {
     actions: arr(value.actions) as unknown as { id: string; title: string; due_on: string | null; status: string; meeting: string }[],
   };
 }
+
+// Compliance, risks and assets ---------------------------------------------------------------------
+
+type Supabase2 = NonNullable<MembersAccess["supabase"]>;
+async function peopleOf(supabase: Supabase2, organizationId: string) {
+  const { data } = await supabase.from("persons").select("id, first_name, last_name").eq("organization_id", organizationId).is("archived_at", null).order("last_name").limit(2000);
+  return (data ?? []).map((row) => ({ id: row.id, name: `${row.first_name} ${row.last_name}` }));
+}
+
+export interface ComplianceItem {
+  id: string; branch_id: string | null; jurisdiction: string | null; area: string; title: string; requirement: string | null; authority: string | null;
+  legal_reference: string | null; frequency: string; owner_person_id: string | null; next_due_on: string | null; last_done_on: string | null; status: string; document_id: string | null;
+}
+export async function loadCompliance(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return null;
+  const { supabase, organizationId } = access;
+  const [overview, items, checks, retention, reviews, controls, docs, people, settings] = await Promise.all([
+    supabase.rpc("gov_compliance_overview", { p_organization_id: organizationId }),
+    supabase.from("gov_compliance_items").select("id, branch_id, jurisdiction, area, title, requirement, authority, legal_reference, frequency, owner_person_id, next_due_on, last_done_on, status, document_id").eq("organization_id", organizationId).order("next_due_on", { ascending: true, nullsFirst: false }),
+    supabase.from("gov_compliance_checks").select("id, item_id, document_id, done_on, result, note, by_name").eq("organization_id", organizationId).order("done_on", { ascending: false }).limit(40),
+    supabase.from("gov_retention_rules").select("id, data_category, description, keep_years, keep_rule, after_period, basis").eq("organization_id", organizationId).order("data_category"),
+    access.can("access.view") ? supabase.from("gov_access_reviews").select("id, reviewed_at, by_name, assignments, removed, note").eq("organization_id", organizationId).order("reviewed_at", { ascending: false }).limit(10) : Promise.resolve({ data: [] }),
+    supabase.rpc("gov_approval_controls", { p_organization_id: organizationId }),
+    supabase.from("gov_documents").select("id, reference, title, status, review_on, expires_on").eq("organization_id", organizationId).neq("status", "archived").order("title"),
+    peopleOf(supabase, organizationId),
+    supabase.from("gov_settings").select("jurisdiction, access_review_months, alert_days").eq("organization_id", organizationId).maybeSingle(),
+  ]);
+  if (overview.error) {
+    console.error("[governance]", overview.error.code, overview.error.message);
+    return null;
+  }
+  return {
+    overview: obj(overview.data),
+    items: (items.data ?? []) as ComplianceItem[],
+    checks: (checks.data ?? []) as { id: string; item_id: string | null; document_id: string | null; done_on: string; result: string; note: string | null; by_name: string }[],
+    retention: (retention.data ?? []) as { id: string; data_category: string; description: string | null; keep_years: number | null; keep_rule: string | null; after_period: string; basis: string | null }[],
+    reviews: (reviews.data ?? []) as { id: string; reviewed_at: string; by_name: string; assignments: number; removed: number; note: string | null }[],
+    controls: arr(controls.data) as unknown as { permission: string; roles: unknown[]; holders: number }[],
+    documents: (docs.data ?? []) as { id: string; reference: string; title: string; status: string; review_on: string | null; expires_on: string | null }[],
+    people,
+    settings: settings.data as { jurisdiction: string | null; access_review_months: number; alert_days: number } | null,
+  };
+}
+
+export interface Risk {
+  id: string; branch_id: string | null; reference: string; title: string; description: string | null; category: string; likelihood: number; impact: number; score: number;
+  mitigation: string | null; owner_person_id: string | null; review_on: string | null; status: string;
+}
+export async function loadRisks(access: MembersAccess, riskId: string | null) {
+  if (!access.supabase || !access.organizationId) return null;
+  const { supabase, organizationId } = access;
+  const [risks, reviews, people] = await Promise.all([
+    supabase.from("gov_risks").select("id, branch_id, reference, title, description, category, likelihood, impact, score, mitigation, owner_person_id, review_on, status").eq("organization_id", organizationId).order("score", { ascending: false }),
+    riskId ? supabase.from("gov_risk_reviews").select("id, reviewed_on, likelihood, impact, status, note, by_name").eq("risk_id", riskId).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
+    peopleOf(supabase, organizationId),
+  ]);
+  if (risks.error) {
+    console.error("[governance]", risks.error.code, risks.error.message);
+    return null;
+  }
+  const rows = (risks.data ?? []) as Risk[];
+  return {
+    risks: rows,
+    selected: riskId ? (rows.find((row) => row.id === riskId) ?? null) : null,
+    reviews: (reviews.data ?? []) as { id: string; reviewed_on: string; likelihood: number; impact: number; status: string; note: string | null; by_name: string }[],
+    people,
+  };
+}
+
+export interface Asset {
+  id: string; branch_id: string | null; reference: string; category: string; name: string; description: string | null; location: string | null; ownership: string;
+  title_reference: string | null; acquired_on: string | null; value: number | null; currency: "USD" | "CDF" | null; valued_on: string | null; insurance_expires_on: string | null;
+  condition: string; status: string; responsible_person_id: string | null; resource_id: string | null; ownership_document_id: string | null; disposed_on: string | null;
+}
+export async function loadAssets(access: MembersAccess, assetId: string | null) {
+  if (!access.supabase || !access.organizationId) return null;
+  const { supabase, organizationId } = access;
+  const [assets, events, resources, people, docs] = await Promise.all([
+    supabase.from("gov_assets").select("id, branch_id, reference, category, name, description, location, ownership, title_reference, acquired_on, value, currency, valued_on, insurance_expires_on, condition, status, responsible_person_id, resource_id, ownership_document_id, disposed_on").eq("organization_id", organizationId).order("reference"),
+    assetId ? supabase.from("gov_asset_events").select("id, kind, occurred_on, description, cost, currency, by_name").eq("asset_id", assetId).order("occurred_on", { ascending: false }) : Promise.resolve({ data: [] }),
+    supabase.from("resources").select("id, name, kind, branch_id").eq("organization_id", organizationId).is("archived_at", null).order("name"),
+    peopleOf(supabase, organizationId),
+    supabase.from("gov_documents").select("id, reference, title").eq("organization_id", organizationId).neq("status", "archived").order("title"),
+  ]);
+  if (assets.error) {
+    console.error("[governance]", assets.error.code, assets.error.message);
+    return null;
+  }
+  const rows = ((assets.data ?? []) as Asset[]).map((row) => ({ ...row, value: row.value === null ? null : Number(row.value) }));
+  const selected = assetId ? (rows.find((row) => row.id === assetId) ?? null) : null;
+  const { data: maintenance } = selected?.resource_id
+    ? await supabase.from("maintenance_records").select("id, description, due_on, done_on, condition_after").eq("resource_id", selected.resource_id).order("due_on", { ascending: false }).limit(30)
+    : { data: [] };
+  return {
+    assets: rows,
+    selected,
+    events: ((events.data ?? []) as { id: string; kind: string; occurred_on: string; description: string; cost: number | null; currency: "USD" | "CDF" | null; by_name: string }[]).map((row) => ({ ...row, cost: row.cost === null ? null : Number(row.cost) })),
+    maintenance: (maintenance ?? []) as { id: string; description: string; due_on: string | null; done_on: string | null; condition_after: string | null }[],
+    resources: (resources.data ?? []) as { id: string; name: string; kind: string; branch_id: string }[],
+    people,
+    documents: (docs.data ?? []) as { id: string; reference: string; title: string }[],
+  };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysLeft, dpActions, dueSoon, periodRange, readFigure, roleName } from "./model";
+import { daysLeft, dpActions, dueSoon, periodRange, readFigure, riskLevel, roleName } from "./model";
 
 describe("governance model", () => {
   it("computes the period ranges", () => {
@@ -42,5 +42,14 @@ describe("governance documents", () => {
     expect(dueSoon("2027-01-10", "2026-12-21", 30)).toBe("soon");
     expect(dueSoon("2027-06-10", "2026-12-21", 30)).toBeNull();
     expect(dueSoon(null, "2026-12-21", 30)).toBeNull();
+  });
+});
+
+describe("risk levels", () => {
+  it("bands likelihood × impact", () => {
+    expect(riskLevel(1)).toBe("low");
+    expect(riskLevel(6)).toBe("medium");
+    expect(riskLevel(12)).toBe("high");
+    expect(riskLevel(25)).toBe("critical");
   });
 });

@@ -7,7 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { getFormLabels, NoAccess } from "@/modules/cms/ui";
 import { GOVERNANCE_TABS, isAuditArea, isGovernanceTab, periodRange, type GovernanceTab } from "@/modules/governance/model";
-import { loadAccess, loadAudit, loadDocuments, loadMeetings, loadPrivacy } from "@/modules/governance/queries";
+import { loadAccess, loadAssets, loadAudit, loadCompliance, loadDocuments, loadMeetings, loadPrivacy, loadRisks } from "@/modules/governance/queries";
+import { AssetsView, ComplianceView, RisksView } from "@/modules/governance/compliance-views";
 import { DocumentsView, MeetingsView } from "@/modules/governance/records-views";
 import { AccessView, AuditView, PrivacyView, type GovContext } from "@/modules/governance/views";
 import { getMembersAccess } from "@/modules/members/access";
@@ -37,7 +38,7 @@ export default async function GovernancePage({ searchParams }: { searchParams: P
   if (!access.userId) return <NoAccess />;
   const reader = access.can("governance.view") || access.can("governance.manage") || access.can("governance.approve");
   const allowed = GOVERNANCE_TABS.filter((tab) =>
-    tab === "documents" ? true : tab === "meetings" ? reader : tab === "access" ? access.can("access.view") : tab === "audit" ? access.can("audit.view") : access.can("privacy.manage"),
+    tab === "documents" ? true : tab === "meetings" || tab === "compliance" || tab === "risks" ? reader : tab === "assets" ? reader || access.can("facilities.view") || access.can("facilities.manage") : tab === "access" ? access.can("access.view") : tab === "audit" ? access.can("audit.view") : access.can("privacy.manage"),
   );
   const requested: GovernanceTab = isGovernanceTab(query.tab) ? query.tab : "documents";
   const tab: GovernanceTab = allowed.includes(requested) ? requested : "documents";
@@ -51,6 +52,15 @@ export default async function GovernancePage({ searchParams }: { searchParams: P
   } else if (tab === "meetings") {
     const data = await loadMeetings(access, id(query.meeting));
     body = data ? await MeetingsView({ context, data }) : <NoAccess />;
+  } else if (tab === "compliance") {
+    const data = await loadCompliance(access);
+    body = data ? await ComplianceView({ context, data }) : <NoAccess />;
+  } else if (tab === "risks") {
+    const data = await loadRisks(access, id(query.risk));
+    body = data ? await RisksView({ context, data }) : <NoAccess />;
+  } else if (tab === "assets") {
+    const data = await loadAssets(access, id(query.asset));
+    body = data ? await AssetsView({ context, data }) : <NoAccess />;
   } else if (tab === "access") {
     const data = await loadAccess(access);
     body = data ? await AccessView({ context, data }) : <NoAccess />;

@@ -7388,7 +7388,10 @@
         "meetings": "Meetings",
         "access": "Roles and access",
         "audit": "Change log",
-        "privacy": "Personal data"
+        "privacy": "Personal data",
+        "compliance": "Compliance",
+        "risks": "Risks",
+        "assets": "Assets"
       }
     },
     "docKinds": {
@@ -7639,6 +7642,333 @@
       "decline": "Send apologies",
       "minutes": "Read the minutes",
       "minutesPending": "The minutes will be available once approved."
+    },
+    "areas2": {
+      "registration": "Registration and legal status",
+      "tax": "Tax",
+      "labour": "Labour and employment",
+      "data_protection": "Data protection",
+      "safeguarding": "Safeguarding",
+      "health_safety": "Health and safety",
+      "property": "Property",
+      "finance": "Finance and accounts",
+      "insurance": "Insurance",
+      "other": "Other"
+    },
+    "frequencies": {
+      "once": "Once",
+      "monthly": "Every month",
+      "quarterly": "Every quarter",
+      "yearly": "Every year",
+      "every_two_years": "Every two years",
+      "as_needed": "As needed"
+    },
+    "complianceStatuses": {
+      "pending": "To check",
+      "compliant": "Compliant",
+      "non_compliant": "Not compliant",
+      "not_applicable": "Not applicable",
+      "retired": "Retired"
+    },
+    "retention": {
+      "members": "Members",
+      "visitors": "Visitors",
+      "giving": "Giving",
+      "finance": "Accounts",
+      "pastoral": "Pastoral care",
+      "social": "Social",
+      "hr": "Human resources",
+      "academy": "Academy",
+      "events": "Events",
+      "communications": "Communications",
+      "evangelism": "Evangelism",
+      "governance": "Governance",
+      "audit": "Audit log",
+      "other": "Other"
+    },
+    "after": {
+      "review": "then review",
+      "archive": "then archive",
+      "anonymise": "then anonymise",
+      "delete": "then delete",
+      "keep": "keep"
+    },
+    "riskCategories": {
+      "financial": "Financial",
+      "operational": "Operational",
+      "legal": "Legal and compliance",
+      "safeguarding": "Safeguarding",
+      "reputational": "Reputation",
+      "health_safety": "Health and safety",
+      "technology": "Technology",
+      "strategic": "Strategic",
+      "property": "Property",
+      "people": "People and teams",
+      "other": "Other"
+    },
+    "riskStatuses": {
+      "open": "Open",
+      "mitigating": "Being treated",
+      "accepted": "Accepted",
+      "closed": "Closed"
+    },
+    "assetCategories": {
+      "building": "Building",
+      "land": "Land",
+      "vehicle": "Vehicle",
+      "equipment": "Equipment",
+      "infrastructure": "Infrastructure",
+      "furniture": "Furniture",
+      "technology": "Technology",
+      "other": "Other"
+    },
+    "ownership": {
+      "owned": "Owned by the church",
+      "leased": "Leased",
+      "donated": "Donated",
+      "loaned": "On loan",
+      "disputed": "Ownership disputed",
+      "other": "Other"
+    },
+    "conditions": {
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "out_of_service": "Out of service"
+    },
+    "assetStatuses": {
+      "in_use": "In use",
+      "in_store": "In store",
+      "under_repair": "Under repair",
+      "disposed": "Disposed of"
+    },
+    "assetEvents": {
+      "maintenance": "Maintenance",
+      "inspection": "Inspection",
+      "valuation": "Valuation",
+      "insurance": "Insurance",
+      "ownership": "Ownership",
+      "incident": "Incident",
+      "disposal": "Disposal",
+      "note": "Note"
+    },
+    "compliance": {
+      "jurisdictionIs": "Reference jurisdiction: {jurisdiction}.",
+      "noJurisdiction": "Set the church’s jurisdiction in the settings at the bottom of the page.",
+      "kpiOverdue": "Overdue obligations",
+      "dueSoon": "{count, plural, one {# coming up} other {# coming up}}",
+      "kpiNonCompliant": "Not compliant",
+      "kpiReviews": "Policies to review",
+      "expiring": "{count, plural, one {# document expiring} other {# documents expiring}}",
+      "kpiAccess": "Last access review",
+      "never": "Never",
+      "reviewDue": "Review due",
+      "ownWording": "The platform supplies no ready-made legal obligation: each obligation is entered by the church, with its own references, and should be checked by a qualified adviser.",
+      "registerTitle": "Compliance register",
+      "registerBody": "The church’s obligations, their due dates and their checks.",
+      "none": "No obligation recorded.",
+      "add": "Add an obligation",
+      "reference": "Reference: {reference}",
+      "evidence": "Evidence: {title}",
+      "nextDue": "Due {date}",
+      "record": "Record a check or edit",
+      "saveCheck": "Save the check",
+      "checkedOn": "Checked on",
+      "result": "Result",
+      "evidenceField": "Evidence document",
+      "checkNote": "Remark",
+      "checkNoteHelper": "Required if not compliant: say what is missing.",
+      "addItem": "Add the obligation",
+      "itemTitle": "Obligation",
+      "area": "Area",
+      "jurisdiction": "Jurisdiction",
+      "authority": "Authority concerned",
+      "legalReference": "Legal reference",
+      "legalReferenceHelper": "As given by your adviser.",
+      "frequency": "Frequency",
+      "nextDueField": "Next due date",
+      "owner": "Responsible",
+      "status": "State",
+      "requirement": "What is required",
+      "requirementHelper": "In your own words, from the official source.",
+      "policyTitle": "Policies to review",
+      "policyBody": "Approved documents whose review date falls within the next {days} days, or has passed.",
+      "noPolicy": "No review to do.",
+      "markReviewed": "Review done",
+      "reviewedOn": "Reviewed on",
+      "nextReview": "Next review",
+      "reviewNote": "Remark",
+      "controlsTitle": "Approval controls",
+      "controlsBody": "Who may approve what, from the roles held.",
+      "controlsNote": "Red: nobody can approve. Orange: only one person; plan a stand-in.",
+      "holders": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
+      "controls": {
+        "finance": {
+          "validate": "Validate entries",
+          "authorize": "Authorise disbursements",
+          "approve": "Approve funding requests"
+        },
+        "events": {
+          "approve": "Approve events"
+        },
+        "comms": {
+          "approve": "Approve messages"
+        },
+        "cms": {
+          "approve": "Approve website pages"
+        },
+        "evangelism": {
+          "approve": "Approve campaigns"
+        },
+        "social": {
+          "approve": "Approve social aid"
+        },
+        "hr": {
+          "approve": "Approve leave and HR decisions",
+          "payroll": "Validate payroll"
+        },
+        "academy": {
+          "certify": "Issue certificates"
+        },
+        "governance": {
+          "approve": "Approve documents and minutes"
+        },
+        "access": {
+          "manage": "Grant roles"
+        },
+        "care": {
+          "cases": {
+            "reassign": "Reassign a pastoral case"
+          }
+        }
+      },
+      "retentionTitle": "Retention periods",
+      "retentionBody": "How long the church keeps each kind of data, and what it does afterwards.",
+      "noRetention": "No rule recorded.",
+      "keepYears": "{count, plural, =0 {Not kept} one {# year} other {# years}}",
+      "removeRule": "Remove this rule?",
+      "addRule": "Add the rule",
+      "category": "Data",
+      "what": "Detail",
+      "years": "Years",
+      "orRule": "Or rule",
+      "orRuleHelper": "For example: until the member leaves, plus 2 years.",
+      "afterwards": "Afterwards",
+      "basis": "Basis",
+      "retentionNote": "These rules are a register: nothing is deleted automatically. Each division applies the rule on a human decision.",
+      "accessTitle": "Access review",
+      "accessBody": "Every {months} months, go through who holds which role and remove what is no longer needed.",
+      "noAccessReview": "No review recorded.",
+      "reviewFacts": "{roles} roles reviewed · {removed} removed",
+      "recordReview": "Record the review",
+      "recordReviewBody": "Go through the list, remove roles no longer needed, then record the review: the list as it stands is kept.",
+      "openRegister": "Open the role register",
+      "settingsTitle": "Compliance settings",
+      "jurisdictionHelper": "For example: DRC — Lualaba.",
+      "reviewMonths": "Access review every (months)",
+      "alertDays": "Alert before due date (days)"
+    },
+    "risks": {
+      "title": "Risk",
+      "category": "Category",
+      "likelihood": "Likelihood",
+      "impact": "Impact",
+      "owner": "Owner",
+      "reviewOn": "Next review",
+      "description": "Description",
+      "mitigation": "Mitigation measures",
+      "back": "All risks",
+      "status": "State",
+      "likelihoodLevels": {
+        "1": "Rare",
+        "2": "Unlikely",
+        "3": "Possible",
+        "4": "Likely",
+        "5": "Almost certain"
+      },
+      "impactLevels": {
+        "1": "Negligible",
+        "2": "Minor",
+        "3": "Moderate",
+        "4": "Major",
+        "5": "Severe"
+      },
+      "levels": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "reviewTitle": "Review the risk",
+      "reviewBody": "Reassess likelihood and impact after the measures taken. Every review is kept.",
+      "saveReview": "Save the review",
+      "nextReview": "Next review",
+      "reviewNote": "Remark",
+      "reviewNoteHelper": "Required to accept or close a risk: say why.",
+      "historyTitle": "Assessment history",
+      "assessment": "Likelihood {likelihood} × impact {impact} = {score}",
+      "kpiOpen": "Risks followed",
+      "kpiHigh": "High or critical",
+      "kpiReview": "Reviews due",
+      "kpiNoOwner": "No owner",
+      "matrixTitle": "Risk map",
+      "matrixBody": "Number of followed risks by likelihood (rows) and impact (columns).",
+      "lShort": "L",
+      "iShort": "I",
+      "registerTitle": "Risk register",
+      "none": "No risk recorded.",
+      "reviewDue": "Review due",
+      "newTitle": "New risk",
+      "create": "Record the risk"
+    },
+    "assets": {
+      "name": "Name",
+      "category": "Category",
+      "location": "Address or place",
+      "ownership": "Ownership",
+      "titleReference": "Title of ownership",
+      "titleReferenceHelper": "Number of the registration certificate, contract or vehicle registration.",
+      "ownershipDocument": "Ownership document",
+      "acquired": "Acquired on",
+      "value": "Value",
+      "currency": "Currency",
+      "valuedOn": "Valued on",
+      "insurance": "Insured until",
+      "condition": "Condition",
+      "status": "Status",
+      "responsible": "Responsible",
+      "resource": "Linked room or equipment",
+      "resourceHelper": "To find its bookings and maintenance (Attendance › Facilities).",
+      "description": "Description",
+      "back": "All assets",
+      "insuranceDue": "Insured until {date}",
+      "disposedOn": "Disposed on",
+      "openDocument": "Open the ownership document",
+      "maintenanceTitle": "Maintenance (facilities)",
+      "maintenanceBody": "Maintenance recorded for the linked room or equipment.",
+      "noMaintenance": "No maintenance recorded.",
+      "doneOn": "done on {date}",
+      "dueOn": "due on {date}",
+      "openFacilities": "Open facilities",
+      "historyTitle": "History",
+      "noEvents": "No event.",
+      "addEvent": "Add to the history",
+      "eventKind": "Kind",
+      "eventDate": "Date",
+      "cost": "Cost",
+      "eventDescription": "Description",
+      "editBody": "Choose “Disposed of” for a sale, a loss or a destruction: the history is kept.",
+      "kpiAssets": "Assets on the register",
+      "kpiValue": "Declared value",
+      "kpiValueNote": "Values entered, not verified",
+      "kpiInsurance": "Insurance to renew (30 days)",
+      "kpiRepair": "To repair or out of service",
+      "registerTitle": "Asset register",
+      "registerBody": "The church’s buildings, land, vehicles, equipment and infrastructure.",
+      "none": "No asset recorded.",
+      "newTitle": "New asset",
+      "newBody": "The title deed can be filed under governance documents, then linked here.",
+      "create": "Record the asset"
     }
   }
 }

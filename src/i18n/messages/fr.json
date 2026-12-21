@@ -7388,7 +7388,10 @@
         "meetings": "Réunions",
         "access": "Rôles et accès",
         "audit": "Journal",
-        "privacy": "Données personnelles"
+        "privacy": "Données personnelles",
+        "compliance": "Conformité",
+        "risks": "Risques",
+        "assets": "Patrimoine"
       }
     },
     "docKinds": {
@@ -7639,6 +7642,333 @@
       "decline": "Je serai excusé(e)",
       "minutes": "Lire le procès-verbal",
       "minutesPending": "Le procès-verbal sera disponible après son approbation."
+    },
+    "areas2": {
+      "registration": "Enregistrement et statut légal",
+      "tax": "Fiscalité",
+      "labour": "Travail et emploi",
+      "data_protection": "Protection des données",
+      "safeguarding": "Protection des personnes vulnérables",
+      "health_safety": "Santé et sécurité",
+      "property": "Biens et immobilier",
+      "finance": "Finances et comptes",
+      "insurance": "Assurances",
+      "other": "Autre"
+    },
+    "frequencies": {
+      "once": "Une fois",
+      "monthly": "Chaque mois",
+      "quarterly": "Chaque trimestre",
+      "yearly": "Chaque année",
+      "every_two_years": "Tous les deux ans",
+      "as_needed": "Selon les besoins"
+    },
+    "complianceStatuses": {
+      "pending": "À vérifier",
+      "compliant": "Conforme",
+      "non_compliant": "Non conforme",
+      "not_applicable": "Sans objet",
+      "retired": "Retirée"
+    },
+    "retention": {
+      "members": "Membres",
+      "visitors": "Visiteurs",
+      "giving": "Dons",
+      "finance": "Comptabilité",
+      "pastoral": "Pastorale",
+      "social": "Social",
+      "hr": "Ressources humaines",
+      "academy": "Académie",
+      "events": "Événements",
+      "communications": "Communication",
+      "evangelism": "Évangélisation",
+      "governance": "Gouvernance",
+      "audit": "Journal",
+      "other": "Autre"
+    },
+    "after": {
+      "review": "puis réexaminer",
+      "archive": "puis archiver",
+      "anonymise": "puis anonymiser",
+      "delete": "puis supprimer",
+      "keep": "conserver"
+    },
+    "riskCategories": {
+      "financial": "Financier",
+      "operational": "Opérationnel",
+      "legal": "Juridique et conformité",
+      "safeguarding": "Protection des personnes",
+      "reputational": "Réputation",
+      "health_safety": "Santé et sécurité",
+      "technology": "Informatique",
+      "strategic": "Stratégique",
+      "property": "Biens",
+      "people": "Personnes et équipes",
+      "other": "Autre"
+    },
+    "riskStatuses": {
+      "open": "Ouvert",
+      "mitigating": "En traitement",
+      "accepted": "Accepté",
+      "closed": "Clos"
+    },
+    "assetCategories": {
+      "building": "Bâtiment",
+      "land": "Terrain",
+      "vehicle": "Véhicule",
+      "equipment": "Équipement",
+      "infrastructure": "Infrastructure",
+      "furniture": "Mobilier",
+      "technology": "Informatique",
+      "other": "Autre"
+    },
+    "ownership": {
+      "owned": "Propriété de l’Église",
+      "leased": "En location",
+      "donated": "Reçu en don",
+      "loaned": "Prêté",
+      "disputed": "Propriété contestée",
+      "other": "Autre"
+    },
+    "conditions": {
+      "good": "Bon état",
+      "fair": "État moyen",
+      "poor": "Mauvais état",
+      "out_of_service": "Hors service"
+    },
+    "assetStatuses": {
+      "in_use": "En service",
+      "in_store": "En réserve",
+      "under_repair": "En réparation",
+      "disposed": "Sorti du registre"
+    },
+    "assetEvents": {
+      "maintenance": "Entretien",
+      "inspection": "Inspection",
+      "valuation": "Évaluation",
+      "insurance": "Assurance",
+      "ownership": "Propriété",
+      "incident": "Incident",
+      "disposal": "Sortie du registre",
+      "note": "Note"
+    },
+    "compliance": {
+      "jurisdictionIs": "Juridiction de référence : {jurisdiction}.",
+      "noJurisdiction": "Indiquez la juridiction de l’Église dans les réglages en bas de page.",
+      "kpiOverdue": "Obligations en retard",
+      "dueSoon": "{count, plural, one {# à venir} other {# à venir}}",
+      "kpiNonCompliant": "Non conformes",
+      "kpiReviews": "Politiques à revoir",
+      "expiring": "{count, plural, one {# document expire} other {# documents expirent}}",
+      "kpiAccess": "Dernière revue des accès",
+      "never": "Jamais",
+      "reviewDue": "Revue due",
+      "ownWording": "La plateforme ne fournit aucune obligation légale toute faite : chaque obligation est saisie par l’Église, avec ses propres références, et doit être vérifiée par un conseiller qualifié.",
+      "registerTitle": "Registre de conformité",
+      "registerBody": "Les obligations de l’Église, leur échéance et leurs vérifications.",
+      "none": "Aucune obligation enregistrée.",
+      "add": "Ajouter une obligation",
+      "reference": "Référence : {reference}",
+      "evidence": "Preuve : {title}",
+      "nextDue": "Échéance {date}",
+      "record": "Enregistrer une vérification ou modifier",
+      "saveCheck": "Enregistrer la vérification",
+      "checkedOn": "Vérifié le",
+      "result": "Résultat",
+      "evidenceField": "Document de preuve",
+      "checkNote": "Remarque",
+      "checkNoteHelper": "Obligatoire si non conforme : dites ce qui manque.",
+      "addItem": "Ajouter l’obligation",
+      "itemTitle": "Obligation",
+      "area": "Domaine",
+      "jurisdiction": "Juridiction",
+      "authority": "Autorité concernée",
+      "legalReference": "Référence légale",
+      "legalReferenceHelper": "Telle que fournie par votre conseiller.",
+      "frequency": "Fréquence",
+      "nextDueField": "Prochaine échéance",
+      "owner": "Responsable",
+      "status": "État",
+      "requirement": "Ce qui est exigé",
+      "requirementHelper": "Dans vos propres mots, d’après la source officielle.",
+      "policyTitle": "Politiques à revoir",
+      "policyBody": "Documents approuvés dont la date de révision tombe dans les {days} prochains jours, ou est passée.",
+      "noPolicy": "Aucune révision à faire.",
+      "markReviewed": "Revue faite",
+      "reviewedOn": "Revue le",
+      "nextReview": "Prochaine revue",
+      "reviewNote": "Remarque",
+      "controlsTitle": "Contrôles d’approbation",
+      "controlsBody": "Qui peut approuver quoi, d’après les rôles attribués.",
+      "controlsNote": "Rouge : personne ne peut approuver. Orange : une seule personne ; prévoyez une suppléance.",
+      "holders": "{count, plural, =0 {Personne} one {# personne} other {# personnes}}",
+      "controls": {
+        "finance": {
+          "validate": "Valider les écritures",
+          "authorize": "Autoriser les décaissements",
+          "approve": "Approuver les demandes de fonds"
+        },
+        "events": {
+          "approve": "Approuver les événements"
+        },
+        "comms": {
+          "approve": "Approuver les messages"
+        },
+        "cms": {
+          "approve": "Approuver les pages du site"
+        },
+        "evangelism": {
+          "approve": "Approuver les campagnes"
+        },
+        "social": {
+          "approve": "Approuver les aides sociales"
+        },
+        "hr": {
+          "approve": "Approuver les congés et décisions RH",
+          "payroll": "Valider la paie"
+        },
+        "academy": {
+          "certify": "Délivrer les certificats"
+        },
+        "governance": {
+          "approve": "Approuver documents et procès-verbaux"
+        },
+        "access": {
+          "manage": "Attribuer les rôles"
+        },
+        "care": {
+          "cases": {
+            "reassign": "Réattribuer un accompagnement pastoral"
+          }
+        }
+      },
+      "retentionTitle": "Durées de conservation",
+      "retentionBody": "Combien de temps l’Église garde chaque type de données, et ce qu’elle en fait ensuite.",
+      "noRetention": "Aucune règle enregistrée.",
+      "keepYears": "{count, plural, =0 {Pas de conservation} one {# an} other {# ans}}",
+      "removeRule": "Retirer cette règle ?",
+      "addRule": "Ajouter la règle",
+      "category": "Données",
+      "what": "Précision",
+      "years": "Années",
+      "orRule": "Ou règle",
+      "orRuleHelper": "Par exemple : jusqu’au départ du membre, plus 2 ans.",
+      "afterwards": "Ensuite",
+      "basis": "Fondement",
+      "retentionNote": "Ces règles sont un registre : rien n’est supprimé automatiquement. Chaque division applique la règle sur décision humaine.",
+      "accessTitle": "Revue des accès",
+      "accessBody": "Tous les {months} mois, relire qui a quel rôle et retirer ce qui n’a plus lieu d’être.",
+      "noAccessReview": "Aucune revue enregistrée.",
+      "reviewFacts": "{roles} rôles relus · {removed} retirés",
+      "recordReview": "Enregistrer la revue",
+      "recordReviewBody": "Relisez la liste, retirez les rôles inutiles, puis enregistrez la revue : la liste telle qu’elle est est conservée.",
+      "openRegister": "Ouvrir le registre des rôles",
+      "settingsTitle": "Réglages de conformité",
+      "jurisdictionHelper": "Par exemple : RDC — Lualaba.",
+      "reviewMonths": "Revue des accès tous les (mois)",
+      "alertDays": "Alerte avant échéance (jours)"
+    },
+    "risks": {
+      "title": "Risque",
+      "category": "Catégorie",
+      "likelihood": "Probabilité",
+      "impact": "Impact",
+      "owner": "Responsable",
+      "reviewOn": "Prochaine revue",
+      "description": "Description",
+      "mitigation": "Mesures de maîtrise",
+      "back": "Tous les risques",
+      "status": "État",
+      "likelihoodLevels": {
+        "1": "Rare",
+        "2": "Peu probable",
+        "3": "Possible",
+        "4": "Probable",
+        "5": "Presque certain"
+      },
+      "impactLevels": {
+        "1": "Négligeable",
+        "2": "Mineur",
+        "3": "Modéré",
+        "4": "Majeur",
+        "5": "Grave"
+      },
+      "levels": {
+        "low": "Faible",
+        "medium": "Moyen",
+        "high": "Élevé",
+        "critical": "Critique"
+      },
+      "reviewTitle": "Revoir le risque",
+      "reviewBody": "Réévaluez la probabilité et l’impact après les mesures prises. Chaque revue est conservée.",
+      "saveReview": "Enregistrer la revue",
+      "nextReview": "Prochaine revue",
+      "reviewNote": "Remarque",
+      "reviewNoteHelper": "Obligatoire pour accepter ou clore un risque : dites pourquoi.",
+      "historyTitle": "Historique des évaluations",
+      "assessment": "Probabilité {likelihood} × impact {impact} = {score}",
+      "kpiOpen": "Risques suivis",
+      "kpiHigh": "Élevés ou critiques",
+      "kpiReview": "Revues dues",
+      "kpiNoOwner": "Sans responsable",
+      "matrixTitle": "Carte des risques",
+      "matrixBody": "Nombre de risques suivis par probabilité (lignes) et impact (colonnes).",
+      "lShort": "P",
+      "iShort": "I",
+      "registerTitle": "Registre des risques",
+      "none": "Aucun risque enregistré.",
+      "reviewDue": "Revue due",
+      "newTitle": "Nouveau risque",
+      "create": "Enregistrer le risque"
+    },
+    "assets": {
+      "name": "Nom",
+      "category": "Catégorie",
+      "location": "Adresse ou emplacement",
+      "ownership": "Propriété",
+      "titleReference": "Titre de propriété",
+      "titleReferenceHelper": "Numéro du certificat d’enregistrement, du contrat ou de la carte grise.",
+      "ownershipDocument": "Document de propriété",
+      "acquired": "Acquis le",
+      "value": "Valeur",
+      "currency": "Devise",
+      "valuedOn": "Évalué le",
+      "insurance": "Assurance jusqu’au",
+      "condition": "État",
+      "status": "Situation",
+      "responsible": "Responsable",
+      "resource": "Salle ou équipement lié",
+      "resourceHelper": "Pour retrouver ses réservations et son entretien (Présences › Locaux).",
+      "description": "Description",
+      "back": "Tout le patrimoine",
+      "insuranceDue": "Assurance jusqu’au {date}",
+      "disposedOn": "Sorti le",
+      "openDocument": "Ouvrir le document de propriété",
+      "maintenanceTitle": "Entretien (Locaux et équipements)",
+      "maintenanceBody": "Les entretiens enregistrés pour la salle ou l’équipement lié.",
+      "noMaintenance": "Aucun entretien enregistré.",
+      "doneOn": "fait le {date}",
+      "dueOn": "prévu le {date}",
+      "openFacilities": "Ouvrir les locaux et équipements",
+      "historyTitle": "Historique",
+      "noEvents": "Aucun événement.",
+      "addEvent": "Ajouter à l’historique",
+      "eventKind": "Type",
+      "eventDate": "Date",
+      "cost": "Coût",
+      "eventDescription": "Description",
+      "editBody": "Choisissez « Sorti du registre » pour une vente, une perte ou une destruction : l’historique est conservé.",
+      "kpiAssets": "Biens au registre",
+      "kpiValue": "Valeur déclarée",
+      "kpiValueNote": "Valeurs saisies, non vérifiées",
+      "kpiInsurance": "Assurances à renouveler (30 jours)",
+      "kpiRepair": "À réparer ou hors service",
+      "registerTitle": "Registre du patrimoine",
+      "registerBody": "Bâtiments, terrains, véhicules, équipements et infrastructures de l’Église.",
+      "none": "Aucun bien enregistré.",
+      "newTitle": "Nouveau bien",
+      "newBody": "Le titre de propriété peut être rangé dans les documents de gouvernance, puis lié ici.",
+      "create": "Enregistrer le bien"
     }
   }
 }

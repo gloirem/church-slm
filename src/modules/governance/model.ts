@@ -91,7 +91,7 @@ export function roleName(name: unknown, locale: string): string {
 
 // Governance documents and meetings ---------------------------------------------------------------
 
-export const GOVERNANCE_TABS = ["documents", "meetings", "access", "audit", "privacy"] as const;
+export const GOVERNANCE_TABS = ["documents", "meetings", "compliance", "risks", "assets", "access", "audit", "privacy"] as const;
 export type GovernanceTab = (typeof GOVERNANCE_TABS)[number];
 export const isGovernanceTab = (value: unknown): value is GovernanceTab => typeof value === "string" && (GOVERNANCE_TABS as readonly string[]).includes(value);
 
@@ -128,3 +128,33 @@ export function dueSoon(date: string | null, today: string, days: number): "past
   if (left < 0) return "past";
   return left <= days ? "soon" : null;
 }
+
+// Compliance, risks and assets ---------------------------------------------------------------------
+
+export const COMPLIANCE_AREAS = ["registration", "tax", "labour", "data_protection", "safeguarding", "health_safety", "property", "finance", "insurance", "other"] as const;
+export const FREQUENCIES = ["once", "monthly", "quarterly", "yearly", "every_two_years", "as_needed"] as const;
+export const COMPLIANCE_STATUSES = ["pending", "compliant", "non_compliant", "not_applicable", "retired"] as const;
+export const CHECK_RESULTS = ["compliant", "non_compliant", "not_applicable"] as const;
+export const RETENTION_CATEGORIES = ["members", "visitors", "giving", "finance", "pastoral", "social", "hr", "academy", "events", "communications", "evangelism", "governance", "audit", "other"] as const;
+export const AFTER_PERIOD = ["review", "archive", "anonymise", "delete", "keep"] as const;
+export const RISK_CATEGORIES = ["financial", "operational", "legal", "safeguarding", "reputational", "health_safety", "technology", "strategic", "property", "people", "other"] as const;
+export const RISK_STATUSES = ["open", "mitigating", "accepted", "closed"] as const;
+export const ASSET_CATEGORIES = ["building", "land", "vehicle", "equipment", "infrastructure", "furniture", "technology", "other"] as const;
+export const OWNERSHIP = ["owned", "leased", "donated", "loaned", "disputed", "other"] as const;
+export const CONDITIONS = ["good", "fair", "poor", "out_of_service"] as const;
+export const ASSET_STATUSES = ["in_use", "in_store", "under_repair", "disposed"] as const;
+export const ASSET_EVENT_KINDS = ["maintenance", "inspection", "valuation", "insurance", "ownership", "incident", "note"] as const;
+
+/** Band of a risk score (likelihood × impact, 1 to 25). */
+export function riskLevel(score: number): "low" | "medium" | "high" | "critical" {
+  if (score >= 20) return "critical";
+  if (score >= 12) return "high";
+  if (score >= 6) return "medium";
+  return "low";
+}
+export const RISK_TONE = { low: "success", medium: "info", high: "warning", critical: "danger" } as const;
+export const COMPLIANCE_TONE: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
+  pending: "warning", compliant: "success", non_compliant: "danger", not_applicable: "neutral", retired: "neutral",
+  open: "warning", mitigating: "info", accepted: "neutral", closed: "success",
+  in_use: "success", in_store: "neutral", under_repair: "warning", disposed: "neutral",
+};

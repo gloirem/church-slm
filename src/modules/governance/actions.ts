@@ -11,7 +11,7 @@ import { emailInvitation } from "@/modules/comms/invitation-email";
 import { fail, readForm, staffContext, type Failure } from "@/modules/members/context";
 import { hashInvitationToken, newInvitationToken } from "@/modules/portal/tokens";
 import { requestOrigin } from "@/modules/website/site-files";
-import { ACCESS_LEVELS, ATTENDANCE, DOC_FILE_TYPES, DOC_KINDS, DOC_MAX_BYTES, DP_CHANNELS, DP_KINDS, DP_NEEDS_DETAILS, INVITEE_ROLES, MEETING_BODIES, OUTCOMES } from "./model";
+import { ACCESS_LEVELS, AFTER_PERIOD, ASSET_CATEGORIES, ASSET_EVENT_KINDS, ASSET_STATUSES, ATTENDANCE, CHECK_RESULTS, COMPLIANCE_AREAS, COMPLIANCE_STATUSES, CONDITIONS, DOC_FILE_TYPES, DOC_KINDS, FREQUENCIES, OWNERSHIP, RETENTION_CATEGORIES, RISK_CATEGORIES, RISK_STATUSES, DOC_MAX_BYTES, DP_CHANNELS, DP_KINDS, DP_NEEDS_DETAILS, INVITEE_ROLES, MEETING_BODIES, OUTCOMES } from "./model";
 import { zonedInstant } from "@/modules/operations/model";
 
 const validId = (id: unknown): id is string => typeof id === "string" && UUID_SCHEMA.safeParse(id).success;
@@ -390,4 +390,113 @@ export async function updateMeetingAction(actionId: string, status: "done" | "ca
 export async function answerMeeting(meetingId: string, answer: "accepted" | "declined"): Promise<ActionResult> {
   if (!validId(meetingId) || !["accepted", "declined"].includes(answer)) return fail("invalid");
   return write(null, null, (context) => run(context.supabase.rpc("gov_meeting_answer", { p_meeting: meetingId, p_answer: answer }), meetingId));
+}
+
+// Compliance, risks and assets ---------------------------------------------------------------------
+
+const settingsSchema = z.object({
+  jurisdiction: optionalText(120),
+  access_review_months: z.coerce.number("numberInvalid").int("numberInvalid").min(1, "numberInvalid").max(36, "numberInvalid"),
+  alert_days: z.coerce.number("numberInvalid").int("numberInvalid").min(7, "numberInvalid").max(180, "numberInvalid"),
+});
+export async function saveGovernanceSettings(formData: FormData): Promise<ActionResult> {
+  return write(settingsSchema, formData, (context, v) =>
+    run(context.supabase.rpc("gov_save_settings", { p_organization_id: context.organizationId, p_jurisdiction: v.jurisdiction, p_access_review_months: v.access_review_months, p_alert_days: v.alert_days }), "ok"));
+}
+
+const itemSchema = z.object({
+  branch_id: optionalUuid, jurisdiction: optionalText(120), area: option(COMPLIANCE_AREAS), title: required(200), requirement: optionalText(4000),
+  authority: optionalText(160), legal_reference: optionalText(300), frequency: option(FREQUENCIES), owner_person_id: optionalUuid, next_due_on: optionalDate,
+  status: option(COMPLIANCE_STATUSES), document_id: optionalUuid,
+});
+export async function saveComplianceItem(itemId: string | null, formData: FormData): Promise<ActionResult> {
+  if (itemId && !validId(itemId)) return fail("invalid");
+  return write(itemSchema, formData, (context, v) =>
+    context.supabase.rpc("gov_compliance_save", {
+      p_item: itemId, p_organization_id: context.organizationId, p_branch_id: v.branch_id, p_jurisdiction: v.jurisdiction, p_area: v.area, p_title: v.title,
+      p_requirement: v.requirement, p_authority: v.authority, p_legal_reference: v.legal_reference, p_frequency: v.frequency, p_owner: v.owner_person_id,
+      p_next_due_on: v.next_due_on, p_status: v.status, p_document: v.document_id,
+    }));
+}
+const checkSchema = z.object({ done_on: isoDate, result: option(CHECK_RESULTS), note: optionalText(2000), evidence_document_id: optionalUuid })
+  .refine((v) => v.result !== "non_compliant" || Boolean(v.note), { path: ["note"], message: "required" });
+export async function checkComplianceItem(itemId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(itemId)) return fail("invalid");
+  return write(checkSchema, formData, (context, v) =>
+    run(context.supabase.rpc("gov_compliance_check", { p_item: itemId, p_done_on: v.done_on, p_result: v.result, p_note: v.note, p_evidence: v.evidence_document_id }), itemId));
+}
+const reviewDocSchema = z.object({ done_on: isoDate, next_review_on: optionalDate, note: optionalText(2000) });
+export async function reviewDocument(documentId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(documentId)) return fail("invalid");
+  return write(reviewDocSchema, formData, (context, v) =>
+    run(context.supabase.rpc("gov_doc_reviewed", { p_document: documentId, p_done_on: v.done_on, p_next_review_on: v.next_review_on, p_note: v.note }), documentId));
+}
+const retentionSchema = z.object({
+  data_category: option(RETENTION_CATEGORIES), description: optionalText(300),
+  keep_years: z.string().trim().default("").refine((value) => value === "" || (/^\d+$/.test(value) && Number(value) <= 100), "numberInvalid").transform((value) => (value === "" ? null : Number(value))),
+  keep_rule: optionalText(300), after_period: option(AFTER_PERIOD), basis: optionalText(500),
+}).refine((v) => v.keep_years !== null || Boolean(v.keep_rule), { path: ["keep_years"], message: "required" });
+export async function saveRetentionRule(ruleId: string | null, formData: FormData): Promise<ActionResult> {
+  if (ruleId && !validId(ruleId)) return fail("invalid");
+  return write(retentionSchema, formData, (context, v) =>
+    context.supabase.rpc("gov_retention_save", {
+      p_rule: ruleId, p_organization_id: context.organizationId, p_category: v.data_category, p_description: v.description, p_keep_years: v.keep_years,
+      p_keep_rule: v.keep_rule, p_after: v.after_period, p_basis: v.basis,
+    }));
+}
+export async function removeRetentionRule(ruleId: string): Promise<ActionResult> {
+  if (!validId(ruleId)) return fail("invalid");
+  return write(null, null, (context) => run(context.supabase.rpc("gov_retention_remove", { p_rule: ruleId }), ruleId));
+}
+const accessReviewSchema = z.object({ note: optionalText(2000) });
+export async function recordAccessReview(formData: FormData): Promise<ActionResult> {
+  return write(accessReviewSchema, formData, (context, v) => context.supabase.rpc("gov_access_review_record", { p_organization_id: context.organizationId, p_note: v.note }));
+}
+
+const level = z.coerce.number("numberInvalid").int("numberInvalid").min(1, "numberInvalid").max(5, "numberInvalid");
+const riskSchema = z.object({
+  branch_id: optionalUuid, title: required(200), description: optionalText(4000), category: option(RISK_CATEGORIES), likelihood: level, impact: level,
+  mitigation: optionalText(4000), owner_person_id: optionalUuid, review_on: optionalDate,
+});
+export async function saveRisk(riskId: string | null, formData: FormData): Promise<ActionResult> {
+  if (riskId && !validId(riskId)) return fail("invalid");
+  return write(riskSchema, formData, (context, v) =>
+    context.supabase.rpc("gov_risk_save", {
+      p_risk: riskId, p_organization_id: context.organizationId, p_branch_id: v.branch_id, p_title: v.title, p_description: v.description, p_category: v.category,
+      p_likelihood: v.likelihood, p_impact: v.impact, p_mitigation: v.mitigation, p_owner: v.owner_person_id, p_review_on: v.review_on, p_status: null,
+    }));
+}
+const riskReviewSchema = z.object({ likelihood: level, impact: level, status: option(RISK_STATUSES), note: optionalText(2000), next_review_on: optionalDate })
+  .refine((v) => !["accepted", "closed"].includes(v.status) || Boolean(v.note), { path: ["note"], message: "required" });
+export async function reviewRisk(riskId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(riskId)) return fail("invalid");
+  return write(riskReviewSchema, formData, (context, v) =>
+    run(context.supabase.rpc("gov_risk_review", { p_risk: riskId, p_likelihood: v.likelihood, p_impact: v.impact, p_status: v.status, p_note: v.note, p_next_review_on: v.next_review_on }), riskId));
+}
+
+const money = z.string().trim().default("").refine((value) => value === "" || (/^\d+([.,]\d{1,2})?$/.test(value) && Number(value.replace(",", ".")) <= 1e12), "amountInvalid")
+  .transform((value) => (value === "" ? null : Number(value.replace(",", "."))));
+const currency = z.string().default("").refine((value) => value === "" || value === "USD" || value === "CDF", "optionInvalid").transform((value) => (value || null) as "USD" | "CDF" | null);
+const assetSchema = z.object({
+  branch_id: optionalUuid, category: option(ASSET_CATEGORIES), name: required(160), description: optionalText(2000), location: optionalText(300),
+  ownership: option(OWNERSHIP), title_reference: optionalText(200), acquired_on: optionalDate, value: money, currency, valued_on: optionalDate,
+  insurance_expires_on: optionalDate, condition: option(CONDITIONS), status: option(ASSET_STATUSES), responsible_person_id: optionalUuid,
+  resource_id: optionalUuid, ownership_document_id: optionalUuid,
+}).refine((v) => (v.value === null) === (v.currency === null), { path: ["currency"], message: "required" });
+export async function saveAsset(assetId: string | null, formData: FormData): Promise<ActionResult> {
+  if (assetId && !validId(assetId)) return fail("invalid");
+  return write(assetSchema, formData, (context, v) =>
+    context.supabase.rpc("gov_asset_save", {
+      p_asset: assetId, p_organization_id: context.organizationId, p_branch_id: v.branch_id, p_category: v.category, p_name: v.name, p_description: v.description,
+      p_location: v.location, p_ownership: v.ownership, p_title_reference: v.title_reference, p_acquired_on: v.acquired_on, p_value: v.value, p_currency: v.currency,
+      p_valued_on: v.valued_on, p_insurance_expires_on: v.insurance_expires_on, p_condition: v.condition, p_status: v.status, p_responsible: v.responsible_person_id,
+      p_resource: v.resource_id, p_ownership_document: v.ownership_document_id,
+    }));
+}
+const assetEventSchema = z.object({ kind: option(ASSET_EVENT_KINDS), occurred_on: isoDate, description: required(2000), cost: money, currency })
+  .refine((v) => (v.cost === null) === (v.currency === null), { path: ["currency"], message: "required" });
+export async function addAssetEvent(assetId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(assetId)) return fail("invalid");
+  return write(assetEventSchema, formData, (context, v) =>
+    context.supabase.rpc("gov_asset_event", { p_asset: assetId, p_kind: v.kind, p_occurred_on: v.occurred_on, p_description: v.description, p_cost: v.cost, p_currency: v.currency }));
 }
