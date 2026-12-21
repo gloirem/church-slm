@@ -5,7 +5,7 @@ import type { ModuleKey, PackageId } from "./types";
  * Labels, limits and contents are proposals awaiting the owner's decision.
  */
 const ENTRY: ModuleKey[] = ["members", "visitors", "attendance", "bibleReading"];
-const ESSENTIAL: ModuleKey[] = [...ENTRY, "website", "finance", "ministries", "reports", "planning"];
+const ESSENTIAL: ModuleKey[] = [...ENTRY, "website", "finance", "ministries", "reports", "planning", "events"];
 const GROWTH: ModuleKey[] = [...ESSENTIAL, "academy", "pastoralCare", "messaging"];
 const NETWORK: ModuleKey[] = [...GROWTH, "networkFinance", "networkDashboard", "hr"];
 

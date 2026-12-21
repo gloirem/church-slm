@@ -16,6 +16,7 @@ export const MODULE_KEYS = [
   "networkFinance",
   "networkDashboard",
   "hr",
+  "events",
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

@@ -27,6 +27,7 @@ import { oneOf, SERVICE_ROLES } from "@/modules/operations/model";
 import { STAFF_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 import { unreadCount } from "@/modules/comms/queries";
+import { memberEventCount } from "@/modules/events/queries";
 import { getMembersAccess } from "@/modules/members/access";
 
 /** Rendered on request, under the reader's own session. */
@@ -63,7 +64,8 @@ export default async function MyPage() {
     </Link>
   );
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
-  const unread = await unreadCount(await getMembersAccess(church.slug));
+  const homeAccess = await getMembersAccess(church.slug);
+  const [unread, eventCounts] = await Promise.all([unreadCount(homeAccess), isModuleEnabled(church, "events") ? memberEventCount(homeAccess) : Promise.resolve({ open: 0, mine: 0 })]);
   const inboxPanel = (
     <Panel title={t("inbox.title")} description={unread ? t("inbox.unread", { count: unread }) : t("inbox.teaser")}>
       <div>
@@ -73,6 +75,15 @@ export default async function MyPage() {
       </div>
     </Panel>
   );
+  const eventsPanel = isModuleEnabled(church, "events") ? (
+    <Panel title={t("events.title")} description={eventCounts.mine ? t("events.mine", { count: eventCounts.mine }) : eventCounts.open ? t("events.open", { count: eventCounts.open }) : t("events.teaser")}>
+      <div>
+        <Link href="/me/events" className={buttonClasses(eventCounts.open ? "primary" : "secondary")}>
+          {t("events.action")}
+        </Link>
+      </div>
+    </Panel>
+  ) : null;
   const academyPanel = isModuleEnabled(church, "academy") ? (
     <Panel title={t("academy.title")} description={t("academy.teaser")}>
       <div>
@@ -92,6 +103,7 @@ export default async function MyPage() {
           action={portal.staff ? staffLink : undefined}
         />
         {inboxPanel}
+        {eventsPanel}
         {academyPanel}
       </>
     );
@@ -243,6 +255,8 @@ export default async function MyPage() {
       )}
 
       {inboxPanel}
+
+      {eventsPanel}
 
       {academyPanel}
 

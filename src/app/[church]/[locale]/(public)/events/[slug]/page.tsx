@@ -108,7 +108,7 @@ export default async function EventPage({ params }: Props) {
       {event.registrationOpen && (
         <div className="flex flex-col items-start gap-3 rounded-lg bg-brand-soft p-6">
           <p className="text-body font-medium text-neutral-900">{t("registration")}</p>
-          <Link href="/contact" className={buttonClasses("primary")}>
+          <Link href={`/events/${event.slug}/register`} className={buttonClasses("primary")}>
             {t("registrationAction")}
           </Link>
         </div>

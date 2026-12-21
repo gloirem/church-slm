@@ -75,6 +75,10 @@ export const MEMBER_PERMISSIONS = [
   "comms.send",
   "comms.approve",
   "comms.manage",
+  "events.view",
+  "events.manage",
+  "events.approve",
+  "events.checkin",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 
