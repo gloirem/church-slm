@@ -6997,8 +6997,8 @@
     }
   },
   "governance": {
-    "title": "Insights and governance",
-    "description": "Each division’s figures for the leadership, roles, the change log and requests about personal data.",
+    "title": "Insights",
+    "description": "The leadership dashboard, analytics by period and saved reports. Every figure follows your access rights.",
     "preview": "Preview: connect the database to see real figures.",
     "failed": "The figures could not be loaded. Try again in a moment.",
     "tabsLabel": "Insights sections",
@@ -7969,6 +7969,176 @@
       "newTitle": "New asset",
       "newBody": "The title deed can be filed under governance documents, then linked here.",
       "create": "Record the asset"
+    },
+    "reportTabs": {
+      "overview": "Dashboard",
+      "analytics": "Analytics",
+      "builder": "Reports"
+    },
+    "grains": {
+      "day": "By day",
+      "week": "By week",
+      "month": "By month",
+      "quarter": "By quarter",
+      "year": "By year"
+    },
+    "reportPeriods": {
+      "month": "This month",
+      "last_month": "Last month",
+      "quarter": "This quarter",
+      "year": "This year",
+      "last_year": "Last year",
+      "12m": "Last 12 months",
+      "custom": "Chosen dates"
+    },
+    "metrics": {
+      "members_joined": {
+        "label": "New members",
+        "definition": "Members whose joining date falls in the period (archived records left out).",
+        "source": "Members › joining date"
+      },
+      "visitors": {
+        "label": "Visitors",
+        "definition": "People whose first visit falls in the period.",
+        "source": "Visitors › follow-ups, first visit date"
+      },
+      "baptisms": {
+        "label": "Baptisms",
+        "definition": "Recorded baptisms dated in the period.",
+        "source": "Members › baptisms"
+      },
+      "attendance_avg": {
+        "label": "Average attendance per service",
+        "definition": "Average, per closed service, of the men, women and children counted. Services still open do not count.",
+        "source": "Attendance › closed services, head counts"
+      },
+      "first_time": {
+        "label": "First visits at services",
+        "definition": "Sum of the first visits counted at closed services.",
+        "source": "Attendance › closed services, first visits"
+      },
+      "volunteer_assignments": {
+        "label": "Volunteer services",
+        "definition": "Service assignments (assigned or confirmed, refusals left out) whose service falls in the period.",
+        "source": "Attendance › service teams"
+      },
+      "reading_days": {
+        "label": "Bible readings done",
+        "definition": "Reading days marked as done by readers during the period.",
+        "source": "Reading › readings done"
+      },
+      "income_usd": {
+        "label": "Income (USD)",
+        "definition": "Validated income entries, converted to dollars at the day’s rate; transfers, exchanges and opening balances left out.",
+        "source": "Finance › validated entries"
+      },
+      "expense_usd": {
+        "label": "Expenses (USD)",
+        "definition": "Validated expense entries, converted to dollars at the day’s rate; transfers and exchanges left out.",
+        "source": "Finance › validated entries"
+      },
+      "event_checkins": {
+        "label": "Event check-ins",
+        "definition": "Tickets scanned or checked at the door during the period.",
+        "source": "Events › registrations, check-in recorded"
+      },
+      "academy_completions": {
+        "label": "Academy courses completed",
+        "definition": "Course enrolments marked completed in the period.",
+        "source": "Academy › course enrolments"
+      },
+      "ministry_reports": {
+        "label": "Ministry reports",
+        "definition": "Reports submitted by ministries during the period.",
+        "source": "Ministries › submitted reports"
+      },
+      "gospel_responses": {
+        "label": "Responses to the Gospel",
+        "definition": "Responses recorded by the teams, at the response date (reported figures).",
+        "source": "Evangelism › responses"
+      }
+    },
+    "analytics": {
+      "metric": "Indicator",
+      "grain": "Group by",
+      "group": "Compare",
+      "groups": {
+        "none": "Overall",
+        "branch": "By church",
+        "ministry": "By ministry",
+        "ministryOnly": "By ministry (reports only)"
+      },
+      "from": "From",
+      "to": "To",
+      "customHelper": "For “Chosen dates”.",
+      "noAccess": "Your role does not give access to this indicator.",
+      "range": "From {from} to {to}",
+      "total": "Total for the period",
+      "averageOver": "Average for the period",
+      "previous": "Previous period ({from} – {to})",
+      "lastYear": "A year earlier ({from} – {to})",
+      "change": "{change, number}% difference",
+      "all": "Overall",
+      "noData": "No data in the period.",
+      "period": "Period",
+      "facts": "{count, plural, one {# record} other {# records}}",
+      "excel": "Export to Excel",
+      "print": "Print or save as PDF",
+      "definition": "How this figure is counted",
+      "source": "Source: {source}",
+      "definitionsTitle": "Indicator definitions",
+      "definitionsBody": "Each figure comes from one source, always counted the same way. Hover over a value in the table to see how many records were counted.",
+      "notForYou": "Not available with your role",
+      "excluded": "Pastoral care, social and HR are not in analytics: small numbers could identify people. Their keepers see their totals in their own space."
+    },
+    "builder": {
+      "listTitle": "Saved reports",
+      "listBody": "Your reports, and those others shared with the governance team.",
+      "none": "No saved report.",
+      "shared": "Shared",
+      "private": "Private",
+      "schedules": {
+        "none": "Not scheduled",
+        "weekly": "Every Monday",
+        "monthly": "Every 1st of the month"
+      },
+      "newTitle": "New report",
+      "newBody": "Choose the indicators, the period and the breakdown. The report updates each time it is opened.",
+      "create": "Save the report",
+      "cannotBuild": "Building reports is for people who follow governance.",
+      "back": "All reports",
+      "permissionNote": "Each reader sees the figures their own role allows, even on a shared report.",
+      "editTitle": "Edit the report",
+      "remove": "Delete the report",
+      "removeConfirm": "Delete this report? The data is not touched.",
+      "name": "Report name",
+      "description": "Description",
+      "sources": "Indicators (approved sources)",
+      "ministry": "Ministry",
+      "ministryHelper": "For ministry reports only.",
+      "schedule": "Scheduled reminder",
+      "scheduleHelper": "A notice tells you in your inbox; e-mail delivery will come with the e-mail setup.",
+      "shareField": "Share with the governance team"
+    },
+    "more": {
+      "branchesTitle": "Performance by church",
+      "branchesBody": "The churches you may follow, over the chosen period.",
+      "church": "Church",
+      "newMembers": "New members",
+      "dash": "“—”: your role does not give access to this figure for this church.",
+      "volunteersTitle": "Volunteers at services",
+      "assignments": "Services covered",
+      "volunteers": "Volunteers involved",
+      "declined": "Declined",
+      "profiles": "Registered volunteers",
+      "objectivesTitle": "Strategic objectives {year}",
+      "theme": "Theme of the year: {theme}",
+      "objectives": "Ministry objectives",
+      "progress": "{progress}% average progress",
+      "achieved": "Achieved",
+      "inProgress": "In progress",
+      "delayed": "Delayed",
+      "delayedLine": "{ministry} · due {date} · {progress}% done"
     }
   }
 }

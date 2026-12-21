@@ -188,3 +188,43 @@ export function OpenFileButton({ versionId, label, failedLabel }: { versionId: s
     </span>
   );
 }
+
+/** Builds an Excel workbook in the browser from the tables shown on the page: one sheet per table. */
+export function ExcelButton({ fileName, sheets, label }: { fileName: string; sheets: { name: string; header: string[]; rows: (string | number | null)[][] }[]; label: string }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      disabled={busy || sheets.length === 0}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const { default: writeXlsxFile } = await import("write-excel-file/browser");
+          await writeXlsxFile(
+            sheets.map((sheet, index) => ({
+              sheet: `${index + 1} ${sheet.name}`.replace(/[\\/?*[\]:]/g, " ").slice(0, 31),
+              data: [
+                sheet.header.map((value) => ({ value, fontWeight: "bold" as const })),
+                ...sheet.rows.map((row) => row.map((value) => (value === null ? null : { value }))),
+              ],
+            })),
+          ).toFile(fileName);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+/** Opens the browser's print dialog; choosing "Save as PDF" there gives the PDF. */
+export function PrintButton({ label }: { label: string }) {
+  return (
+    <Button type="button" variant="secondary" onClick={() => window.print()}>
+      {label}
+    </Button>
+  );
+}

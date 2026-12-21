@@ -6997,8 +6997,8 @@
     }
   },
   "governance": {
-    "title": "Pilotage et gouvernance",
-    "description": "Les chiffres de chaque division pour la direction, les rôles, le journal des modifications et les demandes sur les données personnelles.",
+    "title": "Pilotage",
+    "description": "Tableau de bord de la direction, analyses par période et rapports enregistrés. Chaque chiffre respecte vos droits d’accès.",
     "preview": "Aperçu : connectez la base de données pour voir les chiffres réels.",
     "failed": "Les chiffres n’ont pas pu être chargés. Réessayez dans un instant.",
     "tabsLabel": "Sections du pilotage",
@@ -7969,6 +7969,176 @@
       "newTitle": "Nouveau bien",
       "newBody": "Le titre de propriété peut être rangé dans les documents de gouvernance, puis lié ici.",
       "create": "Enregistrer le bien"
+    },
+    "reportTabs": {
+      "overview": "Tableau de bord",
+      "analytics": "Analyses",
+      "builder": "Rapports"
+    },
+    "grains": {
+      "day": "Par jour",
+      "week": "Par semaine",
+      "month": "Par mois",
+      "quarter": "Par trimestre",
+      "year": "Par année"
+    },
+    "reportPeriods": {
+      "month": "Ce mois-ci",
+      "last_month": "Le mois dernier",
+      "quarter": "Ce trimestre",
+      "year": "Cette année",
+      "last_year": "L’année dernière",
+      "12m": "12 derniers mois",
+      "custom": "Dates choisies"
+    },
+    "metrics": {
+      "members_joined": {
+        "label": "Nouveaux membres",
+        "definition": "Membres dont la date d’adhésion tombe dans la période (fiches archivées exclues).",
+        "source": "Membres › date d’adhésion"
+      },
+      "visitors": {
+        "label": "Visiteurs",
+        "definition": "Personnes dont la première visite tombe dans la période.",
+        "source": "Visiteurs › suivis, date de première visite"
+      },
+      "baptisms": {
+        "label": "Baptêmes",
+        "definition": "Baptêmes enregistrés dont la date tombe dans la période.",
+        "source": "Membres › baptêmes"
+      },
+      "attendance_avg": {
+        "label": "Présence moyenne par culte",
+        "definition": "Moyenne, par culte clôturé, des hommes, femmes et enfants comptés. Les cultes encore ouverts ne comptent pas.",
+        "source": "Présences › cultes clôturés, comptage par catégorie"
+      },
+      "first_time": {
+        "label": "Premières visites au culte",
+        "definition": "Somme des premières visites comptées aux cultes clôturés.",
+        "source": "Présences › cultes clôturés, premières visites"
+      },
+      "volunteer_assignments": {
+        "label": "Services de bénévoles",
+        "definition": "Affectations aux cultes (assignées ou confirmées, refus exclus) dont le culte tombe dans la période.",
+        "source": "Présences › équipes de service"
+      },
+      "reading_days": {
+        "label": "Lectures bibliques faites",
+        "definition": "Jours de lecture marqués comme faits par les lecteurs pendant la période.",
+        "source": "Lecture › lectures faites"
+      },
+      "income_usd": {
+        "label": "Entrées (USD)",
+        "definition": "Écritures d’entrée validées, converties en dollars au taux du jour ; transferts, changes et soldes d’ouverture exclus.",
+        "source": "Finances › écritures validées"
+      },
+      "expense_usd": {
+        "label": "Sorties (USD)",
+        "definition": "Écritures de sortie validées, converties en dollars au taux du jour ; transferts et changes exclus.",
+        "source": "Finances › écritures validées"
+      },
+      "event_checkins": {
+        "label": "Entrées aux événements",
+        "definition": "Billets scannés ou contrôlés à l’entrée pendant la période.",
+        "source": "Événements › inscriptions, entrée enregistrée"
+      },
+      "academy_completions": {
+        "label": "Cours terminés à l’Académie",
+        "definition": "Inscriptions à un cours marquées terminées dans la période.",
+        "source": "Académie › inscriptions aux cours"
+      },
+      "ministry_reports": {
+        "label": "Rapports de ministère",
+        "definition": "Rapports soumis par les ministères pendant la période.",
+        "source": "Ministères › rapports soumis"
+      },
+      "gospel_responses": {
+        "label": "Réponses à l’Évangile",
+        "definition": "Réponses enregistrées par les équipes, à la date de la réponse (chiffres déclarés).",
+        "source": "Évangélisation › réponses"
+      }
+    },
+    "analytics": {
+      "metric": "Indicateur",
+      "grain": "Regrouper",
+      "group": "Comparer",
+      "groups": {
+        "none": "Ensemble",
+        "branch": "Par église",
+        "ministry": "Par ministère",
+        "ministryOnly": "Par ministère (rapports seulement)"
+      },
+      "from": "Du",
+      "to": "Au",
+      "customHelper": "Pour « Dates choisies ».",
+      "noAccess": "Votre rôle ne donne pas accès à cet indicateur.",
+      "range": "Du {from} au {to}",
+      "total": "Total de la période",
+      "averageOver": "Moyenne de la période",
+      "previous": "Période précédente ({from} – {to})",
+      "lastYear": "Un an plus tôt ({from} – {to})",
+      "change": "{change, number} % d’écart",
+      "all": "Ensemble",
+      "noData": "Aucune donnée sur la période.",
+      "period": "Période",
+      "facts": "{count, plural, one {# enregistrement} other {# enregistrements}}",
+      "excel": "Exporter en Excel",
+      "print": "Imprimer ou enregistrer en PDF",
+      "definition": "Comment ce chiffre est compté",
+      "source": "Source : {source}",
+      "definitionsTitle": "Définitions des indicateurs",
+      "definitionsBody": "Chaque chiffre vient d’une seule source, comptée toujours de la même façon. Survolez une valeur du tableau pour voir le nombre d’enregistrements comptés.",
+      "notForYou": "Non accessible avec votre rôle",
+      "excluded": "La pastorale, le social et les RH ne figurent pas dans les analyses : de petits nombres pourraient permettre de reconnaître des personnes. Leurs responsables en voient les totaux dans leur propre espace."
+    },
+    "builder": {
+      "listTitle": "Rapports enregistrés",
+      "listBody": "Vos rapports, et ceux que d’autres ont partagés avec l’équipe de gouvernance.",
+      "none": "Aucun rapport enregistré.",
+      "shared": "Partagé",
+      "private": "Privé",
+      "schedules": {
+        "none": "Sans envoi",
+        "weekly": "Chaque lundi",
+        "monthly": "Chaque 1er du mois"
+      },
+      "newTitle": "Nouveau rapport",
+      "newBody": "Choisissez les indicateurs, la période et le découpage. Le rapport se met à jour à chaque ouverture.",
+      "create": "Enregistrer le rapport",
+      "cannotBuild": "La création de rapports est réservée aux personnes qui suivent la gouvernance.",
+      "back": "Tous les rapports",
+      "permissionNote": "Chaque lecteur voit les chiffres que son propre rôle permet de voir, même pour un rapport partagé.",
+      "editTitle": "Modifier le rapport",
+      "remove": "Supprimer le rapport",
+      "removeConfirm": "Supprimer ce rapport ? Les données ne sont pas touchées.",
+      "name": "Nom du rapport",
+      "description": "Description",
+      "sources": "Indicateurs (sources approuvées)",
+      "ministry": "Ministère",
+      "ministryHelper": "Pour les rapports de ministère seulement.",
+      "schedule": "Rappel programmé",
+      "scheduleHelper": "Un avis vous prévient dans votre boîte de réception ; l’envoi par e-mail viendra avec le réglage des e-mails.",
+      "shareField": "Partager avec l’équipe de gouvernance"
+    },
+    "more": {
+      "branchesTitle": "Performance par église",
+      "branchesBody": "Les églises que vous pouvez suivre, sur la période choisie.",
+      "church": "Église",
+      "newMembers": "Nouveaux membres",
+      "dash": "« — » : votre rôle ne donne pas accès à ce chiffre pour cette église.",
+      "volunteersTitle": "Bénévoles aux cultes",
+      "assignments": "Services assurés",
+      "volunteers": "Bénévoles mobilisés",
+      "declined": "Refus",
+      "profiles": "Bénévoles inscrits",
+      "objectivesTitle": "Objectifs stratégiques {year}",
+      "theme": "Thème de l’année : {theme}",
+      "objectives": "Objectifs des ministères",
+      "progress": "{progress} % d’avancement moyen",
+      "achieved": "Atteints",
+      "inProgress": "En cours",
+      "delayed": "En retard",
+      "delayedLine": "{ministry} · échéance {date} · {progress} % fait"
     }
   }
 }

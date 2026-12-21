@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysLeft, dpActions, dueSoon, periodRange, readFigure, riskLevel, roleName } from "./model";
+import { change, daysLeft, dpActions, dueSoon, periodLabel, periodRange, readFigure, reportRange, riskLevel, roleName } from "./model";
 
 describe("governance model", () => {
   it("computes the period ranges", () => {
@@ -51,5 +51,20 @@ describe("risk levels", () => {
     expect(riskLevel(6)).toBe("medium");
     expect(riskLevel(12)).toBe("high");
     expect(riskLevel(25)).toBe("critical");
+  });
+});
+
+describe("analytics", () => {
+  it("computes report periods", () => {
+    expect(reportRange("last_month", "2026-01-15")).toEqual({ from: "2025-12-01", to: "2025-12-31" });
+    expect(reportRange("last_year", "2026-12-21")).toEqual({ from: "2025-01-01", to: "2025-12-31" });
+    expect(reportRange("quarter", "2026-12-21")).toEqual({ from: "2026-10-01", to: "2026-12-21" });
+  });
+  it("computes changes and labels", () => {
+    expect(change(120, 100)).toBe(20);
+    expect(change(5, 0)).toBeNull();
+    expect(periodLabel("2026-04-01", "quarter", "fr")).toBe("T2 2026");
+    expect(periodLabel("2026-04-01", "quarter", "en")).toBe("Q2 2026");
+    expect(periodLabel("2026-04-01", "year", "en")).toBe("2026");
   });
 });

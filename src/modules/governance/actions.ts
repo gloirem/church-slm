@@ -11,7 +11,7 @@ import { emailInvitation } from "@/modules/comms/invitation-email";
 import { fail, readForm, staffContext, type Failure } from "@/modules/members/context";
 import { hashInvitationToken, newInvitationToken } from "@/modules/portal/tokens";
 import { requestOrigin } from "@/modules/website/site-files";
-import { ACCESS_LEVELS, AFTER_PERIOD, ASSET_CATEGORIES, ASSET_EVENT_KINDS, ASSET_STATUSES, ATTENDANCE, CHECK_RESULTS, COMPLIANCE_AREAS, COMPLIANCE_STATUSES, CONDITIONS, DOC_FILE_TYPES, DOC_KINDS, FREQUENCIES, OWNERSHIP, RETENTION_CATEGORIES, RISK_CATEGORIES, RISK_STATUSES, DOC_MAX_BYTES, DP_CHANNELS, DP_KINDS, DP_NEEDS_DETAILS, INVITEE_ROLES, MEETING_BODIES, OUTCOMES } from "./model";
+import { ACCESS_LEVELS, AFTER_PERIOD, ASSET_CATEGORIES, ASSET_EVENT_KINDS, ASSET_STATUSES, ATTENDANCE, CHECK_RESULTS, COMPLIANCE_AREAS, COMPLIANCE_STATUSES, CONDITIONS, DOC_FILE_TYPES, DOC_KINDS, FREQUENCIES, OWNERSHIP, RETENTION_CATEGORIES, RISK_CATEGORIES, RISK_STATUSES, DOC_MAX_BYTES, DP_CHANNELS, DP_KINDS, DP_NEEDS_DETAILS, INVITEE_ROLES, MEETING_BODIES, OUTCOMES, GRAINS, GROUPS, isMetric, REPORT_PERIODS } from "./model";
 import { zonedInstant } from "@/modules/operations/model";
 
 const validId = (id: unknown): id is string => typeof id === "string" && UUID_SCHEMA.safeParse(id).success;
@@ -499,4 +499,30 @@ export async function addAssetEvent(assetId: string, formData: FormData): Promis
   if (!validId(assetId)) return fail("invalid");
   return write(assetEventSchema, formData, (context, v) =>
     context.supabase.rpc("gov_asset_event", { p_asset: assetId, p_kind: v.kind, p_occurred_on: v.occurred_on, p_description: v.description, p_cost: v.cost, p_currency: v.currency }));
+}
+
+// Saved reports ---------------------------------------------------------------------------------------
+
+const reportSchema = z.object({
+  name: required(120), description: optionalText(1000),
+  grain: option(GRAINS), period: option(REPORT_PERIODS), date_from: optionalDate, date_to: optionalDate, group_by: option(GROUPS),
+  branch_id: optionalUuid, ministry_id: optionalUuid,
+  shared: z.union([z.boolean(), z.string()]).default("").transform((value) => value === true || value === "on"),
+  schedule: option(["none", "weekly", "monthly"] as const),
+}).refine((v) => v.period !== "custom" || (v.date_from && v.date_to && v.date_to >= v.date_from), { path: ["date_to"], message: "dateInvalid" });
+export async function saveReport(reportId: string | null, formData: FormData): Promise<ActionResult> {
+  if (reportId && !validId(reportId)) return fail("invalid");
+  const metrics = formData.getAll("metric").filter((value): value is string => typeof value === "string" && isMetric(value));
+  if (metrics.length === 0 || metrics.length > 8) return fail("invalid", { metric: "required" });
+  return write(reportSchema, formData, (context, v) =>
+    context.supabase.rpc("gov_report_save", {
+      p_report: reportId, p_organization_id: context.organizationId, p_name: v.name, p_description: v.description, p_metrics: metrics, p_grain: v.grain,
+      p_period: v.period, p_date_from: v.period === "custom" ? v.date_from : null, p_date_to: v.period === "custom" ? v.date_to : null,
+      p_group_by: v.group_by === "ministry" && !(metrics.length === 1 && metrics[0] === "ministry_reports") ? "none" : v.group_by,
+      p_branch_id: v.branch_id, p_ministry_id: v.ministry_id, p_shared: v.shared, p_schedule: v.schedule,
+    }));
+}
+export async function removeReport(reportId: string): Promise<ActionResult> {
+  if (!validId(reportId)) return fail("invalid");
+  return write(null, null, (context) => run(context.supabase.rpc("gov_report_remove", { p_report: reportId }), reportId));
 }

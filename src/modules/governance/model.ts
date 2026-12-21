@@ -158,3 +158,69 @@ export const COMPLIANCE_TONE: Record<string, "success" | "warning" | "danger" | 
   open: "warning", mitigating: "info", accepted: "neutral", closed: "success",
   in_use: "success", in_store: "neutral", under_repair: "warning", disposed: "neutral",
 };
+
+// Analytics and the report builder ------------------------------------------------------------------
+
+export const REPORT_TABS = ["overview", "analytics", "builder"] as const;
+export type ReportTab = (typeof REPORT_TABS)[number];
+export const isReportTab = (value: unknown): value is ReportTab => typeof value === "string" && (REPORT_TABS as readonly string[]).includes(value);
+
+/** The approved data sources: one metric, one permission, one documented counting rule. */
+export const METRICS = {
+  members_joined: { permission: "persons.view", unit: "count", area: "people" },
+  visitors: { permission: "persons.view", unit: "count", area: "people" },
+  baptisms: { permission: "persons.view", unit: "count", area: "people" },
+  attendance_avg: { permission: "attendance.view", unit: "average", area: "attendance" },
+  first_time: { permission: "attendance.view", unit: "count", area: "attendance" },
+  volunteer_assignments: { permission: "services.plan", unit: "count", area: "attendance" },
+  reading_days: { permission: "reading.view", unit: "count", area: "reading" },
+  income_usd: { permission: "finance.view", unit: "usd", area: "finance" },
+  expense_usd: { permission: "finance.view", unit: "usd", area: "finance" },
+  event_checkins: { permission: "events.view", unit: "count", area: "events" },
+  academy_completions: { permission: "academy.view", unit: "count", area: "academy" },
+  ministry_reports: { permission: "ministries.view", unit: "count", area: "ministries" },
+  gospel_responses: { permission: "evangelism.view", unit: "count", area: "evangelism" },
+} as const;
+export type Metric = keyof typeof METRICS;
+export const METRIC_KEYS = Object.keys(METRICS) as Metric[];
+export const isMetric = (value: unknown): value is Metric => typeof value === "string" && value in METRICS;
+
+export const GRAINS = ["day", "week", "month", "quarter", "year"] as const;
+export type Grain = (typeof GRAINS)[number];
+export const isGrain = (value: unknown): value is Grain => typeof value === "string" && (GRAINS as readonly string[]).includes(value);
+export const REPORT_PERIODS = ["month", "last_month", "quarter", "year", "last_year", "12m", "custom"] as const;
+export type ReportPeriod = (typeof REPORT_PERIODS)[number];
+export const isReportPeriod = (value: unknown): value is ReportPeriod => typeof value === "string" && (REPORT_PERIODS as readonly string[]).includes(value);
+export const GROUPS = ["none", "branch", "ministry"] as const;
+export type Group = (typeof GROUPS)[number];
+
+/** First and last day of a named period, counted from `today` (YYYY-MM-DD). `custom` needs its own dates. */
+export function reportRange(period: Exclude<ReportPeriod, "custom">, today: string): { from: string; to: string } {
+  const [y, m] = today.split("-").map(Number);
+  const day = (year: number, month: number, d: number) => new Date(Date.UTC(year, month - 1, d)).toISOString().slice(0, 10);
+  switch (period) {
+    case "last_month":
+      return { from: day(y, m - 1, 1), to: day(y, m, 0) };
+    case "last_year":
+      return { from: day(y - 1, 1, 1), to: day(y - 1, 12, 31) };
+    default:
+      return periodRange(period, today);
+  }
+}
+
+/** Change from a previous figure, in whole percent; null when there is nothing to compare with. */
+export function change(current: number, previous: number): number | null {
+  if (!previous) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
+/** A period start (YYYY-MM-DD) shown for its grain. */
+export function periodLabel(start: string, grain: Grain, locale: string): string {
+  const [y, m, d] = start.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const tag = locale === "fr" ? "fr-FR" : "en-GB";
+  if (grain === "year") return String(y);
+  if (grain === "quarter") return `T${Math.floor((m - 1) / 3) + 1} ${y}`.replace("T", locale === "fr" ? "T" : "Q");
+  if (grain === "month") return new Intl.DateTimeFormat(tag, { month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+  return new Intl.DateTimeFormat(tag, { day: "2-digit", month: "short", ...(grain === "week" ? { year: "2-digit" } : {}), timeZone: "UTC" }).format(date);
+}

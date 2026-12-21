@@ -447,3 +447,58 @@ export async function loadAssets(access: MembersAccess, assetId: string | null) 
     documents: (docs.data ?? []) as { id: string; reference: string; title: string }[],
   };
 }
+
+// Analytics and the report builder ------------------------------------------------------------------
+
+export async function loadDashboardMore(access: MembersAccess, branchId: string | null, from: string, to: string) {
+  if (!access.supabase || !access.organizationId) return {};
+  const { data } = await access.supabase.rpc("gov_dashboard_more", { p_organization_id: access.organizationId, p_branch_id: branchId, p_from: from, p_to: to });
+  return obj(data);
+}
+
+export interface AnalyticsResult {
+  metric: string;
+  access: boolean;
+  grain: string;
+  group: string;
+  average: boolean;
+  rows: { period: string; group_id: string | null; group_name: string | null; value: number; facts: number }[];
+  total: number;
+  previous_total: number;
+  last_year_total: number;
+  previous: { from: string; to: string };
+  last_year: { from: string; to: string };
+}
+export async function runAnalytics(access: MembersAccess, q: { metric: string; grain: string; from: string; to: string; group: string; branchId: string | null; ministryId: string | null }) {
+  if (!access.supabase || !access.organizationId) return null;
+  const { data, error } = await access.supabase.rpc("gov_analytics", {
+    p_organization_id: access.organizationId, p_metric: q.metric, p_grain: q.grain, p_from: q.from, p_to: q.to, p_group: q.group, p_branch_id: q.branchId, p_ministry_id: q.ministryId,
+  });
+  if (error) {
+    console.error("[governance]", error.code, error.message);
+    return null;
+  }
+  const value = obj(data);
+  return {
+    ...value,
+    rows: arr(value.rows).map((row) => ({ ...row, value: Number(row.value ?? 0), facts: Number(row.facts ?? 0) })),
+    total: Number(value.total ?? 0), previous_total: Number(value.previous_total ?? 0), last_year_total: Number(value.last_year_total ?? 0),
+  } as unknown as AnalyticsResult;
+}
+
+export interface SavedReport {
+  id: string; name: string; description: string | null; metrics: string[]; grain: string; period: string; date_from: string | null; date_to: string | null;
+  group_by: string; branch_id: string | null; ministry_id: string | null; shared: boolean; schedule: string; owner_profile_id: string; owner_name: string; last_sent_at: string | null;
+}
+export async function loadReports(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return null;
+  const [reports, ministries] = await Promise.all([
+    access.supabase.from("gov_reports").select("id, name, description, metrics, grain, period, date_from, date_to, group_by, branch_id, ministry_id, shared, schedule, owner_profile_id, owner_name, last_sent_at").eq("organization_id", access.organizationId).order("name"),
+    access.supabase.from("ministries").select("id, name").eq("organization_id", access.organizationId).eq("status", "active").order("name"),
+  ]);
+  if (reports.error) {
+    console.error("[governance]", reports.error.code, reports.error.message);
+    return null;
+  }
+  return { reports: (reports.data ?? []) as SavedReport[], ministries: (ministries.data ?? []) as { id: string; name: string }[] };
+}
