@@ -49,6 +49,7 @@ export const RESERVED_SLUGS = [
   "forgot-password",
   "reset-password",
   "invitation",
+  "unsubscribe",
   "academy",
   "auth",
   "me",

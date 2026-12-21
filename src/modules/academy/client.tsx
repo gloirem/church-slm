@@ -111,11 +111,11 @@ export function AcademyInvite({
   id: string;
   defaultEmail: string;
   pendingEmail: string | null;
-  labels: { email: string; send: string; renew: string; pending: string; linkTitle: string; linkBody: string; copy: string; copied: string; errors: Record<string, string> };
+  labels: { email: string; send: string; renew: string; pending: string; linkTitle: string; linkBody: string; copy: string; copied: string; byEmail?: string; emailed?: string; emailFailed?: string; errors: Record<string, string> };
 }) {
   const { locale } = useAppPath();
   const [busy, startTransition] = useTransition();
-  const [created, setCreated] = useState<{ link: string; email: string } | null>(null);
+  const [created, setCreated] = useState<{ link: string; email: string; emailed: boolean | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   function invite(event: FormEvent<HTMLFormElement>) {
@@ -126,7 +126,7 @@ export function AcademyInvite({
     startTransition(async () => {
       try {
         const outcome = await inviteToAcademy(kind, id, locale, formData);
-        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email });
+        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email, emailed: outcome.emailed });
         else setError(outcome.fields?.email ?? outcome.error);
       } catch {
         setError("failed");
@@ -141,6 +141,8 @@ export function AcademyInvite({
           <Notice tone="success" title={labels.linkTitle}>
             {labels.linkBody.replace("{email}", created.email)}
           </Notice>
+          {created.emailed === true && labels.emailed && <Notice tone="info">{labels.emailed.replace("{email}", created.email)}</Notice>}
+          {created.emailed === false && labels.emailFailed && <Notice tone="pending">{labels.emailFailed}</Notice>}
           <Input id={`academy_link_${id}`} label={labels.linkTitle} value={created.link} readOnly onFocus={(event) => event.currentTarget.select()} />
           <div className="flex items-center gap-3">
             <Button
@@ -169,6 +171,11 @@ export function AcademyInvite({
         <Button type="submit" variant="secondary" loading={busy}>
           {pendingEmail || created ? labels.renew : labels.send}
         </Button>
+        {labels.byEmail && (
+          <label className="flex basis-full items-center gap-2 text-body-sm">
+            <input type="checkbox" name="by_email" defaultChecked className="size-4" /> {labels.byEmail}
+          </label>
+        )}
       </form>
     </div>
   );

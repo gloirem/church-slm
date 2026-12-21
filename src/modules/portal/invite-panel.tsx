@@ -21,6 +21,10 @@ export interface InvitePanelLabels {
   linkField: string;
   copy: string;
   copied: string;
+  /** Offered when the church can send e-mail. */
+  byEmail?: string;
+  emailed?: string;
+  emailFailed?: string;
   errors: Record<string, string>;
 }
 
@@ -43,7 +47,7 @@ export function InvitePanel({
 }) {
   const { locale } = useAppPath();
   const [busy, startTransition] = useTransition();
-  const [created, setCreated] = useState<{ link: string; email: string } | null>(null);
+  const [created, setCreated] = useState<{ link: string; email: string; emailed: boolean | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -55,7 +59,7 @@ export function InvitePanel({
     startTransition(async () => {
       try {
         const outcome = await inviteToPortal(personId, locale, formData);
-        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email });
+        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email, emailed: outcome.emailed });
         else setError(outcome.fields?.email ?? outcome.error);
       } catch {
         setError("failed");
@@ -97,6 +101,8 @@ export function InvitePanel({
           <Notice tone="success" title={labels.linkTitle}>
             {labels.linkBody.replace("{email}", created.email)}
           </Notice>
+          {created.emailed === true && labels.emailed && <Notice tone="info">{labels.emailed.replace("{email}", created.email)}</Notice>}
+          {created.emailed === false && labels.emailFailed && <Notice tone="pending">{labels.emailFailed}</Notice>}
           <Input id="invitation_link" label={labels.linkField} value={created.link} readOnly onFocus={(event) => event.currentTarget.select()} />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" variant="secondary" onClick={copy}>
@@ -124,6 +130,11 @@ export function InvitePanel({
           maxLength={254}
           required
         />
+        {labels.byEmail && (
+          <label className="flex items-center gap-2 text-body-sm text-neutral-900">
+            <input type="checkbox" name="by_email" defaultChecked className="size-4" /> {labels.byEmail}
+          </label>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" loading={busy}>
             {busy ? labels.sending : pending || created ? labels.renew : labels.send}

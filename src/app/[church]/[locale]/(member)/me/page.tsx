@@ -26,6 +26,8 @@ import { answerAssignment, setTaskStatus } from "@/modules/operations/actions";
 import { oneOf, SERVICE_ROLES } from "@/modules/operations/model";
 import { STAFF_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
+import { unreadCount } from "@/modules/comms/queries";
+import { getMembersAccess } from "@/modules/members/access";
 
 /** Rendered on request, under the reader's own session. */
 export const instant = false;
@@ -61,6 +63,16 @@ export default async function MyPage() {
     </Link>
   );
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
+  const unread = await unreadCount(await getMembersAccess(church.slug));
+  const inboxPanel = (
+    <Panel title={t("inbox.title")} description={unread ? t("inbox.unread", { count: unread }) : t("inbox.teaser")}>
+      <div>
+        <Link href="/me/inbox" className={buttonClasses(unread ? "primary" : "secondary")}>
+          {t("inbox.open")}
+        </Link>
+      </div>
+    </Panel>
+  );
   const academyPanel = isModuleEnabled(church, "academy") ? (
     <Panel title={t("academy.title")} description={t("academy.teaser")}>
       <div>
@@ -79,6 +91,7 @@ export default async function MyPage() {
           description={portal.staff ? t("noRecord.staff") : t("noRecord.body", { church: church.name })}
           action={portal.staff ? staffLink : undefined}
         />
+        {inboxPanel}
         {academyPanel}
       </>
     );
@@ -228,6 +241,8 @@ export default async function MyPage() {
           </div>
         </Panel>
       )}
+
+      {inboxPanel}
 
       {academyPanel}
 

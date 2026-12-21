@@ -8,6 +8,7 @@ import { localizePath } from "@/lib/routing";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext, type Failure } from "@/modules/members/context";
+import { emailInvitation } from "@/modules/comms/invitation-email";
 import { hashInvitationToken, newInvitationToken } from "@/modules/portal/tokens";
 import { requestOrigin } from "@/modules/website/site-files";
 import {
@@ -381,7 +382,7 @@ export async function joinAcademy(): Promise<ActionResult> {
   return write(null, null, (context) => context.supabase.rpc("academy_join", { p_organization_id: context.organizationId }));
 }
 
-export type InviteResult = { ok: true; link: string; email: string } | Failure;
+export type InviteResult = { ok: true; link: string; email: string; emailed: boolean | null } | Failure;
 const inviteSchema = z.object({ email: z.email("emailInvalid").max(200, "tooLong") });
 /** Creates a secret Academy link (only its hash is kept) and returns it once, for the staff member to pass on. */
 export async function inviteToAcademy(kind: "student" | "instructor", id: string, locale: string, formData: FormData): Promise<InviteResult> {
@@ -400,8 +401,10 @@ export async function inviteToAcademy(kind: "student" | "instructor", id: string
       ? await context.supabase.rpc("academy_invite_student", { p_student: id, p_email: address, p_token_hash: hashInvitationToken(token) })
       : await context.supabase.rpc("academy_invite_instructor", { p_instructor: id, p_email: address, p_token_hash: hashInvitationToken(token) });
   if (error) return failure(error);
+  const link = `${requestOrigin(church, host)}${localizePath(locale === "en" ? "en" : "fr", `/invitation/${token}`)}`;
+  const emailed = formData.get("by_email") === "on" ? await emailInvitation(context.supabase, kind, token, link) : null;
   refresh();
-  return { ok: true, link: `${requestOrigin(church, host)}${localizePath(locale === "en" ? "en" : "fr", `/invitation/${token}`)}`, email: address };
+  return { ok: true, link, email: address, emailed };
 }
 
 const applicationSchema = z.object({ decision: option(["accepted", "declined"] as const), branch_id: uuid, note: text(1000) });

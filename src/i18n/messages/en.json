@@ -369,7 +369,8 @@
       "planning": "Planning",
       "social": "Social",
       "evangelism": "Evangelism",
-      "hr": "Human resources"
+      "hr": "Human resources",
+      "communications": "Communications"
     },
     "groups": {
       "people": "People",
@@ -1093,7 +1094,10 @@
       "linkBody": "Send this link to the person (WhatsApp, SMS or e-mail). It is valid for 7 days, works once, and only with the address {email}. It will not be shown again after you leave this page.",
       "linkField": "Invitation link",
       "copy": "Copy the link",
-      "copied": "Link copied"
+      "copied": "Link copied",
+      "byEmail": "Also send the link by e-mail",
+      "emailed": "The link was also e-mailed to {email}.",
+      "emailFailed": "The e-mail could not be sent (e-mail may not be switched on yet): pass the link on yourself."
     },
     "tools": {
       "label": "Register tools",
@@ -1762,6 +1766,12 @@
     "academy": {
       "title": "My Academy",
       "teaser": "Academy courses, programmes, assignments and certificates.",
+      "open": "Open"
+    },
+    "inbox": {
+      "title": "My messages",
+      "teaser": "Messages from the church, your ministries and the Academy, and your e-mail choices.",
+      "unread": "{count, plural, one {# unread message} other {# unread messages}}",
       "open": "Open"
     }
   },
@@ -5925,7 +5935,10 @@
         "notAllowed": "You do not have this right.",
         "invalid": "Invalid request.",
         "rule": "This person already has a linked account."
-      }
+      },
+      "byEmail": "Also send the link by e-mail",
+      "emailed": "The link was also e-mailed to {email}.",
+      "emailFailed": "The e-mail could not be sent (e-mail may not be switched on yet): pass the link on yourself."
     },
     "me": {
       "title": "My Academy",
@@ -6249,6 +6262,254 @@
     "roles": {
       "lead": "Lead instructor",
       "assistant": "Assistant"
+    }
+  },
+  "comms": {
+    "title": "Communications",
+    "description": "Messages to the church with approval, templates, consents, delivery results and settings.",
+    "leaderDescription": "Write to the ministry, small group or class you lead.",
+    "preview": "Communications show here once the church is connected.",
+    "tabsLabel": "Communications sections",
+    "add": "Add",
+    "save": "Save",
+    "search": "Search",
+    "back": "Back",
+    "kpi": {
+      "waiting": "To approve",
+      "scheduled": "{count} scheduled",
+      "sent": "Messages sent (30 days)",
+      "withLogin": "Reachable in the app",
+      "withEmail": "With an e-mail address",
+      "ofPeople": "of {count} people"
+    },
+    "overview": {
+      "none": "No data yet.",
+      "emailOffTitle": "E-mail is not active yet",
+      "noProvider": "No e-mail provider key is stored. Messages arrive in the app; e-mails do not go out yet (see Settings).",
+      "emailOff": "E-mail is switched off for this church (see Settings). Messages arrive in the app.",
+      "emailOn": "E-mail is on, sender {sender}.",
+      "deliveries": "Deliveries of the last 30 days",
+      "deliveriesBody": "Each recipient and each channel counts once.",
+      "inApp": "In the app",
+      "emailSent": "E-mails sent",
+      "emailWaiting": "E-mails waiting",
+      "emailFailed": "E-mails failed",
+      "optIns": "E-mail consents by topic",
+      "optInsBody": "People who said yes, out of those with an e-mail address.",
+      "recent": "Latest messages"
+    },
+    "fields": {
+      "audience": "Recipients",
+      "topic": "Topic",
+      "branchIf": "Branch (for “a branch”)",
+      "ministryIf": "Ministry (for “a ministry”)",
+      "groupIf": "Group (for “a small group”)",
+      "classIf": "Class (for “an Academy class”)",
+      "personTypes": "For the whole church or a branch: who",
+      "people": "Chosen people",
+      "subject": "Title",
+      "body": "Message",
+      "bodyHelp": "Plain text. Never write pastoral detail, prayer requests or amounts given.",
+      "channels": "Channels",
+      "sendDate": "Send on (optional)",
+      "sendTime": "at",
+      "rules": "The whole church, a branch or chosen people: a leader approves before sending. Your ministry, group or class: sent directly. E-mail goes only to people who accepted it for this topic."
+    },
+    "messages": {
+      "new": "New message",
+      "newBody": "Saved as a draft; then open it to send or submit it.",
+      "fromTemplate": "Start from a template:",
+      "findPeople": "Find people (for “chosen people”)",
+      "saveDraft": "Save the draft",
+      "title": "Messages ({count})",
+      "none": "No messages.",
+      "planned": "planned for {when}",
+      "recipients": "{count, plural, one {# recipient} other {# recipients}}"
+    },
+    "approvals": {
+      "title": "To approve ({count})",
+      "body": "Read the message before deciding. Nobody approves their own message.",
+      "none": "Nothing to approve.",
+      "own": "This is your message: someone else must approve it.",
+      "decision": "Decision",
+      "approve": "Approve and send",
+      "return": "Return for correction",
+      "reason": "Reason (required to return)",
+      "record": "Save"
+    },
+    "templates": {
+      "title": "Templates",
+      "body": "Reusable texts for frequent messages.",
+      "none": "No templates.",
+      "name": "Template name",
+      "active": "Offered when writing",
+      "inactive": "Withdrawn",
+      "add": "New template"
+    },
+    "consents": {
+      "title": "E-mail consents",
+      "body": "Each person chooses their topics in their own area. Here you record a consent given on paper or by voice.",
+      "find": "Find a person",
+      "noneFound": "Nobody found.",
+      "noEmail": "no e-mail address",
+      "yes": "yes",
+      "no": "no",
+      "record": "Record a paper or spoken consent",
+      "answer": "Answer",
+      "how": "How",
+      "status": {
+        "granted": "accepted",
+        "withdrawn": "withdrawn"
+      },
+      "via": {
+        "self_service": "in their area",
+        "paper_form": "paper form",
+        "verbal": "spoken",
+        "email_link": "e-mail link"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "body": "E-mail sender, public address of the site for links, daily limit.",
+      "readOnly": "Only a communications manager changes the settings.",
+      "senderName": "Sender name",
+      "fromEmail": "Sending address",
+      "fromHelp": "On a domain verified at Resend, for example communication@slmitl.com.",
+      "replyTo": "Reply-to address (optional)",
+      "siteUrl": "Public address of the site",
+      "siteHelp": "For links in e-mails, for example https://slmitl.com.",
+      "cap": "E-mails per day limit",
+      "capHelp": "Resend's free plan allows 100 e-mails a day.",
+      "emailEnabled": "Send e-mails",
+      "providerTitle": "Connect the e-mail provider (Resend)",
+      "providerBody": "Done once, by the account owner. Nobody else sees the key.",
+      "step1": "Create an account at resend.com (free plan: 3,000 e-mails a month, 100 a day).",
+      "step2": "Add your domain (for example slmitl.com) and copy the DNS records Resend shows to your domain host until it shows “verified”.",
+      "step3": "Create a “sending access” API key in Resend.",
+      "step4": "In Supabase, open the project's SQL editor and run the line below, replacing re_… with your key. The key stays encrypted in Supabase's vault.",
+      "later": "Then fill in these settings and tick “Send e-mails”. E-mails go out in batches, every minute."
+    },
+    "message": {
+      "title": "Message",
+      "decidedBy": "decided by {name}",
+      "sentOn": "sent on {when}",
+      "returned": "Returned for correction",
+      "waiting": "Waiting for a leader's approval.",
+      "edit": "Edit",
+      "submit": "Submit for approval",
+      "send": "Send now",
+      "sendConfirm": "Confirm? Once sent, the message can no longer be changed.",
+      "text": "Message text",
+      "results": "Delivery results",
+      "resultsBody": "{count, plural, one {# recipient} other {# recipients}}.",
+      "channel": "Channel",
+      "outcome": "Outcome",
+      "count": "Count",
+      "stop": "Stop the {count} e-mails not yet sent",
+      "stopConfirm": "Stop the e-mails that have not gone yet?",
+      "cancel": "Cancel this message",
+      "cancelConfirm": "Cancel this message? It will not be sent."
+    },
+    "inbox": {
+      "title": "My messages",
+      "back": "Back",
+      "failed": "Could not load your messages.",
+      "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+      "allRead": "Everything is read.",
+      "markAll": "Mark all as read",
+      "markRead": "Mark as read",
+      "open": "Open",
+      "empty": "No messages yet.",
+      "prefsTitle": "Also receive by e-mail",
+      "prefsBody": "Messages always arrive here. Tick the topics you also want by e-mail.",
+      "byEmail": "By e-mail",
+      "savePrefs": "Save my choices",
+      "noPrefs": "Your choices show here once your account is linked to the church or its Academy.",
+      "prefsNote": "You can change your mind at any time, here or with the link at the bottom of every e-mail. SMS and WhatsApp will come later."
+    },
+    "unsubscribe": {
+      "title": "Stop these e-mails",
+      "intro": "Choose what you no longer want by e-mail. Messages in the app continue.",
+      "one": "Stop this kind of message",
+      "all": "Stop all e-mails",
+      "busy": "One moment…",
+      "doneOne": "Done: you will no longer receive this kind of message by e-mail from {church}.",
+      "doneAll": "Done: you will no longer receive e-mails from {church}.",
+      "notFound": "This link is not valid.",
+      "failed": "Not possible right now. Try again later."
+    },
+    "tabs": {
+      "overview": "Overview",
+      "messages": "Messages",
+      "approvals": "To approve",
+      "templates": "Templates",
+      "consents": "Consents",
+      "settings": "Settings"
+    },
+    "topics": {
+      "announcements": "Church announcements",
+      "events": "Events",
+      "ministries": "Ministries",
+      "groups": "Small groups",
+      "reading": "Bible reading",
+      "academy": "Academy",
+      "service": "Service rota",
+      "giving": "Giving and finance"
+    },
+    "topicHelp": {
+      "announcements": "Messages from the leadership to the whole church or your branch.",
+      "events": "Event invitations and reminders.",
+      "ministries": "Messages from the ministries you belong to.",
+      "groups": "Messages from your small group.",
+      "reading": "Reading reminders (never the detail of your reading).",
+      "academy": "Courses, enrolments, graded work and certificates.",
+      "service": "Your assignments on the service rota.",
+      "giving": "Receipts and giving appeals (never the amounts given)."
+    },
+    "audiences": {
+      "church": "The whole church",
+      "branch": "A branch",
+      "ministry": "A ministry",
+      "group": "A small group",
+      "class": "An Academy class",
+      "people": "Chosen people"
+    },
+    "personTypes": {
+      "member": "Members",
+      "staff": "Staff",
+      "visitor": "Visitors",
+      "student": "Students",
+      "contact": "Contacts"
+    },
+    "channels": {
+      "in_app": "In the app",
+      "email": "E-mail",
+      "later": "SMS and WhatsApp: later",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Waiting for approval",
+      "approved": "Scheduled",
+      "returned": "Returned for correction",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
+    },
+    "deliveryStatus": {
+      "queued": "Waiting",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Not sent"
+    },
+    "skip": {
+      "no_consent": "no e-mail consent",
+      "no_address": "no e-mail address",
+      "no_login": "no account",
+      "cap": "daily limit reached",
+      "provider_off": "e-mail not switched on",
+      "cancelled": "stopped"
     }
   }
 }

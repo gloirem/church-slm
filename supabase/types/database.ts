@@ -32,6 +32,363 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      comm_settings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          daily_email_cap: number
+          email_enabled: boolean
+          from_email: string | null
+          organization_id: string
+          policy_version: string
+          reply_to: string | null
+          sender_name: string
+          site_url: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          daily_email_cap?: number
+          email_enabled?: boolean
+          from_email?: string | null
+          organization_id: string
+          policy_version?: string
+          reply_to?: string | null
+          sender_name: string
+          site_url?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          daily_email_cap?: number
+          email_enabled?: boolean
+          from_email?: string | null
+          organization_id?: string
+          policy_version?: string
+          reply_to?: string | null
+          sender_name?: string
+          site_url?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      comm_consents: {
+        Row: {
+          captured_via: string
+          channel: string
+          id: string
+          organization_id: string
+          person_id: string | null
+          policy_version: string
+          profile_id: string | null
+          recorded_at: string
+          recorded_by_name: string | null
+          status: string
+          topic: string
+        }
+        Insert: {
+          captured_via: string
+          channel: string
+          id?: string
+          organization_id: string
+          person_id?: string | null
+          policy_version: string
+          profile_id?: string | null
+          recorded_at?: string
+          recorded_by_name?: string | null
+          status: string
+          topic: string
+        }
+        Update: {
+          captured_via?: string
+          channel?: string
+          id?: string
+          organization_id?: string
+          person_id?: string | null
+          policy_version?: string
+          profile_id?: string | null
+          recorded_at?: string
+          recorded_by_name?: string | null
+          status?: string
+          topic?: string
+        }
+        Relationships: []
+      }
+      comm_templates: {
+        Row: {
+          active: boolean
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          subject: string
+          topic: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          subject: string
+          topic: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          subject?: string
+          topic?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      comm_messages: {
+        Row: {
+          audience: string
+          author_name: string | null
+          body: string
+          branch_id: string | null
+          channels: string[]
+          class_id: string | null
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by_name: string | null
+          group_id: string | null
+          id: string
+          ministry_id: string | null
+          needs_approval: boolean
+          organization_id: string
+          person_types: string[]
+          recipients: number | null
+          return_reason: string | null
+          scheduled_for: string | null
+          sent_at: string | null
+          status: string
+          subject: string
+          submitted_at: string | null
+          topic: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          audience: string
+          author_name?: string | null
+          body: string
+          branch_id?: string | null
+          channels: string[]
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          group_id?: string | null
+          id?: string
+          ministry_id?: string | null
+          needs_approval?: boolean
+          organization_id: string
+          person_types?: string[]
+          recipients?: number | null
+          return_reason?: string | null
+          scheduled_for?: string | null
+          sent_at?: string | null
+          status?: string
+          subject: string
+          submitted_at?: string | null
+          topic: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audience?: string
+          author_name?: string | null
+          body?: string
+          branch_id?: string | null
+          channels?: string[]
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          group_id?: string | null
+          id?: string
+          ministry_id?: string | null
+          needs_approval?: boolean
+          organization_id?: string
+          person_types?: string[]
+          recipients?: number | null
+          return_reason?: string | null
+          scheduled_for?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          submitted_at?: string | null
+          topic?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      comm_message_people: {
+        Row: {
+          id: string
+          message_id: string
+          organization_id: string
+          person_id: string
+        }
+        Insert: {
+          id?: string
+          message_id: string
+          organization_id: string
+          person_id: string
+        }
+        Update: {
+          id?: string
+          message_id?: string
+          organization_id?: string
+          person_id?: string
+        }
+        Relationships: []
+      }
+      comm_deliveries: {
+        Row: {
+          attempts: number
+          body: string | null
+          channel: string
+          created_at: string
+          id: string
+          kind: string
+          last_error: string | null
+          link: string | null
+          message_id: string | null
+          next_attempt_at: string
+          organization_id: string
+          person_id: string | null
+          profile_id: string | null
+          provider_ref: string | null
+          recipient_name: string | null
+          sent_at: string | null
+          skip_reason: string | null
+          status: string
+          student_id: string | null
+          subject: string | null
+          to_email: string | null
+          topic: string | null
+          unsubscribe_hash: string | null
+        }
+        Insert: {
+          attempts?: number
+          body?: string | null
+          channel: string
+          created_at?: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          link?: string | null
+          message_id?: string | null
+          next_attempt_at?: string
+          organization_id: string
+          person_id?: string | null
+          profile_id?: string | null
+          provider_ref?: string | null
+          recipient_name?: string | null
+          sent_at?: string | null
+          skip_reason?: string | null
+          status?: string
+          student_id?: string | null
+          subject?: string | null
+          to_email?: string | null
+          topic?: string | null
+          unsubscribe_hash?: string | null
+        }
+        Update: {
+          attempts?: number
+          body?: string | null
+          channel?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          link?: string | null
+          message_id?: string | null
+          next_attempt_at?: string
+          organization_id?: string
+          person_id?: string | null
+          profile_id?: string | null
+          provider_ref?: string | null
+          recipient_name?: string | null
+          sent_at?: string | null
+          skip_reason?: string | null
+          status?: string
+          student_id?: string | null
+          subject?: string | null
+          to_email?: string | null
+          topic?: string | null
+          unsubscribe_hash?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          message_id: string | null
+          organization_id: string
+          profile_id: string
+          read_at: string | null
+          source_kind: string
+          title: string
+          topic: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          message_id?: string | null
+          organization_id: string
+          profile_id: string
+          read_at?: string | null
+          source_kind: string
+          title: string
+          topic: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          message_id?: string | null
+          organization_id?: string
+          profile_id?: string
+          read_at?: string | null
+          source_kind?: string
+          title?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       access_logs: {
         Row: {
           detail: Json | null
@@ -10570,6 +10927,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      comm_save_settings: { Args: { p_organization_id: string; p_sender_name: string; p_from_email: string | null; p_reply_to: string | null; p_site_url: string | null; p_email_enabled: boolean; p_daily_cap: number }; Returns: undefined }
+      comm_my_preferences: { Args: { p_organization_id: string }; Returns: { topic: string; channel: string; granted: boolean; recorded_at: string | null }[] }
+      comm_set_my_consent: { Args: { p_organization_id: string; p_topic: string; p_channel: string; p_granted: boolean }; Returns: undefined }
+      comm_record_consent: { Args: { p_person: string; p_topic: string; p_channel: string; p_granted: boolean; p_captured_via: string }; Returns: undefined }
+      comm_save_message: { Args: { p_id: string | null; p_organization_id: string; p_audience: string; p_branch: string | null; p_ministry: string | null; p_group: string | null; p_class: string | null; p_person_types: string[] | null; p_topic: string; p_subject: string; p_body: string; p_channels: string[]; p_scheduled_for: string | null; p_people: string[] | null }; Returns: string }
+      comm_submit_message: { Args: { p_message: string }; Returns: string }
+      comm_decide_message: { Args: { p_message: string; p_decision: string; p_reason: string | null }; Returns: string }
+      comm_cancel_message: { Args: { p_message: string }; Returns: undefined }
+      comm_stop_message: { Args: { p_message: string }; Returns: number }
+      comm_mark_read: { Args: { p_ids: string[] | null }; Returns: number }
+      comm_email_invitation: { Args: { p_kind: string; p_token: string; p_link: string }; Returns: string }
+      comm_unsubscribe: { Args: { p_token: string; p_all: boolean }; Returns: Json }
+      comm_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       accept_invitation: {
         Args: { p_token: string }
         Returns: string

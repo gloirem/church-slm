@@ -369,7 +369,8 @@
       "planning": "Planification",
       "social": "Social",
       "evangelism": "Évangélisation",
-      "hr": "Ressources humaines"
+      "hr": "Ressources humaines",
+      "communications": "Communication"
     },
     "groups": {
       "people": "Personnes",
@@ -1093,7 +1094,10 @@
       "linkBody": "Envoyez ce lien à la personne (WhatsApp, SMS ou e-mail). Il est valable 7 jours, ne sert qu’une fois, et ne fonctionne qu’avec l’adresse {email}. Il ne sera plus affiché après avoir quitté cette page.",
       "linkField": "Lien d’invitation",
       "copy": "Copier le lien",
-      "copied": "Lien copié"
+      "copied": "Lien copié",
+      "byEmail": "Envoyer aussi le lien par e-mail",
+      "emailed": "Le lien a aussi été envoyé par e-mail à {email}.",
+      "emailFailed": "L’e-mail n’a pas pu partir (l’e-mail n’est peut-être pas encore activé) : transmettez le lien vous-même."
     },
     "tools": {
       "label": "Outils du registre",
@@ -1762,6 +1766,12 @@
     "academy": {
       "title": "Mon Académie",
       "teaser": "Cours, programmes, travaux et certificats de l’Académie.",
+      "open": "Ouvrir"
+    },
+    "inbox": {
+      "title": "Mes messages",
+      "teaser": "Messages de l’église, de vos ministères et de l’Académie, et vos choix pour l’e-mail.",
+      "unread": "{count, plural, one {# message non lu} other {# messages non lus}}",
       "open": "Ouvrir"
     }
   },
@@ -5925,7 +5935,10 @@
         "notAllowed": "Vous n’avez pas ce droit.",
         "invalid": "Demande invalide.",
         "rule": "Cette personne a déjà un compte relié."
-      }
+      },
+      "byEmail": "Envoyer aussi le lien par e-mail",
+      "emailed": "Le lien a aussi été envoyé par e-mail à {email}.",
+      "emailFailed": "L’e-mail n’a pas pu partir (l’e-mail n’est peut-être pas encore activé) : transmettez le lien vous-même."
     },
     "me": {
       "title": "Mon Académie",
@@ -6249,6 +6262,254 @@
     "roles": {
       "lead": "Formateur principal",
       "assistant": "Assistant"
+    }
+  },
+  "comms": {
+    "title": "Communication",
+    "description": "Messages à l’église avec approbation, modèles, consentements, résultats d’envoi et réglages.",
+    "leaderDescription": "Écrivez au ministère, au groupe de maison ou à la classe que vous dirigez.",
+    "preview": "La communication s’affiche ici une fois l’église connectée.",
+    "tabsLabel": "Sections de la communication",
+    "add": "Ajouter",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "back": "Retour",
+    "kpi": {
+      "waiting": "À approuver",
+      "scheduled": "{count} programmés",
+      "sent": "Messages envoyés (30 jours)",
+      "withLogin": "Joignables dans l’application",
+      "withEmail": "Avec une adresse e-mail",
+      "ofPeople": "sur {count} personnes"
+    },
+    "overview": {
+      "none": "Aucune donnée pour l’instant.",
+      "emailOffTitle": "L’e-mail n’est pas encore actif",
+      "noProvider": "Aucune clé du fournisseur d’e-mail n’est enregistrée. Les messages arrivent dans l’application ; les e-mails ne partent pas encore (voir Réglages).",
+      "emailOff": "L’e-mail est désactivé pour cette église (voir Réglages). Les messages arrivent dans l’application.",
+      "emailOn": "L’e-mail est actif, expéditeur {sender}.",
+      "deliveries": "Envois des 30 derniers jours",
+      "deliveriesBody": "Chaque destinataire et chaque canal comptent une fois.",
+      "inApp": "Dans l’application",
+      "emailSent": "E-mails envoyés",
+      "emailWaiting": "E-mails en attente",
+      "emailFailed": "E-mails en échec",
+      "optIns": "Accords pour l’e-mail, par sujet",
+      "optInsBody": "Personnes qui ont dit oui, sur celles qui ont une adresse e-mail.",
+      "recent": "Derniers messages"
+    },
+    "fields": {
+      "audience": "Destinataires",
+      "topic": "Sujet",
+      "branchIf": "Branche (si « une branche »)",
+      "ministryIf": "Ministère (si « un ministère »)",
+      "groupIf": "Groupe (si « un groupe de maison »)",
+      "classIf": "Classe (si « une classe »)",
+      "personTypes": "Pour toute l’église ou une branche : qui",
+      "people": "Personnes choisies",
+      "subject": "Titre",
+      "body": "Message",
+      "bodyHelp": "Texte simple. N’écrivez jamais de détail pastoral, de demande de prière ni de montant donné.",
+      "channels": "Canaux",
+      "sendDate": "Envoyer le (facultatif)",
+      "sendTime": "à",
+      "rules": "Toute l’église, une branche ou des personnes choisies : un responsable approuve avant l’envoi. Votre ministère, groupe ou classe : envoi direct. L’e-mail ne part qu’aux personnes qui l’ont accepté pour ce sujet."
+    },
+    "messages": {
+      "new": "Nouveau message",
+      "newBody": "Enregistré comme brouillon ; ouvrez-le ensuite pour l’envoyer ou le soumettre.",
+      "fromTemplate": "Partir d’un modèle :",
+      "findPeople": "Chercher des personnes (pour « des personnes choisies »)",
+      "saveDraft": "Enregistrer le brouillon",
+      "title": "Messages ({count})",
+      "none": "Aucun message.",
+      "planned": "prévu le {when}",
+      "recipients": "{count, plural, one {# destinataire} other {# destinataires}}"
+    },
+    "approvals": {
+      "title": "À approuver ({count})",
+      "body": "Lisez le message avant de décider. Personne n’approuve son propre message.",
+      "none": "Rien à approuver.",
+      "own": "C’est votre message : une autre personne doit l’approuver.",
+      "decision": "Décision",
+      "approve": "Approuver et envoyer",
+      "return": "Renvoyer pour correction",
+      "reason": "Raison (obligatoire pour renvoyer)",
+      "record": "Enregistrer"
+    },
+    "templates": {
+      "title": "Modèles",
+      "body": "Des textes réutilisables pour les messages fréquents.",
+      "none": "Aucun modèle.",
+      "name": "Nom du modèle",
+      "active": "Proposé à l’écriture",
+      "inactive": "Retiré",
+      "add": "Nouveau modèle"
+    },
+    "consents": {
+      "title": "Consentements pour l’e-mail",
+      "body": "Chaque personne choisit ses sujets dans son espace. Ici, vous enregistrez un accord donné sur papier ou de vive voix.",
+      "find": "Chercher une personne",
+      "noneFound": "Personne trouvée.",
+      "noEmail": "pas d’adresse e-mail",
+      "yes": "oui",
+      "no": "non",
+      "record": "Enregistrer un accord papier ou oral",
+      "answer": "Réponse",
+      "how": "Comment",
+      "status": {
+        "granted": "accepté",
+        "withdrawn": "retiré"
+      },
+      "via": {
+        "self_service": "dans son espace",
+        "paper_form": "formulaire papier",
+        "verbal": "de vive voix",
+        "email_link": "lien de l’e-mail"
+      }
+    },
+    "settings": {
+      "title": "Réglages",
+      "body": "Expéditeur des e-mails, adresse publique du site pour les liens, limite par jour.",
+      "readOnly": "Seul un responsable de la communication modifie les réglages.",
+      "senderName": "Nom de l’expéditeur",
+      "fromEmail": "Adresse d’envoi",
+      "fromHelp": "Sur un domaine vérifié chez Resend, par exemple communication@slmitl.com.",
+      "replyTo": "Adresse de réponse (facultatif)",
+      "siteUrl": "Adresse publique du site",
+      "siteHelp": "Pour les liens dans les e-mails, par exemple https://slmitl.com.",
+      "cap": "Limite d’e-mails par jour",
+      "capHelp": "La formule gratuite de Resend permet 100 e-mails par jour.",
+      "emailEnabled": "Envoyer les e-mails",
+      "providerTitle": "Brancher le fournisseur d’e-mail (Resend)",
+      "providerBody": "À faire une seule fois par le responsable du compte. Personne d’autre ne voit la clé.",
+      "step1": "Créez un compte sur resend.com (formule gratuite : 3 000 e-mails par mois, 100 par jour).",
+      "step2": "Ajoutez votre domaine (par exemple slmitl.com) et copiez chez votre hébergeur de domaine les enregistrements DNS que Resend affiche, jusqu’à ce qu’il soit « vérifié ».",
+      "step3": "Créez une clé d’API « envoi seulement » dans Resend.",
+      "step4": "Dans Supabase, ouvrez l’éditeur SQL du projet et exécutez la ligne ci-dessous en remplaçant re_… par votre clé. La clé reste chiffrée dans le coffre de Supabase.",
+      "later": "Ensuite, remplissez ces réglages et cochez « Envoyer les e-mails ». Les e-mails partent par lots, chaque minute."
+    },
+    "message": {
+      "title": "Message",
+      "decidedBy": "décidé par {name}",
+      "sentOn": "envoyé le {when}",
+      "returned": "Renvoyé pour correction",
+      "waiting": "En attente d’approbation par un responsable.",
+      "edit": "Modifier",
+      "submit": "Soumettre pour approbation",
+      "send": "Envoyer maintenant",
+      "sendConfirm": "Confirmer ? Une fois envoyé, le message ne peut plus être modifié.",
+      "text": "Texte du message",
+      "results": "Résultats d’envoi",
+      "resultsBody": "{count, plural, one {# destinataire} other {# destinataires}}.",
+      "channel": "Canal",
+      "outcome": "Résultat",
+      "count": "Nombre",
+      "stop": "Arrêter les {count} e-mails pas encore partis",
+      "stopConfirm": "Arrêter les e-mails qui ne sont pas encore partis ?",
+      "cancel": "Annuler ce message",
+      "cancelConfirm": "Annuler ce message ? Il ne sera pas envoyé."
+    },
+    "inbox": {
+      "title": "Mes messages",
+      "back": "Retour",
+      "failed": "Impossible de charger vos messages.",
+      "unread": "{count, plural, one {# message non lu} other {# messages non lus}}",
+      "allRead": "Tout est lu.",
+      "markAll": "Tout marquer comme lu",
+      "markRead": "Marquer comme lu",
+      "open": "Ouvrir",
+      "empty": "Aucun message pour l’instant.",
+      "prefsTitle": "Recevoir aussi par e-mail",
+      "prefsBody": "Les messages arrivent toujours ici. Cochez les sujets que vous voulez aussi recevoir par e-mail.",
+      "byEmail": "Par e-mail",
+      "savePrefs": "Enregistrer mes choix",
+      "noPrefs": "Vos choix s’affichent ici quand votre compte est relié à l’église ou à son Académie.",
+      "prefsNote": "Vous pouvez changer d’avis à tout moment, ici ou par le lien en bas de chaque e-mail. SMS et WhatsApp viendront plus tard."
+    },
+    "unsubscribe": {
+      "title": "Ne plus recevoir ces e-mails",
+      "intro": "Choisissez ce que vous ne voulez plus recevoir par e-mail. Les messages dans l’application continuent.",
+      "one": "Ne plus recevoir ce type de message",
+      "all": "Ne plus recevoir aucun e-mail",
+      "busy": "Un instant…",
+      "doneOne": "C’est fait : vous ne recevrez plus ce type de message par e-mail de {church}.",
+      "doneAll": "C’est fait : vous ne recevrez plus d’e-mail de {church}.",
+      "notFound": "Ce lien n’est pas valable.",
+      "failed": "Impossible pour le moment. Réessayez plus tard."
+    },
+    "tabs": {
+      "overview": "Vue d’ensemble",
+      "messages": "Messages",
+      "approvals": "À approuver",
+      "templates": "Modèles",
+      "consents": "Consentements",
+      "settings": "Réglages"
+    },
+    "topics": {
+      "announcements": "Annonces de l’église",
+      "events": "Événements",
+      "ministries": "Ministères",
+      "groups": "Groupes de maison",
+      "reading": "Lecture biblique",
+      "academy": "Académie",
+      "service": "Programme de service",
+      "giving": "Dons et finances"
+    },
+    "topicHelp": {
+      "announcements": "Les messages de la direction à toute l’église ou à votre branche.",
+      "events": "Invitations et rappels d’événements.",
+      "ministries": "Messages des ministères dont vous êtes membre.",
+      "groups": "Messages de votre groupe de maison.",
+      "reading": "Rappels de lecture (jamais le détail de votre lecture).",
+      "academy": "Cours, inscriptions, corrections et certificats.",
+      "service": "Vos affectations au programme des cultes.",
+      "giving": "Reçus et appels aux dons (jamais les montants donnés)."
+    },
+    "audiences": {
+      "church": "Toute l’église",
+      "branch": "Une branche",
+      "ministry": "Un ministère",
+      "group": "Un groupe de maison",
+      "class": "Une classe de l’Académie",
+      "people": "Des personnes choisies"
+    },
+    "personTypes": {
+      "member": "Membres",
+      "staff": "Personnel",
+      "visitor": "Visiteurs",
+      "student": "Étudiants",
+      "contact": "Contacts"
+    },
+    "channels": {
+      "in_app": "Dans l’application",
+      "email": "E-mail",
+      "later": "SMS et WhatsApp : plus tard",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "submitted": "En attente d’approbation",
+      "approved": "Programmé",
+      "returned": "Renvoyé pour correction",
+      "sent": "Envoyé",
+      "cancelled": "Annulé"
+    },
+    "deliveryStatus": {
+      "queued": "En attente",
+      "sending": "En cours d’envoi",
+      "sent": "Envoyé",
+      "failed": "Échec",
+      "skipped": "Non envoyé"
+    },
+    "skip": {
+      "no_consent": "pas d’accord pour l’e-mail",
+      "no_address": "pas d’adresse e-mail",
+      "no_login": "pas de compte",
+      "cap": "limite du jour atteinte",
+      "provider_off": "e-mail non activé",
+      "cancelled": "arrêté"
     }
   }
 }

@@ -370,6 +370,9 @@ export default async function MemberPage({ params }: Props) {
               linkField: t("online.linkField"),
               copy: t("online.copy"),
               copied: t("online.copied"),
+              byEmail: t("online.byEmail"),
+              emailed: t("online.emailed", { email: "{email}" }),
+              emailFailed: t("online.emailFailed"),
               errors: { ...formLabels.errors, ...formLabels.fields },
             }}
           />

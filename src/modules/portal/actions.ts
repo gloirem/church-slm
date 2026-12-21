@@ -10,6 +10,7 @@ import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext, type Failure } from "@/modules/members/context";
 import { inviteSchema, myContactSchema } from "@/modules/members/schemas";
 import { requestOrigin } from "@/modules/website/site-files";
+import { emailInvitation } from "@/modules/comms/invitation-email";
 import { hashInvitationToken, newInvitationToken } from "./tokens";
 
 const fieldErrors = (error: { issues: { path: PropertyKey[]; message: string }[] }) =>
@@ -43,7 +44,7 @@ export async function updateMyContact(formData: FormData): Promise<ActionResult>
   return { ok: true, id: saved.data.id };
 }
 
-export type InviteResult = { ok: true; link: string; email: string } | Failure;
+export type InviteResult = { ok: true; link: string; email: string; emailed: boolean | null } | Failure;
 
 /**
  * Invites a person of the register to their own space. Creates the secret
@@ -89,9 +90,11 @@ export async function inviteToPortal(personId: string, locale: string, formData:
   });
   if (created.error) return failure(created.error);
 
-  refresh();
   const path = localizePath(isLocale(locale) ? locale : church.defaultLocale, `/invitation/${token}`);
-  return { ok: true, link: `${requestOrigin(church, host)}${path}`, email: parsed.data.email };
+  const link = `${requestOrigin(church, host)}${path}`;
+  const emailed = formData.get("by_email") === "on" ? await emailInvitation(context.supabase, "staff", token, link) : null;
+  refresh();
+  return { ok: true, link, email: parsed.data.email, emailed };
 }
 
 /** Withdraws an open invitation: its link stops working. */

@@ -62,7 +62,7 @@ export async function inviteLabels() {
   const t = await getTranslations("academy");
   return {
     email: t("invite.email"), send: t("invite.send"), renew: t("invite.renew"), pending: t.raw("invite.pending") as string, linkTitle: t("invite.linkTitle"), linkBody: t.raw("invite.linkBody") as string,
-    copy: t("invite.copy"), copied: t("invite.copied"),
+    copy: t("invite.copy"), copied: t("invite.copied"), byEmail: t("invite.byEmail"), emailed: t.raw("invite.emailed") as string, emailFailed: t("invite.emailFailed"),
     errors: { failed: t("invite.errors.failed"), emailInvalid: t("invite.errors.emailInvalid"), notAllowed: t("invite.errors.notAllowed"), invalid: t("invite.errors.invalid"), rule: t("invite.errors.rule") },
   };
 }
