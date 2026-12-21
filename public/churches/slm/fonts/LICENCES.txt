@@ -1,0 +1,12 @@
+Fonts used by Salt and Light Ministries (a non-profit church) on its printed
+sheets and certificates only. Not part of EYANO Church OS for other churches.
+
+- the-chairman.otf: The Chairman by Heinzel Studio (heinzelstd.com). Free for
+  personal projects and non-profit or non-commercial use.
+- crustaceans-signature.otf: Crustaceans Signature DEMO by Lettertype Studio,
+  1001Fonts Free For Personal Use licence, which counts prints for churches,
+  charities and non-profit organisations as personal use and allows embedding
+  in a web application of personal use. Not modified, not offered for download.
+- dragonvoid.otf: Dragonvoid DEMO by Lettertype Studio, same 1001Fonts licence.
+
+Any commercial use needs a licence bought from the authors.

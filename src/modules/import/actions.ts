@@ -32,6 +32,8 @@ export async function applyV75(): Promise<ApplyResult> {
   if (!context.ok) return context.result;
   const { data, error } = await context.supabase.rpc("v75_apply", { p_organization_id: context.organizationId });
   if (error) return failure(error);
+  const interviews = await context.supabase.rpc("v75_apply_interviews", { p_organization_id: context.organizationId });
+  if (interviews.error) return failure(interviews.error);
   refresh();
-  return { ok: true, steps: (data ?? []).map((row) => ({ step: row.step, created: Number(row.created), updated: Number(row.updated), skipped: Number(row.skipped) })) };
+  return { ok: true, steps: [...(data ?? []), ...(interviews.data ?? [])].map((row) => ({ step: row.step, created: Number(row.created), updated: Number(row.updated), skipped: Number(row.skipped) })) };
 }

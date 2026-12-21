@@ -11,9 +11,8 @@ import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { requestAppointment, setAppointmentStatus, submitPrayerRequest, withdrawPrayerRequest } from "@/modules/care/actions";
-import { slotLabel, weekdayName } from "@/modules/care/format";
-import { APPOINTMENT_MODES, APPOINTMENT_STATUSES, CONFIDENTIALITY, FOLLOW_UPS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "@/modules/care/model";
+import { submitPrayerRequest, withdrawPrayerRequest } from "@/modules/care/actions";
+import { CONFIDENTIALITY, FOLLOW_UPS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "@/modules/care/model";
 import { MyGrowth } from "@/modules/care/my-growth";
 import { loadMyCare } from "@/modules/care/queries";
 import { ActionForm } from "@/modules/cms/action-form";
@@ -31,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-/** The member's own prayer requests and counselling appointments. */
+/** The member's own prayer requests and growth. Interviews are recorded by the pastors (SLM App 7.5 practice). */
 export default async function MyCarePage() {
   const [church, locale, t, c, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("portal.care"), getTranslations("care"), getFormLabels()]);
   const portal = await loadPortal(church.slug);
@@ -105,62 +104,6 @@ export default async function MyCarePage() {
 
       <MyGrowth access={access} personId={portal.person.id} locale={locale} today={todayIn(church.timeZone)} />
 
-      <Panel title={t("appointments.title")} description={t("appointments.body")}>
-        {mine.availability.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <p className="text-body-sm font-semibold text-neutral-900">{t("appointments.hours")}</p>
-            <ul className="flex flex-col gap-1">
-              {mine.availability.map((row) => (
-                <li key={row.id} className="text-body-sm text-neutral-600">
-                  {row.counselor} · {weekdayName(row.weekday, locale)} · {row.starts.slice(0, 5)} – {row.ends.slice(0, 5)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <ActionForm action={requestAppointment} labels={formLabels} submitLabel={t("appointments.submit")} connected resetOnSuccess>
-          <input type="hidden" name="person_id" value={portal.person.id} />
-          <div className="grid gap-4 md:grid-cols-2">
-            <Select id="mode" name="mode" label={c("mode")} defaultValue="in_person">
-              {APPOINTMENT_MODES.map((value) => (
-                <option key={value} value={value}>{c(`modes.${value}`)}</option>
-              ))}
-            </Select>
-            <Input id="preferred_times" name="preferred_times" label={t("appointments.when")} helper={t("appointments.whenHelper")} maxLength={300} />
-          </div>
-          <Input id="topic" name="topic" label={t("appointments.topic")} helper={t("appointments.topicHelper")} optionalLabel={c("optional")} maxLength={200} />
-        </ActionForm>
-        {mine.appointments.length > 0 && (
-          <ul className="flex flex-col divide-y divide-neutral-200">
-            {mine.appointments.map((row) => {
-              const status = oneOf(APPOINTMENT_STATUSES, row.status, "requested");
-              return (
-                <li key={row.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="min-w-0 flex-1 text-body font-medium text-neutral-900">
-                      {row.starts_at ? slotLabel(row.starts_at, row.ends_at, locale, church.timeZone) : t("appointments.waiting")}
-                    </p>
-                    <Badge tone={status === "confirmed" ? "success" : status === "requested" ? "info" : "neutral"}>{c(`appointmentStatus.${status}`)}</Badge>
-                  </div>
-                  <p className="text-body-sm text-neutral-600">{[row.counselor, c(`modes.${oneOf(APPOINTMENT_MODES, row.mode, "in_person")}`), row.location, row.topic].filter(Boolean).join(" · ")}</p>
-                  {status === "confirmed" && row.meeting_link && (
-                    <p>
-                      <a href={row.meeting_link} rel="noreferrer" className="text-body font-semibold text-link underline underline-offset-4">
-                        {t("appointments.join")}
-                      </a>
-                    </p>
-                  )}
-                  {(status === "requested" || status === "confirmed") && (
-                    <ActionForm action={setAppointmentStatus.bind(null, row.id, "cancelled")} labels={formLabels} submitLabel={t("appointments.cancel")} variant="ghost" confirm={t("appointments.cancelConfirm")} connected quiet>
-                      <Input id={`cr_${row.id}`} name="cancel_reason" label={t("appointments.reason")} optionalLabel={c("optional")} maxLength={300} />
-                    </ActionForm>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Panel>
     </>
   );
 }

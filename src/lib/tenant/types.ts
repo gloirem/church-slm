@@ -60,4 +60,9 @@ export interface Church {
   brand: ChurchBrand;
   /** Look of the staff and finance screens: a named palette and the church's own logo. Omitted: the platform's green. */
   staff?: { theme: "navy"; logo?: string };
+  /**
+   * Fonts the church holds the right to use on its own printed sheets and
+   * certificates (titles, signatures). Never used in menus or forms.
+   */
+  printFonts?: { title?: string; signature?: string };
 }

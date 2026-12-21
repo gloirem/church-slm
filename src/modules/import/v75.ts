@@ -25,7 +25,10 @@ export interface V75Batch {
 }
 
 /** Records Church OS fills its screens from today; the others are kept for later. */
-export const V75_APPLIED = ["branches", "ministeres", "familles", "membres"] as const;
+export const V75_APPLIED = ["branches", "ministeres", "familles", "membres", "consultations"] as const;
+
+/** Never used: SLM's finances come from its "Finances SLM" file (owner's decision, 21 Dec 2026). */
+export const V75_NOT_USED = ["finances", "caisses", "fonds", "paiements", "controles"] as const;
 
 const MARKER = "window.SLM_SNAPSHOT=";
 

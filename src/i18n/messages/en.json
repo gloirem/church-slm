@@ -8312,7 +8312,8 @@
         "ministeres": "Departments",
         "familles": "Families",
         "membres": "Members (with children, baptism and departments)",
-        "couples": "Linked couples"
+        "couples": "Linked couples",
+        "consultations": "Pastoral interviews"
       },
       "errors": {
         "notACopy": "This file is not an SLM App 7.5 consultation copy.",
@@ -8324,7 +8325,120 @@
         "invalid": "Invalid data.",
         "signedOut": "Your session has expired. Sign in again.",
         "notConnected": "The database is not connected."
-      }
+      },
+      "notUsed": "Not used: finances come from the Finances SLM file"
     }
+  },
+  "interviews": {
+    "title": "Pastoral interviews",
+    "description": "The interview register, as in SLM App 7.5: date, person received, pastor, next follow-up, and each one's interview sheet.",
+    "preview": "Preview: the register opens once the database is connected.",
+    "new": "New interview",
+    "confidential": "Confidential: you see the interviews you hold or wrote; the senior pastor sees all those of the church. Neither the administration nor the person received sees them.",
+    "failed": "The register could not be loaded. Try again.",
+    "stats": {
+      "month": "Interviews this month",
+      "due": "Follow-ups within 14 days",
+      "people": "People received"
+    },
+    "due": {
+      "title": "Coming follow-ups"
+    },
+    "open": "Open",
+    "register": "Register",
+    "search": "Search a name, a pastor…",
+    "find": "Search",
+    "noMatch": "No interview matches.",
+    "empty": "No interview recorded.",
+    "emptyBody": "Create one with \"New interview\". SLM App 7.5's interviews arrive here with the import.",
+    "cols": {
+      "date": "Date",
+      "person": "Person",
+      "counselor": "Pastor / counsellor",
+      "next": "Next follow-up",
+      "sheet": "Sheet"
+    },
+    "sheet": "Sheet",
+    "notMember": "Not a member",
+    "member": "Member",
+    "newTitle": "New interview",
+    "newBody": "The interview is saved, then its sheet opens to note the details.",
+    "back": "Back to the register",
+    "optional": "(optional)",
+    "create": "Save and open the sheet",
+    "fields": {
+      "date": "Date",
+      "time": "Time",
+      "person": "Member",
+      "personHelper": "Choose the person if the church knows them.",
+      "personNone": "— Someone not in the register —",
+      "externalName": "Name (if not a member)",
+      "externalHelper": "Only if the person is not in the list.",
+      "counselor": "Pastor / counsellor",
+      "counselorHelper": "The name as it should appear on the sheet.",
+      "branch": "Local church",
+      "next": "Next follow-up",
+      "notes": "Confidential notes",
+      "notesHelper": "Seen only by you and the senior pastor."
+    },
+    "sheetTitle": "Pastoral interview sheet",
+    "nth": "Interview no. {number}",
+    "sheetConfidential": "Confidential interview · for the pastor and authorised leaders only",
+    "sections": {
+      "1": "1. General information",
+      "2": "2. Request",
+      "3": "3. How the interview went",
+      "4": "4. Word and prayer",
+      "5": "5. Advice and commitments",
+      "6": "6. Follow-up"
+    },
+    "sheet1": {
+      "date": "Date",
+      "person": "Person received",
+      "phone": "Phone",
+      "status": "Status",
+      "age": "Age / marital status",
+      "counselor": "Pastor / counsellor",
+      "topic": "Purpose",
+      "followStatus": "Follow-up status"
+    },
+    "years": "{count, plural, one {# year} other {# years}}",
+    "lastVisit": "last visit on {date}",
+    "seeSheet": "See that sheet",
+    "previousPoints": "Points to check (planned at the last visit):",
+    "first": "First interview with this person.",
+    "save": "Save the sheet",
+    "editDetails": "Change the date, time or pastor",
+    "box": {
+      "lieu": "Place of the interview",
+      "lieuHelper": "Pastoral office, home…",
+      "demande": "What the person says, in their own words",
+      "deroulement": "Context, current situation, key facts",
+      "discernement": "Spiritual discernment and the pastor's observations",
+      "ecritures": "Scriptures shared (book, chapter, verses)",
+      "priere": "Prayer and ministry (prayer, anointing, deliverance, reconciliation…)",
+      "conseils": "Advice given",
+      "engagements": "Commitments made by the person",
+      "orientation": "Referral",
+      "suite": "Next steps",
+      "points": "Points to check at the next interview"
+    },
+    "orientation": {
+      "0": "None",
+      "1": "Another pastor / leader",
+      "2": "Department or ministry",
+      "3": "Professional (health, legal…)"
+    },
+    "suite": {
+      "0": "New appointment",
+      "1": "Home visit",
+      "2": "Phone call",
+      "3": "Closed"
+    },
+    "print": "Print the sheet",
+    "signature": "Pastor's signature",
+    "footer": "Confidential document — covered by pastoral confidentiality. Do not copy or share.",
+    "archive": "Remove from the register (entered by mistake)",
+    "archiveConfirm": "Remove this interview from the register? It is kept, but no longer shown."
   }
 }

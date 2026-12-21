@@ -11649,6 +11649,32 @@ export type Database = {
         }
         Relationships: []
       }
+      pastoral_interviews: {
+        Row: {
+          id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null
+          interview_on: string; interview_time: string | null; counselor_name: string | null; counselor_profile_id: string | null
+          next_followup_on: string | null; notes: string | null; sheet: Json; topic: string | null; status: string | null
+          source: string; archived_at: string | null; archived_by: string | null; created_at: string; updated_at: string
+          created_by: string | null; updated_by: string | null
+        }
+        Insert: {
+          id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null
+          interview_on: string; interview_time?: string | null; counselor_name?: string | null; counselor_profile_id?: string | null
+          next_followup_on?: string | null; notes?: string | null; sheet?: Json; topic?: string | null; status?: string | null
+          source?: string; archived_at?: string | null; archived_by?: string | null; created_at?: string; updated_at?: string
+          created_by?: string | null; updated_by?: string | null
+        }
+        Update: {
+          id?: string; organization_id?: string; branch_id?: string; person_id?: string | null; external_name?: string | null
+          interview_on?: string; interview_time?: string | null; counselor_name?: string | null; counselor_profile_id?: string | null
+          next_followup_on?: string | null; notes?: string | null; sheet?: Json; topic?: string | null; status?: string | null
+          source?: string; archived_at?: string | null; archived_by?: string | null; created_at?: string; updated_at?: string
+          created_by?: string | null; updated_by?: string | null
+        }
+        Relationships: [
+          { foreignKeyName: "pastoral_interviews_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
+        ]
+      }
       persons: {
         Row: {
           address: string | null
@@ -12663,6 +12689,10 @@ export type Database = {
       v75_summary: {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
+      }
+      v75_apply_interviews: {
+        Args: { p_organization_id: string }
+        Returns: { step: string; created: number; updated: number; skipped: number }[]
       }
       v75_apply: {
         Args: { p_organization_id: string }

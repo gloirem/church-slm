@@ -74,6 +74,7 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('care.appointments.manage', 'tenant',  'pastoral',   '{"en": "Receive counselling appointment requests and keep one''s own counselling diary"}'),
   ('care.dashboard',           'tenant',  'pastoral',   '{"en": "See pastoral care totals (numbers only, no names)"}'),
   ('care.rules.manage',        'tenant',  'pastoral',   '{"en": "Switch the pastoral follow-up reminders on and off"}'),
+  ('care.interviews.all',      'tenant',  'pastoral',   '{"en": "Read and keep every pastoral interview of the branches covered (senior pastor)"}'),
   ('discipleship.manage',      'tenant',  'pastoral',   '{"en": "Create discipleship pathways, enrol people and name mentors"}'),
   ('groups.manage',            'tenant',  'pastoral',   '{"en": "Create small groups, name their leaders and members"}'),
   -- Division 07. PROPOSED.
@@ -406,6 +407,7 @@ with wanted (role_code, permission_code) as (values
   ('senior_pastor', 'care.cases.reassign'),
   ('senior_pastor', 'care.appointments.manage'),
   ('senior_pastor', 'care.dashboard'),
+  ('senior_pastor', 'care.interviews.all'),
   ('branch_pastor', 'care.prayer.manage'),
   ('branch_pastor', 'care.cases.open'),
   ('branch_pastor', 'care.appointments.manage'),

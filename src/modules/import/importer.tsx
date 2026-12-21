@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { applyV75, stageV75, type ApplyStep } from "./actions";
-import { countCollections, decryptSnapshot, extractSnapshot, toBatches, V75_APPLIED, V75Error, type V75Data, type V75Image } from "./v75";
+import { countCollections, decryptSnapshot, extractSnapshot, toBatches, V75_APPLIED, V75_NOT_USED, V75Error, type V75Data, type V75Image } from "./v75";
 
 export type ImporterLabels = Record<string, string> & { collections: Record<string, string>; steps: Record<string, string>; errors: Record<string, string> };
 
@@ -142,7 +142,7 @@ export function V75Importer({ labels, locale }: { labels: ImporterLabels; locale
                   <tr key={entry.collection} className="border-b border-neutral-200">
                     <th scope="row" className="py-2 pr-3 font-medium text-neutral-900">{labels.collections[entry.collection] ?? entry.collection}</th>
                     <td className="py-2 pr-3 text-right tabular-nums">{number.format(entry.count)}</td>
-                    <td className="py-2 text-neutral-700">{(V75_APPLIED as readonly string[]).includes(entry.collection) ? labels.filled : labels.kept}</td>
+                    <td className="py-2 text-neutral-700">{(V75_APPLIED as readonly string[]).includes(entry.collection) ? labels.filled : (V75_NOT_USED as readonly string[]).includes(entry.collection) ? labels.notUsed : labels.kept}</td>
                   </tr>
                 ))}
               </tbody>

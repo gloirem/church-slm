@@ -9,10 +9,9 @@ import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { addAvailability, assignPrayerRequest, confirmAppointment, openCase, reassignCase, removeAvailability, setAppointmentStatus, submitPrayerRequest, updatePrayerRequest, addAppointmentNote } from "@/modules/care/actions";
+import { assignPrayerRequest, openCase, reassignCase, submitPrayerRequest, updatePrayerRequest } from "@/modules/care/actions";
 import { CareFollowUp } from "@/modules/care/follow-up";
-import { slotLabel, weekdayName } from "@/modules/care/format";
-import { APPOINTMENT_MODES, CASE_CATEGORIES, CASE_STATUSES, CLASSIFICATIONS, CONFIDENTIALITY, FOLLOW_UPS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "@/modules/care/model";
+import { CASE_CATEGORIES, CASE_STATUSES, CLASSIFICATIONS, CONFIDENTIALITY, FOLLOW_UPS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "@/modules/care/model";
 import { loadCareDesk, loadCareTeams } from "@/modules/care/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
@@ -27,7 +26,7 @@ const CONF_TONE = { shared: "neutral", pastoral: "info", private: "warning" } as
  * The pastoral desk. Every list here is what the database lets THIS reader see:
  * a case appears only for its lead and the people the lead named.
  */
-export async function CareDesk({ only }: { only?: "appointments" } = {}) {
+export async function CareDesk() {
   const [church, locale, t, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("care"), getFormLabels()]);
   const access = await getMembersAccess(church.slug);
   const canPrayer = access.can("care.prayer.manage");
@@ -37,7 +36,6 @@ export async function CareDesk({ only }: { only?: "appointments" } = {}) {
   const canGrowth = access.can("discipleship.manage") || access.can("groups.manage");
   const pastoral = canPrayer || canCases || canAppointments || canReassign;
   if (!pastoral && !canGrowth && !access.can("care.dashboard") && !access.can("care.rules.manage")) return <NoAccess />;
-  if (only === "appointments" && !canAppointments) return <NoAccess />;
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
   await connection();
   const desk = await loadCareDesk(access);
@@ -57,14 +55,11 @@ export async function CareDesk({ only }: { only?: "appointments" } = {}) {
       {person.name}
     </option>
   ));
-  const requested = desk.appointments.filter((row) => row.status === "requested");
-  const diary = desk.appointments.filter((row) => row.status === "confirmed" && row.starts_at);
-  const availabilityBranches = access.branchesFor("care.appointments.manage");
 
   return (
     <>
-      <PageHeader title={only ? t("interviews.title") : t("title")} description={only ? t("interviews.description") : t("description")} />
-      {!only && canGrowth && (
+      <PageHeader title={t("title")} description={t("description")} />
+      {canGrowth && (
         <nav aria-label={t("tools")} className="flex flex-wrap gap-2">
           {access.can("discipleship.manage") && (
             <Link href="/app/care/discipleship" className={buttonClasses("secondary")}>
@@ -87,9 +82,9 @@ export async function CareDesk({ only }: { only?: "appointments" } = {}) {
           {t("adminOnly.body")}
         </Notice>
       )}
-      {!only && <CareFollowUp access={access} locale={locale} today={todayIn(church.timeZone)} />}
+      {<CareFollowUp access={access} locale={locale} today={todayIn(church.timeZone)} />}
 
-      {!only && canPrayer && (
+      {canPrayer && (
         <Panel title={t("prayer.title", { count: desk.prayers.length })} description={t("prayer.body")}>
           {desk.triage.length > 0 && (
             <div className="flex flex-col gap-3 rounded-md border border-neutral-200 p-4">
@@ -192,7 +187,7 @@ export async function CareDesk({ only }: { only?: "appointments" } = {}) {
         </Panel>
       )}
 
-      {!only && canCases && (
+      {canCases && (
         <Panel title={t("cases.title", { count: desk.cases.length })} description={t("cases.body")}>
           {desk.cases.length === 0 ? (
             <p className="text-body-sm text-neutral-600">{t("cases.none")}</p>
@@ -241,111 +236,7 @@ export async function CareDesk({ only }: { only?: "appointments" } = {}) {
         </Panel>
       )}
 
-      {canAppointments && (
-        <Panel title={t("appointments.title")} description={t("appointments.body")}>
-          {requested.length > 0 && (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {requested.map((row) => (
-                <li key={row.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="min-w-0 flex-1 text-body font-semibold text-neutral-900">{row.person}</p>
-                    <Badge tone="warning">{t("appointmentStatus.requested")}</Badge>
-                  </div>
-                  <p className="text-body-sm text-neutral-600">{[t(`modes.${oneOf(APPOINTMENT_MODES, row.mode, "in_person")}`), row.topic, row.preferred_times].filter(Boolean).join(" · ")}</p>
-                  <ActionForm action={confirmAppointment.bind(null, row.id)} labels={formLabels} submitLabel={t("appointments.take")} connected quiet>
-                    <div className="grid gap-4 md:grid-cols-4">
-                      <Input id={`d_${row.id}`} name="date" type="date" label={t("date")} required />
-                      <Input id={`f_${row.id}`} name="from" type="time" label={t("from")} required />
-                      <Input id={`t_${row.id}`} name="to" type="time" label={t("to")} required />
-                      <Select id={`m_${row.id}`} name="mode" label={t("mode")} defaultValue={row.mode}>
-                        {APPOINTMENT_MODES.map((value) => (
-                          <option key={value} value={value}>{t(`modes.${value}`)}</option>
-                        ))}
-                      </Select>
-                    </div>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <Input id={`l_${row.id}`} name="location" label={t("appointments.location")} optionalLabel={t("optional")} maxLength={200} />
-                      <Input id={`k_${row.id}`} name="meeting_link" type="url" label={t("appointments.link")} optionalLabel={t("optional")} maxLength={500} />
-                    </div>
-                  </ActionForm>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-body font-semibold text-neutral-900">{t("appointments.diary")}</p>
-          {diary.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("appointments.none")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {diary.map((row) => (
-                <li key={row.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-                  <p className="text-body font-semibold text-neutral-900">{row.person}</p>
-                  <p className="text-body-sm text-neutral-600">
-                    {[slotLabel(row.starts_at ?? row.created_at, row.ends_at, locale, church.timeZone), t(`modes.${oneOf(APPOINTMENT_MODES, row.mode, "in_person")}`), row.location, row.topic].filter(Boolean).join(" · ")}
-                  </p>
-                  <details className="rounded-md border border-neutral-200 p-3">
-                    <summary className="cursor-pointer text-body-sm font-semibold text-neutral-900">{t("appointments.manage")}</summary>
-                    <div className="mt-3 flex flex-col gap-5">
-                      <div className="flex flex-wrap items-start gap-3">
-                        <ActionForm action={setAppointmentStatus.bind(null, row.id, "completed")} labels={formLabels} submitLabel={t("appointments.completed")} variant="secondary" connected quiet />
-                        <ActionForm action={setAppointmentStatus.bind(null, row.id, "missed")} labels={formLabels} submitLabel={t("appointments.missed")} variant="ghost" connected quiet />
-                        <ActionForm action={setAppointmentStatus.bind(null, row.id, "cancelled")} labels={formLabels} submitLabel={t("appointments.cancel")} variant="ghost" confirm={t("appointments.cancelConfirm")} connected quiet />
-                      </div>
-                      <ActionForm action={confirmAppointment.bind(null, row.id)} labels={formLabels} submitLabel={t("appointments.move")} variant="secondary" connected quiet>
-                        <div className="grid gap-4 md:grid-cols-3">
-                          <Input id={`rd_${row.id}`} name="date" type="date" label={t("date")} required />
-                          <Input id={`rf_${row.id}`} name="from" type="time" label={t("from")} required />
-                          <Input id={`rt_${row.id}`} name="to" type="time" label={t("to")} required />
-                        </div>
-                        <input type="hidden" name="mode" value={oneOf(APPOINTMENT_MODES, row.mode, "in_person")} />
-                        <input type="hidden" name="location" value={row.location ?? ""} />
-                        <input type="hidden" name="meeting_link" value={row.meeting_link ?? ""} />
-                      </ActionForm>
-                      <ActionForm action={addAppointmentNote.bind(null, row.id)} labels={formLabels} submitLabel={t("appointments.noteSubmit")} variant="secondary" connected quiet resetOnSuccess>
-                        <Textarea id={`an_${row.id}`} name="body" rows={2} label={t("appointments.note")} helper={t("appointments.noteHelper")} maxLength={8000} required />
-                      </ActionForm>
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-body font-semibold text-neutral-900">{t("availability.title")}</p>
-          {desk.availability.length > 0 && (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {desk.availability.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                  <p className="text-body text-neutral-900">
-                    {weekdayName(row.weekday, locale)} · {row.starts.slice(0, 5)} – {row.ends.slice(0, 5)}
-                  </p>
-                  <ActionForm action={removeAvailability.bind(null, row.id)} labels={formLabels} submitLabel={t("remove")} variant="ghost" connected quiet />
-                </li>
-              ))}
-            </ul>
-          )}
-          {availabilityBranches.length > 0 && (
-            <ActionForm action={addAvailability} labels={formLabels} submitLabel={t("availability.add")} variant="secondary" connected resetOnSuccess>
-              <div className="grid gap-4 md:grid-cols-4">
-                <Select id="av_day" name="weekday" label={t("availability.day")} defaultValue="6">
-                  {[1, 2, 3, 4, 5, 6, 0].map((weekday) => (
-                    <option key={weekday} value={weekday}>{weekdayName(weekday, locale)}</option>
-                  ))}
-                </Select>
-                <Input id="av_from" name="starts" type="time" label={t("from")} required />
-                <Input id="av_to" name="ends" type="time" label={t("to")} required />
-                <Select id="av_branch" name="branch_id" label={t("branch")} defaultValue={availabilityBranches[0].id}>
-                  {availabilityBranches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>{branch.name}</option>
-                  ))}
-                </Select>
-              </div>
-              <input type="hidden" name="mode" value="both" />
-            </ActionForm>
-          )}
-        </Panel>
-      )}
-
-      {!only && canReassign && (
+      {canReassign && (
         <Panel title={t("register.title")} description={t("register.body")}>
           {desk.register.length === 0 ? (
             <p className="text-body-sm text-neutral-600">{t("register.none")}</p>

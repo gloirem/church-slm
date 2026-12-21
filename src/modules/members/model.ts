@@ -42,6 +42,7 @@ export const MEMBER_PERMISSIONS = [
   "care.prayer.manage",
   "care.cases.open",
   "care.cases.reassign",
+  "care.interviews.all",
   "care.appointments.manage",
   "care.dashboard",
   "care.rules.manage",

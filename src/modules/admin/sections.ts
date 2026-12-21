@@ -114,6 +114,8 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules">,
   if (segment === VISITORS_SEGMENT) return enabled && deeper.length <= 1 && isMembersRoute(deeper);
   // Academy: the workspace, or one course, class or student.
   if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
+  // Pastoral interviews: the register, `new`, or one interview sheet.
+  if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || UUID.test(deeper[1]));
   if (RECORD_SEGMENTS.includes(segment)) {
     const tool = deeper.length === 1 && ((segment === "attendance" && OPERATIONS_TOOLS.includes(deeper[0])) || (segment === "care" && CARE_TOOLS.includes(deeper[0])) || (segment === "reading" && READING_TOOLS.includes(deeper[0])) || (segment === "finance" && FINANCE_TOOLS.includes(deeper[0])));
     return enabled && (deeper.length === 0 || tool || (deeper.length === 1 && UUID.test(deeper[0])));

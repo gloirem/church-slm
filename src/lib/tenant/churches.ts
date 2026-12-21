@@ -20,6 +20,8 @@ const SLM: Church = {
   brand: {},
   // Colours, fonts and logo of the church's own finance tool, supplied by the owner on 20 Dec 2026.
   staff: { theme: "navy", logo: "/churches/slm/logo.jpg" },
+  // Owner's choice (21 Dec 2026), for SLM's printed sheets and certificates only; licences in public/churches/slm/fonts/LICENCES.txt.
+  printFonts: { title: "/churches/slm/fonts/the-chairman.otf", signature: "/churches/slm/fonts/crustaceans-signature.otf" },
 };
 
 /**

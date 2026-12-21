@@ -8312,7 +8312,8 @@
         "ministeres": "Départements",
         "familles": "Familles",
         "membres": "Membres (avec enfants, baptême et départements)",
-        "couples": "Couples reliés"
+        "couples": "Couples reliés",
+        "consultations": "Entretiens pastoraux"
       },
       "errors": {
         "notACopy": "Ce fichier n’est pas une copie de consultation de SLM App 7.5.",
@@ -8324,7 +8325,120 @@
         "invalid": "Données non valides.",
         "signedOut": "Votre session a expiré. Reconnectez-vous.",
         "notConnected": "La base de données n’est pas reliée."
-      }
+      },
+      "notUsed": "Non utilisé : les finances viennent du fichier Finances SLM"
     }
+  },
+  "interviews": {
+    "title": "Entretiens pastoraux",
+    "description": "Le registre des entretiens, comme dans SLM App 7.5 : date, personne reçue, pasteur, prochain suivi, et la fiche d’entretien de chacun.",
+    "preview": "Aperçu : le registre s’ouvrira dès que la base de données sera reliée.",
+    "new": "Nouvel entretien",
+    "confidential": "Confidentiel : vous voyez les entretiens que vous tenez ou avez écrits ; le pasteur principal voit tous ceux de son église. Ni l’administration ni la personne reçue ne les voient.",
+    "failed": "Le registre n’a pas pu être chargé. Réessayez.",
+    "stats": {
+      "month": "Entretiens ce mois-ci",
+      "due": "Suivis dans les 14 jours",
+      "people": "Personnes reçues"
+    },
+    "due": {
+      "title": "Suivis à venir"
+    },
+    "open": "Ouvrir",
+    "register": "Registre",
+    "search": "Rechercher un nom, un pasteur…",
+    "find": "Rechercher",
+    "noMatch": "Aucun entretien ne correspond.",
+    "empty": "Aucun entretien enregistré.",
+    "emptyBody": "Créez un entretien avec « Nouvel entretien ». Les entretiens de SLM App 7.5 arrivent ici avec l’import.",
+    "cols": {
+      "date": "Date",
+      "person": "Personne",
+      "counselor": "Pasteur / conseiller",
+      "next": "Prochain suivi",
+      "sheet": "Fiche"
+    },
+    "sheet": "Fiche",
+    "notMember": "Non membre",
+    "member": "Membre",
+    "newTitle": "Nouvel entretien",
+    "newBody": "L’entretien est enregistré, puis sa fiche s’ouvre pour en noter les détails.",
+    "back": "Retour au registre",
+    "optional": "(facultatif)",
+    "create": "Enregistrer et ouvrir la fiche",
+    "fields": {
+      "date": "Date",
+      "time": "Heure",
+      "person": "Membre",
+      "personHelper": "Choisissez la personne si elle est connue de l’église.",
+      "personNone": "— Personne hors registre —",
+      "externalName": "Nom (si non membre)",
+      "externalHelper": "Seulement si la personne n’est pas dans la liste.",
+      "counselor": "Pasteur / conseiller",
+      "counselorHelper": "Le nom tel qu’il doit figurer sur la fiche.",
+      "branch": "Église locale",
+      "next": "Prochain suivi",
+      "notes": "Notes confidentielles",
+      "notesHelper": "Visibles seulement par vous et le pasteur principal."
+    },
+    "sheetTitle": "Fiche d’entretien pastoral",
+    "nth": "{number}ᵉ entretien",
+    "sheetConfidential": "Entretien confidentiel · réservé au pasteur et aux responsables autorisés",
+    "sections": {
+      "1": "1. Informations générales",
+      "2": "2. Demande exprimée",
+      "3": "3. Déroulement de l’entretien",
+      "4": "4. Parole et prière",
+      "5": "5. Conseils et engagements",
+      "6": "6. Suivi"
+    },
+    "sheet1": {
+      "date": "Date",
+      "person": "Personne reçue",
+      "phone": "Téléphone",
+      "status": "Statut",
+      "age": "Âge / état civil",
+      "counselor": "Pasteur / conseiller",
+      "topic": "Motif",
+      "followStatus": "Statut du suivi"
+    },
+    "years": "{count, plural, one {# an} other {# ans}}",
+    "lastVisit": "dernière visite le {date}",
+    "seeSheet": "Voir cette fiche",
+    "previousPoints": "Points à vérifier (prévus lors de la dernière visite) :",
+    "first": "Premier entretien avec cette personne.",
+    "save": "Enregistrer la fiche",
+    "editDetails": "Modifier la date, l’heure ou le pasteur",
+    "box": {
+      "lieu": "Lieu de l’entretien",
+      "lieuHelper": "Bureau pastoral, domicile…",
+      "demande": "Ce que la personne exprime, avec ses propres mots",
+      "deroulement": "Contexte, situation actuelle, faits marquants",
+      "discernement": "Discernement spirituel et observations du pasteur",
+      "ecritures": "Écritures partagées (livre, chapitre, versets)",
+      "priere": "Prière et ministère (prière, onction, délivrance, réconciliation…)",
+      "conseils": "Conseils donnés",
+      "engagements": "Engagements pris par la personne",
+      "orientation": "Orientation",
+      "suite": "Suite à donner",
+      "points": "Points à vérifier au prochain entretien"
+    },
+    "orientation": {
+      "0": "Aucune",
+      "1": "Autre pasteur / responsable",
+      "2": "Département ou ministère",
+      "3": "Professionnel (santé, juridique…)"
+    },
+    "suite": {
+      "0": "Nouveau rendez-vous",
+      "1": "Visite à domicile",
+      "2": "Appel téléphonique",
+      "3": "Clôturé"
+    },
+    "print": "Imprimer la fiche",
+    "signature": "Signature du pasteur",
+    "footer": "Document confidentiel — couvert par le secret pastoral. Ne pas copier ni diffuser.",
+    "archive": "Retirer du registre (erreur de saisie)",
+    "archiveConfirm": "Retirer cet entretien du registre ? Il reste conservé, mais n’apparaît plus."
   }
 }
