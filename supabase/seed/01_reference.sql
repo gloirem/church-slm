@@ -99,6 +99,7 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('events.manage',            'tenant',  'events',     '{"en": "Plan events, manage registrations, teams, budgets and fee payments"}'),
   ('events.approve',           'tenant',  'events',     '{"en": "Approve or return event plans (opens registration and publishes public events)"}'),
   ('events.checkin',           'tenant',  'events',     '{"en": "Check people in at the door of an event"}'),
+  ('privacy.manage',           'tenant',  'core',       '{"en": "Handle data-protection requests (access, correction, deletion)"}'),
   -- Division 09. Leaders write to their own ministry, group or class without any of these.
   ('comms.view',               'tenant',  'communication', '{"en": "See messages, delivery results and the communications dashboard"}'),
   ('comms.send',               'tenant',  'communication', '{"en": "Write messages to the church, a branch or chosen people (approval required)"}'),
@@ -165,6 +166,7 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'academy_registrar',          '{"fr": "Secrétaire académique", "en": "Academy Registrar"}', true, 'branch'),
   (null, 'communications_officer',     '{"fr": "Chargé de communication", "en": "Communications Officer"}', true, 'organization'),
   (null, 'events_coordinator',         '{"fr": "Coordinateur des événements", "en": "Events Coordinator"}', true, 'organization'),
+  (null, 'data_protection_officer',    '{"fr": "Responsable de la protection des données", "en": "Data Protection Officer"}', true, 'organization'),
   (null, 'welcome_team',               '{"fr": "Équipe d''accueil", "en": "Welcome Team"}', true, 'branch')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
@@ -290,6 +292,10 @@ with wanted (role_code, permission_code) as (values
   ('events_coordinator', 'events.manage'),
   ('events_coordinator', 'events.checkin'),
   ('welcome_team', 'events.checkin'),
+  ('data_protection_officer', 'privacy.manage'),
+  ('data_protection_officer', 'persons.view'),
+  ('data_protection_officer', 'consent.view'),
+  ('organization_administrator', 'privacy.manage'),
   ('organization_administrator', 'events.view'),
   ('organization_administrator', 'events.manage'),
   ('organization_administrator', 'events.approve'),

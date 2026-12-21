@@ -437,6 +437,129 @@ export type Database = {
         }
         Relationships: []
       }
+      gov_dp_events: {
+        Row: {
+          action: string
+          by_name: string
+          by_profile_id: string | null
+          id: string
+          note: string | null
+          occurred_at: string
+          organization_id: string
+          request_id: string
+        }
+        Insert: {
+          action: string
+          by_name: string
+          by_profile_id?: string | null
+          id?: string
+          note?: string | null
+          occurred_at?: string
+          organization_id: string
+          request_id: string
+        }
+        Update: {
+          action?: string
+          by_name?: string
+          by_profile_id?: string | null
+          id?: string
+          note?: string | null
+          occurred_at?: string
+          organization_id?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
+      gov_dp_requests: {
+        Row: {
+          contact: string | null
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by_name: string | null
+          details: string | null
+          due_on: string
+          export_count: number
+          id: string
+          identity_checked_at: string | null
+          identity_checked_by_name: string | null
+          identity_method: string | null
+          kind: string
+          channel: string
+          last_export_at: string | null
+          number: string
+          organization_id: string
+          outcome: string | null
+          person_id: string | null
+          profile_id: string | null
+          received_on: string
+          recorded_by_name: string | null
+          refusal_reason: string | null
+          requester_name: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          details?: string | null
+          due_on: string
+          export_count?: number
+          id?: string
+          identity_checked_at?: string | null
+          identity_checked_by_name?: string | null
+          identity_method?: string | null
+          kind: string
+          channel: string
+          last_export_at?: string | null
+          number: string
+          organization_id: string
+          outcome?: string | null
+          person_id?: string | null
+          profile_id?: string | null
+          received_on?: string
+          recorded_by_name?: string | null
+          refusal_reason?: string | null
+          requester_name: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          details?: string | null
+          due_on?: string
+          export_count?: number
+          id?: string
+          identity_checked_at?: string | null
+          identity_checked_by_name?: string | null
+          identity_method?: string | null
+          kind?: string
+          channel?: string
+          last_export_at?: string | null
+          number?: string
+          organization_id?: string
+          outcome?: string | null
+          person_id?: string | null
+          profile_id?: string | null
+          received_on?: string
+          recorded_by_name?: string | null
+          refusal_reason?: string | null
+          requester_name?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       ev_feedback: {
         Row: {
           comment: string | null
@@ -11385,6 +11508,20 @@ export type Database = {
         Returns: Json
       }
       ev_ticket: { Args: { p_code: string }; Returns: Json }
+      gov_dashboard: { Args: { p_organization_id: string; p_branch_id: string | null; p_from: string; p_to: string }; Returns: Json }
+      gov_access_register: { Args: { p_organization_id: string }; Returns: Json }
+      gov_grantable_roles: { Args: { p_organization_id: string }; Returns: Json }
+      gov_audit: { Args: { p_organization_id: string; p_area: string | null; p_actor: string | null; p_from: string; p_to: string; p_page: number }; Returns: Json }
+      gov_access_events: { Args: { p_organization_id: string; p_page: number }; Returns: Json }
+      gov_dp_submit: { Args: { p_organization_id: string; p_kind: string; p_details: string | null }; Returns: string }
+      gov_dp_record: {
+        Args: { p_organization_id: string; p_person: string | null; p_requester_name: string; p_contact: string | null; p_kind: string; p_details: string | null; p_channel: string; p_received_on: string }
+        Returns: string
+      }
+      gov_dp_act: { Args: { p_request: string; p_action: string; p_note: string | null }; Returns: undefined }
+      gov_dp_withdraw: { Args: { p_request: string }; Returns: undefined }
+      gov_my_dp_requests: { Args: { p_organization_id: string }; Returns: Json }
+      gov_dp_export: { Args: { p_request: string }; Returns: Json }
       ev_cancel_ticket: { Args: { p_code: string }; Returns: string }
       ev_rate: { Args: { p_code: string; p_rating: number; p_comment: string | null }; Returns: string }
       accept_invitation: {
