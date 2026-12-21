@@ -294,7 +294,7 @@ begin
   -- Data-protection requests
   if v_privacy then
     select count(*) into n from public.gov_dp_requests r where r.organization_id = o and r.status in ('received', 'in_review', 'waiting_requester');
-    if n > 0 then v_attention := v_attention || jsonb_build_object('key', 'privacy', 'count', n, 'href', '/app/reports/privacy',
+    if n > 0 then v_attention := v_attention || jsonb_build_object('key', 'privacy', 'count', n, 'href', '/app/reports?tab=privacy',
       'overdue', (select count(*) from public.gov_dp_requests r where r.organization_id = o and r.status in ('received', 'in_review') and r.due_on < current_date)); end if;
   end if;
 

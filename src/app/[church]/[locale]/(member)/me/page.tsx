@@ -270,6 +270,14 @@ export default async function MyPage() {
         </Panel>
       )}
 
+      <Panel title={t("data.title")} description={t("data.teaser")}>
+        <div>
+          <Link href="/me/data" className={buttonClasses("secondary")}>
+            {t("data.open")}
+          </Link>
+        </div>
+      </Panel>
+
       <Panel title={t("reading.title")} description={t("reading.teaser")}>
         <div>
           <Link href="/me/reading" className={buttonClasses("primary")}>

@@ -79,6 +79,9 @@ export const MEMBER_PERMISSIONS = [
   "events.manage",
   "events.approve",
   "events.checkin",
+  "access.view",
+  "access.manage",
+  "privacy.manage",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

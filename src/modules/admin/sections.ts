@@ -69,16 +69,6 @@ export const READING_TOOLS = ["dashboard", "devotionals", "formation", "messages
 /** Screens of Division 07 below `/app/finance`. */
 export const FINANCE_TOOLS = ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "budget", "projects", "reports", "closing", "audit", "entries", "import"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Sections that are still placeholders (the website manager and the members module have their own screens). */
-export const ADMIN_SEGMENTS = SECTIONS.map((section) => section.segment).filter(
-  (segment) =>
-    segment &&
-    segment !== WEBSITE_SEGMENT &&
-    segment !== MEMBERS_SEGMENT &&
-    segment !== VISITORS_SEGMENT &&
-    !RECORD_SEGMENTS.includes(segment) &&
-    segment !== "academy",
-);
 /** Records below `/app/academy`. */
 export const ACADEMY_RECORDS = ["courses", "classes", "students"];
 export const MORE_SEGMENT = "more";

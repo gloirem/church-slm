@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { daysLeft, dpActions, periodRange, readFigure, roleName } from "./model";
+
+describe("governance model", () => {
+  it("computes the period ranges", () => {
+    expect(periodRange("month", "2026-12-21")).toEqual({ from: "2026-12-01", to: "2026-12-21" });
+    expect(periodRange("quarter", "2026-11-05")).toEqual({ from: "2026-10-01", to: "2026-11-05" });
+    expect(periodRange("year", "2026-12-21")).toEqual({ from: "2026-01-01", to: "2026-12-21" });
+    expect(periodRange("12m", "2026-03-10")).toEqual({ from: "2025-04-01", to: "2026-03-10" });
+  });
+
+  it("reads figures, keeping withheld small counts", () => {
+    expect(readFigure(12)).toBe(12);
+    expect(readFigure("<5")).toBe("<5");
+    expect(readFigure("7")).toBe(7);
+    expect(readFigure(undefined)).toBeNull();
+    expect(readFigure("abc")).toBeNull();
+  });
+
+  it("counts days to a due date", () => {
+    expect(daysLeft("2026-12-31", "2026-12-21")).toBe(10);
+    expect(daysLeft("2026-12-20", "2026-12-21")).toBe(-1);
+  });
+
+  it("offers no answer before identity is checked for access, correction and deletion", () => {
+    expect(dpActions({ status: "in_review", kind: "access", identity_checked_at: null }).complete).toBe(false);
+    expect(dpActions({ status: "in_review", kind: "objection", identity_checked_at: null }).complete).toBe(true);
+    expect(dpActions({ status: "in_review", kind: "access", identity_checked_at: "2026-12-21T10:00:00Z" }).export).toBe(true);
+    expect(dpActions({ status: "completed", kind: "access", identity_checked_at: "x" }).refuse).toBe(false);
+  });
+
+  it("names roles in the reader's language", () => {
+    expect(roleName({ fr: "Pasteur principal", en: "Senior Pastor" }, "en")).toBe("Senior Pastor");
+    expect(roleName({ fr: "Pasteur principal" }, "en")).toBe("Pasteur principal");
+    expect(roleName(null, "fr")).toBe("");
+  });
+});
