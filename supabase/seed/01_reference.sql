@@ -94,6 +94,11 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('academy.manage',           'tenant',  'academy',    '{"en": "Manage the catalogue, students, applications, instructors, classes and enrolments"}'),
   ('academy.finance',          'tenant',  'academy',    '{"en": "Manage Academy fees, scholarships and payments"}'),
   ('academy.certify',          'tenant',  'academy',    '{"en": "Issue, revoke and reissue Academy certificates"}'),
+  -- Division 09. Leaders write to their own ministry, group or class without any of these.
+  ('comms.view',               'tenant',  'communication', '{"en": "See messages, delivery results and the communications dashboard"}'),
+  ('comms.send',               'tenant',  'communication', '{"en": "Write messages to the church, a branch or chosen people (approval required)"}'),
+  ('comms.approve',            'tenant',  'communication', '{"en": "Approve or return church-wide and branch-wide messages"}'),
+  ('comms.manage',             'tenant',  'communication', '{"en": "Manage communication settings, templates and paper consents"}'),
   ('finance.view',             'tenant',  'finance',    '{"en": "See the finance dashboards, accounts and journal"}'),
   ('finance.enter',            'tenant',  'finance',    '{"en": "Record income and expense entries"}'),
   ('finance.validate',         'tenant',  'finance',    '{"en": "Validate or reject entries recorded by someone else"}'),
@@ -152,7 +157,8 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'evangelism_coordinator',     '{"fr": "Coordinateur de l''évangélisation", "en": "Evangelism Coordinator"}', true, 'organization'),
   (null, 'hr_officer',                 '{"fr": "Responsable des ressources humaines", "en": "HR Officer"}', true, 'organization'),
   (null, 'academy_director',           '{"fr": "Directeur de l''Académie", "en": "Academy Director"}', true, 'organization'),
-  (null, 'academy_registrar',          '{"fr": "Secrétaire académique", "en": "Academy Registrar"}', true, 'branch')
+  (null, 'academy_registrar',          '{"fr": "Secrétaire académique", "en": "Academy Registrar"}', true, 'branch'),
+  (null, 'communications_officer',     '{"fr": "Chargé de communication", "en": "Communications Officer"}', true, 'organization')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -273,6 +279,23 @@ with wanted (role_code, permission_code) as (values
   ('headquarters_administrator', 'academy.view'),
   ('branch_administrator', 'academy.view'),
   ('branch_pastor', 'academy.view'),
+  ('communications_officer', 'comms.view'),
+  ('communications_officer', 'comms.send'),
+  ('communications_officer', 'comms.manage'),
+  ('organization_administrator', 'comms.view'),
+  ('organization_administrator', 'comms.send'),
+  ('organization_administrator', 'comms.approve'),
+  ('organization_administrator', 'comms.manage'),
+  ('senior_pastor', 'comms.view'),
+  ('senior_pastor', 'comms.approve'),
+  ('headquarters_administrator', 'comms.view'),
+  ('headquarters_administrator', 'comms.send'),
+  ('headquarters_administrator', 'comms.approve'),
+  ('branch_administrator', 'comms.view'),
+  ('branch_administrator', 'comms.send'),
+  ('branch_administrator', 'comms.approve'),
+  ('branch_pastor', 'comms.view'),
+  ('branch_pastor', 'comms.approve'),
   ('hr_officer', 'hr.view'),
   ('hr_officer', 'hr.manage'),
   ('hr_officer', 'hr.payroll'),
