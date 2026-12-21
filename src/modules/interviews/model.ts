@@ -73,3 +73,16 @@ export function interviewNumber<T extends { id: string; person_id: string | null
   const before = all.filter((other) => same(other) && key(other) < key(current)).sort((a, b) => key(b).localeCompare(key(a)));
   return { number: before.length + 1, previous: before[0] ?? null };
 }
+
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+/** 7.5's date: "2 nov. 2026". */
+export function fdate(value: string | null | undefined): string {
+  if (!value) return "";
+  const [year, month, day] = value.slice(0, 10).split("-");
+  return day && month ? `${Number(day)} ${MOIS[Number(month) - 1]} ${year}` : value;
+}
+
+/** 7.5's name order on the sheet: first name, name, post-name. */
+export const sheetName = (person: { first_name: string; last_name: string; other_names: string | null } | null, external: string | null) =>
+  person ? [person.first_name, person.last_name, person.other_names].filter(Boolean).join(" ") : (external ?? "");

@@ -95,3 +95,45 @@ select tests.row_count('PJ08 [+] importing again updates, never duplicates',
 select tests.login('b1_admin');
 select tests.rejects('PJ09 [-] a branch administrator cannot bring interviews across', $q$ select * from public.v75_apply_interviews(tests.org('org1')) $q$);
 rollback;
+
+\echo
+\echo == PK. Pastors' comments with a need label; the pastors offered by the form
+begin;
+select tests.care_setup();
+select tests.owner();
+insert into public.role_assignments (organization_id, profile_id, role_id, scope_type, branch_id)
+values (tests.org('org1'), tests.uid('outsider'), tests.role('pastoral_counselor'), 'branch', tests.branch('B1'));
+insert into public.v75_records (organization_id, collection, source_id, data) values
+  (tests.org('org1'), 'branches', 'b1', '{"nom":"Siège","pasteur":"Pasteur Samuel"}'),
+  (tests.org('org1'), 'config', 'config', '{"pasteurs":["Pasteur Ruth","Pasteur Samuel"]}');
+select tests.login('delegate');
+select tests.affects('PK01 [+] a counsellor adds a comment on Alpha with a need',
+  $q$ insert into public.pastoral_comments (organization_id, branch_id, person_id, label, body, author_name, author_profile_id)
+      values (tests.org('org1'), tests.branch('B1'), tests.person('Alpha'), 'Emploi', 'Cherche du travail depuis juin.', 'Pasteur Délégué', tests.uid('outsider')) $q$, 1);
+select tests.row_count('PK02 [+] … the author is the one writing, whatever was sent',
+  $q$ select 1 from public.pastoral_comments where label = 'Emploi' and author_profile_id = tests.uid('delegate') $q$, 1);
+select tests.login('outsider');
+select tests.row_count('PK03 [+] another pastor of the church reads it (comments are shared, unlike interviews)',
+  $q$ select 1 from public.pastoral_comments where label = 'Emploi' $q$, 1);
+select tests.affects('PK04 [-] … but cannot change it', $q$ update public.pastoral_comments set body = 'x' where label = 'Emploi' $q$, 0);
+select tests.affects('PK05 [-] … nor delete it', $q$ delete from public.pastoral_comments where label = 'Emploi' $q$, 0);
+select tests.row_count('PK06 [+] the form offers the pastors of 7.5''s churches and settings, once each',
+  $q$ select 1 from public.interview_counselors(tests.org('org1')) where name in ('Pasteur Samuel', 'Pasteur Ruth') $q$, 2);
+select tests.login('delegate');
+select tests.affects('PK07 [+] the author corrects the comment', $q$ update public.pastoral_comments set body = 'Corrigé' where label = 'Emploi' $q$, 1);
+select tests.rejects('PK08 [-] … but not whom it is about',
+  $q$ update public.pastoral_comments set person_id = tests.person('Member1') where label = 'Emploi' $q$);
+select tests.login('org1_admin');
+select tests.sees_nothing('PK09 [-] the church administrator sees no comment', $q$ select 1 from public.pastoral_comments $q$);
+select tests.rejects('PK10 [-] … and gets no list of pastors from the form', $q$ select 1 from public.interview_counselors(tests.org('org1')) $q$);
+select tests.login('member1');
+select tests.sees_nothing('PK11 [-] a member sees none', $q$ select 1 from public.pastoral_comments $q$);
+select tests.login('org2_admin');
+select tests.sees_nothing('PK12 [-] another church sees none', $q$ select 1 from public.pastoral_comments $q$);
+select tests.login('b2_admin');
+select tests.row_count('PK13 [+] the senior pastor reads it', $q$ select 1 from public.pastoral_comments $q$, 1);
+select tests.login('delegate');
+select tests.affects('PK14 [+] the author deletes the comment', $q$ delete from public.pastoral_comments where label = 'Emploi' $q$, 1);
+select tests.rejects('PK15 [-] a comment needs a need label',
+  $q$ insert into public.pastoral_comments (organization_id, branch_id, person_id, label, body) values (tests.org('org1'), tests.branch('B1'), tests.person('Alpha'), ' ', 'x') $q$, '23514');
+rollback;

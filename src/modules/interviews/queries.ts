@@ -41,5 +41,68 @@ export async function loadInterviews(access: MembersAccess): Promise<InterviewRo
   return (data ?? []) as unknown as InterviewRow[];
 }
 
-export const interviewName = (row: Pick<InterviewRow, "person" | "external_name">) =>
+export const interviewName = (row: { person: { first_name: string; last_name: string; other_names: string | null } | null; external_name: string | null }) =>
   row.person ? [row.person.last_name, row.person.other_names, row.person.first_name].filter(Boolean).join(" ") : (row.external_name ?? "");
+
+export interface CommentRow {
+  id: string;
+  branch_id: string;
+  person_id: string | null;
+  external_name: string | null;
+  comment_on: string;
+  label: string;
+  body: string;
+  author_name: string | null;
+  author_profile_id: string | null;
+  created_at: string;
+  person: { first_name: string; last_name: string; other_names: string | null; phone: string | null } | null;
+}
+
+/** The pastors' comments this reader may see (pastors of the church, senior pastor). */
+export async function loadComments(access: MembersAccess): Promise<CommentRow[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data, error } = await access.supabase
+    .from("pastoral_comments")
+    .select("id, branch_id, person_id, external_name, comment_on, label, body, author_name, author_profile_id, created_at, person:persons(first_name, last_name, other_names, phone)")
+    .eq("organization_id", access.organizationId)
+    .order("comment_on", { ascending: false })
+    .limit(2000);
+  if (error) console.error("[interview comments]", error.code, error.message);
+  return (data ?? []) as unknown as CommentRow[];
+}
+
+/** The pastors the form offers, as in 7.5. */
+export async function loadCounselors(access: MembersAccess): Promise<string[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.rpc("interview_counselors", { p_organization_id: access.organizationId });
+  return (data ?? []).map((row) => row.name);
+}
+
+export interface PersonFile {
+  person: Record<string, unknown> & { id: string; first_name: string; last_name: string; primary_branch_id: string; custom_fields: Record<string, string> | null };
+  member: { status: string; member_number: string; joined_on: string | null; branch_id: string } | null;
+  household: string | null;
+  ministries: { name: string; role: string; skills: string | null }[];
+  baptism: { baptized_on: string; note: string | null } | null;
+}
+
+/** Everything the church knows of a person, for the pastor's view (row-level security applies). */
+export async function loadPersonFile(access: MembersAccess, personId: string): Promise<PersonFile | null> {
+  if (!access.supabase || !access.organizationId) return null;
+  const supabase = access.supabase;
+  const { data: person } = await supabase.from("persons").select("*").eq("id", personId).eq("organization_id", access.organizationId).maybeSingle();
+  if (!person) return null;
+  const [member, household, ministries, baptism] = await Promise.all([
+    supabase.from("members").select("status, member_number, joined_on, branch_id").eq("person_id", personId).is("archived_at", null).maybeSingle(),
+    person.household_id ? supabase.from("households").select("name").eq("id", person.household_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("ministry_members").select("role, skills, ministry:ministries(name)").eq("person_id", personId).is("left_on", null),
+    supabase.from("baptisms").select("baptized_on, note").eq("person_id", personId).is("archived_at", null).maybeSingle(),
+  ]);
+  return {
+    person: person as PersonFile["person"],
+    member: member.data ?? null,
+    household: household.data?.name ?? null,
+    ministries: (ministries.data ?? []).map((row) => ({ name: (row.ministry as unknown as { name: string } | null)?.name ?? "", role: row.role, skills: row.skills })),
+    baptism: baptism.data ?? null,
+  };
+}

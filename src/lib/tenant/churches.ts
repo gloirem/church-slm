@@ -22,6 +22,8 @@ const SLM: Church = {
   staff: { theme: "navy", logo: "/churches/slm/logo.jpg" },
   // Owner's choice (21 Dec 2026), for SLM's printed sheets and certificates only; licences in public/churches/slm/fonts/LICENCES.txt.
   printFonts: { title: "/churches/slm/fonts/the-chairman.otf", signature: "/churches/slm/fonts/crustaceans-signature.otf" },
+  // Letterhead of SLM App 7.5's interview sheet, kept as it was (owner, 21 Dec 2026).
+  letterhead: { line: "Église Sel & Lumière", address: "904, Av. Kabinda, Q/Joli Site, Kolwezi – RDC · Réf. : derrière le Gouvernorat", city: "Kolwezi", stripBranchPrefix: "Sel & Lumière - " },
 };
 
 /**

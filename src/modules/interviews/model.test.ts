@@ -32,3 +32,13 @@ describe("interview numbers", () => {
     expect(interviewNumber(rows[4], rows)).toMatchObject({ number: 2, previous: { id: "d" } });
   });
 });
+
+describe("7.5's formats", async () => {
+  const { fdate, sheetName } = await import("./model");
+  it("writes dates and names as 7.5 does", () => {
+    expect(fdate("2026-11-02")).toBe("2 nov. 2026");
+    expect(fdate(null)).toBe("");
+    expect(sheetName({ first_name: "Josué", last_name: "Kalala", other_names: "Mbuyi" }, null)).toBe("Josué Kalala Mbuyi");
+    expect(sheetName(null, "Visiteur")).toBe("Visiteur");
+  });
+});

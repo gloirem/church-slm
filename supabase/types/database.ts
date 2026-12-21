@@ -11649,6 +11649,14 @@ export type Database = {
         }
         Relationships: []
       }
+      pastoral_comments: {
+        Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; comment_on: string; label: string; body: string; author_name: string | null; author_profile_id: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label: string; body: string; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; branch_id?: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label?: string; body?: string; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: [
+          { foreignKeyName: "pastoral_comments_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
+        ]
+      }
       pastoral_interviews: {
         Row: {
           id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null
@@ -12689,6 +12697,10 @@ export type Database = {
       v75_summary: {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
+      }
+      interview_counselors: {
+        Args: { p_organization_id: string }
+        Returns: { name: string }[]
       }
       v75_apply_interviews: {
         Args: { p_organization_id: string }

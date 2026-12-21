@@ -65,4 +65,6 @@ export interface Church {
    * certificates (titles, signatures). Never used in menus or forms.
    */
   printFonts?: { title?: string; signature?: string };
+  /** Letterhead of the church's printed sheets (as in its earlier tool): the line under the name, the address, the city of "Fait à …". */
+  letterhead?: { line: string; address: string; city: string; stripBranchPrefix?: string };
 }

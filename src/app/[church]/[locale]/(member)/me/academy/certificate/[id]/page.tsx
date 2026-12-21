@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { PrintFonts, SIGNATURE_FONT, TITLE_FONT } from "@/components/ui/print-fonts";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { NoAccess } from "@/modules/cms/ui";
 import { PrintButton } from "@/modules/finance/print-button";
@@ -41,8 +42,12 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
   const verifyUrl = `${requestOrigin(church, (await headers()).get("host"))}${localizePath(locale, `/academy/verify/${c.verification_code}`)}`;
   const qr = await QRCode.toString(verifyUrl, { type: "svg", margin: 0, width: 120 });
   const { logo } = await getProfile(church.slug, locale);
+  // The church's own certificate fonts (SLM, 21 Dec 2026); other churches keep the usual look.
+  const title = church.printFonts?.title ? { fontFamily: TITLE_FONT, fontWeight: 400, fontSize: "2.6rem", lineHeight: 1.15 } : undefined;
+  const signature = church.printFonts?.signature ? { fontFamily: SIGNATURE_FONT, fontSize: "2rem", lineHeight: 1 } : undefined;
   return (
     <>
+      <PrintFonts church={church} />
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/me/academy" className={buttonClasses("secondary")}>{t("back")}</Link>
         {c.status === "valid" && <PrintButton label={t("print")} />}
@@ -51,9 +56,9 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
       <article className={`relative flex flex-col items-center gap-5 rounded-lg border-4 border-double border-primary-700 bg-neutral-0 px-6 py-10 text-center shadow-elev-1 print:border-primary-700 print:shadow-none ${c.status !== "valid" ? "opacity-60" : ""}`}>
         <ChurchLogo logo={logo} shortName={church.shortName} />
         <p className="text-caption font-semibold tracking-widest text-primary-700 uppercase">{church.name}</p>
-        <h1 className="font-display text-h2 text-neutral-900">{c.kind === "programme" ? t("headingProgramme") : t("headingCourse")}</h1>
+        <h1 className="font-display text-h2 text-neutral-900" style={title}>{c.kind === "programme" ? t("headingProgramme") : t("headingCourse")}</h1>
         <p className="text-body text-neutral-700">{t("certifies")}</p>
-        <p className="font-display text-h2 text-neutral-900">{c.student_name}</p>
+        <p className="font-display text-h2 text-neutral-900" style={title}>{c.student_name}</p>
         <p className="max-w-prose text-body text-neutral-700">{c.kind === "programme" ? t("completedProgramme") : t("completedCourse")}</p>
         <p className="text-h4 font-semibold text-neutral-900">{c.title}</p>
         {c.final_grade && <p className="text-body-sm text-neutral-700">{t("grade", { grade: c.final_grade })}</p>}
@@ -65,7 +70,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
                 {signatures[index] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- short-lived signed link to a private file
                   <img src={signatures[index]!} alt={t("signatureOf", { name: row.name })} className="h-14 w-auto object-contain" />
-                ) : <span className="h-14" />}
+                ) : signature ? <span className="flex h-14 items-end text-neutral-900" style={signature}>{row.name}</span> : <span className="h-14" />}
                 <span className="w-full border-t border-neutral-400 pt-1 text-body-sm font-semibold">{row.name}</span>
                 <span className="text-caption text-neutral-600">{row.title}</span>
               </div>
