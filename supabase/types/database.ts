@@ -77,6 +77,397 @@ export type Database = {
         }
         Relationships: []
       }
+      ev_settings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          finance_account_id: string | null
+          organization_id: string
+          public_registration: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          finance_account_id?: string | null
+          organization_id: string
+          public_registration?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          finance_account_id?: string | null
+          organization_id?: string
+          public_registration?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ev_plans: {
+        Row: {
+          branch_id: string
+          capacity: number | null
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by_name: string | null
+          event_id: string
+          expected_attendance: number | null
+          fee_amount: number
+          fee_currency: string
+          fin_project_id: string | null
+          id: string
+          kind: string
+          max_guests: number
+          ministry_id: string | null
+          organiser_name: string | null
+          organization_id: string
+          registration_closes_at: string | null
+          registration_mode: string
+          registration_opens_at: string | null
+          return_reason: string | null
+          session_id: string | null
+          status: string
+          submitted_at: string | null
+          summary: string | null
+          updated_at: string
+          updated_by: string | null
+          waitlist: boolean
+        }
+        Insert: {
+          branch_id: string
+          capacity?: number | null
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          event_id: string
+          expected_attendance?: number | null
+          fee_amount?: number
+          fee_currency?: string
+          fin_project_id?: string | null
+          id?: string
+          kind?: string
+          max_guests?: number
+          ministry_id?: string | null
+          organiser_name?: string | null
+          organization_id: string
+          registration_closes_at?: string | null
+          registration_mode?: string
+          registration_opens_at?: string | null
+          return_reason?: string | null
+          session_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          waitlist?: boolean
+        }
+        Update: {
+          branch_id?: string
+          capacity?: number | null
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by_name?: string | null
+          event_id?: string
+          expected_attendance?: number | null
+          fee_amount?: number
+          fee_currency?: string
+          fin_project_id?: string | null
+          id?: string
+          kind?: string
+          max_guests?: number
+          ministry_id?: string | null
+          organiser_name?: string | null
+          organization_id?: string
+          registration_closes_at?: string | null
+          registration_mode?: string
+          registration_opens_at?: string | null
+          return_reason?: string | null
+          session_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          waitlist?: boolean
+        }
+        Relationships: []
+      }
+      ev_programme: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          organization_id: string
+          plan_id: string
+          sort_order: number
+          speaker: string | null
+          starts_at: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          organization_id: string
+          plan_id: string
+          sort_order?: number
+          speaker?: string | null
+          starts_at?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          organization_id?: string
+          plan_id?: string
+          sort_order?: number
+          speaker?: string | null
+          starts_at?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      ev_team: {
+        Row: {
+          answered_at: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          person_id: string
+          plan_id: string
+          role: string
+          status: string
+        }
+        Insert: {
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          person_id: string
+          plan_id: string
+          role: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          person_id?: string
+          plan_id?: string
+          role?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      ev_budget_lines: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          direction: string
+          id: string
+          label: string
+          organization_id: string
+          plan_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          direction: string
+          id?: string
+          label: string
+          organization_id: string
+          plan_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          direction?: string
+          id?: string
+          label?: string
+          organization_id?: string
+          plan_id?: string
+        }
+        Relationships: []
+      }
+      ev_registrations: {
+        Row: {
+          branch_id: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          checked_in_by_name: string | null
+          consent_contact: boolean
+          created_at: string
+          created_by: string | null
+          email: string | null
+          first_name: string
+          guests: number
+          id: string
+          last_name: string
+          organization_id: string
+          person_id: string | null
+          phone: string | null
+          plan_id: string
+          policy_version: string | null
+          profile_id: string | null
+          reminded_at: string | null
+          source: string
+          status: string
+          ticket_code: string
+          ticket_sent_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          cancelled_at?: string | null
+          checked_in_at?: string | null
+          checked_in_by_name?: string | null
+          consent_contact?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_name: string
+          guests?: number
+          id?: string
+          last_name: string
+          organization_id: string
+          person_id?: string | null
+          phone?: string | null
+          plan_id: string
+          policy_version?: string | null
+          profile_id?: string | null
+          reminded_at?: string | null
+          source: string
+          status?: string
+          ticket_code: string
+          ticket_sent_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          cancelled_at?: string | null
+          checked_in_at?: string | null
+          checked_in_by_name?: string | null
+          consent_contact?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_name?: string
+          guests?: number
+          id?: string
+          last_name?: string
+          organization_id?: string
+          person_id?: string | null
+          phone?: string | null
+          plan_id?: string
+          policy_version?: string | null
+          profile_id?: string | null
+          reminded_at?: string | null
+          source?: string
+          status?: string
+          ticket_code?: string
+          ticket_sent_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ev_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          fin_entry_id: string
+          fin_status: string
+          id: string
+          method: string
+          organization_id: string
+          receipt_number: string
+          received_by_name: string | null
+          received_on: string
+          reference: string | null
+          registration_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency: string
+          fin_entry_id: string
+          fin_status?: string
+          id?: string
+          method: string
+          organization_id: string
+          receipt_number: string
+          received_by_name?: string | null
+          received_on: string
+          reference?: string | null
+          registration_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          fin_entry_id?: string
+          fin_status?: string
+          id?: string
+          method?: string
+          organization_id?: string
+          receipt_number?: string
+          received_by_name?: string | null
+          received_on?: string
+          reference?: string | null
+          registration_id?: string
+        }
+        Relationships: []
+      }
+      ev_feedback: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          plan_id: string
+          rating: number
+          registration_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          plan_id: string
+          rating: number
+          registration_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          plan_id?: string
+          rating?: number
+          registration_id?: string
+        }
+        Relationships: []
+      }
+
       comm_consents: {
         Row: {
           captured_via: string
@@ -8690,6 +9081,7 @@ export type Database = {
           decided_by: string | null
           decision_note: string | null
           ends_at: string
+          event_id: string | null
           id: string
           organization_id: string
           purpose: string
@@ -8708,6 +9100,7 @@ export type Database = {
           decided_by?: string | null
           decision_note?: string | null
           ends_at: string
+          event_id?: string | null
           id?: string
           organization_id: string
           purpose: string
@@ -8726,6 +9119,7 @@ export type Database = {
           decided_by?: string | null
           decision_note?: string | null
           ends_at?: string
+          event_id?: string | null
           id?: string
           organization_id?: string
           purpose?: string
@@ -8794,6 +9188,7 @@ export type Database = {
           created_by: string | null
           details: string | null
           due_on: string | null
+          event_id: string | null
           id: string
           organization_id: string
           status: string
@@ -8811,6 +9206,7 @@ export type Database = {
           created_by?: string | null
           details?: string | null
           due_on?: string | null
+          event_id?: string | null
           id?: string
           organization_id: string
           status?: string
@@ -8828,6 +9224,7 @@ export type Database = {
           created_by?: string | null
           details?: string | null
           due_on?: string | null
+          event_id?: string | null
           id?: string
           organization_id?: string
           status?: string
@@ -10940,6 +11337,56 @@ export type Database = {
       comm_email_invitation: { Args: { p_kind: string; p_token: string; p_link: string }; Returns: string }
       comm_unsubscribe: { Args: { p_token: string; p_all: boolean }; Returns: Json }
       comm_dashboard: { Args: { p_organization_id: string }; Returns: Json }
+      ev_save_settings: { Args: { p_organization_id: string; p_finance_account: string | null; p_public_registration: boolean }; Returns: undefined }
+      ev_create_event: {
+        Args: { p_organization_id: string; p_branch: string; p_church_wide: boolean; p_title_fr: string | null; p_title_en: string | null; p_venue: string | null
+                p_starts_at: string; p_ends_at: string | null; p_is_public: boolean; p_kind: string; p_ministry: string | null }
+        Returns: string
+      }
+      ev_plan_event: { Args: { p_event: string; p_branch: string; p_kind: string }; Returns: string }
+      ev_save_plan: {
+        Args: { p_plan: string; p_title_fr: string | null; p_title_en: string | null; p_venue: string | null; p_starts_at: string | null; p_ends_at: string | null
+                p_is_public: boolean; p_kind: string; p_organiser_name: string | null; p_expected: number | null; p_mode: string; p_opens: string | null
+                p_closes: string | null; p_capacity: number | null; p_waitlist: boolean; p_max_guests: number; p_fee: number; p_currency: string }
+        Returns: undefined
+      }
+      ev_add_programme: { Args: { p_plan: string; p_starts_at: string | null; p_title: string; p_speaker: string | null; p_note: string | null }; Returns: string }
+      ev_remove_programme: { Args: { p_item: string }; Returns: undefined }
+      ev_add_budget_line: { Args: { p_plan: string; p_direction: string; p_label: string; p_amount: number; p_currency: string }; Returns: string }
+      ev_remove_budget_line: { Args: { p_line: string }; Returns: undefined }
+      ev_add_team: { Args: { p_plan: string; p_person: string; p_role: string }; Returns: string }
+      ev_remove_team: { Args: { p_member: string }; Returns: undefined }
+      ev_answer_team: { Args: { p_member: string; p_accept: boolean }; Returns: undefined }
+      ev_submit_plan: { Args: { p_plan: string }; Returns: undefined }
+      ev_decide_plan: { Args: { p_plan: string; p_decision: string; p_reason: string | null }; Returns: string }
+      ev_cancel_plan: { Args: { p_plan: string }; Returns: undefined }
+      ev_close_plan: { Args: { p_plan: string; p_summary: string | null }; Returns: undefined }
+      ev_request_booking: { Args: { p_plan: string; p_resource: string; p_starts: string; p_ends: string }; Returns: string }
+      ev_add_task: { Args: { p_plan: string; p_category: string; p_title: string; p_person: string | null; p_due: string | null }; Returns: string }
+      ev_register_me: { Args: { p_plan: string; p_guests: number }; Returns: Json }
+      ev_register_staff: {
+        Args: { p_plan: string; p_person: string | null; p_first: string | null; p_last: string | null; p_phone: string | null; p_email: string | null; p_guests: number }
+        Returns: string
+      }
+      ev_cancel_registration: { Args: { p_registration: string }; Returns: undefined }
+      ev_check_in: { Args: { p_plan: string; p_code: string | null; p_registration: string | null }; Returns: Json }
+      ev_undo_check_in: { Args: { p_registration: string }; Returns: undefined }
+      ev_record_payment: {
+        Args: { p_registration: string; p_amount: number; p_currency: string; p_received_on: string; p_method: string; p_reference: string | null }
+        Returns: string
+      }
+      ev_dashboard: { Args: { p_organization_id: string }; Returns: Json }
+      ev_plan_summary: { Args: { p_plan: string }; Returns: Json }
+      ev_member_events: { Args: { p_organization_id: string }; Returns: Json }
+      ev_public_registration: { Args: { p_slug: string; p_event_slug: string }; Returns: Json }
+      ev_register_public: {
+        Args: { p_slug: string; p_event_slug: string; p_first_name: string; p_last_name: string; p_phone: string | null; p_email: string | null
+                p_guests: number; p_consent: boolean; p_trap?: string | null }
+        Returns: Json
+      }
+      ev_ticket: { Args: { p_code: string }; Returns: Json }
+      ev_cancel_ticket: { Args: { p_code: string }; Returns: string }
+      ev_rate: { Args: { p_code: string; p_rating: number; p_comment: string | null }; Returns: string }
       accept_invitation: {
         Args: { p_token: string }
         Returns: string

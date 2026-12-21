@@ -94,6 +94,11 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('academy.manage',           'tenant',  'academy',    '{"en": "Manage the catalogue, students, applications, instructors, classes and enrolments"}'),
   ('academy.finance',          'tenant',  'academy',    '{"en": "Manage Academy fees, scholarships and payments"}'),
   ('academy.certify',          'tenant',  'academy',    '{"en": "Issue, revoke and reissue Academy certificates"}'),
+  -- Division 08. Ministry leaders plan the events of their own ministry without any of these.
+  ('events.view',              'tenant',  'events',     '{"en": "See event plans, registrations, check-ins and the events dashboard"}'),
+  ('events.manage',            'tenant',  'events',     '{"en": "Plan events, manage registrations, teams, budgets and fee payments"}'),
+  ('events.approve',           'tenant',  'events',     '{"en": "Approve or return event plans (opens registration and publishes public events)"}'),
+  ('events.checkin',           'tenant',  'events',     '{"en": "Check people in at the door of an event"}'),
   -- Division 09. Leaders write to their own ministry, group or class without any of these.
   ('comms.view',               'tenant',  'communication', '{"en": "See messages, delivery results and the communications dashboard"}'),
   ('comms.send',               'tenant',  'communication', '{"en": "Write messages to the church, a branch or chosen people (approval required)"}'),
@@ -158,7 +163,9 @@ insert into public.roles (organization_id, code, name, is_system, max_scope) val
   (null, 'hr_officer',                 '{"fr": "Responsable des ressources humaines", "en": "HR Officer"}', true, 'organization'),
   (null, 'academy_director',           '{"fr": "Directeur de l''Académie", "en": "Academy Director"}', true, 'organization'),
   (null, 'academy_registrar',          '{"fr": "Secrétaire académique", "en": "Academy Registrar"}', true, 'branch'),
-  (null, 'communications_officer',     '{"fr": "Chargé de communication", "en": "Communications Officer"}', true, 'organization')
+  (null, 'communications_officer',     '{"fr": "Chargé de communication", "en": "Communications Officer"}', true, 'organization'),
+  (null, 'events_coordinator',         '{"fr": "Coordinateur des événements", "en": "Events Coordinator"}', true, 'organization'),
+  (null, 'welcome_team',               '{"fr": "Équipe d''accueil", "en": "Welcome Team"}', true, 'branch')
 on conflict (organization_id, code) do update set name = excluded.name, max_scope = excluded.max_scope;
 
 -- Role → permissions, from the default matrix (design §5.2) restricted to
@@ -279,6 +286,25 @@ with wanted (role_code, permission_code) as (values
   ('headquarters_administrator', 'academy.view'),
   ('branch_administrator', 'academy.view'),
   ('branch_pastor', 'academy.view'),
+  ('events_coordinator', 'events.view'),
+  ('events_coordinator', 'events.manage'),
+  ('events_coordinator', 'events.checkin'),
+  ('welcome_team', 'events.checkin'),
+  ('organization_administrator', 'events.view'),
+  ('organization_administrator', 'events.manage'),
+  ('organization_administrator', 'events.approve'),
+  ('organization_administrator', 'events.checkin'),
+  ('senior_pastor', 'events.view'),
+  ('senior_pastor', 'events.approve'),
+  ('headquarters_administrator', 'events.view'),
+  ('headquarters_administrator', 'events.manage'),
+  ('headquarters_administrator', 'events.approve'),
+  ('headquarters_administrator', 'events.checkin'),
+  ('branch_administrator', 'events.view'),
+  ('branch_administrator', 'events.manage'),
+  ('branch_administrator', 'events.checkin'),
+  ('branch_pastor', 'events.view'),
+  ('branch_pastor', 'events.approve'),
   ('communications_officer', 'comms.view'),
   ('communications_officer', 'comms.send'),
   ('communications_officer', 'comms.manage'),
