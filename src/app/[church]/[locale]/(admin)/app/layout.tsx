@@ -5,11 +5,13 @@ import { Suspense, type ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/status-chip";
 import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { CommandPalette, type PaletteItem } from "@/modules/admin/command-palette";
 import { AdminDrawer } from "@/modules/admin/drawer";
 import { NavLink } from "@/modules/admin/nav-link";
 import { OfflineBanner } from "@/modules/admin/offline-banner";
@@ -84,6 +86,23 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   const connected = isSupabaseConfigured();
   const sections = getAdminSections(church);
   const bottomNav = splitForBottomNav(sections);
+  const palette: PaletteItem[] = [
+    ...(
+      [
+        ["addMember", "/app/members/new", "plus", "members"],
+        ["recordAttendance", "/app/attendance", "check", "attendance"],
+        ["recordIncome", "/app/finance/income", "wallet", "finance"],
+        ["paymentRequest", "/app/finance/requests", "file", "finance"],
+        ["newMessage", "/app/communications", "megaphone", "communications"],
+        ["newEvent", "/app/events", "calendar", "events"],
+        ["analytics", "/app/reports?tab=analytics", "chart", "reports"],
+        ["myProfile", "/me", "users", null],
+      ] as const
+    )
+      .filter(([, , , key]) => key === null || sections.some((section) => section.key === key))
+      .map(([key, href, icon]) => ({ label: t(`palette.${key}`), href, icon, kind: "action" as const })),
+    ...sections.map((section) => ({ label: t(`sections.${section.key}`), href: adminHref(section.segment), icon: section.icon, kind: "page" as const })),
+  ];
   const link = (section: (typeof sections)[number]) => (
     <li key={section.key}>
       <NavLink href={adminHref(section.segment)} label={t(`sections.${section.key}`)} icon={section.icon} layout="row" />
@@ -116,6 +135,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           );
         })}
       </nav>
+      <div className="rail-footer mt-auto flex items-center gap-3 rounded-[18px] p-3">
+        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl text-body-sm font-extrabold text-white">E</span>
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className="truncate text-body-sm font-bold text-neutral-900">EYANO Church OS</span>
+          <span className="truncate text-caption text-neutral-500">Powered by Eyano Tech</span>
+        </span>
+      </div>
     </div>
   );
 
@@ -145,6 +171,18 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
               <p className="hidden truncate font-display text-body font-bold text-neutral-900 sm:block">{church.name}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <CommandPalette
+                items={palette}
+                labels={{
+                  button: t("palette.button"),
+                  placeholder: t("palette.placeholder"),
+                  pages: t("palette.pages"),
+                  actions: t("palette.actions"),
+                  empty: t("palette.empty"),
+                  hint: t("palette.hint"),
+                  close: t("palette.close"),
+                }}
+              />
               {church.slug === DEMO_CHURCH_SLUG && (
                 <span className="hidden sm:block">
                   <Badge tone="info" icon="info">
@@ -171,8 +209,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
               {connected && (
                 <form action={signOut}>
                   <input type="hidden" name="locale" value={locale} />
-                  <Button type="submit" variant="ghost" className="px-3 text-body-sm">
-                    {t("signOut")}
+                  <Button type="submit" variant="ghost" className="px-3 text-body-sm" aria-label={t("signOut")}>
+                    <Icon name="external" className="size-5 sm:hidden" />
+                    <span className="hidden sm:inline">{t("signOut")}</span>
                   </Button>
                 </form>
               )}

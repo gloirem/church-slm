@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon, type IconName } from "./icon";
 
 /**
  * Charts drawn on the server as plain SVG and HTML: nothing to download, nothing
@@ -359,12 +360,17 @@ export function Sparkline({ values, color = 0, label }: { values: number[]; colo
 }
 
 /** A key figure in a soft coloured tile, with an optional status line and trend. */
-export function Kpi({ label, value, note, tone = "neutral", trend }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad"; trend?: number[] }) {
+export function Kpi({ label, value, note, tone = "neutral", trend, icon }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad"; trend?: number[]; icon?: IconName }) {
   const tones = { neutral: "bg-white/70 text-neutral-700", good: "bg-white/80 text-success-ink", warn: "bg-white/80 text-warning-ink", bad: "bg-white/80 text-danger-ink" };
   const marks = { neutral: "", good: "▲ ", warn: "● ", bad: "▼ " };
   return (
     <div className="kpi relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[20px] p-4 md:p-5">
-      <dt className="text-body-sm font-medium text-neutral-700">{label}</dt>
+      {icon && (
+        <span aria-hidden="true" className="kpi-icon absolute top-4 right-4 flex size-10 items-center justify-center rounded-2xl">
+          <Icon name={icon} className="size-5" />
+        </span>
+      )}
+      <dt className={`text-body-sm font-medium text-neutral-700 ${icon ? "pr-12" : ""}`}>{label}</dt>
       <dd className={`font-display font-bold tracking-tight break-words text-neutral-900 tabular-nums ${/[A-Za-z]/.test(value ?? "") || (value ?? "").length > 7 ? "text-h2" : "text-display-sm"}`}>{value ?? <span className="font-normal text-neutral-500">—</span>}</dd>
       {trend && trend.length > 1 && (
         <dd className="-mx-1">

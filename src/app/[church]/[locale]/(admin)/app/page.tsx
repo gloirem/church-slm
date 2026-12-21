@@ -94,12 +94,12 @@ export default async function DashboardPage() {
       </section>
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label={t("kpi.members")} value={number(home?.members)} note={home?.members_new_30d ? t("kpi.newMembers", { count: Number(home.members_new_30d) }) : undefined} tone="good" />
-        <Kpi label={t("kpi.attendance")} value={number(lastTotal)} note={delta === null ? undefined : `${delta > 0 ? "+" : ""}${formatNumber(delta, locale, 1)} %`} tone={delta !== null && delta < 0 ? "bad" : "good"} trend={totals.length > 2 ? totals : undefined} />
-        <Kpi label={t("kpi.followups")} value={number(home?.followups_open)} note={late > 0 ? t("kpi.late", { count: late }) : home?.followups_open ? t("kpi.onTime") : undefined} tone={late > 0 ? "warn" : "good"} />
-        <Kpi label={t("kpi.readers")} value={number(home?.readers_active_7d)} note={home?.readers_enrolled ? t("kpi.enrolled", { count: Number(home.readers_enrolled) }) : undefined} />
-        <Kpi label={t("kpi.prayer")} value={number(home?.prayer_open)} note={Number(home?.prayer_open ?? 0) > 0 ? t("kpi.toFollow") : undefined} tone="warn" />
-        <Kpi label={t("kpi.finance")} value={number(home?.finance_pending)} note={Number(home?.finance_pending ?? 0) > 0 ? t("kpi.toValidate") : home?.finance_pending === 0 ? t("kpi.upToDate") : undefined} tone={Number(home?.finance_pending ?? 0) > 0 ? "warn" : "good"} />
+        <Kpi icon="users" label={t("kpi.members")} value={number(home?.members)} note={home?.members_new_30d ? t("kpi.newMembers", { count: Number(home.members_new_30d) }) : undefined} tone="good" />
+        <Kpi icon="calendar" label={t("kpi.attendance")} value={number(lastTotal)} note={delta === null ? undefined : `${delta > 0 ? "+" : ""}${formatNumber(delta, locale, 1)} %`} tone={delta !== null && delta < 0 ? "bad" : "good"} trend={totals.length > 2 ? totals : undefined} />
+        <Kpi icon="pin" label={t("kpi.followups")} value={number(home?.followups_open)} note={late > 0 ? t("kpi.late", { count: late }) : home?.followups_open ? t("kpi.onTime") : undefined} tone={late > 0 ? "warn" : "good"} />
+        <Kpi icon="book" label={t("kpi.readers")} value={number(home?.readers_active_7d)} note={home?.readers_enrolled ? t("kpi.enrolled", { count: Number(home.readers_enrolled) }) : undefined} />
+        <Kpi icon="heart" label={t("kpi.prayer")} value={number(home?.prayer_open)} note={Number(home?.prayer_open ?? 0) > 0 ? t("kpi.toFollow") : undefined} tone="warn" />
+        <Kpi icon="wallet" label={t("kpi.finance")} value={number(home?.finance_pending)} note={Number(home?.finance_pending ?? 0) > 0 ? t("kpi.toValidate") : home?.finance_pending === 0 ? t("kpi.upToDate") : undefined} tone={Number(home?.finance_pending ?? 0) > 0 ? "warn" : "good"} />
       </dl>
 
       {(enrolled > 0 || open > 0 || (lastTotal ?? 0) > 0) && (

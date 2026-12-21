@@ -393,7 +393,24 @@
     "closeMenu": "Fermer le menu",
     "demoTitle": "Démonstration",
     "demoBody": "Église fictive : toutes les personnes et tous les chiffres affichés ici sont inventés.",
-    "poweredBy": "EYANO Church OS · Powered by Eyano Tech"
+    "poweredBy": "EYANO Church OS · Powered by Eyano Tech",
+    "palette": {
+      "button": "Rechercher ou aller à…",
+      "placeholder": "Une page, une action… (ex. : membre, présence, recette)",
+      "pages": "Pages",
+      "actions": "Actions rapides",
+      "empty": "Rien ne correspond.",
+      "hint": "↑ ↓ pour choisir, Entrée pour ouvrir, Échap pour fermer · Ctrl K ou ⌘ K depuis n’importe quelle page",
+      "close": "Fermer la recherche",
+      "addMember": "Ajouter un membre",
+      "recordAttendance": "Saisir la présence d’un culte",
+      "recordIncome": "Enregistrer une recette",
+      "paymentRequest": "Demande de paiement",
+      "newMessage": "Envoyer un message",
+      "newEvent": "Planifier un événement",
+      "analytics": "Voir les analyses",
+      "myProfile": "Mon espace membre"
+    }
   },
   "dashboard": {
     "title": "Tableau de bord",

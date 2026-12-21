@@ -393,7 +393,24 @@
     "closeMenu": "Close menu",
     "demoTitle": "Demonstration",
     "demoBody": "Fictional church: every person and every figure shown here is invented.",
-    "poweredBy": "EYANO Church OS · Powered by Eyano Tech"
+    "poweredBy": "EYANO Church OS · Powered by Eyano Tech",
+    "palette": {
+      "button": "Search or go to…",
+      "placeholder": "A page, an action… (e.g. member, attendance, income)",
+      "pages": "Pages",
+      "actions": "Quick actions",
+      "empty": "Nothing matches.",
+      "hint": "↑ ↓ to choose, Enter to open, Esc to close · Ctrl K or ⌘ K from any page",
+      "close": "Close search",
+      "addMember": "Add a member",
+      "recordAttendance": "Record a service’s attendance",
+      "recordIncome": "Record income",
+      "paymentRequest": "Payment request",
+      "newMessage": "Send a message",
+      "newEvent": "Plan an event",
+      "analytics": "See analytics",
+      "myProfile": "My member space"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
