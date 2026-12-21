@@ -33,6 +33,7 @@ const personFields = {
     .pipe(z.union([z.literal(""), z.enum(GENDERS, "optionInvalid")]))
     .transform((value) => value || null),
   date_of_birth: date,
+  married_on: date,
   phone: text(32)
     .pipe(z.string().regex(/^(\+?[0-9][0-9 ().-]{5,30})?$/, "phoneInvalid"))
     .transform((value) => value || null),

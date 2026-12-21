@@ -11657,6 +11657,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           date_of_birth: string | null
+          married_on: string | null
           email: string | null
           first_name: string
           gender: string | null
@@ -11682,6 +11683,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           date_of_birth?: string | null
+          married_on?: string | null
           email?: string | null
           first_name: string
           gender?: string | null
@@ -11707,6 +11709,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           date_of_birth?: string | null
+          married_on?: string | null
           email?: string | null
           first_name?: string
           gender?: string | null
@@ -12651,6 +12654,20 @@ export type Database = {
           email: string | null
           address: string | null
           joined_on: string | null
+        }[]
+      }
+      upcoming_celebrations: {
+        Args: { p_organization_id: string; p_days?: number }
+        Returns: {
+          kind: string
+          person_id: string
+          member_id: string | null
+          first_name: string
+          last_name: string
+          partner_name: string | null
+          phone: string | null
+          occurs_on: string
+          years: number
         }[]
       }
       people_dashboard: {

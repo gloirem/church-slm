@@ -6,7 +6,7 @@ const keys = (packageId: "entry" | "essential" | "growth") =>
 
 describe("workspace navigation", () => {
   it("shows only the sections of the church's package", () => {
-    expect(keys("entry")).toEqual(["dashboard", "members", "visitors", "reading", "attendance"]);
+    expect(keys("entry")).toEqual(["dashboard", "members", "celebrations", "visitors", "reading", "attendance"]);
     expect(keys("essential")).not.toContain("academy");
     expect(keys("growth")).toEqual(expect.arrayContaining(["academy", "care", "finance", "reports"]));
   });
@@ -18,7 +18,7 @@ describe("workspace navigation", () => {
 
     const entry = splitForBottomNav(getAdminSections({ packageId: "entry" }));
     expect(entry.primary.map((section) => section.key)).toEqual(["dashboard", "members", "reading", "attendance"]);
-    expect(entry.more.map((section) => section.key)).toEqual(["visitors"]);
+    expect(entry.more.map((section) => section.key)).toEqual(["celebrations", "visitors"]);
   });
 
   it("recognises only routes that exist for the church", () => {

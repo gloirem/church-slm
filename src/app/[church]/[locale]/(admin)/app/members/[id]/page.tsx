@@ -87,6 +87,7 @@ export default async function MemberPage({ params }: Props) {
     [t("profile.joined"), date(member.joined_on)],
     [t("profile.firstVisit"), date(member.first_visit_on)],
     [t("profile.born"), date(person.date_of_birth)],
+    [t("profile.married"), date(person.married_on)],
     [t("profile.gender"), person.gender === "female" || person.gender === "male" ? t(`fields.${person.gender}`) : null],
     [t("profile.language"), person.preferred_locale === "fr" || person.preferred_locale === "en" ? t(`fields.${person.preferred_locale}`) : null],
   ];

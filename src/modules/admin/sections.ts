@@ -16,6 +16,7 @@ export interface AdminSection {
     | "reading"
     | "care"
     | "interviews"
+    | "celebrations"
     | "planning"
     | "ministries"
     | "social"
@@ -39,6 +40,7 @@ export interface AdminSection {
 const SECTIONS: readonly AdminSection[] = [
   { key: "dashboard", segment: "", icon: "home", group: null, module: null },
   { key: "members", segment: "members", icon: "users", group: "people", module: "members" },
+  { key: "celebrations", segment: "members/celebrations", icon: "gift", group: "people", module: "members" },
   { key: "visitors", segment: "visitors", icon: "pin", group: "people", module: "visitors" },
   { key: "reading", segment: "reading", icon: "book", group: "growth", module: "bibleReading" },
   { key: "care", segment: "care", icon: "heart", group: "growth", module: "pastoralCare" },

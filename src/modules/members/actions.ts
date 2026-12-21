@@ -75,7 +75,13 @@ export async function registerMember(formData: FormData): Promise<RegisterResult
     p_first_visit_on: values.first_visit_on ?? undefined,
   });
   if (error) return failure(error);
-  return data ? { ok: true, id: data } : fail("notAllowed");
+  if (!data) return fail("notAllowed");
+  // The wedding date is not a parameter of register_member: it is written on the new person afterwards.
+  if (values.married_on) {
+    const member = await context.supabase.from("members").select("person_id").eq("id", data).maybeSingle();
+    if (member.data) await context.supabase.from("persons").update({ married_on: values.married_on }).eq("id", member.data.person_id);
+  }
+  return { ok: true, id: data };
 }
 
 /** Makes a member of a person already on file (a visitor or a contact). */

@@ -22,6 +22,7 @@ export interface PersonValues {
   other_names?: string | null;
   gender?: string | null;
   date_of_birth?: string | null;
+  married_on?: string | null;
   phone?: string | null;
   email?: string | null;
   address?: string | null;
@@ -66,6 +67,7 @@ export async function MemberFields({
             ))}
           </Select>
           <Input id="date_of_birth" name="date_of_birth" type="date" max={today} label={t("fields.dateOfBirth")} optionalLabel={optional} defaultValue={values.date_of_birth ?? ""} />
+          <Input id="married_on" name="married_on" type="date" max={today} label={t("fields.marriedOn")} helper={t("fields.marriedOnHelper")} optionalLabel={optional} defaultValue={values.married_on ?? ""} />
         </div>
       </fieldset>
 

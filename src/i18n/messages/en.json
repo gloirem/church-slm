@@ -373,7 +373,8 @@
       "communications": "Communications",
       "events": "Events",
       "governance": "Governance",
-      "interviews": "Pastoral interviews"
+      "interviews": "Pastoral interviews",
+      "celebrations": "Celebrations"
     },
     "groups": {
       "people": "People",
@@ -477,6 +478,11 @@
       "childrenOf": "out of {count, plural, one {# person} other {# people}} at the last service",
       "presence": "Attendance at the last service",
       "presenceOf": "compared with {count, plural, one {# member} other {# members}}"
+    },
+    "celebrations": {
+      "title": "This week's celebrations",
+      "none": "No birthday, wedding or baptism to celebrate this week.",
+      "all": "See all celebrations"
     }
   },
   "designSystem": {
@@ -1038,7 +1044,9 @@
       "status": "Status",
       "joinedOn": "Joining date",
       "firstVisitOn": "First visit",
-      "optional": "(optional)"
+      "optional": "(optional)",
+      "marriedOn": "Wedding date",
+      "marriedOnHelper": "Used to wish the wedding anniversary. A couple linked as spouses appears once."
     },
     "new": {
       "title": "Register a member",
@@ -1098,7 +1106,8 @@
       "archiveSubmit": "Archive",
       "archiveConfirm": "Archive this record?",
       "restore": "Restore the record",
-      "manage": "Management"
+      "manage": "Management",
+      "married": "Wedding date"
     },
     "history": {
       "registered": "Registration — {status}",
@@ -1275,6 +1284,49 @@
         "missingNames": "The first line must contain a “Last name” column and a “First name” column.",
         "tooMany": "This file has more than {max} lines. Split it into several files.",
         "empty": "The file contains nobody below the title line."
+      }
+    },
+    "celebrations": {
+      "title": "Celebrations",
+      "description": "Birthdays, weddings and baptisms coming up. A personal message ready in one tap, so that no member is forgotten.",
+      "choosePeriod": "Choose the period",
+      "chooseKind": "Choose the kind",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays": "In {count} days",
+      "period": "{days} days",
+      "stats": {
+        "today": "Today",
+        "none": "No celebration",
+        "birthdays": "Birthdays · {days} d",
+        "weddings": "Weddings · {days} d",
+        "baptisms": "Baptisms · {days} d"
+      },
+      "kinds": {
+        "all": "All",
+        "birthday": "Birthday",
+        "wedding": "Wedding",
+        "baptism": "Baptism",
+        "child": "Child · Sunday school",
+        "birthdays": "Birthdays",
+        "weddings": "Weddings",
+        "baptisms": "Baptisms"
+      },
+      "couple": "{first} {last} & {partner}",
+      "age": "{count, plural, one {# year old} other {# years old}}",
+      "yearsOf": "{count, plural, one {# year} other {# years}}",
+      "wish": "Wish",
+      "prepare": "Prepare",
+      "record": "Record",
+      "noPhone": "No phone",
+      "empty": "No celebration in this period",
+      "emptyBody": "Dates come from the records: date of birth, wedding date and recorded baptisms.",
+      "privacy": "The button opens WhatsApp with a ready message: nothing is sent until you press Send, from your own phone.",
+      "messages": {
+        "birthday": "Happy birthday {first}! 🎉\n\nThe whole {church} family rejoices with you today. The Lord bless you and keep you (Numbers 6:24).\n\nWith all our love,\n{church}",
+        "child": "Happy birthday {first}! 🎈\n\nEveryone at {church} Sunday school wishes you a wonderful day. May God help you grow in wisdom and grace!",
+        "wedding": "Happy wedding anniversary! 💍\n\n{years, plural, one {# year} other {# years}} of covenant: we thank God for your home. May the Lord keep strengthening your love and blessing your house.\n\n{church}",
+        "baptism": "Shalom {first} 🙏\n\n{years, plural, one {# year} other {# years}} ago you went through the waters of baptism. We give thanks for your walk with the Lord.\n\n{church}"
       }
     }
   },

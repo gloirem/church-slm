@@ -256,6 +256,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                 label={t(`sections.${section.key}`)}
                 icon={section.icon}
                 layout="tab"
+                exclude={sections.filter((other) => other.segment.startsWith(`${section.segment}/`) && section.segment !== "").map((other) => adminHref(other.segment))}
               />
             </li>
           ))}

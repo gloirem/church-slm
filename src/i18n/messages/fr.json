@@ -373,7 +373,8 @@
       "communications": "Communication",
       "events": "Événements",
       "governance": "Gouvernance",
-      "interviews": "Entretiens pastoraux"
+      "interviews": "Entretiens pastoraux",
+      "celebrations": "Célébrations"
     },
     "groups": {
       "people": "Personnes",
@@ -477,6 +478,11 @@
       "childrenOf": "sur {count, plural, one {# présent} other {# présents}} au dernier culte",
       "presence": "Présence au dernier culte",
       "presenceOf": "par rapport à {count, plural, one {# membre} other {# membres}}"
+    },
+    "celebrations": {
+      "title": "Célébrations de la semaine",
+      "none": "Aucun anniversaire, mariage ni baptême à fêter cette semaine.",
+      "all": "Voir toutes les célébrations"
     }
   },
   "designSystem": {
@@ -1038,7 +1044,9 @@
       "status": "Statut",
       "joinedOn": "Date d’adhésion",
       "firstVisitOn": "Première visite",
-      "optional": "(facultatif)"
+      "optional": "(facultatif)",
+      "marriedOn": "Date de mariage",
+      "marriedOnHelper": "Pour souhaiter l’anniversaire de mariage. Le couple apparaît une fois s’il est lié comme conjoints."
     },
     "new": {
       "title": "Inscrire un membre",
@@ -1098,7 +1106,8 @@
       "archiveSubmit": "Archiver",
       "archiveConfirm": "Archiver cette fiche ?",
       "restore": "Restaurer la fiche",
-      "manage": "Gestion"
+      "manage": "Gestion",
+      "married": "Date de mariage"
     },
     "history": {
       "registered": "Inscription — {status}",
@@ -1275,6 +1284,49 @@
         "missingNames": "La première ligne doit contenir une colonne « Nom » et une colonne « Prénom ».",
         "tooMany": "Ce fichier dépasse {max} lignes. Découpez-le en plusieurs fichiers.",
         "empty": "Le fichier ne contient aucune personne sous la ligne de titres."
+      }
+    },
+    "celebrations": {
+      "title": "Célébrations",
+      "description": "Anniversaires, mariages et baptêmes à venir. Un message personnel prêt en un geste, pour qu’aucun membre ne soit oublié.",
+      "choosePeriod": "Choisir la période",
+      "chooseKind": "Choisir le type",
+      "today": "Aujourd’hui",
+      "tomorrow": "Demain",
+      "inDays": "Dans {count} jours",
+      "period": "{days} jours",
+      "stats": {
+        "today": "Aujourd’hui",
+        "none": "Aucune célébration",
+        "birthdays": "Anniversaires · {days} j",
+        "weddings": "Mariages · {days} j",
+        "baptisms": "Baptêmes · {days} j"
+      },
+      "kinds": {
+        "all": "Tout",
+        "birthday": "Anniversaire",
+        "wedding": "Mariage",
+        "baptism": "Baptême",
+        "child": "Enfant · école du dimanche",
+        "birthdays": "Anniversaires",
+        "weddings": "Mariages",
+        "baptisms": "Baptêmes"
+      },
+      "couple": "{first} {last} & {partner}",
+      "age": "{count, plural, one {# an} other {# ans}}",
+      "yearsOf": "{count, plural, one {# an} other {# ans}}",
+      "wish": "Souhaiter",
+      "prepare": "Préparer",
+      "record": "Fiche",
+      "noPhone": "Pas de téléphone",
+      "empty": "Aucune célébration sur cette période",
+      "emptyBody": "Les dates viennent des fiches : date de naissance, date de mariage et baptêmes enregistrés.",
+      "privacy": "Le bouton ouvre WhatsApp avec un message prêt : rien n’est envoyé tant que vous n’appuyez pas sur Envoyer, depuis votre propre téléphone.",
+      "messages": {
+        "birthday": "Joyeux anniversaire {first} ! 🎉\n\nToute la famille de {church} se réjouit avec vous en ce jour. Que l’Éternel vous bénisse et vous garde (Nombres 6:24).\n\nAvec toute notre affection,\n{church}",
+        "child": "Joyeux anniversaire {first} ! 🎈\n\nToute l’école du dimanche de {church} te souhaite une très belle journée. Que Dieu te fasse grandir en sagesse et en grâce !",
+        "wedding": "Joyeux anniversaire de mariage ! 💍\n\n{years, plural, one {# an} other {# ans}} d’alliance : nous rendons grâce à Dieu pour votre foyer. Que le Seigneur continue de fortifier votre amour et de bénir votre maison.\n\n{church}",
+        "baptism": "Shalom {first} 🙏\n\nIl y a {years, plural, one {# an} other {# ans}}, vous passiez par les eaux du baptême. Nous rendons grâce pour votre marche avec le Seigneur.\n\n{church}"
       }
     }
   },

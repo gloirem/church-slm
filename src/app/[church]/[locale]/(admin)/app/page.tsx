@@ -10,6 +10,9 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { Panel } from "@/modules/cms/ui";
 import { topSlices } from "@/modules/finance/model";
 import { getMembersAccess } from "@/modules/members/access";
+import { CelebrationList } from "@/modules/members/celebration-list";
+import { todayIn } from "@/modules/members/celebrations";
+import { loadCelebrations } from "@/modules/members/celebrations-queries";
 
 export const instant = false;
 
@@ -46,7 +49,10 @@ export default async function DashboardPage() {
     );
   }
   await connection();
-  const { data: raw } = await access.supabase.rpc("home_dashboard", { p_organization_id: access.organizationId });
+  const [{ data: raw }, celebrations] = await Promise.all([
+    access.supabase.rpc("home_dashboard", { p_organization_id: access.organizationId }),
+    access.can("persons.view") ? loadCelebrations(access, 7) : Promise.resolve(null),
+  ]);
   const home = raw as unknown as Home | null;
   const number = (value: number | null | undefined) => (value === null || value === undefined ? null : formatNumber(Number(value), locale));
   const short = (value: number) => formatNumber(Math.round(value), locale);
@@ -162,6 +168,19 @@ export default async function DashboardPage() {
           )}
         </Panel>
       </div>
+
+      {celebrations && !celebrations.failed && (
+        <Panel title={t("celebrations.title")}>
+          {celebrations.rows.length === 0 ? (
+            <p className="text-body-sm text-neutral-600">{t("celebrations.none")}</p>
+          ) : (
+            <CelebrationList rows={celebrations.rows.slice(0, 6)} today={todayIn(church.timeZone)} locale={locale} church={church.name} compact />
+          )}
+          <Link href="/app/members/celebrations" className="text-body-sm font-semibold text-link underline underline-offset-4">
+            {t("celebrations.all")}
+          </Link>
+        </Panel>
+      )}
 
       {branches.length > 0 && (
         <Panel title={t("branches.title")}>
