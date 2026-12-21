@@ -86,6 +86,11 @@ export const MEMBER_PERMISSIONS = [
   "governance.view",
   "governance.manage",
   "governance.approve",
+  "roles.manage",
+  "structure.manage",
+  "settings.view",
+  "settings.manage",
+  "organization.edit",
 ] as const;
 export type MemberPermission = (typeof MEMBER_PERMISSIONS)[number];
 

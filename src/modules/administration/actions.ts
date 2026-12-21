@@ -1,0 +1,240 @@
+"use server";
+import { refresh } from "next/cache";
+import * as z from "zod";
+import type { ActionResult } from "@/modules/cms/actions";
+import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
+import { fail, failure, readForm, staffContext } from "@/modules/members/context";
+import { roleCode } from "./permission-labels";
+
+/*
+ * Administration, as in SLM App v7.5: Comptes, Rôles, Églises, Paramètres.
+ * Every write goes through row-level security: who may give which role, edit
+ * which role, or change a local church is decided by the database.
+ */
+
+const validId = (id: unknown): id is string => typeof id === "string" && UUID_SCHEMA.safeParse(id).success;
+const uuid = z.string().refine(validId, "optionInvalid");
+const optionalText = (max: number) => z.string().trim().max(max, "tooLong").default("").transform((value) => value || null);
+const requiredText = (max: number) => z.string().trim().min(1, "required").max(max, "tooLong");
+const optionalDate = z.string().trim().default("").refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), "dateInvalid").transform((value) => value || null);
+
+type Context = Extract<Awaited<ReturnType<typeof staffContext>>, { ok: true }>;
+type Run = { error: { code?: string; message?: string } | null; data?: unknown };
+
+async function write<S extends z.ZodType>(schema: S | null, formData: FormData | null, run: (context: Context, values: z.infer<S>) => PromiseLike<Run> | Run): Promise<ActionResult> {
+  const parsed = schema && formData ? schema.safeParse(readForm(formData)) : null;
+  if (parsed && !parsed.success) return fail("invalid", fieldErrors(parsed.error));
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error, data } = await run(context, (parsed?.data ?? {}) as z.infer<S>);
+  if (error) return failure(error);
+  refresh();
+  return { ok: true, id: typeof data === "string" ? data : "ok" };
+}
+
+// Comptes -----------------------------------------------------------------------------------------
+
+const grantSchema = z.object({
+  profile_id: uuid,
+  role_id: uuid,
+  scope: z.string().refine((value) => value === "organization" || validId(value), "optionInvalid"),
+});
+
+/** Gives a role to an account that already exists: no invitation, no email. */
+export async function grantRoleToAccount(formData: FormData): Promise<ActionResult> {
+  return write(grantSchema, formData, async (context, values) => {
+    if (values.profile_id === context.userId) return { error: { code: "42501", message: "own account" } };
+    const branch = values.scope === "organization" ? null : values.scope;
+    return context.supabase
+      .from("role_assignments")
+      .insert({
+        organization_id: context.organizationId,
+        profile_id: values.profile_id,
+        role_id: values.role_id,
+        scope_type: branch ? "branch" : "organization",
+        branch_id: branch,
+        granted_by: context.userId,
+      })
+      .select("id")
+      .single()
+      .then(({ data, error }) => ({ error, data: data?.id }));
+  });
+}
+
+// Rôles -------------------------------------------------------------------------------------------
+
+const roleSchema = z.object({
+  name: requiredText(80),
+  scope: z.enum(["organization", "branch"], "optionInvalid"),
+});
+
+function chosenPermissions(formData: FormData): string[] {
+  return [...new Set(formData.getAll("permission").filter((value): value is string => typeof value === "string" && /^[a-z_]+(\.[a-z_]+)+$/.test(value)))];
+}
+
+/** Creates one of the church's own roles with the permissions ticked (only those the creator holds). */
+export async function createRole(formData: FormData): Promise<ActionResult> {
+  const permissions = chosenPermissions(formData);
+  if (permissions.length === 0) return fail("invalid", { permission: "required" });
+  return write(roleSchema, formData, async (context, values) => {
+    const suffix = Math.random().toString(36).slice(2, 6);
+    const created = await context.supabase
+      .from("roles")
+      .insert({ organization_id: context.organizationId, code: `${roleCode(values.name)}_${suffix}`, name: { fr: values.name, en: values.name }, is_system: false, max_scope: values.scope })
+      .select("id")
+      .single();
+    if (created.error) return { error: created.error };
+    const granted = await context.supabase
+      .from("role_permissions")
+      .insert(permissions.map((code) => ({ role_id: created.data.id, organization_id: context.organizationId, permission_code: code })));
+    if (granted.error) {
+      // The role stays unusable rather than half made: archive it.
+      await context.supabase.from("roles").update({ archived_at: new Date().toISOString() }).eq("id", created.data.id);
+      return { error: granted.error };
+    }
+    return { error: null, data: created.data.id };
+  });
+}
+
+/** Renames one of the church's own roles and sets its permissions to those ticked. */
+export async function updateRole(roleId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(roleId)) return fail("invalid");
+  const permissions = chosenPermissions(formData);
+  if (permissions.length === 0) return fail("invalid", { permission: "required" });
+  return write(roleSchema.pick({ name: true }), formData, async (context, values) => {
+    const renamed = await context.supabase
+      .from("roles")
+      .update({ name: { fr: values.name, en: values.name } })
+      .eq("id", roleId)
+      .eq("organization_id", context.organizationId)
+      .eq("is_system", false)
+      .select("id")
+      .maybeSingle();
+    if (renamed.error) return { error: renamed.error };
+    if (!renamed.data) return { error: { code: "42501" } };
+    const current = await context.supabase.from("role_permissions").select("permission_code").eq("role_id", roleId);
+    if (current.error) return { error: current.error };
+    const had = new Set((current.data ?? []).map((row) => row.permission_code));
+    const add = permissions.filter((code) => !had.has(code));
+    const remove = [...had].filter((code) => !permissions.includes(code));
+    if (add.length) {
+      const added = await context.supabase.from("role_permissions").insert(add.map((code) => ({ role_id: roleId, organization_id: context.organizationId, permission_code: code })));
+      if (added.error) return { error: added.error };
+    }
+    if (remove.length) {
+      const removed = await context.supabase.from("role_permissions").delete().eq("role_id", roleId).in("permission_code", remove);
+      if (removed.error) return { error: removed.error };
+    }
+    return { error: null, data: roleId };
+  });
+}
+
+/** Archives one of the church's own roles; the history of who held it is kept. */
+export async function archiveRole(roleId: string): Promise<ActionResult> {
+  if (!validId(roleId)) return fail("invalid");
+  return write(null, null, (context) =>
+    context.supabase
+      .from("roles")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", roleId)
+      .eq("organization_id", context.organizationId)
+      .eq("is_system", false)
+      .select("id")
+      .maybeSingle()
+      .then(({ data, error }) => (error ? { error } : data ? { error: null, data: data.id } : { error: { code: "42501" } })),
+  );
+}
+
+// Églises -----------------------------------------------------------------------------------------
+
+const branchSchema = z.object({
+  name: requiredText(120),
+  code: z.string().trim().min(1, "required").max(20, "tooLong").regex(/^[A-Za-z0-9_-]+$/, "optionInvalid"),
+  status: z.enum(["active", "inactive"], "optionInvalid").default("active"),
+  phone: optionalText(40),
+  email: optionalText(200),
+  pastor_name: optionalText(120),
+  location: optionalText(200),
+  address: optionalText(500),
+  founded_on: optionalDate,
+});
+
+/** Adds a local church (an extension of the headquarters). */
+export async function createBranch(formData: FormData): Promise<ActionResult> {
+  return write(branchSchema, formData, (context, values) =>
+    context.supabase
+      .from("branches")
+      .insert({ ...values, organization_id: context.organizationId, is_headquarters: false })
+      .select("id")
+      .single()
+      .then(({ data, error }) => ({ error, data: data?.id })),
+  );
+}
+
+/** Updates a local church's details. */
+export async function updateBranch(branchId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(branchId)) return fail("invalid");
+  return write(branchSchema, formData, (context, values) =>
+    context.supabase
+      .from("branches")
+      .update(values)
+      .eq("id", branchId)
+      .eq("organization_id", context.organizationId)
+      .select("id")
+      .maybeSingle()
+      .then(({ data, error }) => (error ? { error } : data ? { error: null, data: data.id } : { error: { code: "42501" } })),
+  );
+}
+
+// Paramètres --------------------------------------------------------------------------------------
+
+const organizationSchema = z.object({
+  name: requiredText(160),
+  default_locale: z.enum(["fr", "en"], "optionInvalid"),
+  timezone: z.string().trim().min(1, "required").max(60, "tooLong").regex(/^[A-Za-z_]+\/[A-Za-z_\-]+$/, "optionInvalid"),
+});
+
+/** The church's name, language and time zone. */
+export async function updateOrganization(formData: FormData): Promise<ActionResult> {
+  return write(organizationSchema, formData, (context, values) =>
+    context.supabase
+      .from("organizations")
+      .update(values)
+      .eq("id", context.organizationId)
+      .select("id")
+      .maybeSingle()
+      .then(({ data, error }) => (error ? { error } : data ? { error: null, data: data.id } : { error: { code: "42501" } })),
+  );
+}
+
+const pastorSchema = z.object({
+  name: requiredText(120),
+  branch_id: z.string().default("").refine((value) => value === "" || validId(value), "optionInvalid").transform((value) => value || null),
+});
+
+/** Adds a pastor to the list the interview form offers. */
+export async function addPastor(formData: FormData): Promise<ActionResult> {
+  return write(pastorSchema, formData, (context, values) =>
+    context.supabase
+      .from("church_pastors")
+      .insert({ ...values, organization_id: context.organizationId })
+      .select("id")
+      .single()
+      .then(({ data, error }) => ({ error, data: data?.id })),
+  );
+}
+
+/** Takes a pastor off the list; interviews already written keep the name. */
+export async function removePastor(pastorId: string): Promise<ActionResult> {
+  if (!validId(pastorId)) return fail("invalid");
+  return write(null, null, (context) =>
+    context.supabase
+      .from("church_pastors")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", pastorId)
+      .eq("organization_id", context.organizationId)
+      .select("id")
+      .maybeSingle()
+      .then(({ data, error }) => (error ? { error } : data ? { error: null, data: data.id } : { error: { code: "42501" } })),
+  );
+}

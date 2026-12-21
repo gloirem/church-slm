@@ -1938,6 +1938,11 @@ export type Database = {
       branches: {
         Row: {
           address: string | null
+          email: string | null
+          founded_on: string | null
+          location: string | null
+          pastor_name: string | null
+          phone: string | null
           archived_at: string | null
           code: string
           created_at: string
@@ -1955,6 +1960,11 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          email?: string | null
+          founded_on?: string | null
+          location?: string | null
+          pastor_name?: string | null
+          phone?: string | null
           archived_at?: string | null
           code: string
           created_at?: string
@@ -1972,6 +1982,11 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          email?: string | null
+          founded_on?: string | null
+          location?: string | null
+          pastor_name?: string | null
+          phone?: string | null
           archived_at?: string | null
           code?: string
           created_at?: string
@@ -11649,6 +11664,12 @@ export type Database = {
         }
         Relationships: []
       }
+      church_pastors: {
+        Row: { id: string; organization_id: string; branch_id: string | null; name: string; sort_order: number; archived_at: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; branch_id?: string | null; name: string; sort_order?: number; archived_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; branch_id?: string | null; name?: string; sort_order?: number; archived_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
       pastoral_comments: {
         Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; comment_on: string; label: string; body: string; author_name: string | null; author_profile_id: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
         Insert: { id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label: string; body: string; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
@@ -12697,6 +12718,10 @@ export type Database = {
       v75_summary: {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
+      }
+      admin_accounts: {
+        Args: { p_organization_id: string }
+        Returns: Json
       }
       interview_counselors: {
         Args: { p_organization_id: string }

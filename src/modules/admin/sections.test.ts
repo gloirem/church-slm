@@ -6,7 +6,7 @@ const keys = (packageId: "entry" | "essential" | "growth") =>
 
 describe("workspace navigation", () => {
   it("shows only the sections of the church's package", () => {
-    expect(keys("entry")).toEqual(["dashboard", "members", "celebrations", "visitors", "reading", "attendance"]);
+    expect(keys("entry")).toEqual(["dashboard", "members", "celebrations", "visitors", "reading", "attendance", "adminAccounts", "adminRoles", "adminChurches", "adminSettings"]);
     expect(keys("essential")).not.toContain("academy");
     expect(keys("growth")).toEqual(expect.arrayContaining(["academy", "care", "finance", "reports"]));
   });
@@ -18,7 +18,7 @@ describe("workspace navigation", () => {
 
     const entry = splitForBottomNav(getAdminSections({ packageId: "entry" }));
     expect(entry.primary.map((section) => section.key)).toEqual(["dashboard", "members", "reading", "attendance"]);
-    expect(entry.more.map((section) => section.key)).toEqual(["celebrations", "visitors"]);
+    expect(entry.more.map((section) => section.key)).toEqual(["celebrations", "visitors", "adminAccounts", "adminRoles", "adminChurches", "adminSettings"]);
   });
 
   it("recognises only routes that exist for the church", () => {
@@ -26,6 +26,8 @@ describe("workspace navigation", () => {
     expect(isAdminRoute({ packageId: "growth" }, "/app/academy")).toBe(true);
     expect(isAdminRoute({ packageId: "essential" }, "/app/academy")).toBe(false);
     expect(isAdminRoute({ packageId: "growth" }, "/app/more")).toBe(true);
+    for (const page of ["/app/admin", "/app/admin/roles", "/app/admin/churches", "/app/admin/settings"]) expect(isAdminRoute({ packageId: "entry" }, page)).toBe(true);
+    expect(isAdminRoute({ packageId: "entry" }, "/app/admin/unknown")).toBe(false);
     for (const tool of ["dashboard", "devotionals", "formation", "messages"]) expect(isAdminRoute({ packageId: "growth" }, `/app/reading/${tool}`)).toBe(true);
     expect(isAdminRoute({ packageId: "growth" }, "/app/reading/unknown")).toBe(false);
     for (const tool of ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "budget", "projects", "reports", "closing", "audit", "entries", "import"]) expect(isAdminRoute({ packageId: "growth" }, `/app/finance/${tool}`)).toBe(true);

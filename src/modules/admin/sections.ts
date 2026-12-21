@@ -4,7 +4,7 @@ import type { Church, ModuleKey } from "@/lib/tenant/types";
 import { isWebsiteRoute } from "@/modules/cms/areas";
 import { isMembersRoute } from "@/modules/members/model";
 
-export type AdminGroup = "people" | "growth" | "operations" | "reports";
+export type AdminGroup = "people" | "growth" | "operations" | "reports" | "admin";
 
 export interface AdminSection {
   /** Translation key under `admin.sections`. */
@@ -28,7 +28,11 @@ export interface AdminSection {
     | "events"
     | "website"
     | "reports"
-    | "governance";
+    | "governance"
+    | "adminAccounts"
+    | "adminRoles"
+    | "adminChurches"
+    | "adminSettings";
   /** Path below `/app`; empty for the dashboard. */
   segment: string;
   icon: IconName;
@@ -58,9 +62,16 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "website", segment: "website", icon: "globe", group: "operations", module: "website" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
   { key: "governance", segment: "governance", icon: "file", group: "reports", module: "reports" },
+  // Administration, as in SLM App v7.5: Comptes, Rôles, Églises, Paramètres.
+  { key: "adminAccounts", segment: "admin", icon: "users", group: "admin", module: null },
+  { key: "adminRoles", segment: "admin/roles", icon: "check", group: "admin", module: null },
+  { key: "adminChurches", segment: "admin/churches", icon: "globe", group: "admin", module: null },
+  { key: "adminSettings", segment: "admin/settings", icon: "palette", group: "admin", module: null },
 ];
 
-export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports"];
+export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports", "admin"];
+/** Screens below `/app/admin`. */
+export const ADMINISTRATION_TOOLS = ["roles", "churches", "settings"];
 export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
@@ -116,6 +127,7 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules">,
   if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
   // Pastoral interviews: the register, `new`, or one interview sheet.
   if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || UUID.test(deeper[1]));
+  if (segment === "admin") return deeper.length === 0 || (deeper.length === 1 && ADMINISTRATION_TOOLS.includes(deeper[0]));
   if (RECORD_SEGMENTS.includes(segment)) {
     const tool = deeper.length === 1 && ((segment === "attendance" && OPERATIONS_TOOLS.includes(deeper[0])) || (segment === "care" && CARE_TOOLS.includes(deeper[0])) || (segment === "reading" && READING_TOOLS.includes(deeper[0])) || (segment === "finance" && FINANCE_TOOLS.includes(deeper[0])));
     return enabled && (deeper.length === 0 || tool || (deeper.length === 1 && UUID.test(deeper[0])));
