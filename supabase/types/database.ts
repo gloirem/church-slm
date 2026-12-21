@@ -824,6 +824,450 @@ export type Database = {
         }
         Relationships: []
       }
+      gov_settings: {
+        Row: {
+          access_review_months: number
+          alert_days: number
+          created_at: string
+          created_by: string | null
+          jurisdiction: string | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          access_review_months?: number
+          alert_days?: number
+          created_at?: string
+          created_by?: string | null
+          jurisdiction?: string | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          access_review_months?: number
+          alert_days?: number
+          created_at?: string
+          created_by?: string | null
+          jurisdiction?: string | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gov_compliance_items: {
+        Row: {
+          area: string
+          authority: string | null
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          document_id: string | null
+          frequency: string
+          id: string
+          jurisdiction: string | null
+          last_done_on: string | null
+          legal_reference: string | null
+          next_due_on: string | null
+          organization_id: string
+          owner_person_id: string | null
+          requirement: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          area: string
+          authority?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          frequency: string
+          id?: string
+          jurisdiction?: string | null
+          last_done_on?: string | null
+          legal_reference?: string | null
+          next_due_on?: string | null
+          organization_id: string
+          owner_person_id?: string | null
+          requirement?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          area?: string
+          authority?: string | null
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          frequency?: string
+          id?: string
+          jurisdiction?: string | null
+          last_done_on?: string | null
+          legal_reference?: string | null
+          next_due_on?: string | null
+          organization_id?: string
+          owner_person_id?: string | null
+          requirement?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gov_compliance_checks: {
+        Row: {
+          by_name: string
+          created_at: string
+          document_id: string | null
+          done_on: string
+          evidence_document_id: string | null
+          id: string
+          item_id: string | null
+          note: string | null
+          organization_id: string
+          result: string
+        }
+        Insert: {
+          by_name: string
+          created_at?: string
+          document_id?: string | null
+          done_on: string
+          evidence_document_id?: string | null
+          id?: string
+          item_id?: string | null
+          note?: string | null
+          organization_id: string
+          result: string
+        }
+        Update: {
+          by_name?: string
+          created_at?: string
+          document_id?: string | null
+          done_on?: string
+          evidence_document_id?: string | null
+          id?: string
+          item_id?: string | null
+          note?: string | null
+          organization_id?: string
+          result?: string
+        }
+        Relationships: []
+      }
+      gov_retention_rules: {
+        Row: {
+          after_period: string
+          basis: string | null
+          created_at: string
+          created_by: string | null
+          data_category: string
+          description: string | null
+          id: string
+          keep_rule: string | null
+          keep_years: number | null
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          after_period: string
+          basis?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_category: string
+          description?: string | null
+          id?: string
+          keep_rule?: string | null
+          keep_years?: number | null
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          after_period?: string
+          basis?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_category?: string
+          description?: string | null
+          id?: string
+          keep_rule?: string | null
+          keep_years?: number | null
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gov_access_reviews: {
+        Row: {
+          assignments: number
+          by_name: string
+          by_profile_id: string | null
+          id: string
+          note: string | null
+          organization_id: string
+          removed: number
+          reviewed_at: string
+          snapshot: Json
+        }
+        Insert: {
+          assignments: number
+          by_name: string
+          by_profile_id?: string | null
+          id?: string
+          note?: string | null
+          organization_id: string
+          removed?: number
+          reviewed_at?: string
+          snapshot: Json
+        }
+        Update: {
+          assignments?: number
+          by_name?: string
+          by_profile_id?: string | null
+          id?: string
+          note?: string | null
+          organization_id?: string
+          removed?: number
+          reviewed_at?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
+      gov_risks: {
+        Row: {
+          branch_id: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          impact: number
+          likelihood: number
+          mitigation: string | null
+          organization_id: string
+          owner_person_id: string | null
+          reference: string
+          review_on: string | null
+          score: number | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          impact: number
+          likelihood: number
+          mitigation?: string | null
+          organization_id: string
+          owner_person_id?: string | null
+          reference: string
+          review_on?: string | null
+          score?: number | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          impact?: number
+          likelihood?: number
+          mitigation?: string | null
+          organization_id?: string
+          owner_person_id?: string | null
+          reference?: string
+          review_on?: string | null
+          score?: number | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gov_risk_reviews: {
+        Row: {
+          by_name: string
+          created_at: string
+          id: string
+          impact: number
+          likelihood: number
+          note: string | null
+          organization_id: string
+          reviewed_on: string
+          risk_id: string
+          status: string
+        }
+        Insert: {
+          by_name: string
+          created_at?: string
+          id?: string
+          impact: number
+          likelihood: number
+          note?: string | null
+          organization_id: string
+          reviewed_on: string
+          risk_id: string
+          status: string
+        }
+        Update: {
+          by_name?: string
+          created_at?: string
+          id?: string
+          impact?: number
+          likelihood?: number
+          note?: string | null
+          organization_id?: string
+          reviewed_on?: string
+          risk_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      gov_assets: {
+        Row: {
+          acquired_on: string | null
+          branch_id: string | null
+          category: string
+          condition: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          description: string | null
+          disposed_on: string | null
+          id: string
+          insurance_expires_on: string | null
+          location: string | null
+          name: string
+          organization_id: string
+          ownership: string
+          ownership_document_id: string | null
+          reference: string
+          resource_id: string | null
+          responsible_person_id: string | null
+          status: string
+          title_reference: string | null
+          updated_at: string
+          updated_by: string | null
+          value: number | null
+          valued_on: string | null
+        }
+        Insert: {
+          acquired_on?: string | null
+          branch_id?: string | null
+          category: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          description?: string | null
+          disposed_on?: string | null
+          id?: string
+          insurance_expires_on?: string | null
+          location?: string | null
+          name: string
+          organization_id: string
+          ownership?: string
+          ownership_document_id?: string | null
+          reference: string
+          resource_id?: string | null
+          responsible_person_id?: string | null
+          status?: string
+          title_reference?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          value?: number | null
+          valued_on?: string | null
+        }
+        Update: {
+          acquired_on?: string | null
+          branch_id?: string | null
+          category?: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          description?: string | null
+          disposed_on?: string | null
+          id?: string
+          insurance_expires_on?: string | null
+          location?: string | null
+          name?: string
+          organization_id?: string
+          ownership?: string
+          ownership_document_id?: string | null
+          reference?: string
+          resource_id?: string | null
+          responsible_person_id?: string | null
+          status?: string
+          title_reference?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          value?: number | null
+          valued_on?: string | null
+        }
+        Relationships: []
+      }
+      gov_asset_events: {
+        Row: {
+          asset_id: string
+          by_name: string
+          cost: number | null
+          created_at: string
+          currency: string | null
+          description: string
+          id: string
+          kind: string
+          occurred_on: string
+          organization_id: string
+        }
+        Insert: {
+          asset_id: string
+          by_name: string
+          cost?: number | null
+          created_at?: string
+          currency?: string | null
+          description: string
+          id?: string
+          kind: string
+          occurred_on: string
+          organization_id: string
+        }
+        Update: {
+          asset_id?: string
+          by_name?: string
+          cost?: number | null
+          created_at?: string
+          currency?: string | null
+          description?: string
+          id?: string
+          kind?: string
+          occurred_on?: string
+          organization_id?: string
+        }
+        Relationships: []
+      }
       gov_dp_events: {
         Row: {
           action: string
@@ -11918,6 +12362,19 @@ export type Database = {
       gov_action_add: { Args: { p_meeting: string; p_resolution: string | null; p_title: string; p_person: string | null; p_due_on: string | null }; Returns: string }
       gov_action_update: { Args: { p_action: string; p_status: string; p_note: string | null }; Returns: undefined }
       gov_my_meetings: { Args: { p_organization_id: string }; Returns: Json }
+      gov_save_settings: { Args: { p_organization_id: string; p_jurisdiction: string | null; p_access_review_months: number; p_alert_days: number }; Returns: undefined }
+      gov_compliance_save: { Args: { p_item: string | null; p_organization_id: string; p_branch_id: string | null; p_jurisdiction: string | null; p_area: string; p_title: string; p_requirement: string | null; p_authority: string | null; p_legal_reference: string | null; p_frequency: string; p_owner: string | null; p_next_due_on: string | null; p_status: string | null; p_document: string | null }; Returns: string }
+      gov_compliance_check: { Args: { p_item: string; p_done_on: string; p_result: string; p_note: string | null; p_evidence: string | null }; Returns: undefined }
+      gov_doc_reviewed: { Args: { p_document: string; p_done_on: string; p_next_review_on: string | null; p_note: string | null }; Returns: undefined }
+      gov_retention_save: { Args: { p_rule: string | null; p_organization_id: string; p_category: string; p_description: string | null; p_keep_years: number | null; p_keep_rule: string | null; p_after: string; p_basis: string | null }; Returns: string }
+      gov_retention_remove: { Args: { p_rule: string }; Returns: undefined }
+      gov_access_review_record: { Args: { p_organization_id: string; p_note: string | null }; Returns: string }
+      gov_approval_controls: { Args: { p_organization_id: string }; Returns: Json }
+      gov_compliance_overview: { Args: { p_organization_id: string }; Returns: Json }
+      gov_risk_save: { Args: { p_risk: string | null; p_organization_id: string; p_branch_id: string | null; p_title: string; p_description: string | null; p_category: string; p_likelihood: number; p_impact: number; p_mitigation: string | null; p_owner: string | null; p_review_on: string | null; p_status: string | null }; Returns: string }
+      gov_risk_review: { Args: { p_risk: string; p_likelihood: number; p_impact: number; p_status: string; p_note: string | null; p_next_review_on: string | null }; Returns: undefined }
+      gov_asset_save: { Args: { p_asset: string | null; p_organization_id: string; p_branch_id: string | null; p_category: string; p_name: string; p_description: string | null; p_location: string | null; p_ownership: string; p_title_reference: string | null; p_acquired_on: string | null; p_value: number | null; p_currency: string | null; p_valued_on: string | null; p_insurance_expires_on: string | null; p_condition: string; p_status: string; p_responsible: string | null; p_resource: string | null; p_ownership_document: string | null }; Returns: string }
+      gov_asset_event: { Args: { p_asset: string; p_kind: string; p_occurred_on: string; p_description: string; p_cost: number | null; p_currency: string | null }; Returns: string }
       gov_dashboard: { Args: { p_organization_id: string; p_branch_id: string | null; p_from: string; p_to: string }; Returns: Json }
       gov_access_register: { Args: { p_organization_id: string }; Returns: Json }
       gov_grantable_roles: { Args: { p_organization_id: string }; Returns: Json }
