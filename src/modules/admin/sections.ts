@@ -79,7 +79,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const ACADEMY_RECORDS = ["courses", "classes", "students"];
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
-const FIXED_SEGMENTS = [MORE_SEGMENT, "design-system"];
+const FIXED_SEGMENTS = [MORE_SEGMENT, "design-system", "import"];
 
 /** Bottom navigation holds at most five items; the fifth is "More". */
 const BOTTOM_NAV_PRIMARY = 4;

@@ -103,6 +103,7 @@ insert into public.permissions (code, scope_kind, module_code, description) valu
   ('governance.view',          'tenant',  'core',       '{"en": "Read governance documents and leadership meetings"}'),
   ('governance.manage',        'tenant',  'core',       '{"en": "Keep governance documents and meeting records (secretariat)"}'),
   ('governance.approve',       'tenant',  'core',       '{"en": "Approve document versions and meeting minutes"}'),
+  ('data.import',              'tenant',  'core',       '{"en": "Bring in data from another application (whole church only)"}'),
   -- Division 09. Leaders write to their own ministry, group or class without any of these.
   ('comms.view',               'tenant',  'communication', '{"en": "See messages, delivery results and the communications dashboard"}'),
   ('comms.send',               'tenant',  'communication', '{"en": "Write messages to the church, a branch or chosen people (approval required)"}'),
@@ -306,6 +307,7 @@ with wanted (role_code, permission_code) as (values
   ('organization_administrator', 'governance.view'),
   ('organization_administrator', 'governance.manage'),
   ('organization_administrator', 'governance.approve'),
+  ('organization_administrator', 'data.import'),
   ('senior_pastor', 'governance.view'),
   ('senior_pastor', 'governance.approve'),
   ('headquarters_administrator', 'governance.view'),

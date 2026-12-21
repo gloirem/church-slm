@@ -78,6 +78,11 @@ export default async function MembersPage({ searchParams }: Props) {
             {t("tools.import")}
           </Link>
         )}
+        {access.can("persons.create") && (
+          <Link href="/app/import" className={buttonClasses("secondary")}>
+            {t("tools.v75")}
+          </Link>
+        )}
         <Link href="/app/members/fields" className={buttonClasses("secondary")}>
           {t("tools.fields")}
         </Link>

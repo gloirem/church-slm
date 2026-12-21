@@ -12656,6 +12656,18 @@ export type Database = {
           joined_on: string | null
         }[]
       }
+      v75_stage: {
+        Args: { p_organization_id: string; p_collection: string; p_rows: Json; p_snapshot_date?: string }
+        Returns: number
+      }
+      v75_summary: {
+        Args: { p_organization_id: string }
+        Returns: { collection: string; kept: number; applied: number; last_import: string }[]
+      }
+      v75_apply: {
+        Args: { p_organization_id: string }
+        Returns: { step: string; created: number; updated: number; skipped: number }[]
+      }
       upcoming_celebrations: {
         Args: { p_organization_id: string; p_days?: number }
         Returns: {
