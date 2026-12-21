@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useAppPath } from "@/i18n/navigation";
-import { exportPersonData, inviteToRole } from "./actions";
+import { exportPersonData, inviteToRole, openDocumentFile } from "./actions";
 
 export interface InviteRoleLabels {
   email: string;
@@ -161,5 +161,30 @@ export function ExportButton({ requestId, labels }: { requestId: string; labels:
       {state === "done" && <p className="text-body-sm text-neutral-700">{labels.done}</p>}
       {state && state !== "done" && <Notice tone="error">{labels.errors[state] ?? labels.errors.failed}</Notice>}
     </div>
+  );
+}
+
+/** Opens a governance file through a two-minute link that the server gives only to those allowed to read it. */
+export function OpenFileButton({ versionId, label, failedLabel }: { versionId: string; label: string; failedLabel: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={state === "busy"}
+        onClick={async () => {
+          setState("busy");
+          const result = await openDocumentFile(versionId);
+          if (result.ok) {
+            window.open(result.url, "_blank", "noopener,noreferrer");
+            setState("idle");
+          } else setState("failed");
+        }}
+      >
+        {label}
+      </Button>
+      {state === "failed" && <span className="text-caption text-danger-ink">{failedLabel}</span>}
+    </span>
   );
 }

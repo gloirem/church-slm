@@ -25,7 +25,8 @@ export interface AdminSection {
     | "communications"
     | "events"
     | "website"
-    | "reports";
+    | "reports"
+    | "governance";
   /** Path below `/app`; empty for the dashboard. */
   segment: string;
   icon: IconName;
@@ -52,6 +53,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
   { key: "website", segment: "website", icon: "globe", group: "operations", module: "website" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
+  { key: "governance", segment: "governance", icon: "file", group: "reports", module: "reports" },
 ];
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports"];

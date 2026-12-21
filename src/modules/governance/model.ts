@@ -88,3 +88,43 @@ export function roleName(name: unknown, locale: string): string {
   }
   return "";
 }
+
+// Governance documents and meetings ---------------------------------------------------------------
+
+export const GOVERNANCE_TABS = ["documents", "meetings", "access", "audit", "privacy"] as const;
+export type GovernanceTab = (typeof GOVERNANCE_TABS)[number];
+export const isGovernanceTab = (value: unknown): value is GovernanceTab => typeof value === "string" && (GOVERNANCE_TABS as readonly string[]).includes(value);
+
+export const DOC_KINDS = ["constitution", "statutes", "policy", "appointment", "board_decision", "minutes", "resolution", "correspondence", "procedure", "other"] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+export const ACCESS_LEVELS = ["members", "leaders", "restricted"] as const;
+export const DOC_STATUSES = ["draft", "approved", "archived"] as const;
+export const DOC_TONE: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
+  draft: "warning", approved: "success", archived: "neutral", superseded: "neutral",
+};
+/** Files a document version may carry, with the extension kept in the stored name. */
+export const DOC_FILE_TYPES: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+};
+export const DOC_MAX_BYTES = 5 * 1024 * 1024;
+
+export const MEETING_BODIES = ["board", "council", "leadership", "general_assembly", "committee", "other"] as const;
+export const INVITEE_ROLES = ["chair", "secretary", "member", "guest"] as const;
+export const ATTENDANCE = ["present", "absent", "excused"] as const;
+export const OUTCOMES = ["adopted", "rejected", "deferred"] as const;
+export const MEETING_TONE: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
+  planned: "info", held: "success", cancelled: "neutral", none: "neutral", draft: "warning", approved: "success",
+  invited: "warning", accepted: "success", declined: "neutral", present: "success", absent: "danger", excused: "neutral",
+  adopted: "success", rejected: "danger", deferred: "warning", open: "warning", done: "success",
+};
+
+/** Whether a date (YYYY-MM-DD) falls within `days` days of `today`, or is already past. */
+export function dueSoon(date: string | null, today: string, days: number): "past" | "soon" | null {
+  if (!date) return null;
+  const left = daysLeft(date, today);
+  if (left < 0) return "past";
+  return left <= days ? "soon" : null;
+}

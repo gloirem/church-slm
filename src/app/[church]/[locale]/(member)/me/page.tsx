@@ -28,6 +28,7 @@ import { STAFF_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 import { unreadCount } from "@/modules/comms/queries";
 import { memberEventCount } from "@/modules/events/queries";
+import { loadMyMeetings } from "@/modules/governance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 
 /** Rendered on request, under the reader's own session. */
@@ -65,7 +66,8 @@ export default async function MyPage() {
   );
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
   const homeAccess = await getMembersAccess(church.slug);
-  const [unread, eventCounts] = await Promise.all([unreadCount(homeAccess), isModuleEnabled(church, "events") ? memberEventCount(homeAccess) : Promise.resolve({ open: 0, mine: 0 })]);
+  const [unread, eventCounts, myMeetings] = await Promise.all([unreadCount(homeAccess), isModuleEnabled(church, "events") ? memberEventCount(homeAccess) : Promise.resolve({ open: 0, mine: 0 }), loadMyMeetings(homeAccess)]);
+  const meetingCount = myMeetings ? myMeetings.meetings.filter((m) => m.status === "planned").length + myMeetings.actions.filter((a) => a.status === "open").length : 0;
   const inboxPanel = (
     <Panel title={t("inbox.title")} description={unread ? t("inbox.unread", { count: unread }) : t("inbox.teaser")}>
       <div>
@@ -265,6 +267,16 @@ export default async function MyPage() {
           <div>
             <Link href="/me/hr" className={buttonClasses("secondary")}>
               {t("hr.open")}
+            </Link>
+          </div>
+        </Panel>
+      )}
+
+      {myMeetings && myMeetings.meetings.length > 0 && (
+        <Panel title={t("meetings.title")} description={meetingCount ? t("meetings.waiting", { count: meetingCount }) : t("meetings.teaser")}>
+          <div>
+            <Link href="/me/meetings" className={buttonClasses(meetingCount ? "primary" : "secondary")}>
+              {t("meetings.open")}
             </Link>
           </div>
         </Panel>

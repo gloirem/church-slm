@@ -41,7 +41,7 @@ function fig(value: Figure, locale: Locale): string | null {
 const tabHref = (tab: string, extra: Record<string, string | null | undefined> = {}) => {
   const params = new URLSearchParams({ tab });
   for (const [key, value] of Object.entries(extra)) if (value) params.set(key, value);
-  return `/app/reports?${params.toString()}`;
+  return `/app/governance?${params.toString()}`;
 };
 
 // Overview --------------------------------------------------------------------------------------------

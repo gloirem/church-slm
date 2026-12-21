@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysLeft, dpActions, periodRange, readFigure, roleName } from "./model";
+import { daysLeft, dpActions, dueSoon, periodRange, readFigure, roleName } from "./model";
 
 describe("governance model", () => {
   it("computes the period ranges", () => {
@@ -33,5 +33,14 @@ describe("governance model", () => {
     expect(roleName({ fr: "Pasteur principal", en: "Senior Pastor" }, "en")).toBe("Senior Pastor");
     expect(roleName({ fr: "Pasteur principal" }, "en")).toBe("Pasteur principal");
     expect(roleName(null, "fr")).toBe("");
+  });
+});
+
+describe("governance documents", () => {
+  it("flags review and expiry dates", () => {
+    expect(dueSoon("2026-12-20", "2026-12-21", 30)).toBe("past");
+    expect(dueSoon("2027-01-10", "2026-12-21", 30)).toBe("soon");
+    expect(dueSoon("2027-06-10", "2026-12-21", 30)).toBeNull();
+    expect(dueSoon(null, "2026-12-21", 30)).toBeNull();
   });
 });
