@@ -38,13 +38,29 @@ const grantSchema = z.object({
   profile_id: uuid,
   role_id: uuid,
   scope: z.string().refine((value) => value === "organization" || validId(value), "optionInvalid"),
+  ministry_id: z.string().default("").refine((value) => value === "" || validId(value), "optionInvalid").transform((value) => value || null),
 });
 
-/** Gives a role to an account that already exists: no invitation, no email. */
+/**
+ * Gives a role to an account that already exists: no invitation, no email.
+ * A department leader or team member is also placed in the department chosen
+ * (leader, or volunteer), on the person record linked to the account.
+ */
 export async function grantRoleToAccount(formData: FormData): Promise<ActionResult> {
   return write(grantSchema, formData, async (context, values) => {
     if (values.profile_id === context.userId) return { error: { code: "42501", message: "own account" } };
     const branch = values.scope === "organization" ? null : values.scope;
+    if (values.ministry_id) {
+      const role = await context.supabase.from("roles").select("code").eq("id", values.role_id).maybeSingle();
+      const place = role.data?.code === "department_leader" ? "leader" : role.data?.code === "team_member" ? "volunteer" : null;
+      if (place) {
+        const person = await context.supabase.from("persons").select("id").eq("organization_id", context.organizationId).eq("profile_id", values.profile_id).is("archived_at", null).limit(1).maybeSingle();
+        if (person.error) return { error: person.error };
+        if (!person.data) return { error: { code: "P0001", message: "no person record" } };
+        const placed = await context.supabase.rpc("ministry_set_member", { p_ministry: values.ministry_id, p_person: person.data.id, p_role: place });
+        if (placed.error) return { error: placed.error };
+      }
+    }
     return context.supabase
       .from("role_assignments")
       .insert({

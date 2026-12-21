@@ -20,8 +20,11 @@ import {
   adminHref,
   getAdminSections,
   MORE_SEGMENT,
+  sectionsForUser,
   splitForBottomNav,
+  type AdminSection,
 } from "@/modules/admin/sections";
+import { loadMyWorkspace } from "@/modules/admin/my-workspace";
 import { signOut } from "@/modules/auth/actions";
 import { getProfile } from "@/modules/website/repository";
 import { createSupabaseServerClient, getSessionUserId } from "@/services/supabase/server";
@@ -65,6 +68,22 @@ async function SignedIn() {
   );
 }
 
+/** Renders the menus with only the entries this person's roles open (all of them without a database). */
+async function ForPerson({ churchSlug, sections, connected, children }: { churchSlug: string; sections: AdminSection[]; connected: boolean; children: (visible: AdminSection[]) => ReactNode }) {
+  if (!connected) return children(sections);
+  const me = await loadMyWorkspace(churchSlug);
+  if (!me) return children(sections.filter((section) => section.key === "dashboard"));
+  return children(sectionsForUser(sections, me.held, me.departments.length > 0));
+}
+
+function NavSkeleton() {
+  return (
+    <div className="flex flex-col gap-2 px-2">
+      {Array.from({ length: 8 }, (_, index) => <Skeleton key={index} className="h-9" />)}
+    </div>
+  );
+}
+
 function ContentSkeleton() {
   return (
     <div className="flex flex-col gap-4">
@@ -85,8 +104,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   const { logo } = await getProfile(church.slug, locale);
   const connected = isSupabaseConfigured();
   const sections = getAdminSections(church);
-  const bottomNav = splitForBottomNav(sections);
-  const palette: PaletteItem[] = [
+  const bottomNav = (visible: AdminSection[]) => splitForBottomNav(visible);
+  const paletteFor = (visible: AdminSection[]): PaletteItem[] => [
     ...(
       [
         ["addMember", "/app/members/new", "plus", "members"],
@@ -99,9 +118,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
         ["myProfile", "/me", "users", null],
       ] as const
     )
-      .filter(([, , , key]) => key === null || sections.some((section) => section.key === key))
+      .filter(([, , , key]) => key === null || visible.some((section) => section.key === key))
       .map(([key, href, icon]) => ({ label: t(`palette.${key}`), href, icon, kind: "action" as const })),
-    ...sections.map((section) => ({ label: t(`sections.${section.key}`), href: adminHref(section.segment), icon: section.icon, kind: "page" as const })),
+    ...visible.map((section) => ({ label: t(`sections.${section.key}`), href: adminHref(section.segment), icon: section.icon, kind: "page" as const })),
   ];
   const link = (section: (typeof sections)[number]) => (
     <li key={section.key}>
@@ -128,10 +147,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
         )}
         <span className="font-display text-body leading-tight font-bold text-neutral-900">{church.name}</span>
       </div>
+      <Suspense fallback={<NavSkeleton />}>
+        <ForPerson churchSlug={church.slug} sections={sections} connected={connected}>
+          {(visible) => (
       <nav aria-label={t("nav")} className="flex flex-col gap-4">
-        <ul className="flex flex-col gap-1">{sections.filter((section) => section.group === null).map(link)}</ul>
+        <ul className="flex flex-col gap-1">{visible.filter((section) => section.group === null).map(link)}</ul>
         {ADMIN_GROUPS.map((group) => {
-          const items = sections.filter((section) => section.group === group);
+          const items = visible.filter((section) => section.group === group);
           if (items.length === 0) return null;
           return (
             <div key={group} className="flex flex-col gap-1">
@@ -141,6 +163,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           );
         })}
       </nav>
+          )}
+        </ForPerson>
+      </Suspense>
       <div className="rail-footer mt-auto flex items-center gap-3 rounded-[18px] p-3">
         <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl text-body-sm font-extrabold text-white">E</span>
         <span className="flex min-w-0 flex-col leading-tight">
@@ -177,8 +202,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
               <p className="hidden truncate font-display text-body font-bold text-neutral-900 sm:block">{church.name}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <Suspense fallback={null}>
+                <ForPerson churchSlug={church.slug} sections={sections} connected={connected}>
+                  {(visible) => (
               <CommandPalette
-                items={palette}
+                items={paletteFor(visible)}
                 labels={{
                   button: t("palette.button"),
                   placeholder: t("palette.placeholder"),
@@ -189,6 +217,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                   close: t("palette.close"),
                 }}
               />
+                  )}
+                </ForPerson>
+              </Suspense>
               {church.slug === DEMO_CHURCH_SLUG && (
                 <span className="hidden sm:block">
                   <Badge tone="info" icon="info">
@@ -244,12 +275,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
         </main>
       </div>
 
+      <Suspense fallback={null}>
+        <ForPerson churchSlug={church.slug} sections={sections} connected={connected}>
+          {(visible) => (
       <nav
         aria-label={t("nav")}
         className="floating fixed inset-x-3 bottom-3 z-20 rounded-[22px] md:hidden print:hidden"
       >
         <ul className="grid auto-cols-fr grid-flow-col">
-          {bottomNav.primary.map((section) => (
+          {bottomNav(visible).primary.map((section) => (
             <li key={section.key}>
               <NavLink
                 href={adminHref(section.segment)}
@@ -260,13 +294,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
               />
             </li>
           ))}
-          {bottomNav.more.length > 0 && (
+          {bottomNav(visible).more.length > 0 && (
             <li>
               <NavLink href={adminHref(MORE_SEGMENT)} label={t("sections.more")} icon="more" layout="tab" />
             </li>
           )}
         </ul>
       </nav>
+          )}
+        </ForPerson>
+      </Suspense>
     </div>
   );
 }

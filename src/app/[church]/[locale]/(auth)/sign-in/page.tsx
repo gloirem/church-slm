@@ -4,6 +4,7 @@ import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch } from "@/lib/tenant/current";
 import { AuthShell, getSignInLabels } from "@/modules/auth/shell";
+import { SIGN_IN_PROFILES } from "@/modules/auth/profiles";
 import { SignInForm } from "@/modules/auth/sign-in-form";
 import { isSupabaseConfigured } from "@/services/supabase/config";
 
@@ -22,7 +23,13 @@ export default async function SignInPage() {
           {t("notConfiguredBody")}
         </Notice>
       )}
-      <SignInForm labels={labels} />
+      <SignInForm
+        labels={labels}
+        profilesLabel={t("profiles.title")}
+        profilesPlaceholder={t("profiles.placeholder")}
+        profiles={SIGN_IN_PROFILES.map((profile) => ({ key: profile.key, label: t(`profiles.${profile.key}`) }))}
+      />
+      <p className="text-caption text-neutral-600">{t("profiles.note")}</p>
       <Link
         href="/forgot-password"
         className="flex min-h-11 items-center self-start rounded-md text-body-sm font-semibold text-link hover:underline"

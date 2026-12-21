@@ -60,7 +60,7 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
   const date = (value: string) => formatShortDate(value, locale, timeZone);
   const where = (scope: string, branch: string | null) => (scope === "branch" ? (branch ?? "—") : t("accounts.churchWide"));
   const roles = data.grantable
-    .map((role) => ({ id: role.id, name: roleName(role.name, locale), organization: role.organization, branches: role.branches }))
+    .map((role) => ({ id: role.id, code: role.code, name: roleName(role.name, locale), organization: role.organization, branches: role.branches }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
   const canManage = access.can("access.manage");
   const withRole = data.accounts.filter((account) => account.roles.length > 0).length;
@@ -85,8 +85,9 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
                 accounts={others}
                 roles={roles}
                 branches={access.branches}
+                departments={data.departments}
                 formLabels={formLabels}
-                labels={{ account: t("accounts.account"), role: t("accounts.role"), where: t("accounts.where"), churchWide: t("accounts.churchWide"), submit: t("accounts.grant"), pick: t("accounts.pick") }}
+                labels={{ account: t("accounts.account"), role: t("accounts.role"), where: t("accounts.where"), churchWide: t("accounts.churchWide"), submit: t("accounts.grant"), pick: t("accounts.pick"), department: t("accounts.department"), noDepartment: t("accounts.noDepartment"), departmentHelper: t("accounts.departmentHelper") }}
               />
             )}
           </Panel>

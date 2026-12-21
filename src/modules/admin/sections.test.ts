@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAdminSections, isAdminRoute, splitForBottomNav } from "./sections";
+import { getAdminSections, isAdminRoute, sectionsForUser, splitForBottomNav } from "./sections";
 
 const keys = (packageId: "entry" | "essential" | "growth") =>
   getAdminSections({ packageId }).map((section) => section.key);
@@ -19,6 +19,22 @@ describe("workspace navigation", () => {
     const entry = splitForBottomNav(getAdminSections({ packageId: "entry" }));
     expect(entry.primary.map((section) => section.key)).toEqual(["dashboard", "members", "reading", "attendance"]);
     expect(entry.more.map((section) => section.key)).toEqual(["celebrations", "visitors", "adminAccounts", "adminRoles", "adminChurches", "adminSettings"]);
+  });
+
+  it("shows each person only the entries their roles open", () => {
+    const all = getAdminSections({ packageId: "network" });
+    const keysFor = (held: string[], department = false) => sectionsForUser(all, new Set(held), department).map((section) => section.key);
+    expect(keysFor([])).toEqual(["dashboard"]);
+    const teamMember = keysFor(["facilities.book"], true);
+    expect(teamMember).toEqual(expect.arrayContaining(["dashboard", "attendance", "ministries"]));
+    expect(teamMember).not.toContain("members");
+    expect(teamMember).not.toContain("website");
+    const finance = keysFor(["finance.view", "finance.enter"]);
+    expect(finance).toContain("finance");
+    expect(finance).not.toContain("interviews");
+    const pastor = keysFor(["persons.view", "care.interviews.all", "care.appointments.manage"]);
+    expect(pastor).toEqual(expect.arrayContaining(["members", "interviews", "celebrations"]));
+    expect(keysFor(["cms.view"])).toContain("website");
   });
 
   it("recognises only routes that exist for the church", () => {

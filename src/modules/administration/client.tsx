@@ -12,6 +12,9 @@ export interface GrantLabels {
   churchWide: string;
   submit: string;
   pick: string;
+  department: string;
+  noDepartment: string;
+  departmentHelper: string;
 }
 
 /** Gives a role to an existing account; the places offered follow the role chosen. */
@@ -19,12 +22,14 @@ export function GrantRoleForm({
   accounts,
   roles,
   branches,
+  departments,
   labels,
   formLabels,
 }: {
   accounts: { id: string; name: string }[];
-  roles: { id: string; name: string; organization: boolean; branches: string[] }[];
+  roles: { id: string; code: string; name: string; organization: boolean; branches: string[] }[];
   branches: { id: string; name: string }[];
+  departments: { id: string; name: string }[];
   labels: GrantLabels;
   formLabels: ActionFormLabels;
 }) {
@@ -48,6 +53,12 @@ export function GrantRoleForm({
           {places.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
         </Select>
       </div>
+      {(role?.code === "department_leader" || role?.code === "team_member") && departments.length > 0 && (
+        <Select id="grant_ministry" name="ministry_id" label={labels.department} helper={labels.departmentHelper} defaultValue="">
+          <option value="">{labels.noDepartment}</option>
+          {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
+        </Select>
+      )}
     </ActionForm>
   );
 }

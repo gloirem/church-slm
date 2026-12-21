@@ -9,6 +9,8 @@ import { formatLongDate, formatMonthYear, formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { Panel } from "@/modules/cms/ui";
 import { topSlices } from "@/modules/finance/model";
+import { loadMyWorkspace, mainRole, PASTOR_ROLES } from "@/modules/admin/my-workspace";
+import { roleName } from "@/modules/governance/model";
 import { getMembersAccess } from "@/modules/members/access";
 import { CelebrationList } from "@/modules/members/celebration-list";
 import { todayIn } from "@/modules/members/celebrations";
@@ -49,9 +51,10 @@ export default async function DashboardPage() {
     );
   }
   await connection();
-  const [{ data: raw }, celebrations] = await Promise.all([
+  const [{ data: raw }, celebrations, me] = await Promise.all([
     access.supabase.rpc("home_dashboard", { p_organization_id: access.organizationId }),
     access.can("persons.view") ? loadCelebrations(access, 7) : Promise.resolve(null),
+    loadMyWorkspace(church.slug),
   ]);
   const home = raw as unknown as Home | null;
   const number = (value: number | null | undefined) => (value === null || value === undefined ? null : formatNumber(Number(value), locale));
@@ -68,7 +71,15 @@ export default async function DashboardPage() {
   const money = (home?.finance_months ?? []).some((month) => Number(month.income) > 0 || Number(month.expense) > 0);
 
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: church.timeZone }).format(new Date()));
-  const greeting = hour < 12 ? t("hero.morning") : hour < 18 ? t("hero.afternoon") : t("hero.evening");
+  const salutation = hour < 12 ? t("hero.morning") : hour < 18 ? t("hero.afternoon") : t("hero.evening");
+  // "Bonjour Pasteur Daniel — Extension de Kazembe": who is signed in, from the roles the church gave them.
+  const role = me ? mainRole(me.roles) : null;
+  const firstName = me?.person?.first_name ?? me?.displayName?.split(/\s+/)[0] ?? null;
+  const isPastor = role !== null && (PASTOR_ROLES as readonly string[]).includes(role.code) && role.code !== "pastoral_counselor";
+  const greeting = firstName ? `${salutation} ${isPastor ? t("hero.pastor", { name: firstName }) : firstName}` : salutation;
+  const where = role?.scope_type === "branch" ? role.branch_name : (me?.person?.branch_name ?? null);
+  const roleLine = role ? [roleName(role.name, locale), where].filter(Boolean).join(" — ") : null;
+  const leading = (me?.departments ?? []).filter((department) => ["leader", "assistant", "secretary", "treasurer", "coordinator"].includes(department.role));
   const today = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: church.timeZone }).format(new Date());
   const totals = attendance.map((row) => Number(row.adults) + Number(row.children));
   const open = Number(home?.followups_open ?? 0);
@@ -82,6 +93,7 @@ export default async function DashboardPage() {
           <div className="flex max-w-2xl flex-col gap-1.5">
             <p className="text-body-sm font-medium text-white/75 first-letter:uppercase">{today}</p>
             <h1 className="text-display-sm font-bold tracking-tight !text-white">{greeting}</h1>
+            {roleLine && <p className="text-body font-semibold text-white">{roleLine}</p>}
             <p className="text-body text-white/80">{t("subtitle", { church: church.name, count: branches.length })}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -98,6 +110,21 @@ export default async function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {(me?.departments.length ?? 0) > 0 && (
+        <Panel title={t("myDepartments.title")} description={leading.length > 0 ? t("myDepartments.leadBody") : t("myDepartments.body")}>
+          <ul className="flex flex-wrap gap-2">
+            {me!.departments.map((department) => (
+              <li key={department.id}>
+                <Link href={`/app/ministries/${department.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-neutral-200 bg-neutral-0 px-4 text-body-sm font-semibold text-neutral-900 hover:border-primary-300 hover:bg-primary-50">
+                  {department.name}
+                  <span className="text-caption font-medium text-neutral-500">{t(`myDepartments.roles.${department.role}`)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi icon="users" label={t("kpi.members")} value={number(home?.members)} note={home?.members_new_30d ? t("kpi.newMembers", { count: Number(home.members_new_30d) }) : undefined} tone="good" />

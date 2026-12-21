@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { localizePath } from "@/lib/routing";
 import { churchForHost } from "@/lib/tenant/host";
+import { profileHome } from "./profiles";
 import { isInvitationToken, landingPath, MEMBER_HOME, safeNextPath, STAFF_HOME } from "@/modules/portal/model";
 import { requestOrigin } from "@/modules/website/site-files";
 import { createSupabaseServerClient } from "@/services/supabase/server";
@@ -27,7 +28,7 @@ async function requestChurch() {
 }
 
 /** Staff land in the workspace, members in their own space. When in doubt: the workspace, as before. */
-async function landing(supabase: Client): Promise<string> {
+async function landing(supabase: Client, profile?: unknown): Promise<string> {
   const request = await requestChurch();
   if (!request) return STAFF_HOME;
   const { data: organizations } = await lookupOrganization(request.church.slug);
@@ -35,7 +36,8 @@ async function landing(supabase: Client): Promise<string> {
   if (!organizationId) return STAFF_HOME;
   // The client that has just signed in, so the fresh session is certainly the one asking.
   const { data, error } = await supabase.rpc("my_permissions", { org_id: organizationId });
-  return error ? STAFF_HOME : landingPath(data?.length ?? 0);
+  if (error) return STAFF_HOME;
+  return profileHome(profile, data?.length ?? 0) ?? landingPath(data?.length ?? 0);
 }
 
 /** Address the authentication service sends the person back to from an e-mail. */
@@ -66,6 +68,7 @@ export async function signIn(
   locale: string,
   values: unknown,
   next?: string,
+  profile?: string,
 ): Promise<{ error: SignInError } | undefined> {
   const parsed = signInSchema.safeParse(values);
   if (!parsed.success) return { error: "invalidCredentials" };
@@ -79,7 +82,7 @@ export async function signIn(
   } catch {
     return { error: "network" };
   }
-  redirect(localized(locale, safeNextPath(next) ?? (await landing(supabase))));
+  redirect(localized(locale, safeNextPath(next) ?? (await landing(supabase, profile))));
 }
 
 export async function signOut(formData: FormData): Promise<void> {

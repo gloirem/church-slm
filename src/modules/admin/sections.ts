@@ -59,7 +59,6 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "evangelism", segment: "evangelism", icon: "megaphone", group: "operations", module: "ministries" },
   { key: "hr", segment: "hr", icon: "file", group: "people", module: "hr" },
   { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
-  { key: "website", segment: "website", icon: "globe", group: "operations", module: "website" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
   { key: "governance", segment: "governance", icon: "file", group: "reports", module: "reports" },
   // Administration, as in SLM App v7.5: Comptes, Rôles, Églises, Paramètres.
@@ -67,7 +66,49 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "adminRoles", segment: "admin/roles", icon: "check", group: "admin", module: null },
   { key: "adminChurches", segment: "admin/churches", icon: "globe", group: "admin", module: null },
   { key: "adminSettings", segment: "admin/settings", icon: "palette", group: "admin", module: null },
+  { key: "website", segment: "website", icon: "globe", group: "admin", module: "website" },
 ];
+
+/**
+ * Who sees each menu entry: any one of these permissions (at any scope), or
+ * serving in a department where the entry is marked `department`. Hiding is a
+ * convenience; every page and every row is checked again by the database.
+ */
+const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; department?: boolean }> = {
+  dashboard: { any: [] },
+  members: { any: ["persons.view"] },
+  celebrations: { any: ["persons.view"] },
+  visitors: { any: ["persons.view"] },
+  reading: { any: ["reading.view", "reading.manage", "reading.encourage"] },
+  care: { any: ["care.dashboard", "care.cases.open", "care.cases.reassign", "care.prayer.manage", "care.rules.manage", "discipleship.manage", "groups.manage"] },
+  interviews: { any: ["care.appointments.manage", "care.interviews.all"] },
+  academy: { any: ["academy.view", "academy.manage", "academy.finance", "academy.certify"] },
+  planning: { any: ["planning.view", "planning.manage", "planning.calendar", "sermons.draft"] },
+  communications: { any: ["comms.view", "comms.send", "comms.approve", "comms.manage"], department: true },
+  events: { any: ["events.view", "events.manage", "events.approve", "events.checkin"] },
+  attendance: { any: ["attendance.view", "attendance.record", "attendance.manage", "services.plan", "children.checkin", "children.care", "facilities.view", "facilities.book", "facilities.manage", "tasks.manage"] },
+  ministries: { any: ["ministries.view", "ministries.manage"], department: true },
+  social: { any: ["social.view", "social.approve"], department: true },
+  evangelism: { any: ["evangelism.view", "evangelism.manage", "evangelism.approve"], department: true },
+  hr: { any: ["hr.view", "hr.manage", "hr.payroll", "hr.approve"] },
+  finance: { any: ["finance.view", "finance.enter", "finance.validate", "finance.giving", "finance.request", "finance.approve", "finance.authorize", "finance.manage"] },
+  website: { any: ["cms.view", "cms.create", "cms.edit", "cms.approve", "cms.publish", "cms.archive", "inquiries.view", "inquiries.manage"] },
+  reports: { any: ["persons.view", "attendance.view", "finance.view", "reading.view", "ministries.view", "care.dashboard", "governance.view", "events.view", "academy.view", "comms.view", "hr.view"] },
+  governance: { any: ["governance.view", "governance.manage", "governance.approve", "access.view", "audit.view", "privacy.manage", "facilities.view", "facilities.manage"] },
+  adminAccounts: { any: ["access.view", "access.manage"] },
+  adminRoles: { any: ["access.view", "roles.manage"] },
+  adminChurches: { any: ["structure.manage", "persons.view"] },
+  adminSettings: { any: ["settings.view", "settings.manage", "organization.edit"] },
+};
+
+/** The entries this person's roles open: permissions held, and whether they serve in a department. */
+export function sectionsForUser(sections: AdminSection[], held: ReadonlySet<string>, servesInDepartment: boolean): AdminSection[] {
+  return sections.filter((section) => {
+    const rule = SECTION_RULES[section.key];
+    if (rule.any.length === 0) return true;
+    return rule.any.some((code) => held.has(code)) || (rule.department === true && servesInDepartment);
+  });
+}
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports", "admin"];
 /** Screens below `/app/admin`. */

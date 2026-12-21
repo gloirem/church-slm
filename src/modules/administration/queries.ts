@@ -28,15 +28,16 @@ export interface Account {
 /** Administration → Comptes: every login, the roles each holds, and what the reader may hand out. */
 export async function loadAccounts(access: MembersAccess) {
   if (!access.supabase || !access.organizationId) return null;
-  const [accounts, register] = await Promise.all([
+  const [accounts, register, departments] = await Promise.all([
     access.supabase.rpc("admin_accounts", { p_organization_id: access.organizationId }),
     loadAccess(access),
+    access.supabase.from("ministries").select("id, name").eq("organization_id", access.organizationId).eq("status", "active").order("name"),
   ]);
   if (accounts.error || !register) {
     if (accounts.error) console.error("[administration]", accounts.error.code, accounts.error.message);
     return null;
   }
-  return { accounts: arr(accounts.data) as unknown as Account[], ...register };
+  return { accounts: arr(accounts.data) as unknown as Account[], departments: (departments.data ?? []) as { id: string; name: string }[], ...register };
 }
 
 export interface RoleRow {

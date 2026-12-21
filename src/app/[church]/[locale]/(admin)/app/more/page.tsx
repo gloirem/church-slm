@@ -5,7 +5,12 @@ import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch } from "@/lib/tenant/current";
-import { adminHref, getAdminSections, splitForBottomNav } from "@/modules/admin/sections";
+import { connection } from "next/server";
+import { loadMyWorkspace } from "@/modules/admin/my-workspace";
+import { adminHref, getAdminSections, sectionsForUser, splitForBottomNav } from "@/modules/admin/sections";
+import { isSupabaseConfigured } from "@/services/supabase/config";
+
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.more");
@@ -15,7 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Modules that do not fit in the five-item mobile navigation. */
 export default async function MorePage() {
   const [church, t] = await Promise.all([getCurrentChurch(), getTranslations("admin")]);
-  const { more } = splitForBottomNav(getAdminSections(church));
+  const all = getAdminSections(church);
+  let visible = all;
+  if (isSupabaseConfigured()) {
+    await connection();
+    const me = await loadMyWorkspace(church.slug);
+    visible = me ? sectionsForUser(all, me.held, me.departments.length > 0) : all.filter((section) => section.key === "dashboard");
+  }
+  const { more } = splitForBottomNav(visible);
 
   return (
     <>

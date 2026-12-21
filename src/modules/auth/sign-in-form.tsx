@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useAppPath } from "@/i18n/navigation";
 import { signIn, type SignInError } from "./actions";
@@ -18,10 +18,20 @@ export interface SignInLabels {
   errors: Record<SignInFieldError | SignInError, string>;
 }
 
-/** `next`: path of the application to open after sign-in (checked again on the server). */
-export function SignInForm({ labels, next }: { labels: SignInLabels; next?: string }) {
+export interface ProfileTile {
+  key: string;
+  label: string;
+}
+
+/**
+ * `next`: path of the application to open after sign-in (checked again on the server).
+ * `profiles`: the "Profil" list; the choice only picks the page that opens.
+ */
+export function SignInForm({ labels, next, profiles, profilesLabel, profilesPlaceholder }: { labels: SignInLabels; next?: string; profiles?: ProfileTile[]; profilesLabel?: string; profilesPlaceholder?: string }) {
   const { locale } = useAppPath();
   const [submitError, setSubmitError] = useState<SignInError | null>(null);
+  const [profile, setProfile] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -35,7 +45,7 @@ export function SignInForm({ labels, next }: { labels: SignInLabels; next?: stri
     setSubmitError(null);
     try {
       // Redirects to the workspace on success; otherwise returns an error key.
-      const result = await signIn(locale, values, next);
+      const result = await signIn(locale, values, next, profile ?? undefined);
       if (result) setSubmitError(result.error);
     } catch {
       setSubmitError("network");
@@ -44,6 +54,16 @@ export function SignInForm({ labels, next }: { labels: SignInLabels; next?: stri
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      {profiles && profiles.length > 0 && (
+        <Select id="sign-in-profile" label={profilesLabel ?? ""} value={profile ?? ""} onChange={(event) => setProfile(event.target.value || null)}>
+          <option value="">{profilesPlaceholder}</option>
+          {profiles.map((tile) => (
+            <option key={tile.key} value={tile.key}>
+              {tile.label}
+            </option>
+          ))}
+        </Select>
+      )}
       {submitError && <Notice tone="error">{labels.errors[submitError]}</Notice>}
       <Input
         id="sign-in-email"

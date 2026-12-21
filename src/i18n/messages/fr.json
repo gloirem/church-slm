@@ -344,6 +344,20 @@
     "notices": {
       "sent": "Si un compte existe pour cette adresse, un e-mail vient de partir. Ouvrez-le sur cet appareil et suivez le lien. Pensez à regarder dans les indésirables.",
       "checkEmail": "Votre compte est créé. Un e-mail de confirmation vient de partir : ouvrez-le et suivez le lien pour entrer dans votre espace."
+    },
+    "profiles": {
+      "title": "Profil",
+      "senior_pastor": "Pasteur principal",
+      "associate_pastor": "Pasteur associé",
+      "branch_pastor": "Pasteur de branche",
+      "department_leader": "Responsable de département",
+      "finance": "Finances",
+      "secretary": "Secrétariat",
+      "admin": "Administration générale",
+      "team_member": "Membre d’équipe",
+      "member": "Membre",
+      "note": "Le profil ouvre seulement votre page de départ. Ce que vous voyez dépend des rôles que l’église vous a donnés.",
+      "placeholder": "Choisissez votre profil"
     }
   },
   "admin": {
@@ -470,7 +484,8 @@
     "hero": {
       "morning": "Bonjour",
       "afternoon": "Bon après-midi",
-      "evening": "Bonsoir"
+      "evening": "Bonsoir",
+      "pastor": "Pasteur {name}"
     },
     "health": {
       "title": "Santé de l’Église",
@@ -488,6 +503,20 @@
       "title": "Célébrations de la semaine",
       "none": "Aucun anniversaire, mariage ni baptême à fêter cette semaine.",
       "all": "Voir toutes les célébrations"
+    },
+    "myDepartments": {
+      "title": "Mes départements",
+      "body": "Les départements où vous servez.",
+      "leadBody": "Ouvrez votre département : membres, programme, présences et rapports.",
+      "roles": {
+        "leader": "Responsable",
+        "assistant": "Adjoint",
+        "secretary": "Secrétaire",
+        "treasurer": "Trésorier",
+        "coordinator": "Coordinateur",
+        "member": "Membre",
+        "volunteer": "Bénévole"
+      }
     }
   },
   "designSystem": {
@@ -8496,7 +8525,10 @@
       "invitationsTitle": "Invitations en attente",
       "expires": "expire le {date}",
       "cancelInvite": "Annuler",
-      "cancelInviteConfirm": "Annuler cette invitation ? Le lien ne marchera plus."
+      "cancelInviteConfirm": "Annuler cette invitation ? Le lien ne marchera plus.",
+      "department": "Département",
+      "noDepartment": "Aucun pour l’instant",
+      "departmentHelper": "La personne y est inscrite comme responsable (ou bénévole pour un membre d’équipe). Son compte doit être lié à sa fiche membre."
     },
     "roles": {
       "intro": "Les rôles système sont fixes et vous servent de modèle. Pour un besoin propre à votre église (ex. : secrétariat d’accueil), créez un rôle : vous ne pouvez y mettre que des droits que vous avez vous-même.",

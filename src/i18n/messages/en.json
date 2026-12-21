@@ -344,6 +344,20 @@
     "notices": {
       "sent": "If an account exists for this address, an e-mail has just been sent. Open it on this device and follow the link. Check your spam folder too.",
       "checkEmail": "Your account is created. A confirmation e-mail has just been sent: open it and follow the link to enter your space."
+    },
+    "profiles": {
+      "title": "Profile",
+      "senior_pastor": "Senior pastor",
+      "associate_pastor": "Associate pastor",
+      "branch_pastor": "Branch pastor",
+      "department_leader": "Department leader",
+      "finance": "Finance",
+      "secretary": "Secretariat",
+      "admin": "General administration",
+      "team_member": "Team member",
+      "member": "Member",
+      "note": "The profile only opens your starting page. What you see depends on the roles the church gave you.",
+      "placeholder": "Choose your profile"
     }
   },
   "admin": {
@@ -470,7 +484,8 @@
     "hero": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
-      "evening": "Good evening"
+      "evening": "Good evening",
+      "pastor": "Pastor {name}"
     },
     "health": {
       "title": "Church health",
@@ -488,6 +503,20 @@
       "title": "This week's celebrations",
       "none": "No birthday, wedding or baptism to celebrate this week.",
       "all": "See all celebrations"
+    },
+    "myDepartments": {
+      "title": "My departments",
+      "body": "The departments you serve in.",
+      "leadBody": "Open your department: members, programme, attendance and reports.",
+      "roles": {
+        "leader": "Leader",
+        "assistant": "Assistant",
+        "secretary": "Secretary",
+        "treasurer": "Treasurer",
+        "coordinator": "Coordinator",
+        "member": "Member",
+        "volunteer": "Volunteer"
+      }
     }
   },
   "designSystem": {
@@ -8496,7 +8525,10 @@
       "invitationsTitle": "Pending invitations",
       "expires": "expires {date}",
       "cancelInvite": "Cancel",
-      "cancelInviteConfirm": "Cancel this invitation? The link will stop working."
+      "cancelInviteConfirm": "Cancel this invitation? The link will stop working.",
+      "department": "Department",
+      "noDepartment": "None for now",
+      "departmentHelper": "The person is placed in it as leader (or volunteer for a team member). Their account must be linked to their member record."
     },
     "roles": {
       "intro": "System roles are fixed and serve as models. For a need of your own (e.g. front desk), create a role: you can only give it rights you hold yourself.",
