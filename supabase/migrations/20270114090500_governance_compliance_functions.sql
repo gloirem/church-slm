@@ -5,6 +5,7 @@ language sql stable security definer set search_path = '' as $$
   select app.is_active() and p_org = any (app.permission_org_ids('governance.view') || app.permission_org_ids('governance.manage') || app.permission_org_ids('governance.approve'))
 $$;
 revoke all on function app.gov_reader(uuid) from public;
+grant execute on function app.gov_reader(uuid) to authenticated;
 
 create function app.gov_next_due(p_from date, p_frequency text) returns date
 language sql immutable set search_path = '' as $$

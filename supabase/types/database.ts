@@ -1268,6 +1268,78 @@ export type Database = {
         }
         Relationships: []
       }
+      gov_reports: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          date_from: string | null
+          date_to: string | null
+          description: string | null
+          grain: string
+          group_by: string
+          id: string
+          last_sent_at: string | null
+          metrics: string[]
+          ministry_id: string | null
+          name: string
+          organization_id: string
+          owner_name: string
+          owner_profile_id: string
+          period: string
+          schedule: string
+          shared: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_from?: string | null
+          date_to?: string | null
+          description?: string | null
+          grain: string
+          group_by?: string
+          id?: string
+          last_sent_at?: string | null
+          metrics: string[]
+          ministry_id?: string | null
+          name: string
+          organization_id: string
+          owner_name: string
+          owner_profile_id: string
+          period: string
+          schedule?: string
+          shared?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          date_from?: string | null
+          date_to?: string | null
+          description?: string | null
+          grain?: string
+          group_by?: string
+          id?: string
+          last_sent_at?: string | null
+          metrics?: string[]
+          ministry_id?: string | null
+          name?: string
+          organization_id?: string
+          owner_name?: string
+          owner_profile_id?: string
+          period?: string
+          schedule?: string
+          shared?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       gov_dp_events: {
         Row: {
           action: string
@@ -12375,6 +12447,10 @@ export type Database = {
       gov_risk_review: { Args: { p_risk: string; p_likelihood: number; p_impact: number; p_status: string; p_note: string | null; p_next_review_on: string | null }; Returns: undefined }
       gov_asset_save: { Args: { p_asset: string | null; p_organization_id: string; p_branch_id: string | null; p_category: string; p_name: string; p_description: string | null; p_location: string | null; p_ownership: string; p_title_reference: string | null; p_acquired_on: string | null; p_value: number | null; p_currency: string | null; p_valued_on: string | null; p_insurance_expires_on: string | null; p_condition: string; p_status: string; p_responsible: string | null; p_resource: string | null; p_ownership_document: string | null }; Returns: string }
       gov_asset_event: { Args: { p_asset: string; p_kind: string; p_occurred_on: string; p_description: string; p_cost: number | null; p_currency: string | null }; Returns: string }
+      gov_analytics: { Args: { p_organization_id: string; p_metric: string; p_grain: string; p_from: string; p_to: string; p_group: string | null; p_branch_id: string | null; p_ministry_id: string | null }; Returns: Json }
+      gov_dashboard_more: { Args: { p_organization_id: string; p_branch_id: string | null; p_from: string; p_to: string }; Returns: Json }
+      gov_report_save: { Args: { p_report: string | null; p_organization_id: string; p_name: string; p_description: string | null; p_metrics: string[]; p_grain: string; p_period: string; p_date_from: string | null; p_date_to: string | null; p_group_by: string; p_branch_id: string | null; p_ministry_id: string | null; p_shared: boolean; p_schedule: string }; Returns: string }
+      gov_report_remove: { Args: { p_report: string }; Returns: undefined }
       gov_dashboard: { Args: { p_organization_id: string; p_branch_id: string | null; p_from: string; p_to: string }; Returns: Json }
       gov_access_register: { Args: { p_organization_id: string }; Returns: Json }
       gov_grantable_roles: { Args: { p_organization_id: string }; Returns: Json }
