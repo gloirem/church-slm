@@ -4,6 +4,7 @@ import { getRequestChurch } from "@/lib/tenant/request";
 import { csvCell } from "@/modules/members/csv";
 import { parseDirectoryQuery } from "@/modules/members/model";
 import { createSupabaseServerClient } from "@/services/supabase/server";
+import { lookupOrganization } from "@/services/supabase/lookups";
 
 const HEADERS = {
   fr: ["Numéro", "Statut", "Église locale", "Nom", "Prénom", "Postnom", "Sexe", "Date de naissance", "Téléphone", "E-mail", "Adresse", "Date d’adhésion"],
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [church, supabase] = await Promise.all([getRequestChurch(), createSupabaseServerClient()]);
   if (!church || !supabase) return refuse(503, "Not connected.");
-  const { data: organizations } = await supabase.rpc("resolve_organization", { p_slug: church.slug });
+  const { data: organizations } = await lookupOrganization(church.slug);
   const organizationId = organizations?.[0]?.id;
   if (!organizationId) return refuse(404, "Not found.");
 

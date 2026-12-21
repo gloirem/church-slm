@@ -2,6 +2,7 @@ import "server-only";
 import { getRequestChurch } from "@/lib/tenant/request";
 import type { ActionResult } from "@/modules/cms/actions";
 import { createSupabaseServerClient } from "@/services/supabase/server";
+import { lookupOrganization } from "@/services/supabase/lookups";
 
 /** Shared by the server actions of the people modules (members, visitors). */
 
@@ -28,7 +29,7 @@ export async function staffContext() {
 
   const [{ data: claims }, { data: organizations }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: church.slug }),
+    lookupOrganization(church.slug),
   ]);
   const organizationId = organizations?.[0]?.id;
   if (!claims?.claims.sub) return { ok: false, result: fail("signedOut") } as const;

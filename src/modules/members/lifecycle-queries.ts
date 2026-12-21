@@ -1,6 +1,7 @@
 import "server-only";
 import type { MembersAccess } from "./access";
 import { DASHBOARD_PERIODS, displayName, FIELD_TYPES, type FieldDefinition, type FieldType } from "./model";
+import { myPermissions } from "@/services/supabase/lookups";
 
 const labelOf = (label: unknown, locale: string): string => {
   const texts = (label && typeof label === "object" ? label : {}) as Record<string, unknown>;
@@ -32,14 +33,14 @@ export async function loadFieldDefinitions(access: MembersAccess, locale: string
 /** May the reader define extra fields (settings.manage for the whole church)? */
 export async function canManageFields(access: MembersAccess): Promise<boolean> {
   if (!access.supabase || !access.organizationId) return false;
-  const { data } = await access.supabase.rpc("my_permissions", { org_id: access.organizationId });
+  const { data } = await myPermissions(access.organizationId);
   return (data ?? []).some((grant) => grant.permission_code === "settings.manage" && grant.scope_type === "organization");
 }
 
 /** May the reader export (persons.export anywhere in the church)? The database decides which branches. */
 export async function canExport(access: MembersAccess): Promise<boolean> {
   if (!access.supabase || !access.organizationId) return false;
-  const { data } = await access.supabase.rpc("my_permissions", { org_id: access.organizationId });
+  const { data } = await myPermissions(access.organizationId);
   return (data ?? []).some((grant) => grant.permission_code === "persons.export");
 }
 

@@ -20,6 +20,7 @@ import {
   UUID_SCHEMA,
 } from "./schemas";
 import { parseSectionForm } from "./section-forms";
+import { lookupOrganization } from "@/services/supabase/lookups";
 
 /** Keys of `cms.errors` messages. */
 export type ActionError =
@@ -60,7 +61,7 @@ async function staffContext() {
 
   const [{ data: claims }, { data: organizations }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: church.slug }),
+    lookupOrganization(church.slug),
   ]);
   const userId = claims?.claims.sub;
   const organizationId = organizations?.[0]?.id;

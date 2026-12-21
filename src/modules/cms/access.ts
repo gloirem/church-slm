@@ -7,6 +7,7 @@ import type { StaffSource } from "@/modules/website/sources/types";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { effectivePermissions } from "./permissions";
 import { CMS_PERMISSIONS, type CmsPermission } from "./workflow";
+import { lookupOrganization, myPermissions } from "@/services/supabase/lookups";
 
 export interface CmsAccess {
   /** False while no database is configured: screens show sample structure, writes are refused. */
@@ -46,7 +47,7 @@ export async function getCmsAccess(churchSlug: string): Promise<CmsAccess> {
 
   const [{ data: claims }, { data: organizations }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: churchSlug }),
+    lookupOrganization(churchSlug),
   ]);
   const userId = claims?.claims.sub ?? null;
   const organization = organizations?.[0];
@@ -55,7 +56,7 @@ export async function getCmsAccess(churchSlug: string): Promise<CmsAccess> {
   // The database answers "what may this user do here?" (`my_permissions`), with
   // revocation, validity, suspension and plan modules already applied.
   const [{ data: grants }, { data: setting }] = await Promise.all([
-    supabase.rpc("my_permissions", { org_id: organization.id }),
+    myPermissions(organization.id),
     supabase
       .from("settings")
       .select("value")

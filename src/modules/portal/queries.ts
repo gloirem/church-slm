@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import type { MembersAccess } from "@/modules/members/access";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import type { FamilyLink, HouseholdPerson } from "./model";
+import { lookupOrganization, myPermissions } from "@/services/supabase/lookups";
 
 /**
  * Everything the signed-in person may see about themself. Every read goes
@@ -16,14 +17,14 @@ export async function loadPortal(churchSlug: string) {
 
   const [{ data: claims }, { data: organizations }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: churchSlug }),
+    lookupOrganization(churchSlug),
   ]);
   const userId = claims?.claims.sub;
   const organizationId = organizations?.[0]?.id;
   if (!userId || !organizationId) return { state: "signedOut" } as const;
 
   const [{ data: grants }, { data: person, error }] = await Promise.all([
-    supabase.rpc("my_permissions", { org_id: organizationId }),
+    myPermissions(organizationId),
     supabase
       .from("persons")
       .select("id, first_name, last_name, other_names, date_of_birth, gender, email, phone, address, preferred_locale, primary_branch_id")
@@ -94,7 +95,7 @@ export async function loadPortalAccess(access: MembersAccess, personId: string) 
   if (!access.supabase || !access.organizationId) return none;
   const [{ data: person }, { data: grants }] = await Promise.all([
     access.supabase.from("persons").select("profile_id").eq("id", personId).maybeSingle(),
-    access.supabase.rpc("my_permissions", { org_id: access.organizationId }),
+    myPermissions(access.organizationId),
   ]);
   const canInvite = (grants ?? []).some(
     (grant) => grant.permission_code === "access.manage" && grant.scope_type === "organization",

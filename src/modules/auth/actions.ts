@@ -10,6 +10,7 @@ import { requestOrigin } from "@/modules/website/site-files";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { forgotSchema, resetSchema, signUpSchema, type AuthFormError, type AuthFormResult } from "./schemas";
 import { signInSchema } from "./sign-in-schema";
+import { lookupOrganization } from "@/services/supabase/lookups";
 
 export type SignInError = "notConfigured" | "invalidCredentials" | "network";
 type Client = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
@@ -29,9 +30,10 @@ async function requestChurch() {
 async function landing(supabase: Client): Promise<string> {
   const request = await requestChurch();
   if (!request) return STAFF_HOME;
-  const { data: organizations } = await supabase.rpc("resolve_organization", { p_slug: request.church.slug });
+  const { data: organizations } = await lookupOrganization(request.church.slug);
   const organizationId = organizations?.[0]?.id;
   if (!organizationId) return STAFF_HOME;
+  // The client that has just signed in, so the fresh session is certainly the one asking.
   const { data, error } = await supabase.rpc("my_permissions", { org_id: organizationId });
   return error ? STAFF_HOME : landingPath(data?.length ?? 0);
 }

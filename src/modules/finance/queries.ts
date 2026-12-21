@@ -3,6 +3,7 @@ import type { MembersAccess } from "@/modules/members/access";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { connection } from "next/server";
 import { DEFAULT_THRESHOLDS, PAGE_SIZE, type GivingStatement, type Receipt, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds } from "./model";
+import { lookupOrganization } from "@/services/supabase/lookups";
 
 export async function loadFinanceDashboard(access: MembersAccess, from: string, to: string): Promise<FinanceDashboard | null> {
   if (!access.supabase || !access.organizationId) return null;
@@ -230,7 +231,7 @@ export async function loadMyGiving(churchSlug: string, year: number, receiptId: 
   await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { state: "preview" } as const;
-  const [{ data: claims }, { data: organizations }] = await Promise.all([supabase.auth.getClaims(), supabase.rpc("resolve_organization", { p_slug: churchSlug })]);
+  const [{ data: claims }, { data: organizations }] = await Promise.all([supabase.auth.getClaims(), lookupOrganization(churchSlug)]);
   const userId = claims?.claims.sub;
   const organizationId = organizations?.[0]?.id;
   if (!userId || !organizationId) return { state: "signedOut" } as const;

@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { MEMBER_PERMISSIONS, type BranchOption, type MemberPermission } from "./model";
+import { lookupOrganization, myPermissions } from "@/services/supabase/lookups";
 
 type Client = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
 
@@ -41,14 +42,14 @@ export async function getMembersAccess(churchSlug: string): Promise<MembersAcces
 
   const [{ data: claims }, { data: organizations }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: churchSlug }),
+    lookupOrganization(churchSlug),
   ]);
   const userId = claims?.claims.sub ?? null;
   const organization = organizations?.[0];
   if (!userId || !organization) return none(true, userId);
 
   const [{ data: grants }, { data: branchRows }] = await Promise.all([
-    supabase.rpc("my_permissions", { org_id: organization.id }),
+    myPermissions(organization.id),
     supabase
       .from("branches")
       .select("id, name, region_id, status, archived_at")

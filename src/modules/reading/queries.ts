@@ -4,6 +4,7 @@ import type { MembersAccess } from "@/modules/members/access";
 import { displayName } from "@/modules/members/model";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { completionPercent, dayNumberOn, daysSince, milestonesReached, QUIET_DAYS, streak, TRIGGER_CODES, type Milestone } from "./model";
+import { lookupOrganization } from "@/services/supabase/lookups";
 
 export async function loadPlans(access: MembersAccess) {
   if (!access.supabase || !access.organizationId) return [];
@@ -78,7 +79,7 @@ export async function loadMyReading(churchSlug: string, today: string) {
   if (!supabase) return { state: "preview" } as const;
   const [{ data: claims }, { data: organizations }] = await Promise.all([
     supabase.auth.getClaims(),
-    supabase.rpc("resolve_organization", { p_slug: churchSlug }),
+    lookupOrganization(churchSlug),
   ]);
   const userId = claims?.claims.sub;
   const organizationId = organizations?.[0]?.id;
@@ -191,7 +192,7 @@ export async function loadMyFormation(churchSlug: string, locale: string) {
   await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { state: "preview" } as const;
-  const [{ data: claims }, { data: organizations }] = await Promise.all([supabase.auth.getClaims(), supabase.rpc("resolve_organization", { p_slug: churchSlug })]);
+  const [{ data: claims }, { data: organizations }] = await Promise.all([supabase.auth.getClaims(), lookupOrganization(churchSlug)]);
   const userId = claims?.claims.sub;
   const organizationId = organizations?.[0]?.id;
   if (!userId || !organizationId) return { state: "signedOut" } as const;
