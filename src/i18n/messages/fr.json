@@ -354,31 +354,32 @@
     "signOut": "Se déconnecter",
     "offline": "Hors ligne — vos saisies sont conservées sur cet appareil",
     "sections": {
-      "dashboard": "Tableau",
+      "dashboard": "Accueil",
       "members": "Membres",
       "visitors": "Visiteurs",
-      "attendance": "Présences",
-      "reading": "Lecture",
-      "care": "Soins",
+      "attendance": "Cultes & présences",
+      "reading": "Lecture biblique",
+      "care": "Suivi pastoral",
       "ministries": "Ministères",
       "finance": "Finances",
       "academy": "Académie",
       "reports": "Pilotage",
       "more": "Plus",
       "website": "Site web",
-      "planning": "Planification",
-      "social": "Social",
+      "planning": "Agenda pastoral",
+      "social": "Action sociale",
       "evangelism": "Évangélisation",
       "hr": "Ressources humaines",
       "communications": "Communication",
       "events": "Événements",
-      "governance": "Gouvernance"
+      "governance": "Gouvernance",
+      "interviews": "Entretiens pastoraux"
     },
     "groups": {
       "people": "Personnes",
       "growth": "Croissance spirituelle",
-      "operations": "Fonctionnement",
-      "reports": "Rapports"
+      "operations": "Vie de l’Église",
+      "reports": "Direction"
     },
     "sectionPending": {
       "title": "Module en préparation",
@@ -2790,6 +2791,10 @@
       "name": "Nom du groupe",
       "when": "Jour et heure habituels",
       "place": "Lieu"
+    },
+    "interviews": {
+      "title": "Entretiens pastoraux",
+      "description": "Les demandes d’entretien qui attendent un pasteur, votre agenda d’entretiens et vos disponibilités. Le contenu des échanges reste confidentiel."
     }
   },
   "planning": {

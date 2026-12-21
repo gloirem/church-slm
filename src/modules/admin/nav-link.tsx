@@ -11,6 +11,7 @@ export function NavLink({
   icon,
   layout,
   exact = false,
+  exclude = [],
 }: {
   href: string;
   label: string;
@@ -19,9 +20,12 @@ export function NavLink({
   layout: "tab" | "row" | "chip";
   /** Active only on this exact path, not on the pages below it. */
   exact?: boolean;
+  /** Deeper menu entries of their own (e.g. /app/care/appointments under /app/care): they win. */
+  exclude?: string[];
 }) {
   const { path: pathname } = useAppPath();
-  const active = href === "/app" || exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const inside = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  const active = href === "/app" || exact ? pathname === href : inside(href) && !exclude.some(inside);
 
   return (
     <Link

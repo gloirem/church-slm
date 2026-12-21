@@ -605,16 +605,10 @@ html:has(#mobile-menu) {
   --link: #1d3a5f;
   --rail-active: linear-gradient(135deg, #1d3a5f, #3f6fb3);
   --rail-active-shadow: #1d3a5f;
-  --font-inter: var(--font-source-sans);
-  --font-bricolage: var(--font-josefin);
-  --font-heading: var(--font-josefin);
   color: #14202e;
-  font-family: var(--font-source-sans), system-ui, sans-serif;
 }
 .staff.theme-navy :is(h1, h2, h3) {
   color: #14243a;
-  font-family: var(--font-josefin), system-ui, sans-serif;
-  font-weight: 700;
 }
 
 /* Sign-in and account pages: dark, with flowing lines behind a glass card. */
@@ -809,3 +803,20 @@ html:has(#mobile-menu) {
   outline: none;
 }
 .staff [aria-invalid="true"] { border-color: var(--color-danger); }
+
+/* One premium typeface for the whole management area and the sign-in pages. */
+.staff, .auth-dark {
+  --font-inter: var(--font-jakarta);
+  --font-bricolage: var(--font-jakarta);
+  --font-heading: var(--font-jakarta);
+  font-family: var(--font-jakarta), system-ui, "Segoe UI", sans-serif;
+  letter-spacing: -0.005em;
+}
+.staff :is(h1, h2, h3), .auth-dark h1 {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.staff .kpi dd:first-of-type { letter-spacing: -0.03em; font-weight: 800; }
+.staff .rail nav a { font-weight: 500; }
+.staff .rail nav a[aria-current] { font-weight: 600; }

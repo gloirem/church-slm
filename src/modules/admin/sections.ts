@@ -15,6 +15,7 @@ export interface AdminSection {
     | "attendance"
     | "reading"
     | "care"
+    | "interviews"
     | "planning"
     | "ministries"
     | "social"
@@ -41,6 +42,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "visitors", segment: "visitors", icon: "pin", group: "people", module: "visitors" },
   { key: "reading", segment: "reading", icon: "book", group: "growth", module: "bibleReading" },
   { key: "care", segment: "care", icon: "heart", group: "growth", module: "pastoralCare" },
+  { key: "interviews", segment: "care/appointments", icon: "chat", group: "growth", module: "pastoralCare" },
   { key: "academy", segment: "academy", icon: "cap", group: "growth", module: "academy" },
   { key: "planning", segment: "planning", icon: "list", group: "growth", module: "planning" },
   { key: "communications", segment: "communications", icon: "mail", group: "operations", module: "messaging" },
@@ -65,7 +67,7 @@ export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "fi
 /** Screens of Division 02 below `/app/attendance`. */
 export const OPERATIONS_TOOLS = ["volunteers", "facilities", "tasks", "dashboard"];
 /** Screens of Division 03 below `/app/care`. */
-export const CARE_TOOLS = ["discipleship", "groups"];
+export const CARE_TOOLS = ["discipleship", "groups", "appointments"];
 /** Screens of Division 04 below `/app/reading`. */
 export const READING_TOOLS = ["dashboard", "devotionals", "formation", "messages"];
 /** Screens of Division 07 below `/app/finance`. */

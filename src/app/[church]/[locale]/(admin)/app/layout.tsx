@@ -105,7 +105,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   ];
   const link = (section: (typeof sections)[number]) => (
     <li key={section.key}>
-      <NavLink href={adminHref(section.segment)} label={t(`sections.${section.key}`)} icon={section.icon} layout="row" />
+      <NavLink
+        href={adminHref(section.segment)}
+        label={t(`sections.${section.key}`)}
+        icon={section.icon}
+        layout="row"
+        exclude={sections.filter((other) => other.segment.startsWith(`${section.segment}/`) && section.segment !== "").map((other) => adminHref(other.segment))}
+      />
     </li>
   );
 

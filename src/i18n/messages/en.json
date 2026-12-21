@@ -354,31 +354,32 @@
     "signOut": "Sign out",
     "offline": "Offline — your entries are kept on this device",
     "sections": {
-      "dashboard": "Dashboard",
+      "dashboard": "Home",
       "members": "Members",
       "visitors": "Visitors",
-      "attendance": "Attendance",
-      "reading": "Reading",
-      "care": "Care",
+      "attendance": "Services & attendance",
+      "reading": "Bible reading",
+      "care": "Pastoral follow-up",
       "ministries": "Ministries",
       "finance": "Finance",
       "academy": "Academy",
       "reports": "Insights",
       "more": "More",
       "website": "Website",
-      "planning": "Planning",
-      "social": "Social",
+      "planning": "Pastoral diary",
+      "social": "Social action",
       "evangelism": "Evangelism",
       "hr": "Human resources",
       "communications": "Communications",
       "events": "Events",
-      "governance": "Governance"
+      "governance": "Governance",
+      "interviews": "Pastoral interviews"
     },
     "groups": {
       "people": "People",
       "growth": "Spiritual growth",
-      "operations": "Operations",
-      "reports": "Reports"
+      "operations": "Church life",
+      "reports": "Leadership"
     },
     "sectionPending": {
       "title": "Module in preparation",
@@ -2790,6 +2791,10 @@
       "name": "Group name",
       "when": "Usual day and time",
       "place": "Place"
+    },
+    "interviews": {
+      "title": "Pastoral interviews",
+      "description": "Interview requests waiting for a pastor, your interview diary and your availability. What is said stays confidential."
     }
   },
   "planning": {
