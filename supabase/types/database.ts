@@ -437,6 +437,393 @@ export type Database = {
         }
         Relationships: []
       }
+      gov_documents: {
+        Row: {
+          access_level: string
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          current_version: number | null
+          description: string | null
+          effective_on: string | null
+          expires_on: string | null
+          id: string
+          kind: string
+          meeting_id: string | null
+          organization_id: string
+          owner_name: string | null
+          reference: string
+          review_on: string | null
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          access_level?: string
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_version?: number | null
+          description?: string | null
+          effective_on?: string | null
+          expires_on?: string | null
+          id?: string
+          kind: string
+          meeting_id?: string | null
+          organization_id: string
+          owner_name?: string | null
+          reference: string
+          review_on?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          access_level?: string
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_version?: number | null
+          description?: string | null
+          effective_on?: string | null
+          expires_on?: string | null
+          id?: string
+          kind?: string
+          meeting_id?: string | null
+          organization_id?: string
+          owner_name?: string | null
+          reference?: string
+          review_on?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gov_document_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by_name: string | null
+          author_name: string
+          author_profile_id: string | null
+          body: string | null
+          created_at: string
+          document_id: string
+          file_name: string | null
+          id: string
+          mime_type: string | null
+          note: string | null
+          organization_id: string
+          size_bytes: number | null
+          status: string
+          storage_path: string | null
+          version: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by_name?: string | null
+          author_name: string
+          author_profile_id?: string | null
+          body?: string | null
+          created_at?: string
+          document_id: string
+          file_name?: string | null
+          id?: string
+          mime_type?: string | null
+          note?: string | null
+          organization_id: string
+          size_bytes?: number | null
+          status?: string
+          storage_path?: string | null
+          version: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by_name?: string | null
+          author_name?: string
+          author_profile_id?: string | null
+          body?: string | null
+          created_at?: string
+          document_id?: string
+          file_name?: string | null
+          id?: string
+          mime_type?: string | null
+          note?: string | null
+          organization_id?: string
+          size_bytes?: number | null
+          status?: string
+          storage_path?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
+      gov_document_readers: {
+        Row: {
+          created_at: string
+          document_id: string
+          organization_id: string
+          profile_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          organization_id: string
+          profile_id: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          organization_id?: string
+          profile_id?: string
+        }
+        Relationships: []
+      }
+      gov_meetings: {
+        Row: {
+          body: string
+          branch_id: string | null
+          cancel_reason: string | null
+          confidential: boolean
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          location: string | null
+          minutes: string | null
+          minutes_approved_at: string | null
+          minutes_approved_by_name: string | null
+          minutes_by: string | null
+          minutes_by_name: string | null
+          minutes_status: string
+          online_link: string | null
+          organiser_name: string | null
+          organization_id: string
+          quorum: number | null
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body: string
+          branch_id?: string | null
+          cancel_reason?: string | null
+          confidential?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          minutes?: string | null
+          minutes_approved_at?: string | null
+          minutes_approved_by_name?: string | null
+          minutes_by?: string | null
+          minutes_by_name?: string | null
+          minutes_status?: string
+          online_link?: string | null
+          organiser_name?: string | null
+          organization_id: string
+          quorum?: number | null
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          branch_id?: string | null
+          cancel_reason?: string | null
+          confidential?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          minutes?: string | null
+          minutes_approved_at?: string | null
+          minutes_approved_by_name?: string | null
+          minutes_by?: string | null
+          minutes_by_name?: string | null
+          minutes_status?: string
+          online_link?: string | null
+          organiser_name?: string | null
+          organization_id?: string
+          quorum?: number | null
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gov_meeting_invitees: {
+        Row: {
+          answer: string
+          attendance: string | null
+          created_at: string
+          id: string
+          meeting_id: string
+          organization_id: string
+          person_id: string
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          answer?: string
+          attendance?: string | null
+          created_at?: string
+          id?: string
+          meeting_id: string
+          organization_id: string
+          person_id: string
+          role?: string
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          attendance?: string | null
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          organization_id?: string
+          person_id?: string
+          role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      gov_agenda_items: {
+        Row: {
+          created_at: string
+          id: string
+          meeting_id: string
+          notes: string | null
+          organization_id: string
+          position: number
+          presenter: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          meeting_id: string
+          notes?: string | null
+          organization_id: string
+          position: number
+          presenter?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          notes?: string | null
+          organization_id?: string
+          position?: number
+          presenter?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      gov_resolutions: {
+        Row: {
+          created_at: string
+          id: string
+          meeting_id: string
+          number: string
+          organization_id: string
+          outcome: string
+          recorded_by_name: string
+          text: string
+          title: string
+          votes_abstain: number | null
+          votes_against: number | null
+          votes_for: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          meeting_id: string
+          number: string
+          organization_id: string
+          outcome: string
+          recorded_by_name: string
+          text: string
+          title: string
+          votes_abstain?: number | null
+          votes_against?: number | null
+          votes_for?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          number?: string
+          organization_id?: string
+          outcome?: string
+          recorded_by_name?: string
+          text?: string
+          title?: string
+          votes_abstain?: number | null
+          votes_against?: number | null
+          votes_for?: number | null
+        }
+        Relationships: []
+      }
+      gov_actions: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          done_by_name: string | null
+          done_note: string | null
+          due_on: string | null
+          id: string
+          meeting_id: string
+          organization_id: string
+          person_id: string | null
+          resolution_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          done_by_name?: string | null
+          done_note?: string | null
+          due_on?: string | null
+          id?: string
+          meeting_id: string
+          organization_id: string
+          person_id?: string | null
+          resolution_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          done_by_name?: string | null
+          done_note?: string | null
+          due_on?: string | null
+          id?: string
+          meeting_id?: string
+          organization_id?: string
+          person_id?: string | null
+          resolution_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gov_dp_events: {
         Row: {
           action: string
@@ -11508,6 +11895,29 @@ export type Database = {
         Returns: Json
       }
       ev_ticket: { Args: { p_code: string }; Returns: Json }
+      gov_doc_create: { Args: { p_organization_id: string; p_branch_id: string | null; p_kind: string; p_title: string; p_description: string | null; p_access_level: string; p_effective_on: string | null; p_review_on: string | null; p_expires_on: string | null; p_owner_name: string | null }; Returns: string }
+      gov_doc_update: { Args: { p_document: string; p_title: string; p_description: string | null; p_access_level: string; p_effective_on: string | null; p_review_on: string | null; p_expires_on: string | null; p_owner_name: string | null }; Returns: undefined }
+      gov_doc_readers_set: { Args: { p_document: string; p_profiles: string[] }; Returns: undefined }
+      gov_doc_add_version: { Args: { p_document: string; p_note: string | null; p_body: string | null; p_file_name: string | null; p_mime_type: string | null; p_size: number | null }; Returns: Json }
+      gov_doc_drop_draft: { Args: { p_version: string }; Returns: undefined }
+      gov_doc_approve: { Args: { p_version: string }; Returns: undefined }
+      gov_doc_archive: { Args: { p_document: string }; Returns: undefined }
+      gov_meeting_save: { Args: { p_meeting: string | null; p_organization_id: string; p_branch_id: string | null; p_body: string; p_title: string; p_starts_at: string; p_ends_at: string | null; p_location: string | null; p_online_link: string | null; p_confidential: boolean; p_quorum: number | null }; Returns: string }
+      gov_meeting_invite: { Args: { p_meeting: string; p_person: string; p_role: string }; Returns: string }
+      gov_meeting_uninvite: { Args: { p_invitee: string }; Returns: undefined }
+      gov_meeting_answer: { Args: { p_meeting: string; p_answer: string }; Returns: undefined }
+      gov_agenda_add: { Args: { p_meeting: string; p_title: string; p_presenter: string | null }; Returns: string }
+      gov_agenda_remove: { Args: { p_item: string }; Returns: undefined }
+      gov_agenda_note: { Args: { p_item: string; p_notes: string | null }; Returns: undefined }
+      gov_meeting_attendance: { Args: { p_invitee: string; p_attendance: string }; Returns: undefined }
+      gov_meeting_close: { Args: { p_meeting: string; p_status: string; p_reason: string | null }; Returns: undefined }
+      gov_minutes_save: { Args: { p_meeting: string; p_minutes: string }; Returns: undefined }
+      gov_minutes_approve: { Args: { p_meeting: string }; Returns: undefined }
+      gov_resolution_add: { Args: { p_meeting: string; p_title: string; p_text: string; p_for: number | null; p_against: number | null; p_abstain: number | null; p_outcome: string }; Returns: string }
+      gov_resolution_remove: { Args: { p_resolution: string }; Returns: undefined }
+      gov_action_add: { Args: { p_meeting: string; p_resolution: string | null; p_title: string; p_person: string | null; p_due_on: string | null }; Returns: string }
+      gov_action_update: { Args: { p_action: string; p_status: string; p_note: string | null }; Returns: undefined }
+      gov_my_meetings: { Args: { p_organization_id: string }; Returns: Json }
       gov_dashboard: { Args: { p_organization_id: string; p_branch_id: string | null; p_from: string; p_to: string }; Returns: Json }
       gov_access_register: { Args: { p_organization_id: string }; Returns: Json }
       gov_grantable_roles: { Args: { p_organization_id: string }; Returns: Json }
