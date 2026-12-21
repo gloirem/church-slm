@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
-import { AreaLines, BarPairs, Donut, Kpi } from "@/components/ui/charts";
+import { AreaLines, BarPairs, Donut, Kpi, Ring } from "@/components/ui/charts";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
@@ -62,35 +61,57 @@ export default async function DashboardPage() {
   const branches = home?.by_branch ?? [];
   const money = (home?.finance_months ?? []).some((month) => Number(month.income) > 0 || Number(month.expense) > 0);
 
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: church.timeZone }).format(new Date()));
+  const greeting = hour < 12 ? t("hero.morning") : hour < 18 ? t("hero.afternoon") : t("hero.evening");
+  const today = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: church.timeZone }).format(new Date());
+  const totals = attendance.map((row) => Number(row.adults) + Number(row.children));
+  const open = Number(home?.followups_open ?? 0);
+  const enrolled = Number(home?.readers_enrolled ?? 0);
+  const childShare = last ? Number(last.children) : 0;
+
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        description={t("subtitle", { church: church.name, count: branches.length })}
-        actions={
-          <>
+      <section className="hero-card relative overflow-hidden rounded-[26px] px-6 py-6 text-white md:px-8 md:py-7">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
+          <div className="flex max-w-2xl flex-col gap-1.5">
+            <p className="text-body-sm font-medium text-white/75 first-letter:uppercase">{today}</p>
+            <h1 className="text-display-sm font-bold tracking-tight !text-white">{greeting}</h1>
+            <p className="text-body text-white/80">{t("subtitle", { church: church.name, count: branches.length })}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {access.can("attendance.record") && (
-              <Link href="/app/attendance" className={buttonClasses("secondary")}>
+              <Link href="/app/attendance" className="btn inline-flex min-h-11 items-center rounded-[14px] bg-white/15 px-5 text-body-sm font-semibold text-white ring-1 ring-white/30 backdrop-blur hover:bg-white/25">
                 {t("recordAttendance")}
               </Link>
             )}
             {access.can("persons.create") && (
-              <Link href="/app/members/new" className={buttonClasses("primary")}>
+              <Link href="/app/members/new" className="btn inline-flex min-h-11 items-center rounded-[14px] bg-white px-5 text-body-sm font-semibold text-neutral-900 shadow-lg hover:bg-white/90">
                 {t("addMember")}
               </Link>
             )}
-          </>
-        }
-      />
+          </div>
+        </div>
+      </section>
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label={t("kpi.members")} value={number(home?.members)} note={home?.members_new_30d ? t("kpi.newMembers", { count: Number(home.members_new_30d) }) : undefined} tone="good" />
-        <Kpi label={t("kpi.attendance")} value={number(lastTotal)} note={delta === null ? undefined : `${delta > 0 ? "+" : ""}${formatNumber(delta, locale, 1)} %`} tone={delta !== null && delta < 0 ? "bad" : "good"} />
+        <Kpi label={t("kpi.attendance")} value={number(lastTotal)} note={delta === null ? undefined : `${delta > 0 ? "+" : ""}${formatNumber(delta, locale, 1)} %`} tone={delta !== null && delta < 0 ? "bad" : "good"} trend={totals.length > 2 ? totals : undefined} />
         <Kpi label={t("kpi.followups")} value={number(home?.followups_open)} note={late > 0 ? t("kpi.late", { count: late }) : home?.followups_open ? t("kpi.onTime") : undefined} tone={late > 0 ? "warn" : "good"} />
         <Kpi label={t("kpi.readers")} value={number(home?.readers_active_7d)} note={home?.readers_enrolled ? t("kpi.enrolled", { count: Number(home.readers_enrolled) }) : undefined} />
         <Kpi label={t("kpi.prayer")} value={number(home?.prayer_open)} note={Number(home?.prayer_open ?? 0) > 0 ? t("kpi.toFollow") : undefined} tone="warn" />
         <Kpi label={t("kpi.finance")} value={number(home?.finance_pending)} note={Number(home?.finance_pending ?? 0) > 0 ? t("kpi.toValidate") : home?.finance_pending === 0 ? t("kpi.upToDate") : undefined} tone={Number(home?.finance_pending ?? 0) > 0 ? "warn" : "good"} />
       </dl>
+
+      {(enrolled > 0 || open > 0 || (lastTotal ?? 0) > 0) && (
+        <Panel title={t("health.title")} description={t("health.body")}>
+          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+            {enrolled > 0 && <Ring label={t("health.readers")} value={Number(home?.readers_active_7d ?? 0)} of={enrolled} caption={t("health.readersOf", { count: enrolled })} color={1} />}
+            {open > 0 && <Ring label={t("health.followups")} value={open - late} of={open} caption={t("health.followupsOf", { count: open })} color={0} />}
+            {(lastTotal ?? 0) > 0 && <Ring label={t("health.children")} value={childShare} of={lastTotal ?? 0} caption={t("health.childrenOf", { count: lastTotal ?? 0 })} color={3} />}
+            {(lastTotal ?? 0) > 0 && Number(home?.members ?? 0) > 0 && <Ring label={t("health.presence")} value={lastTotal ?? 0} of={Number(home?.members ?? 0)} caption={t("health.presenceOf", { count: Number(home?.members ?? 0) })} color={2} />}
+          </div>
+        </Panel>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr] [&>*]:min-w-0">
         <Panel title={t("charts.attendance")} description={t("charts.attendanceBody")}>

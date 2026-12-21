@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 const W = 640;
 const H = 240;
-const PAD = { top: 12, right: 8, bottom: 28, left: 52 };
+const PAD = { top: 14, right: 10, bottom: 30, left: 52 };
 
 /** A "nice" upper bound and four steps for an axis that starts at zero. */
 export function axisTicks(max: number): number[] {
@@ -21,16 +21,49 @@ export function axisTicks(max: number): number[] {
   return Array.from({ length: count + 1 }, (_, i) => Math.round(i * step * 100) / 100);
 }
 
-function Frame({ label, ticks, format, children }: { label: string; ticks: number[]; format: (n: number) => string; children: ReactNode }) {
+/** Stable id for SVG gradients: the same chart drawn twice shares the same definition, which is harmless. */
+function gid(label: string, k: number): string {
+  let hash = 0;
+  for (const char of label) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return `g${Math.abs(hash).toString(36)}-${k}`;
+}
+
+/**
+ * A smooth line through the points that never overshoots them (monotone cubic):
+ * curves like the reference designs, without inventing a dip below zero.
+ */
+export function smoothPath(points: [number, number][]): string {
+  if (points.length === 0) return "";
+  if (points.length < 3) return `M${points.map(([x, y]) => `${x},${y}`).join(" L")}`;
+  const n = points.length;
+  const dx = points.slice(1).map(([x], i) => x - points[i][0]);
+  const slope = points.slice(1).map(([, y], i) => (y - points[i][1]) / (dx[i] || 1));
+  const tangent = points.map((_, i) => {
+    if (i === 0) return slope[0];
+    if (i === n - 1) return slope[n - 2];
+    return slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+  });
+  let d = `M${points[0][0]},${points[0][1]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = points[i];
+    const [x1, y1] = points[i + 1];
+    const h = dx[i] / 3;
+    d += ` C${x0 + h},${y0 + tangent[i] * h} ${x1 - h},${y1 - tangent[i + 1] * h} ${x1},${y1}`;
+  }
+  return d;
+}
+
+function Frame({ label, ticks, format, children, defs }: { label: string; ticks: number[]; format: (n: number) => string; children: ReactNode; defs?: ReactNode }) {
   const top = ticks[ticks.length - 1];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="chart h-auto w-full overflow-visible">
+      {defs && <defs>{defs}</defs>}
       {ticks.map((tick) => {
         const y = PAD.top + (H - PAD.top - PAD.bottom) * (1 - tick / top);
         return (
           <g key={tick}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="var(--color-neutral-200)" strokeWidth="1" />
-            <text x={PAD.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="var(--color-neutral-600)">
+            <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="var(--chart-grid, var(--color-neutral-200))" strokeWidth="1" strokeDasharray={tick === 0 ? undefined : "3 5"} />
+            <text x={PAD.left - 10} y={y + 4} textAnchor="end" fontSize="11" fill="var(--chart-axis, var(--color-neutral-500))">
               {format(tick)}
             </text>
           </g>
@@ -41,138 +74,184 @@ function Frame({ label, ticks, format, children }: { label: string; ticks: numbe
   );
 }
 
-export function Legend({ items }: { items: string[] }) {
+/** Which labels to print along the bottom: about six, always the last, never two on top of each other. */
+function shownLabels(count: number): Set<number> {
+  const every = Math.max(1, Math.ceil(count / 6));
+  const shown = new Set<number>();
+  for (let i = 0; i < count; i += every) shown.add(i);
+  if (count > 0) {
+    for (const i of [...shown]) if (i !== count - 1 && count - 1 - i < every * 0.75) shown.delete(i);
+    shown.add(count - 1);
+  }
+  return shown;
+}
+
+function Swatches({ names, colors }: { names: string[]; colors: string[] }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-neutral-600">
-      {items.map((item, index) => (
-        <li key={item} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: COLORS[index % COLORS.length] }} />
-          {item}
+      {names.map((name, k) => (
+        <li key={name} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: colors[k % colors.length] }} />
+          {name}
         </li>
       ))}
     </ul>
   );
 }
 
-/** Two bars side by side per label (income and expenses, actual and budget). */
+export function Legend({ items }: { items: string[] }) {
+  return <Swatches names={items} colors={COLORS} />;
+}
+
+/** Two rounded bars side by side per label (income and expenses, actual and budget). */
 export function BarPairs({ label, data, names, format }: { label: string; data: { label: string; a: number; b: number }[]; names: [string, string]; format: (n: number) => string }) {
   const ticks = axisTicks(Math.max(1, ...data.flatMap((d) => [d.a, d.b])));
   const top = ticks[ticks.length - 1];
   const inner = { w: W - PAD.left - PAD.right, h: H - PAD.top - PAD.bottom };
   const slot = inner.w / Math.max(1, data.length);
-  const bar = Math.min(22, slot * 0.32);
+  const bar = Math.min(18, slot * 0.3);
+  const colors = [COLORS[0], COLORS[1]];
+  const shown = shownLabels(data.length);
   return (
-    <div className="flex flex-col gap-2">
-      <Frame label={label} ticks={ticks} format={format}>
+    <div className="flex flex-col gap-3">
+      <Frame
+        label={label}
+        ticks={ticks}
+        format={format}
+        defs={colors.map((color, k) => (
+          <linearGradient key={k} id={gid(label, k)} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity="1" />
+            <stop offset="100%" stopColor={color} stopOpacity="0.55" />
+          </linearGradient>
+        ))}
+      >
         {data.map((d, index) => {
           const x = PAD.left + slot * index + slot / 2;
           return (
-            <g key={d.label}>
+            <g key={`${d.label}-${index}`}>
               {([d.a, d.b] as const).map((value, k) => {
-                const h = (inner.h * value) / top;
+                const h = Math.max(value > 0 ? 3 : 0, (inner.h * value) / top);
                 return (
-                  <rect key={k} x={x + (k === 0 ? -bar - 1 : 1)} y={PAD.top + inner.h - h} width={bar} height={Math.max(0, h)} rx="3" fill={COLORS[k === 0 ? 0 : 2]}>
+                  <rect key={k} className="chart-bar" x={x + (k === 0 ? -bar - 2 : 2)} y={PAD.top + inner.h - h} width={bar} height={h} rx={Math.min(bar / 2, 7)} fill={`url(#${gid(label, k)})`}>
                     <title>{`${d.label} · ${names[k]} : ${format(value)}`}</title>
                   </rect>
                 );
               })}
-              <text x={x} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--color-neutral-600)">
-                {d.label}
-              </text>
+              {shown.has(index) && (
+                <text x={x} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--chart-axis, var(--color-neutral-500))">
+                  {d.label}
+                </text>
+              )}
             </g>
           );
         })}
       </Frame>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-neutral-600">
-        {names.map((name, k) => (
-          <li key={name} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: COLORS[k === 0 ? 0 : 2] }} />
-            {name}
-          </li>
-        ))}
-      </ul>
+      <Swatches names={names} colors={colors} />
     </div>
   );
 }
 
-/** One or two lines over time with a soft fill under each. */
+/** One or two smooth curves over time, each with a fill that fades into the background. */
 export function AreaLines({ label, labels, series, format }: { label: string; labels: string[]; series: { name: string; values: number[] }[]; format: (n: number) => string }) {
   const ticks = axisTicks(Math.max(1, ...series.flatMap((s) => s.values)));
   const top = ticks[ticks.length - 1];
   const inner = { w: W - PAD.left - PAD.right, h: H - PAD.top - PAD.bottom };
   const x = (i: number) => PAD.left + (labels.length <= 1 ? inner.w / 2 : (inner.w * i) / (labels.length - 1));
   const y = (v: number) => PAD.top + inner.h * (1 - v / top);
-  const every = Math.ceil(labels.length / 6);
+  const colors = series.map((_, k) => COLORS[k % COLORS.length]);
+  const shown = shownLabels(labels.length);
+  const dots = labels.length <= 16;
   return (
-    <div className="flex flex-col gap-2">
-      <Frame label={label} ticks={ticks} format={format}>
+    <div className="flex flex-col gap-3">
+      <Frame
+        label={label}
+        ticks={ticks}
+        format={format}
+        defs={colors.map((color, k) => (
+          <linearGradient key={k} id={gid(label, k)} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity="0.32" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        ))}
+      >
         {series.map((s, k) => {
-          const points = s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+          const points = s.values.map((v, i) => [x(i), y(v)] as [number, number]);
+          const line = smoothPath(points);
+          const last = points[points.length - 1];
           return (
             <g key={s.name}>
-              <polygon points={`${x(0)},${y(0)} ${points} ${x(s.values.length - 1)},${y(0)}`} fill={COLORS[k === 0 ? 0 : 2]} opacity="0.14" />
-              <polyline points={points} fill="none" stroke={COLORS[k === 0 ? 0 : 2]} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-              {s.values.map((v, i) => (
-                <circle key={i} cx={x(i)} cy={y(v)} r={i === s.values.length - 1 ? 4 : 2.5} fill={COLORS[k === 0 ? 0 : 2]}>
-                  <title>{`${labels[i]} · ${s.name} : ${format(v)}`}</title>
-                </circle>
-              ))}
+              <path d={`${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#${gid(label, k)})`} />
+              <path className="chart-line" d={line} fill="none" stroke={colors[k]} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+              {s.values.map((v, i) =>
+                dots || i === s.values.length - 1 ? (
+                  <circle key={i} cx={x(i)} cy={y(v)} r={i === s.values.length - 1 ? 5 : 3} fill="var(--color-neutral-0)" stroke={colors[k]} strokeWidth="2.5">
+                    <title>{`${labels[i]} · ${s.name} : ${format(v)}`}</title>
+                  </circle>
+                ) : (
+                  <circle key={i} cx={x(i)} cy={y(v)} r="8" fill="transparent">
+                    <title>{`${labels[i]} · ${s.name} : ${format(v)}`}</title>
+                  </circle>
+                ),
+              )}
+              {last && (
+                <g>
+                  <rect x={last[0] - 26} y={last[1] - 30} width="52" height="20" rx="10" fill={colors[k]} />
+                  <text x={last[0]} y={last[1] - 16} textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">
+                    {format(s.values[s.values.length - 1])}
+                  </text>
+                </g>
+              )}
             </g>
           );
         })}
         {labels.map((text, i) =>
-          i % every === 0 || i === labels.length - 1 ? (
-            <text key={i} x={x(i)} y={H - 8} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"} fontSize="11" fill="var(--color-neutral-600)">
+          shown.has(i) ? (
+            <text key={i} x={x(i)} y={H - 8} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"} fontSize="11" fill="var(--chart-axis, var(--color-neutral-500))">
               {text}
             </text>
           ) : null,
         )}
       </Frame>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-neutral-600">
-        {series.map((s, k) => (
-          <li key={s.name} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: COLORS[k === 0 ? 0 : 2] }} />
-            {s.name}
-          </li>
-        ))}
-      </ul>
+      <Swatches names={series.map((s) => s.name)} colors={colors} />
     </div>
   );
 }
 
-/** Shares of a whole, with the legend carrying each value. At most five slices; the rest are grouped by the caller. */
+/** Shares of a whole as a thick ring with rounded ends; the legend carries each value. At most five slices; the rest are grouped by the caller. */
 export function Donut({ label, slices, format, centre }: { label: string; slices: { label: string; value: number }[]; format: (n: number) => string; centre?: string }) {
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const R = 15.915; // circumference 100
+  const gap = slices.filter((slice) => slice.value > 0).length > 1 ? 2.2 : 0;
   const offsets = slices.map((_, index) => slices.slice(0, index).reduce((sum, slice) => sum + (total > 0 ? (slice.value * 100) / total : 0), 0));
   return (
-    <div className="flex flex-wrap items-center gap-5">
-      <svg viewBox="0 0 42 42" role="img" aria-label={label} className="size-40 shrink-0">
-        <circle cx="21" cy="21" r={R} fill="none" stroke="var(--color-neutral-100)" strokeWidth="6" />
+    <div className="flex flex-wrap items-center gap-6">
+      <svg viewBox="0 0 42 42" role="img" aria-label={label} className="size-44 shrink-0">
+        <circle cx="21" cy="21" r={R} fill="none" stroke="var(--chart-track, var(--color-neutral-100))" strokeWidth="5" />
         {slices.map((slice, index) => {
           const share = total > 0 ? (slice.value * 100) / total : 0;
-          return (
-            <circle key={slice.label} cx="21" cy="21" r={R} fill="none" stroke={COLORS[index % COLORS.length]} strokeWidth="6" strokeDasharray={`${share} ${100 - share}`} strokeDashoffset={25 - offsets[index]}>
+          const shown = Math.max(0, share - gap);
+          return shown > 0 ? (
+            <circle key={slice.label} className="chart-arc" cx="21" cy="21" r={R} fill="none" stroke={COLORS[index % COLORS.length]} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${shown} ${100 - shown}`} strokeDashoffset={25 - offsets[index] - gap / 2}>
               <title>{`${slice.label} : ${format(slice.value)}`}</title>
             </circle>
-          );
+          ) : null;
         })}
         {centre && (
-          <text x="21" y="22.5" textAnchor="middle" fontSize="4.6" fontWeight="600" fill="var(--color-neutral-900)">
+          <text x="21" y="23" textAnchor="middle" fontSize="6" fontWeight="700" fill="var(--color-neutral-900)">
             {centre}
           </text>
         )}
       </svg>
-      <ul className="flex min-w-40 flex-1 flex-col gap-1.5 text-body-sm">
+      <ul className="flex min-w-40 flex-1 flex-col gap-2 text-body-sm">
         {slices.map((slice, index) => (
-          <li key={slice.label} className="flex items-center justify-between gap-3">
+          <li key={slice.label} className="flex items-center justify-between gap-3 rounded-xl bg-neutral-50/70 px-3 py-2">
             <span className="flex min-w-0 items-center gap-2 text-neutral-700">
-              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-sm" style={{ background: COLORS[index % COLORS.length] }} />
+              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: COLORS[index % COLORS.length] }} />
               <span className="truncate">{slice.label}</span>
             </span>
-            <span className="shrink-0 font-medium text-neutral-900 tabular-nums">
+            <span className="shrink-0 font-semibold text-neutral-900 tabular-nums">
               {format(slice.value)}
-              {total > 0 && <span className="font-normal text-neutral-600"> · {Math.round((slice.value * 100) / total)} %</span>}
+              {total > 0 && <span className="font-normal text-neutral-500"> · {Math.round((slice.value * 100) / total)} %</span>}
             </span>
           </li>
         ))}
@@ -181,23 +260,23 @@ export function Donut({ label, slices, format, centre }: { label: string; slices
   );
 }
 
-/** A ranked list with a bar behind each value. `of` draws a second, lighter bar (a budget, a target). */
+/** A ranked list with a rounded bar behind each value. `of` draws a second, lighter bar (a budget, a target). */
 export function HBars({ rows, format }: { rows: { label: string; value: number; of?: number; hint?: string }[]; format: (n: number) => string }) {
   const max = Math.max(1, ...rows.flatMap((row) => [row.value, row.of ?? 0]));
   return (
-    <ul className="flex flex-col gap-3">
-      {rows.map((row) => (
-        <li key={row.label} className="flex flex-col gap-1">
+    <ul className="flex flex-col gap-3.5">
+      {rows.map((row, index) => (
+        <li key={`${row.label}-${index}`} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3 text-body-sm">
-            <span className="min-w-0 truncate text-neutral-700">{row.label}</span>
-            <span className="shrink-0 font-medium text-neutral-900 tabular-nums">
+            <span className="min-w-0 truncate font-medium text-neutral-700">{row.label}</span>
+            <span className="shrink-0 font-semibold text-neutral-900 tabular-nums">
               {format(row.value)}
-              {row.hint && <span className="font-normal text-neutral-600"> · {row.hint}</span>}
+              {row.hint && <span className="font-normal text-neutral-500"> · {row.hint}</span>}
             </span>
           </div>
-          <div className="relative h-2 overflow-hidden rounded-full bg-neutral-100">
-            {row.of !== undefined && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(row.of * 100) / max}%`, background: "var(--chart-5)" }} />}
-            <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(row.value * 100) / max}%`, background: "var(--chart-2)" }} />
+          <div className="relative h-2.5 overflow-hidden rounded-full" style={{ background: "var(--chart-track, var(--color-neutral-100))" }}>
+            {row.of !== undefined && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(row.of * 100) / max}%`, background: "color-mix(in srgb, var(--chart-3) 35%, transparent)" }} />}
+            <span className="chart-hbar absolute inset-y-0 left-0 rounded-full" style={{ width: `${(row.value * 100) / max}%`, background: `linear-gradient(90deg, color-mix(in srgb, ${COLORS[index % 2]} 70%, #ffffff), ${COLORS[index % 2]})` }} />
           </div>
         </li>
       ))}
@@ -205,14 +284,94 @@ export function HBars({ rows, format }: { rows: { label: string; value: number; 
   );
 }
 
-/** A key figure with an optional status line under it. */
-export function Kpi({ label, value, note, tone = "neutral" }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad" }) {
-  const tones = { neutral: "bg-neutral-100 text-neutral-700", good: "bg-success-soft text-success-ink", warn: "bg-warning-soft text-warning-ink", bad: "bg-danger-soft text-danger-ink" };
+/** One share as a ring with its percentage in the middle (readers active out of enrolled, objectives achieved…). */
+export function Ring({ label, value, of, caption, color = 1, size = "md" }: { label: string; value: number; of: number; caption?: string; color?: number; size?: "sm" | "md" }) {
+  const share = of > 0 ? Math.max(0, Math.min(100, (value * 100) / of)) : 0;
+  const R = 15.915;
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-neutral-200 bg-neutral-0 p-4">
-      <dt className="text-body-sm text-neutral-600">{label}</dt>
-      <dd className={`font-display font-semibold break-words text-neutral-900 tabular-nums ${/[A-Za-z]/.test(value ?? "") || (value ?? "").length > 7 ? "text-h3" : "text-h1"}`}>{value ?? <span className="font-normal text-neutral-500">—</span>}</dd>
-      {note && <dd className={`w-max max-w-full truncate rounded-full px-2 py-0.5 text-caption font-semibold ${tones[tone]}`}>{note}</dd>}
+    <figure className="flex flex-col items-center gap-2 text-center">
+      <svg viewBox="0 0 42 42" role="img" aria-label={`${label} : ${Math.round(share)} %`} className={size === "sm" ? "size-24" : "size-32"}>
+        <circle cx="21" cy="21" r={R} fill="none" stroke="var(--chart-track, var(--color-neutral-100))" strokeWidth="4" />
+        {share > 0 && (
+          <circle className="chart-arc" cx="21" cy="21" r={R} fill="none" stroke={COLORS[color % COLORS.length]} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${share} ${100 - share}`} strokeDashoffset="25" />
+        )}
+        <text x="21" y="23.2" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="var(--color-neutral-900)">
+          {Math.round(share)}%
+        </text>
+      </svg>
+      <figcaption className="flex flex-col">
+        <span className="text-body-sm font-semibold text-neutral-800">{label}</span>
+        {caption && <span className="text-caption text-neutral-500">{caption}</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** A half-circle gauge made of ticks, filled up to the share (a score out of 100, a budget used). */
+export function Gauge({ label, value, of, caption }: { label: string; value: number; of: number; caption?: string }) {
+  const share = of > 0 ? Math.max(0, Math.min(1, value / of)) : 0;
+  const ticks = 36;
+  return (
+    <figure className="flex flex-col items-center gap-1 text-center">
+      <svg viewBox="0 0 200 112" role="img" aria-label={`${label} : ${Math.round(share * 100)} %`} className="h-auto w-full max-w-60">
+        {Array.from({ length: ticks + 1 }, (_, i) => {
+          const angle = Math.PI * (1 - i / ticks);
+          const inner = 70;
+          const outer = 92;
+          const on = i / ticks <= share && share > 0;
+          return (
+            <line key={i} x1={100 + inner * Math.cos(angle)} y1={102 - inner * Math.sin(angle)} x2={100 + outer * Math.cos(angle)} y2={102 - outer * Math.sin(angle)} stroke={on ? `color-mix(in srgb, var(--chart-1) ${55 + (45 * i) / ticks}%, var(--chart-2))` : "var(--chart-track, var(--color-neutral-100))"} strokeWidth="4.5" strokeLinecap="round" />
+          );
+        })}
+        <text x="100" y="96" textAnchor="middle" fontSize="30" fontWeight="800" fill="var(--color-neutral-900)">
+          {Math.round(share * 100)}%
+        </text>
+      </svg>
+      <figcaption className="flex flex-col">
+        <span className="text-body-sm font-semibold text-neutral-800">{label}</span>
+        {caption && <span className="text-caption text-neutral-500">{caption}</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** A small trend line for inside a figure tile. */
+export function Sparkline({ values, color = 0, label }: { values: number[]; color?: number; label: string }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const span = max - min || 1;
+  const points = values.map((v, i) => [(100 * i) / (values.length - 1), 28 - (24 * (v - min)) / span] as [number, number]);
+  const line = smoothPath(points);
+  const id = gid(label, 9);
+  return (
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label={label} className="h-10 w-full">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={COLORS[color % COLORS.length]} stopOpacity="0.35" />
+          <stop offset="100%" stopColor={COLORS[color % COLORS.length]} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${line} L100,30 L0,30 Z`} fill={`url(#${id})`} />
+      <path d={line} fill="none" stroke={COLORS[color % COLORS.length]} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A key figure in a soft coloured tile, with an optional status line and trend. */
+export function Kpi({ label, value, note, tone = "neutral", trend }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad"; trend?: number[] }) {
+  const tones = { neutral: "bg-white/70 text-neutral-700", good: "bg-white/80 text-success-ink", warn: "bg-white/80 text-warning-ink", bad: "bg-white/80 text-danger-ink" };
+  const marks = { neutral: "", good: "▲ ", warn: "● ", bad: "▼ " };
+  return (
+    <div className="kpi relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[20px] p-4 md:p-5">
+      <dt className="text-body-sm font-medium text-neutral-700">{label}</dt>
+      <dd className={`font-display font-bold tracking-tight break-words text-neutral-900 tabular-nums ${/[A-Za-z]/.test(value ?? "") || (value ?? "").length > 7 ? "text-h2" : "text-display-sm"}`}>{value ?? <span className="font-normal text-neutral-500">—</span>}</dd>
+      {trend && trend.length > 1 && (
+        <dd className="-mx-1">
+          <Sparkline values={trend} label={label} />
+        </dd>
+      )}
+      {note && <dd className={`w-max max-w-full truncate rounded-full px-2.5 py-0.5 text-caption font-semibold shadow-sm ${tones[tone]}`}>{marks[tone]}{note}</dd>}
     </div>
   );
 }

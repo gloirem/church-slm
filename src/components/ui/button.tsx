@@ -4,7 +4,7 @@ import { cn } from "./cn";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "inverse" | "onPhoto";
 
 const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-center text-body font-semibold transition-colors disabled:cursor-not-allowed aria-disabled:cursor-not-allowed";
+  "btn inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-center text-body font-semibold transition-colors disabled:cursor-not-allowed aria-disabled:cursor-not-allowed";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
@@ -20,7 +20,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 /** Shared classes so links can look like buttons. */
 export function buttonClasses(variant: ButtonVariant = "primary", className?: string): string {
-  return cn(BASE, VARIANTS[variant], className);
+  return cn(BASE, `btn-${variant}`, VARIANTS[variant], className);
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

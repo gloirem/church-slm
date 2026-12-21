@@ -55,7 +55,7 @@ async function SignedIn() {
     .join("");
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-caption font-bold text-white">
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full text-caption font-bold text-white shadow-[0_6px_14px_-6px_rgb(16_24_40/0.45)] ring-2 ring-white" style={{ background: "var(--rail-active)" }}>
         {initials || "•"}
       </span>
       {name && <span className="hidden max-w-40 truncate text-body-sm font-semibold text-neutral-900 sm:block">{name}</span>}
@@ -92,16 +92,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
 
   // Rendered twice: in the desktop sidebar and in the tablet drawer.
   const sidebar = (
-    <div className="rail flex min-h-full flex-col gap-5 px-3 py-4">
+    <div className="rail flex min-h-full flex-col gap-5 rounded-[26px] px-3 py-5">
       <div className="flex items-center gap-3 px-2">
         {church.staff?.logo ? (
-          <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+          <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_6px_16px_-8px_rgb(16_24_40/0.35)] ring-1 ring-neutral-100">
             <Image src={church.staff.logo} alt="" width={88} height={88} sizes="44px" className="size-10 object-contain" />
           </span>
         ) : (
           <ChurchLogo logo={logo} shortName={church.shortName} className="size-11" />
         )}
-        <span className="font-display text-body leading-tight font-bold text-white">{church.name}</span>
+        <span className="font-display text-body leading-tight font-bold text-neutral-900">{church.name}</span>
       </div>
       <nav aria-label={t("nav")} className="flex flex-col gap-4">
         <ul className="flex flex-col gap-1">{sections.filter((section) => section.group === null).map(link)}</ul>
@@ -122,13 +122,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   return (
     <div className={`staff flex flex-1 bg-neutral-50 ${church.staff ? `theme-${church.staff.theme}` : ""}`}>
       {/* A normal flex child, so its border and background run the full page height. */}
-      <aside className="rail hidden w-64 shrink-0 lg:block print:hidden">
-        <div className="sticky top-0 flex h-dvh flex-col overflow-y-auto">{sidebar}</div>
+      <aside className="hidden w-[17.5rem] shrink-0 py-3 pl-3 lg:block print:hidden">
+        <div className="floating sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-[26px]">{sidebar}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1 print:hidden">
-          <div className="flex min-h-14 items-center justify-between gap-3 px-4 lg:px-8">
+        <header className="sticky top-0 z-20 px-3 pt-3 lg:px-6 print:hidden">
+          <div className="floating flex min-h-16 items-center justify-between gap-3 rounded-[20px] px-4 lg:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <AdminDrawer openLabel={t("openMenu")} closeLabel={t("closeMenu")}>
                 {sidebar}
@@ -142,7 +142,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                   <ChurchLogo logo={logo} shortName={church.shortName} className="size-10" />
                 )}
               </span>
-              <p className="truncate font-display text-body font-bold text-neutral-900">{church.name}</p>
+              <p className="hidden truncate font-display text-body font-bold text-neutral-900 sm:block">{church.name}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {church.slug === DEMO_CHURCH_SLUG && (
@@ -201,7 +201,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
 
       <nav
         aria-label={t("nav")}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-neutral-0 shadow-elev-1 md:hidden print:hidden"
+        className="floating fixed inset-x-3 bottom-3 z-20 rounded-[22px] md:hidden print:hidden"
       >
         <ul className="grid auto-cols-fr grid-flow-col">
           {bottomNav.primary.map((section) => (

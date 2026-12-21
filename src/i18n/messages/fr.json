@@ -442,6 +442,23 @@
       "name": "Église locale",
       "attendance": "Dernier culte",
       "rate": "Taux de présence"
+    },
+    "hero": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir"
+    },
+    "health": {
+      "title": "Santé de l’Église",
+      "body": "Quelques proportions qui parlent d’elles-mêmes, sur les derniers chiffres connus.",
+      "readers": "Lecteurs actifs",
+      "readersOf": "cette semaine, sur {count, plural, one {# inscrit} other {# inscrits}}",
+      "followups": "Suivis dans les temps",
+      "followupsOf": "sur {count, plural, one {# suivi ouvert} other {# suivis ouverts}}",
+      "children": "Enfants au culte",
+      "childrenOf": "sur {count, plural, one {# présent} other {# présents}} au dernier culte",
+      "presence": "Présence au dernier culte",
+      "presenceOf": "par rapport à {count, plural, one {# membre} other {# membres}}"
     }
   },
   "designSystem": {

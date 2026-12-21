@@ -2,13 +2,13 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { getProfile } from "@/modules/website/repository";
 import { AUTH_FIELD_ERRORS, AUTH_FORM_ERRORS, AUTH_NOTICES, PASSWORD_MIN } from "./schemas";
 import type { AuthFormLabels } from "./auth-form";
 import type { SignInLabels } from "./sign-in-form";
+import { Waves } from "./waves";
 
 /** Frame of the pages around sign-in: back to the site, language, the church's logo, one card. */
 export async function AuthShell({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
@@ -21,12 +21,10 @@ export async function AuthShell({ title, intro, children }: { title: string; int
   const { logo } = await getProfile(church.slug, locale);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6">
-      <div className="flex items-center justify-between">
-        <Link
-          href="/"
-          className="flex min-h-11 items-center rounded-md text-body-sm font-semibold text-link hover:underline"
-        >
+    <main className="auth-dark on-dark relative isolate flex min-h-dvh w-full flex-1 flex-col overflow-hidden" style={{ background: "#030504" }}>
+      <Waves />
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-8">
+        <Link href="/" className="flex min-h-11 items-center rounded-full px-3 text-body-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white">
           ← {t("backToSite")}
         </Link>
         <LanguageSwitcher
@@ -34,14 +32,19 @@ export async function AuthShell({ title, intro, children }: { title: string; int
           names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
         />
       </div>
-      <Card className="flex flex-col gap-6 p-6 md:p-8">
-        <div className="flex flex-col gap-3">
-          <ChurchLogo logo={logo} shortName={church.shortName} />
-          <h1 className="text-h1 font-semibold">{title}</h1>
-          {intro && <p className="text-body text-neutral-600">{intro}</p>}
+      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-10">
+        <div className="auth-glass flex w-full max-w-[26rem] flex-col gap-6 rounded-[34px] px-6 py-8 md:px-9 md:py-10">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <span className="flex size-[4.25rem] items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 shadow-[0_10px_34px_-8px_rgb(34_197_94/0.7)] ring-1 ring-white/30">
+              <ChurchLogo logo={logo} shortName={church.shortName} className="size-14" />
+            </span>
+            <h1 className="text-h1 font-semibold text-white">{title}</h1>
+            {intro && <p className="text-body-sm text-white/65">{intro}</p>}
+          </div>
+          {children}
         </div>
-        {children}
-      </Card>
+      </div>
+      <p className="relative z-10 pb-5 text-center text-caption text-white/40">EYANO Church OS · Powered by Eyano Tech</p>
     </main>
   );
 }

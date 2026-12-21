@@ -442,6 +442,23 @@
       "name": "Local church",
       "attendance": "Last service",
       "rate": "Attendance rate"
+    },
+    "hero": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "health": {
+      "title": "Church health",
+      "body": "A few proportions that speak for themselves, from the latest known figures.",
+      "readers": "Active readers",
+      "readersOf": "this week, out of {count, plural, one {# enrolled} other {# enrolled}}",
+      "followups": "Follow-ups on time",
+      "followupsOf": "out of {count, plural, one {# open follow-up} other {# open follow-ups}}",
+      "children": "Children at the service",
+      "childrenOf": "out of {count, plural, one {# person} other {# people}} at the last service",
+      "presence": "Attendance at the last service",
+      "presenceOf": "compared with {count, plural, one {# member} other {# members}}"
     }
   },
   "designSystem": {
