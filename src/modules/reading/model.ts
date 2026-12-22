@@ -39,6 +39,29 @@ export function streak(completedDays: readonly number[], todayDay: number): numb
   return count;
 }
 
+/**
+ * For a plan read at one's own pace: days in a row on which something was read,
+ * ending today or yesterday, whatever the day of the plan.
+ */
+export function dateStreak(dates: readonly string[], today: string): number {
+  const read = new Set(dates);
+  let at = utc(today);
+  const iso = () => new Date(at).toISOString().slice(0, 10);
+  if (!read.has(iso())) at -= DAY;
+  let count = 0;
+  while (read.has(iso())) {
+    count += 1;
+    at -= DAY;
+  }
+  return count;
+}
+
+/** The first day not read yet; one past the end when everything is read. */
+export function nextUnread(days: readonly number[], done: readonly number[]): number {
+  const read = new Set(done);
+  return days.find((day) => !read.has(day)) ?? (days.at(-1) ?? 0) + 1;
+}
+
 export const MILESTONES = ["p25", "p50", "p75", "p100", "d30"] as const;
 export type Milestone = (typeof MILESTONES)[number];
 

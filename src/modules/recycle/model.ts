@@ -28,7 +28,7 @@ export const TABLE_WORDS: Record<string, string> = {
   social_aids: "aid", ev_registrations: "registration", ev_payments: "money", pastoral_cases: "pastoral", pastoral_interviews: "pastoral", interview_bookings: "appointment", counseling_appointments: "appointment",
   academy_students: "student", academy_enrolments: "student", academy_classes: "class", hr_employees: "employee", service_assignments: "assignment", service_items: "assignment",
   ministry_activities: "activity", ministry_tasks: "task", operational_tasks: "task", ministry_attendance: "attendance", small_group_meetings: "meeting", small_group_attendance: "attendance",
-  comm_messages: "message", comm_deliveries: "message", reading_enrollments: "reader", reading_plan_days: "day", social_cases: "socialCase", social_beneficiaries: "beneficiary", social_register_entries: "register",
+  comm_messages: "message", comm_deliveries: "message", reading_enrollments: "reader", bible_readers: "reader", reading_plan_days: "day", social_cases: "socialCase", social_beneficiaries: "beneficiary", social_register_entries: "register",
   social_settings: "socialDepartment", persons: "person", households: "household", members_count: "member", events: "event", role_assignments: "role", pathway_enrollments: "participant", formation_participants: "participant",
   mission_participants: "participant", gospel_responses: "response", resource_bookings: "booking", ev_team: "teamPlace", ev_programme: "line", ev_budget_lines: "line",
 };

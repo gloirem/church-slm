@@ -1901,7 +1901,13 @@
         "push": "J’accepte une notification sur mon téléphone",
         "save": "Enregistrer mes préférences",
         "note": "Les rappels par e-mail, WhatsApp et notification ne sont pas encore envoyés : vos choix sont enregistrés pour le jour où ils le seront."
-      }
+      },
+      "app": {
+        "title": "Lecteur de la Bible",
+        "body": "Lisez le texte du jour, avec réflexion et prière. Vos jours lus arrivent ici tout seuls, et vous les retrouvez sur tous vos téléphones.",
+        "open": "Ouvrir le Lecteur de la Bible"
+      },
+      "next": "Prochaine lecture"
     },
     "attendance": {
       "title": "Mes présences",
@@ -2470,6 +2476,25 @@
         "memorization": "Mémorisation de versets",
         "leadership": "Formation des responsables"
       }
+    },
+    "app": {
+      "open": "Ouvrir le Lecteur de la Bible",
+      "badge": "suivi par le Lecteur de la Bible du site",
+      "title": "Lecteurs à rattacher",
+      "body": "Ces personnes lisent avec le Lecteur de la Bible du site, mais leur nom et leur numéro ne correspondent à aucune fiche. Rattachez-les pour voir leur progression.",
+      "none": "Personne n’attend. Les membres reconnus par leur nom et leur numéro sont rattachés tout seuls.",
+      "done": "{count, plural, =0 {aucun jour lu} one {# jour lu} other {# jours lus}}",
+      "since": "depuis le {date}",
+      "noPhone": "sans téléphone",
+      "samePhone": "même numéro",
+      "link": "C’est cette personne",
+      "linkConfirm": "Rattacher {reader} à la fiche de {person} ? Ses jours de lecture y seront ajoutés.",
+      "other": "C’est une autre personne",
+      "otherNone": "Aucune fiche ne ressemble",
+      "create": "Créer une fiche de visiteur",
+      "branch": "Église locale",
+      "ignore": "Ne pas rattacher",
+      "ignoreConfirm": "Retirer {reader} de cette liste ? La personne peut continuer à lire."
     }
   },
   "operations": {
@@ -9004,7 +9029,8 @@
         "steps": [
           "« Nouveau plan » pour créer un plan, puis ajoutez les lectures.",
           "« Publier le plan » pour que les membres le voient.",
-          "Ouvrez un plan pour encourager les lecteurs."
+          "Ouvrez un plan pour encourager les lecteurs.",
+          "« Lecteurs à rattacher » : choisissez la bonne fiche pour une personne que l’application n’a pas reconnue."
         ]
       },
       "readingPlan": {

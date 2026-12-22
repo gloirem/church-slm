@@ -2,10 +2,23 @@ import { describe, expect, it } from "vitest";
 import { isAdminRoute } from "@/modules/admin/sections";
 import { correctionSchema, countsSchema, sessionSchema } from "@/modules/attendance/schemas";
 import { isCheckInCode, safeNextPath } from "@/modules/portal/model";
-import { dayDate, dayNumberOn, daysSince, milestonesReached, parseReadingLines, streak, todayIn } from "./model";
+import { dateStreak, dayDate, dayNumberOn, daysSince, milestonesReached, nextUnread, parseReadingLines, streak, todayIn } from "./model";
 
 const ID = "3f2b8c1e-5d4a-4b6f-9a7e-1c2d3e4f5a6b";
 const church = { packageId: "network" } as const;
+
+describe("a plan read at one's own pace", () => {
+  it("counts the days on which something was read", () => {
+    expect(dateStreak(["2026-12-22", "2026-12-21", "2026-12-21", "2026-12-19"], "2026-12-22")).toBe(2);
+    expect(dateStreak(["2026-12-21"], "2026-12-22")).toBe(1);
+    expect(dateStreak(["2026-12-20"], "2026-12-22")).toBe(0);
+  });
+  it("opens the first day not read yet", () => {
+    expect(nextUnread([1, 2, 3], [1, 3])).toBe(2);
+    expect(nextUnread([1, 2, 3], [1, 2, 3])).toBe(4);
+    expect(nextUnread([], [])).toBe(1);
+  });
+});
 
 describe("days of a plan", () => {
   it("maps dates to day numbers and back", () => {

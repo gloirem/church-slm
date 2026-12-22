@@ -432,3 +432,31 @@ export async function savePreferences(formData: FormData): Promise<ActionResult>
   refresh();
   return { ok: true, id: me.personId };
 }
+
+/** Attaches a reader of the Bible app to a record: the days read follow. */
+export async function linkReader(readerId: string, personId: string): Promise<ActionResult> {
+  if (!validId(readerId) || !validId(personId)) return fail("invalid");
+  return readerCall((supabase) => supabase.rpc("bible_reader_link", { p_reader: readerId, p_person: personId }), readerId);
+}
+
+/** Creates a visitor's record from what the reader wrote in the Bible app. */
+export async function createFromReader(readerId: string, formData: FormData): Promise<ActionResult> {
+  const branchId = readForm(formData).branch_id ?? "";
+  if (!validId(readerId) || !validId(branchId)) return fail("invalid");
+  return readerCall((supabase) => supabase.rpc("bible_reader_create", { p_reader: readerId, p_branch: branchId }), readerId);
+}
+
+export async function ignoreReader(readerId: string): Promise<ActionResult> {
+  if (!validId(readerId)) return fail("invalid");
+  return readerCall((supabase) => supabase.rpc("bible_reader_ignore", { p_reader: readerId }), readerId);
+}
+
+type StaffClient = Extract<Awaited<ReturnType<typeof staffContext>>, { ok: true }>["supabase"];
+async function readerCall(call: (supabase: StaffClient) => PromiseLike<{ error: { code?: string; message?: string } | null }>, id: string): Promise<ActionResult> {
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await call(context.supabase);
+  if (error) return failure(error);
+  refresh();
+  return { ok: true, id };
+}

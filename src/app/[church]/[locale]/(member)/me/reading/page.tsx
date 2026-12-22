@@ -35,7 +35,7 @@ export default async function MyReadingPage() {
   // Today depends on the moment of the request: nothing below is prerendered.
   await connection();
   const today = todayIn(church.timeZone);
-  const mine = await loadMyReading(church.slug, today);
+  const mine = await loadMyReading(church.slug, today, church.timeZone);
   if (mine.state === "preview" || mine.state === "signedOut") return null;
   const back = (
     <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>
@@ -46,6 +46,16 @@ export default async function MyReadingPage() {
     <Link href="/me/formation" className={buttonClasses("secondary")}>
       {t("formationLink")}
     </Link>
+  );
+  // A plain link: opening it makes a one-time pass, so it must never be fetched ahead.
+  const bibleApp = church.bibleApp && (
+    <Panel title={t("app.title")} description={t("app.body")}>
+      <div>
+        <a href={`/${locale}/me/reading/app`} target="_blank" rel="noopener" className={buttonClasses("primary")}>
+          {t("app.open")}
+        </a>
+      </div>
+    </Panel>
   );
   const words = (list: { id: string; body: string; body_en: string | null; created_at: string }[]) =>
     list.length > 0 && (
@@ -73,6 +83,7 @@ export default async function MyReadingPage() {
     return (
       <>
         <PageHeader title={t("title")} description={t("chooseBody")} actions={back} />
+        {bibleApp}
         {mine.plans.length === 0 ? (
           <EmptyState title={t("noPlan")} description={t("noPlanBody", { church: church.name })} />
         ) : (
@@ -151,6 +162,7 @@ export default async function MyReadingPage() {
   return (
     <>
       <PageHeader eyebrow={t("title")} title={plan.title} actions={back} />
+      {mine.ownPace && bibleApp}
       <Panel>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
           <StatTile label={t("streak")} value={formatNumber(mine.streak, locale)} noDataLabel="—" />
@@ -170,7 +182,7 @@ export default async function MyReadingPage() {
                 const status = statusOf(day);
                 return (
                   <li key={day} className={`flex aspect-square flex-col items-center justify-center rounded-md border text-caption tabular-nums ${cell[status]} ${day === todayDay ? "ring-2 ring-brand ring-offset-1" : ""}`}>
-                    <span aria-hidden="true">{Number(dayDate(plan.starts_on, day).slice(8))}</span>
+                    <span aria-hidden="true">{mine.ownPace ? day : Number(dayDate(plan.starts_on, day).slice(8))}</span>
                     {status === "completed" && <Icon name="check" className="size-3" />}
                     <span className="sr-only">
                       {formatLongDate(dayDate(plan.starts_on, day), locale, "UTC")} : {t(`statuses.${status}`)}
@@ -191,7 +203,7 @@ export default async function MyReadingPage() {
         )}
       </Panel>
 
-      <Panel title={t("today")}>
+      <Panel title={mine.ownPace ? t("next") : t("today")}>
         {todayDay < 1 ? (
           <Notice tone="info">{t("notStarted", { date: formatLongDate(plan.starts_on, locale, "UTC") })}</Notice>
         ) : !todays ? (

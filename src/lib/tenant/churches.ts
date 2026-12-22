@@ -28,6 +28,7 @@ const SLM: Church = {
   // As published on SLM's own site: every Tuesday, 17:00 to 21:00, 20 minutes each.
   receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },
   externalSite: "https://slmkzi.netlify.app/",
+  bibleApp: "https://slmkzi.netlify.app/bible.html",
   // Home-screen app (owner, 22 Dec 2026): icons made from SLM's logo.
   app: { icons: "/churches/slm/app", themeColor: "#1F3A63" },
 };

@@ -3,18 +3,33 @@ import { connection } from "next/server";
 import type { MembersAccess } from "@/modules/members/access";
 import { displayName } from "@/modules/members/model";
 import { createSupabaseServerClient } from "@/services/supabase/server";
-import { completionPercent, dayNumberOn, daysSince, milestonesReached, QUIET_DAYS, streak, TRIGGER_CODES, type Milestone } from "./model";
+import { completionPercent, dateStreak, dayNumberOn, daysSince, milestonesReached, nextUnread, QUIET_DAYS, streak, todayIn, TRIGGER_CODES, type Milestone } from "./model";
 import { lookupOrganization } from "@/services/supabase/lookups";
 
 export async function loadPlans(access: MembersAccess) {
   if (!access.supabase || !access.organizationId) return [];
   const { data } = await access.supabase
     .from("reading_plans")
-    .select("id, title, starts_on, status, kind, branch_id, translation")
+    .select("id, title, starts_on, status, kind, branch_id, translation, reader_app")
     .eq("organization_id", access.organizationId)
     .order("starts_on", { ascending: false })
     .limit(50);
   return data ?? [];
+}
+
+export interface ReaderSuggestion {
+  id: string;
+  name: string;
+  number: string | null;
+  phone: string | null;
+  same_phone: boolean;
+}
+
+/** Readers of the church's Bible app the members database did not recognise, with the records they could be. */
+export async function loadWaitingReaders(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId || !access.can("persons.edit")) return [];
+  const { data } = await access.supabase.rpc("bible_readers_waiting", { p_organization_id: access.organizationId });
+  return (data ?? []).map((row) => ({ ...row, name: [row.first_name, row.last_name, row.other_names].filter(Boolean).join(" "), suggestions: row.suggestions as unknown as ReaderSuggestion[] }));
 }
 
 /** One plan for leaders: its days, totals, and the readers who share their progress (alphabetical). */
@@ -73,7 +88,7 @@ export async function loadPlan(access: MembersAccess, planId: string, today: str
 }
 
 /** The signed-in reader's own journey. Everything is read through their own session. */
-export async function loadMyReading(churchSlug: string, today: string) {
+export async function loadMyReading(churchSlug: string, today: string, timeZone: string) {
   await connection();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { state: "preview" } as const;
@@ -94,7 +109,7 @@ export async function loadMyReading(churchSlug: string, today: string) {
   if (!person) return { state: "noRecord" } as const;
 
   const [{ data: plans }, { data: enrollments }, { data: words }] = await Promise.all([
-    supabase.from("reading_plans").select("id, title, description, starts_on, kind, translation, branch_id").eq("organization_id", organizationId).eq("status", "published").order("starts_on", { ascending: false }),
+    supabase.from("reading_plans").select("id, title, description, starts_on, kind, translation, branch_id, reader_app").eq("organization_id", organizationId).eq("status", "published").order("starts_on", { ascending: false }),
     supabase.from("reading_enrollments").select("id, plan_id, share_progress").eq("person_id", person.id).is("left_at", null),
     supabase.from("reading_encouragements").select("id, body, body_en, kind, created_at").eq("person_id", person.id).order("created_at", { ascending: false }).limit(5),
   ]);
@@ -109,7 +124,9 @@ export async function loadMyReading(churchSlug: string, today: string) {
     supabase.from("reading_reflections").select("day_number, body").eq("enrollment_id", enrollment.id),
   ]);
   const done = (completions ?? []).map((row) => row.day_number);
-  const todayDay = dayNumberOn(plan.starts_on, today);
+  // The Bible app's plan is read at one's own pace: "today" is the next unread day.
+  const ownPace = plan.reader_app !== null;
+  const todayDay = ownPace ? nextUnread((days ?? []).map((day) => day.day_number), done) : dayNumberOn(plan.starts_on, today);
   return {
     state: "reading",
     plan,
@@ -119,7 +136,8 @@ export async function loadMyReading(churchSlug: string, today: string) {
     todayDay,
     history: (completions ?? []).slice(0, 10),
     preferences: preferences ?? null,
-    streak: streak(done, todayDay),
+    ownPace,
+    streak: ownPace ? dateStreak((completions ?? []).map((row) => todayIn(timeZone, new Date(row.completed_at))), today) : streak(done, todayDay),
     reflections: new Map((reflections ?? []).map((row) => [row.day_number, row.body])),
     words: words ?? [],
   } as const;

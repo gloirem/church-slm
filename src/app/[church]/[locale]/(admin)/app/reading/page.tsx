@@ -13,9 +13,9 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
-import { createPlan } from "@/modules/reading/actions";
+import { createFromReader, createPlan, ignoreReader, linkReader } from "@/modules/reading/actions";
 import { isPlanKind, isPlanStatus, PLAN_KINDS, todayIn } from "@/modules/reading/model";
-import { loadPlans } from "@/modules/reading/queries";
+import { loadPlans, loadWaitingReaders } from "@/modules/reading/queries";
 
 export const instant = false;
 
@@ -30,7 +30,8 @@ export default async function ReadingPage() {
   const access = await getMembersAccess(church.slug);
   if (!access.can("reading.view") && !access.can("reading.manage")) return <NoAccess />;
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
-  const plans = await loadPlans(access);
+  const [plans, waiting] = await Promise.all([loadPlans(access), church.bibleApp ? loadWaitingReaders(access) : []]);
+  const createBranches = access.branchesFor("persons.create");
   const branchNames = new Map(access.branches.map((branch) => [branch.id, branch.name]));
 
   return (
@@ -51,6 +52,11 @@ export default async function ReadingPage() {
             {t("tools.messages")}
           </Link>
         )}
+        {church.bibleApp && (
+          <a href={church.bibleApp} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary")}>
+            {t("app.open")}
+          </a>
+        )}
       </nav>
       {plans.length === 0 ? (
         <EmptyState title={t("plans.empty")} description={t("plans.emptyBody")} />
@@ -65,6 +71,7 @@ export default async function ReadingPage() {
                   </Link>
                   <p className="text-body-sm text-neutral-600">
                     {t(`kinds.${isPlanKind(plan.kind) ? plan.kind : "custom"}`)} · {t("plans.starts", { date: formatLongDate(plan.starts_on, locale, "UTC") })}
+                    {plan.reader_app && ` · ${t("app.badge")}`}
                     {plan.branch_id && ` · ${branchNames.get(plan.branch_id) ?? t("plans.oneBranch")}`}
                   </p>
                 </div>
@@ -75,6 +82,54 @@ export default async function ReadingPage() {
             ))}
           </ul>
         </Card>
+      )}
+      {church.bibleApp && access.can("persons.edit") && (
+        <Panel title={t("app.title")} description={t("app.body")}>
+          {waiting.length === 0 ? (
+            <p className="text-body-sm text-neutral-600">{t("app.none")}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-neutral-200">
+              {waiting.map((reader) => (
+                <li key={reader.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-body font-semibold text-neutral-900">{reader.name}</p>
+                    <p className="text-body-sm text-neutral-600">
+                      {[reader.phone && `+${reader.phone}`, reader.church_name, reader.area, t("app.done", { count: reader.done }), t("app.since", { date: formatLongDate(reader.created_at.slice(0, 10), locale, "UTC") })].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  {reader.suggestions.map((person) => (
+                    <div key={person.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-200 p-3">
+                      <p className="min-w-0 text-body text-neutral-900">
+                        {person.name}
+                        <span className="block text-body-sm text-neutral-600">
+                          {[person.number, person.phone ?? t("app.noPhone"), person.same_phone && t("app.samePhone")].filter(Boolean).join(" · ")}
+                        </span>
+                      </p>
+                      <ActionForm action={linkReader.bind(null, reader.id, person.id)} labels={formLabels} submitLabel={t("app.link")} confirm={t("app.linkConfirm", { reader: reader.name, person: person.name })} variant="secondary" connected quiet />
+                    </div>
+                  ))}
+                  <details className="rounded-md border border-neutral-200 p-3">
+                    <summary className="cursor-pointer text-body-sm font-semibold text-neutral-900">{reader.suggestions.length > 0 ? t("app.other") : t("app.otherNone")}</summary>
+                    <div className="mt-3 flex flex-col gap-4">
+                      {createBranches.length > 0 && (
+                        <ActionForm action={createFromReader.bind(null, reader.id)} labels={formLabels} submitLabel={t("app.create")} connected quiet>
+                          <Select id={`branch_${reader.id}`} name="branch_id" label={t("app.branch")} defaultValue={createBranches[0].id}>
+                            {createBranches.map((branch) => (
+                              <option key={branch.id} value={branch.id}>
+                                {branch.name}
+                              </option>
+                            ))}
+                          </Select>
+                        </ActionForm>
+                      )}
+                      <ActionForm action={ignoreReader.bind(null, reader.id)} labels={formLabels} submitLabel={t("app.ignore")} confirm={t("app.ignoreConfirm", { reader: reader.name })} variant="ghost" connected quiet />
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       )}
       {access.can("reading.manage") && (
         <Panel title={t("create.title")} description={t("create.body")}>

@@ -1901,7 +1901,13 @@
         "push": "I accept a notification on my phone",
         "save": "Save my preferences",
         "note": "Reminders by e-mail, WhatsApp and notification are not sent yet: your choices are saved for the day they are."
-      }
+      },
+      "app": {
+        "title": "Bible reader",
+        "body": "Read the day’s text, with reflection and prayer. The days you read arrive here by themselves, and you find them on all your phones.",
+        "open": "Open the Bible reader"
+      },
+      "next": "Next reading"
     },
     "attendance": {
       "title": "My attendance",
@@ -2470,6 +2476,25 @@
         "memorization": "Scripture memorisation",
         "leadership": "Leadership formation"
       }
+    },
+    "app": {
+      "open": "Open the Bible reader",
+      "badge": "followed in the website’s Bible reader",
+      "title": "Readers to attach",
+      "body": "These people read with the website’s Bible reader, but their name and number match no record. Attach them to see their progress.",
+      "none": "Nobody is waiting. Members recognised by their name and number are attached by themselves.",
+      "done": "{count, plural, =0 {no day read} one {# day read} other {# days read}}",
+      "since": "since {date}",
+      "noPhone": "no telephone",
+      "samePhone": "same number",
+      "link": "It is this person",
+      "linkConfirm": "Attach {reader} to the record of {person}? Their days of reading will be added to it.",
+      "other": "It is somebody else",
+      "otherNone": "No record looks alike",
+      "create": "Create a visitor record",
+      "branch": "Local church",
+      "ignore": "Do not attach",
+      "ignoreConfirm": "Remove {reader} from this list? The person can go on reading."
     }
   },
   "operations": {
@@ -9004,7 +9029,8 @@
         "steps": [
           "“New plan” to create a plan, then add the readings.",
           "“Publish the plan” so members see it.",
-          "Open a plan to encourage readers."
+          "Open a plan to encourage readers.",
+          "“Readers to attach”: choose the right record for a person the app did not recognise."
         ]
       },
       "readingPlan": {

@@ -9547,6 +9547,7 @@ export type Database = {
         Row: {
           branch_id: string | null
           kind: string
+          reader_app: string | null
           translation: string | null
           created_at: string
           created_by: string | null
@@ -9563,6 +9564,7 @@ export type Database = {
         Insert: {
           branch_id?: string | null
           kind?: string
+          reader_app?: string | null
           translation?: string | null
           created_at?: string
           created_by?: string | null
@@ -9579,6 +9581,7 @@ export type Database = {
         Update: {
           branch_id?: string | null
           kind?: string
+          reader_app?: string | null
           translation?: string | null
           created_at?: string
           created_by?: string | null
@@ -12893,6 +12896,15 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      bible_member: { Args: { p_church: string; p_telephone: string; p_nom: string; p_prenom: string }; Returns: Json }
+      bible_app_link: { Args: { p_organization_id: string }; Returns: string }
+      bible_readers_waiting: {
+        Args: { p_organization_id: string }
+        Returns: { id: string; first_name: string | null; last_name: string | null; other_names: string | null; phone: string | null; church_name: string | null; area: string | null; done: number; last_read_on: string | null; created_at: string; suggestions: Json }[]
+      }
+      bible_reader_link: { Args: { p_reader: string; p_person: string }; Returns: undefined }
+      bible_reader_create: { Args: { p_reader: string; p_branch: string }; Returns: string }
+      bible_reader_ignore: { Args: { p_reader: string }; Returns: undefined }
       phone_login: { Args: { p_phone: string; p_password: string }; Returns: Json }
       invitation_phone: { Args: { p_token: string }; Returns: Json }
       set_login_phone: { Args: { p_organization_id: string; p_profile: string; p_phone: string }; Returns: undefined }
