@@ -88,6 +88,7 @@ const ROUTES: readonly (readonly [pattern: string, key: string])[] = [
   ["/app/admin/roles", "adminRoles"],
   ["/app/admin/churches", "adminChurches"],
   ["/app/admin/settings", "adminSettings"],
+  ["/app/admin/appearance", "adminAppearance"],
 ];
 
 export const HELP_KEYS = [...new Set([...ROUTES.map(([, key]) => key), "general"])];

@@ -1,7 +1,7 @@
 import { DEMO_CHURCH_SLUG } from "@/lib/tenant/churches";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
@@ -28,9 +28,10 @@ import { loadMyWorkspace } from "@/modules/admin/my-workspace";
 import { GuidedTour, type TourLabels, type TourStep } from "@/modules/help/guided-tour";
 import { HelpPanel, type HelpLabels, type PageHelp } from "@/modules/help/help-panel";
 import { signOut } from "@/modules/auth/actions";
+import { appearanceData, appearanceStyle } from "@/modules/appearance/model";
+import { getAppearance } from "@/modules/appearance/queries";
 import { getProfile } from "@/modules/website/repository";
 import { createSupabaseServerClient, getSessionUserId } from "@/services/supabase/server";
-import Image from "next/image";
 import { isSupabaseConfigured } from "@/services/supabase/config";
 
 export const metadata = { robots: { index: false } };
@@ -103,7 +104,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
     getTranslations("admin"),
     getTranslations("common"),
   ]);
-  const { logo } = await getProfile(church.slug, locale);
+  const [{ logo }, look] = await Promise.all([getProfile(church.slug, locale), getAppearance(church.slug)]);
+  // The church's own logo from Administration → Apparence, else the one in its tenant record.
+  const staffLogo = look.logo ?? church.staff?.logo ?? null;
   const connected = isSupabaseConfigured();
   const help = await getTranslations("help");
   const sections = getAdminSections(church);
@@ -141,9 +144,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   const sidebar = (
     <div className="rail flex min-h-full flex-col gap-5 rounded-[26px] px-3 py-5">
       <div className="flex items-center gap-3 px-2">
-        {church.staff?.logo ? (
+        {staffLogo ? (
           <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_6px_16px_-8px_rgb(16_24_40/0.35)] ring-1 ring-neutral-100">
-            <Image src={church.staff.logo} alt="" width={88} height={88} sizes="44px" className="size-10 object-contain" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a saved data URL or a file of the site */}
+            <img src={staffLogo} alt="" width={40} height={40} className="size-10 object-contain" />
           </span>
         ) : (
           <ChurchLogo logo={logo} shortName={church.shortName} className="size-11" />
@@ -180,7 +184,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   );
 
   return (
-    <div className={`staff flex flex-1 bg-neutral-50 ${church.staff ? `theme-${church.staff.theme}` : ""}`}>
+    <div
+      className={`staff flex flex-1 bg-neutral-50 ${church.staff ? `theme-${church.staff.theme}` : ""}`}
+      style={appearanceStyle(look.settings) as CSSProperties}
+      {...appearanceData(look.settings)}
+    >
       {/* A normal flex child, so its border and background run the full page height. */}
       <aside className="hidden w-[17.5rem] shrink-0 py-3 pl-3 lg:block print:hidden">
         <div className="floating sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-[26px]">{sidebar}</div>
@@ -194,9 +202,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                 {sidebar}
               </AdminDrawer>
               <span className="lg:hidden">
-                {church.staff?.logo ? (
+                {staffLogo ? (
                   <span className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-white shadow-elev-1">
-                    <Image src={church.staff.logo} alt="" width={80} height={80} sizes="40px" className="size-9 object-contain" />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a saved data URL or a file of the site */}
+                    <img src={staffLogo} alt="" width={36} height={36} className="size-9 object-contain" />
                   </span>
                 ) : (
                   <ChurchLogo logo={logo} shortName={church.shortName} className="size-10" />

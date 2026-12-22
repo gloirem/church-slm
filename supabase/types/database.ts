@@ -12728,6 +12728,14 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
       }
+      app_appearance: {
+        Args: { p_organization_slug: string }
+        Returns: Json
+      }
+      save_appearance: {
+        Args: { p_organization_id: string; p_settings: Json; p_logo?: string; p_logo_mode?: string }
+        Returns: undefined
+      }
       site_feed: {
         Args: { p_organization_slug: string }
         Returns: Json

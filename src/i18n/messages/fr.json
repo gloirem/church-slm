@@ -392,7 +392,8 @@
       "adminAccounts": "Comptes",
       "adminRoles": "Rôles",
       "adminChurches": "Églises",
-      "adminSettings": "Paramètres"
+      "adminSettings": "Paramètres",
+      "adminAppearance": "Apparence"
     },
     "groups": {
       "people": "Personnes",
@@ -8682,7 +8683,8 @@
       "accounts": "Comptes",
       "roles": "Rôles",
       "churches": "Églises",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "appearance": "Apparence"
     },
     "descriptions": {
       "accounts": "Qui a un compte, à quelle église il appartient et quels rôles il a. Donnez ou retirez un rôle directement ici.",
@@ -9514,6 +9516,16 @@
           "Si ce sont deux personnes différentes, cliquez sur « Ce sont deux personnes différentes » : la paire ne sera plus proposée."
         ],
         "tip": "Gardez de préférence la fiche de membre la plus complète. Une fusion ne se défait pas d'un clic."
+      },
+      "adminAppearance": {
+        "title": "Apparence",
+        "purpose": "Donner à l’application les couleurs et le style de l’église.",
+        "steps": [
+          "Cliquez sur « Prendre les couleurs du logo » : l’application propose des couleurs tirées du logo.",
+          "Ajustez les couleurs, le style des graphiques, les coins et le fond. L’aperçu change tout de suite.",
+          "Cliquez sur « Enregistrer l’apparence » : tout le monde voit le nouveau style."
+        ],
+        "tip": "« Revenir au style d’origine » remet le style de départ si le résultat ne plaît pas."
       }
     },
     "tour": {
@@ -9561,5 +9573,86 @@
     "iosTitle": "Ajouter à l’écran d’accueil",
     "iosBody": "Dans Safari, touchez le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».",
     "done": "Application installée. Vous la trouverez sur votre écran d’accueil."
+  },
+  "appearance": {
+    "title": "Apparence",
+    "description": "Les couleurs, les graphiques et le style de l’application de l’église. Ils s’appliquent à l’espace de gestion et à Mon espace des membres.",
+    "preview": "Cet écran montre l’apparence. Rien n’est enregistré tant que la base de données n’est pas reliée.",
+    "save": "Enregistrer l’apparence",
+    "previewTitle": "Aperçu",
+    "reset": "Revenir au style d’origine",
+    "resetDone": "Style d’origine remis. Cliquez sur « Enregistrer l’apparence » pour le garder.",
+    "logo": {
+      "title": "Logo",
+      "help": "Le logo s’affiche dans le menu. L’application peut y prendre les couleurs de l’église.",
+      "change": "Changer le logo",
+      "remove": "Retirer ce logo",
+      "none": "Aucun logo",
+      "tooBig": "Ce logo est trop lourd. Essayez une image PNG ou JPG plus simple.",
+      "fromLogo": "🎨 Prendre les couleurs du logo",
+      "fromLogoDone": "Couleurs prises du logo : regardez l’aperçu, ajustez si besoin, puis enregistrez.",
+      "fromLogoNone": "Aucune couleur nette trouvée dans ce logo. Choisissez les couleurs à la main.",
+      "found": "Couleurs trouvées dans le logo",
+      "useAsPrimary": "Principale",
+      "useAsAccent": "Accent"
+    },
+    "colors": {
+      "title": "Couleurs",
+      "primary": "Couleur principale",
+      "primaryHelp": "boutons, liens, menu",
+      "accent": "Couleur d’accent",
+      "accentHelp": "petits détails",
+      "heroFrom": "Bandeau d’accueil : début",
+      "heroTo": "Bandeau d’accueil : fin",
+      "menu": "Page ouverte dans le menu",
+      "menus": {
+        "gradient": "Dégradé",
+        "solid": "Couleur unie"
+      }
+    },
+    "charts": {
+      "title": "Graphiques",
+      "palette": "Couleurs des graphiques",
+      "presetLogo": "Couleurs du logo",
+      "presets": {
+        "fresh": "Frais",
+        "ocean": "Océan",
+        "earth": "Terre",
+        "royal": "Royal",
+        "mono": "Une seule teinte"
+      },
+      "style": "Style des graphiques",
+      "styles": {
+        "soft": "Doux",
+        "bold": "Vif",
+        "minimal": "Épuré"
+      }
+    },
+    "style": {
+      "title": "Style",
+      "corners": "Coins des cartes et des boutons",
+      "cornerOptions": {
+        "soft": "Très arrondis",
+        "medium": "Arrondis",
+        "sharp": "Nets"
+      },
+      "background": "Fond des pages",
+      "backgrounds": {
+        "glow": "Lueurs de couleur",
+        "plain": "Uni",
+        "pattern": "Motif léger"
+      }
+    },
+    "sample": {
+      "hello": "Bonjour Pasteur",
+      "menu": "Membres",
+      "other": "Événements",
+      "button": "Enregistrer",
+      "secondary": "Annuler",
+      "members": "Membres",
+      "visitors": "Visiteurs",
+      "families": "Familles",
+      "chart": "Présences du mois"
+    }
   }
 }

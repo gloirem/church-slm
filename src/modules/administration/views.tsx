@@ -30,6 +30,7 @@ export const ADMIN_PAGES = [
   { key: "roles", href: "/app/admin/roles" },
   { key: "churches", href: "/app/admin/churches" },
   { key: "settings", href: "/app/admin/settings" },
+  { key: "appearance", href: "/app/admin/appearance" },
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number]["key"];
 

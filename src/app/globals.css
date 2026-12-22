@@ -497,8 +497,8 @@ html:has(#mobile-menu) {
   --chart-axis: #8a94a6;
   --rail-active: linear-gradient(135deg, var(--brand-primary), color-mix(in srgb, var(--brand-primary) 70%, #3f7cf0));
   background:
-    radial-gradient(1100px 520px at 105% -8%, #dcebff 0%, transparent 62%),
-    radial-gradient(900px 480px at -12% 108%, #dff5ea 0%, transparent 60%),
+    radial-gradient(1100px 520px at 105% -8%, var(--canvas-glow-a, #dcebff) 0%, transparent 62%),
+    radial-gradient(900px 480px at -12% 108%, var(--canvas-glow-b, #dff5ea) 0%, transparent 60%),
     #eef2f7;
   background-attachment: fixed;
 }
@@ -506,7 +506,7 @@ html:has(#mobile-menu) {
 /* Cards: borderless white surfaces that float on the canvas. */
 .staff .ui-card {
   border-color: transparent;
-  border-radius: 22px;
+  border-radius: var(--card-radius, 22px);
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -14px rgb(16 24 40 / 0.14);
 }
 .staff .ui-card:hover {
@@ -660,9 +660,9 @@ html:has(#mobile-menu) {
 .auth-dark [role="alert"], .auth-dark .text-danger { color: #fca5a5; }
 
 /* Staff area controls: softer corners to match the cards. */
-.staff .btn { border-radius: 14px; }
+.staff .btn { border-radius: var(--control-radius, 14px); }
 .staff .btn-primary { box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--brand-primary) 80%, transparent); }
-.staff :is(input, select, textarea) { border-radius: 12px; }
+.staff :is(input, select, textarea) { border-radius: var(--field-radius, 12px); }
 
 /* The greeting banner of the staff home page. */
 .hero-card {
@@ -879,3 +879,41 @@ html:has(#mobile-menu) {
   .member-cards { display: grid; grid-template-columns: repeat(2, 85.6mm); justify-content: center; }
   .member-card header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+
+/* ── A church's own look (Administration → Apparence, 22 Dec 2026) ─────────────
+   Colours and corners arrive as CSS variables on .staff (and on the preview);
+   the background and the chart style as data attributes. */
+.staff[data-canvas="plain"], .look-preview[data-canvas="plain"] { background: #eef2f7; }
+.staff[data-canvas="pattern"], .look-preview[data-canvas="pattern"] {
+  background:
+    radial-gradient(color-mix(in srgb, var(--brand-primary) 10%, transparent) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, var(--canvas-glow-a, #e6eefb), #eef2f7 55%, var(--canvas-glow-b, #e8f6ef));
+  background-attachment: fixed;
+}
+.look-preview[data-canvas="glow"] {
+  background:
+    radial-gradient(420px 220px at 105% -8%, var(--canvas-glow-a, #dcebff) 0%, transparent 62%),
+    radial-gradient(360px 200px at -12% 108%, var(--canvas-glow-b, #dff5ea) 0%, transparent 60%),
+    #eef2f7;
+}
+[data-charts="bold"] .chart-line { stroke-width: 4.5px; }
+[data-charts="bold"] .chart-bar { rx: 3px; }
+[data-charts="bold"] .chart-grid { stroke-dasharray: none; }
+[data-charts="bold"] .chart-arc { stroke-width: 6px; }
+[data-charts="minimal"] .chart-line { stroke-width: 2px; }
+[data-charts="minimal"] .chart-area { opacity: 0; }
+[data-charts="minimal"] .chart-bar { rx: 1px; }
+[data-charts="minimal"] .chart-grid { opacity: 0.45; }
+[data-charts="minimal"] .chart-dot { r: 2.5px; }
+[data-charts="minimal"] .chart-arc { stroke-width: 3.5px; }
+.look-preview .ui-card { border-radius: var(--card-radius, 22px); }
+.look-preview .btn { border-radius: var(--control-radius, 14px); }
+
+/* Figure tiles take pastel shades of the church's chart colours. */
+[data-tiles="palette"] .kpi:nth-child(5n + 1) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-1) 7%, #ffffff), color-mix(in srgb, var(--chart-1) 19%, #ffffff)); }
+[data-tiles="palette"] .kpi:nth-child(5n + 2) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-2) 7%, #ffffff), color-mix(in srgb, var(--chart-2) 19%, #ffffff)); }
+[data-tiles="palette"] .kpi:nth-child(5n + 3) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-3) 7%, #ffffff), color-mix(in srgb, var(--chart-3) 19%, #ffffff)); }
+[data-tiles="palette"] .kpi:nth-child(5n + 4) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-4) 7%, #ffffff), color-mix(in srgb, var(--chart-4) 19%, #ffffff)); }
+[data-tiles="palette"] .kpi:nth-child(5n + 5) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-5) 7%, #ffffff), color-mix(in srgb, var(--chart-5) 19%, #ffffff)); }
+[data-tiles="palette"] .kpi-icon { color: var(--brand-primary); }

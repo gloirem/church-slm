@@ -1,7 +1,7 @@
 import { DEMO_CHURCH_SLUG } from "@/lib/tenant/churches";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { HelpPanel, type HelpLabels, type PageHelp } from "@/modules/help/help-panel";
@@ -11,6 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { signOut } from "@/modules/auth/actions";
+import { appearanceStyle } from "@/modules/appearance/model";
+import { getAppearance } from "@/modules/appearance/queries";
 import { getProfile } from "@/modules/website/repository";
 import { isSupabaseConfigured } from "@/services/supabase/config";
 import { getSessionUserId } from "@/services/supabase/server";
@@ -39,15 +41,21 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     getTranslations("common"),
   ]);
   const help = await getTranslations("help");
-  const { logo } = await getProfile(church.slug, locale);
+  const [{ logo }, look] = await Promise.all([getProfile(church.slug, locale), getAppearance(church.slug)]);
   const connected = isSupabaseConfigured();
 
   return (
-    <div className="flex flex-1 flex-col bg-neutral-50">
+    // The church's colours from Administration → Apparence (buttons, links).
+    <div className="flex flex-1 flex-col bg-neutral-50" style={appearanceStyle(look.settings) as CSSProperties}>
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1 print:hidden">
         <div className="mx-auto flex min-h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-3">
-            <ChurchLogo logo={logo} shortName={church.shortName} />
+            {look.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- the church's saved logo (data URL)
+              <img src={look.logo} alt="" width={36} height={36} className="size-9 rounded-full bg-white object-contain" />
+            ) : (
+              <ChurchLogo logo={logo} shortName={church.shortName} />
+            )}
             <p className="flex min-w-0 flex-col">
               <span className="text-caption font-medium text-neutral-600">{t("space")}</span>
               <span className="truncate text-body-sm font-semibold">{church.name}</span>

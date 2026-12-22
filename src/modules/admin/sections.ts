@@ -32,7 +32,8 @@ export interface AdminSection {
     | "adminAccounts"
     | "adminRoles"
     | "adminChurches"
-    | "adminSettings";
+    | "adminSettings"
+    | "adminAppearance";
   /** Path below `/app`; empty for the dashboard. */
   segment: string;
   icon: IconName;
@@ -65,7 +66,8 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "adminAccounts", segment: "admin", icon: "users", group: "admin", module: null },
   { key: "adminRoles", segment: "admin/roles", icon: "check", group: "admin", module: null },
   { key: "adminChurches", segment: "admin/churches", icon: "globe", group: "admin", module: null },
-  { key: "adminSettings", segment: "admin/settings", icon: "palette", group: "admin", module: null },
+  { key: "adminSettings", segment: "admin/settings", icon: "edit", group: "admin", module: null },
+  { key: "adminAppearance", segment: "admin/appearance", icon: "palette", group: "admin", module: null },
   { key: "website", segment: "website", icon: "globe", group: "admin", module: "website" },
 ];
 
@@ -99,6 +101,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   adminRoles: { any: ["access.view", "roles.manage"] },
   adminChurches: { any: ["structure.manage", "persons.view"] },
   adminSettings: { any: ["settings.view", "settings.manage", "organization.edit"] },
+  adminAppearance: { any: ["settings.view", "settings.manage", "organization.edit"] },
 };
 
 /** The entries this person's roles open: permissions held, and whether they serve in a department. */
@@ -112,7 +115,7 @@ export function sectionsForUser(sections: AdminSection[], held: ReadonlySet<stri
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports", "admin"];
 /** Screens below `/app/admin`. */
-export const ADMINISTRATION_TOOLS = ["roles", "churches", "settings"];
+export const ADMINISTRATION_TOOLS = ["roles", "churches", "settings", "appearance"];
 export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";

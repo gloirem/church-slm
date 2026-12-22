@@ -63,7 +63,7 @@ function Frame({ label, ticks, format, children, defs }: { label: string; ticks:
         const y = PAD.top + (H - PAD.top - PAD.bottom) * (1 - tick / top);
         return (
           <g key={tick}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="var(--chart-grid, var(--color-neutral-200))" strokeWidth="1" strokeDasharray={tick === 0 ? undefined : "3 5"} />
+            <line className="chart-grid" x1={PAD.left} x2={W - PAD.right} y1={y} y2={y} stroke="var(--chart-grid, var(--color-neutral-200))" strokeWidth="1" strokeDasharray={tick === 0 ? undefined : "3 5"} />
             <text x={PAD.left - 10} y={y + 4} textAnchor="end" fontSize="11" fill="var(--chart-axis, var(--color-neutral-500))">
               {format(tick)}
             </text>
@@ -181,11 +181,11 @@ export function AreaLines({ label, labels, series, format }: { label: string; la
           const last = points[points.length - 1];
           return (
             <g key={s.name}>
-              <path d={`${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#${gid(label, k)})`} />
+              <path className="chart-area" d={`${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#${gid(label, k)})`} />
               <path className="chart-line" d={line} fill="none" stroke={colors[k]} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
               {s.values.map((v, i) =>
                 dots || i === s.values.length - 1 ? (
-                  <circle key={i} cx={x(i)} cy={y(v)} r={i === s.values.length - 1 ? 5 : 3} fill="var(--color-neutral-0)" stroke={colors[k]} strokeWidth="2.5">
+                  <circle key={i} className="chart-dot" cx={x(i)} cy={y(v)} r={i === s.values.length - 1 ? 5 : 3} fill="var(--color-neutral-0)" stroke={colors[k]} strokeWidth="2.5">
                     <title>{`${labels[i]} · ${s.name} : ${format(v)}`}</title>
                   </circle>
                 ) : (

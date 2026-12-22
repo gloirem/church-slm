@@ -392,7 +392,8 @@
       "adminAccounts": "Accounts",
       "adminRoles": "Roles",
       "adminChurches": "Churches",
-      "adminSettings": "Settings"
+      "adminSettings": "Settings",
+      "adminAppearance": "Appearance"
     },
     "groups": {
       "people": "People",
@@ -8682,7 +8683,8 @@
       "accounts": "Accounts",
       "roles": "Roles",
       "churches": "Churches",
-      "settings": "Settings"
+      "settings": "Settings",
+      "appearance": "Appearance"
     },
     "descriptions": {
       "accounts": "Who has an account, which church they belong to and which roles they hold. Give or withdraw a role right here.",
@@ -9514,6 +9516,16 @@
           "If they are two different people, click “These are two different people”: the pair is not suggested again."
         ],
         "tip": "Prefer keeping the most complete member record. A merge cannot be undone with one click."
+      },
+      "adminAppearance": {
+        "title": "Appearance",
+        "purpose": "Give the app the church’s colours and style.",
+        "steps": [
+          "Click “Take the colours from the logo”: the app suggests colours taken from the logo.",
+          "Adjust the colours, chart style, corners and background. The preview changes straight away.",
+          "Click “Save the appearance”: everyone sees the new style."
+        ],
+        "tip": "“Back to the original style” restores the starting style if you do not like the result."
       }
     },
     "tour": {
@@ -9561,5 +9573,86 @@
     "iosTitle": "Add to Home Screen",
     "iosBody": "In Safari, tap the Share button (the square with an arrow), then “Add to Home Screen”.",
     "done": "App installed. You will find it on your home screen."
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "The colours, charts and style of the church’s app. They apply to the workspace and to members’ My space.",
+    "preview": "This screen shows the appearance. Nothing is saved until the database is connected.",
+    "save": "Save the appearance",
+    "previewTitle": "Preview",
+    "reset": "Back to the original style",
+    "resetDone": "Original style restored. Click “Save the appearance” to keep it.",
+    "logo": {
+      "title": "Logo",
+      "help": "The logo shows in the menu. The app can take the church’s colours from it.",
+      "change": "Change the logo",
+      "remove": "Remove this logo",
+      "none": "No logo",
+      "tooBig": "This logo is too heavy. Try a simpler PNG or JPG.",
+      "fromLogo": "🎨 Take the colours from the logo",
+      "fromLogoDone": "Colours taken from the logo: look at the preview, adjust if needed, then save.",
+      "fromLogoNone": "No clear colour found in this logo. Choose the colours by hand.",
+      "found": "Colours found in the logo",
+      "useAsPrimary": "Main",
+      "useAsAccent": "Accent"
+    },
+    "colors": {
+      "title": "Colours",
+      "primary": "Main colour",
+      "primaryHelp": "buttons, links, menu",
+      "accent": "Accent colour",
+      "accentHelp": "small details",
+      "heroFrom": "Welcome banner: start",
+      "heroTo": "Welcome banner: end",
+      "menu": "Open page in the menu",
+      "menus": {
+        "gradient": "Gradient",
+        "solid": "Solid colour"
+      }
+    },
+    "charts": {
+      "title": "Charts",
+      "palette": "Chart colours",
+      "presetLogo": "Logo colours",
+      "presets": {
+        "fresh": "Fresh",
+        "ocean": "Ocean",
+        "earth": "Earth",
+        "royal": "Royal",
+        "mono": "Single hue"
+      },
+      "style": "Chart style",
+      "styles": {
+        "soft": "Soft",
+        "bold": "Bold",
+        "minimal": "Clean"
+      }
+    },
+    "style": {
+      "title": "Style",
+      "corners": "Corners of cards and buttons",
+      "cornerOptions": {
+        "soft": "Very rounded",
+        "medium": "Rounded",
+        "sharp": "Sharp"
+      },
+      "background": "Page background",
+      "backgrounds": {
+        "glow": "Colour glows",
+        "plain": "Plain",
+        "pattern": "Light pattern"
+      }
+    },
+    "sample": {
+      "hello": "Hello Pastor",
+      "menu": "Members",
+      "other": "Events",
+      "button": "Save",
+      "secondary": "Cancel",
+      "members": "Members",
+      "visitors": "Visitors",
+      "families": "Families",
+      "chart": "Attendance this month"
+    }
   }
 }
