@@ -364,7 +364,7 @@
     "nav": "Workspace navigation",
     "previewTitle": "Preview — not connected",
     "previewBody": "This screen shows the structure of the workspace. No real data is loaded until the database is connected.",
-    "scope": "Scope",
+    "scope": "Where",
     "signOut": "Sign out",
     "offline": "Offline — your entries are kept on this device",
     "sections": {
@@ -402,13 +402,13 @@
       "admin": "Administration"
     },
     "sectionPending": {
-      "title": "Module in preparation",
-      "body": "The “{section}” module will be delivered in a later phase.",
+      "title": "Coming soon",
+      "body": "The “{section}” part comes in a later version.",
       "back": "Back to dashboard"
     },
     "more": {
       "title": "More",
-      "intro": "The other modules included in your church’s package."
+      "intro": "The other parts of the app your church uses."
     },
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -473,7 +473,7 @@
     },
     "upcoming": {
       "title": "Next services",
-      "none": "No open service ahead."
+      "none": "No upcoming open service. Open the next service’s session in “Services & attendance”."
     },
     "branches": {
       "title": "Local churches",
@@ -516,6 +516,42 @@
         "coordinator": "Coordinator",
         "member": "Member",
         "volunteer": "Volunteer"
+      }
+    },
+    "todo": {
+      "title": "To do today",
+      "none": "Nothing is waiting for you right now.",
+      "interviews": "Interviews to follow up this week",
+      "tasks": "My tasks to do",
+      "applications": "Membership requests to handle",
+      "celebrations": "Celebrations this week"
+    },
+    "firstSteps": {
+      "title": "First steps",
+      "progress": "{done} of {total} done",
+      "done": "Done",
+      "intro": {
+        "admin": "To get the church ready to use Church OS. Each line ticks itself when done.",
+        "pastor": "Four actions to get started in your pastor’s space.",
+        "finance": "Three actions to keep the finances in Church OS.",
+        "secretary": "Three actions for the secretariat.",
+        "department": "Two actions to bring your department to life."
+      },
+      "steps": {
+        "churches": "Check the churches: pastor, phone, address",
+        "pastors": "Add the pastors who hold interviews",
+        "invite": "Invite your leaders (pastors, secretary, treasurer)",
+        "financeImport": "Import the finances",
+        "service": "Record attendance for a first service",
+        "interview": "Record a first interview",
+        "preaching": "Schedule a sermon",
+        "readingPlan": "Create a Bible reading plan",
+        "incomeSheet": "Record a service’s offerings",
+        "budget": "Prepare the year’s budget",
+        "memberPhone": "Complete members’ phone numbers",
+        "visitor": "Register a visitor",
+        "ministryAttendance": "Take attendance for an activity",
+        "ministryReport": "Write a first report"
       }
     }
   },
@@ -623,43 +659,43 @@
       "saved": "Saved",
       "failed": "Not saved",
       "preview": "Preview — not connected: saving is disabled.",
-      "network": "The server did not answer. Check your network and try again: your entry is kept."
+      "network": "No answer. Check your internet connection and try again: what you typed is kept."
     },
     "errors": {
-      "notConnected": "No database is connected: nothing was saved.",
-      "signedOut": "Your session has expired. Sign in again and retry.",
-      "invalid": "Some of the entries were not accepted.",
-      "notAllowed": "Your role does not allow this action, or this content can no longer be edited.",
-      "slugTaken": "This address is already used by another item.",
-      "duplicate": "This person is already a member, or this record already exists.",
-      "refused": "The database refused this change.",
-      "failed": "Saving failed. Try again: your entry is kept.",
-      "tooLong": "text too long",
-      "frRequired": "the French text is required",
-      "required": "required field",
-      "slugInvalid": "lower-case letters, digits and hyphens only",
+      "notConnected": "Nothing was saved: the app is not connected to the database. Tell the administrator.",
+      "signedOut": "You were signed out. Sign in again, then repeat the action: what you typed is kept.",
+      "invalid": "Nothing was saved: a field is not filled in correctly. Fix the fields marked in red, then try again.",
+      "notAllowed": "Your role does not allow this. Ask the administrator to give you the right role (Administration → Accounts).",
+      "slugTaken": "This address is already used by other content. Choose another one.",
+      "duplicate": "This already exists (same person or same record). Look for it in the list instead of creating it again.",
+      "refused": "Nothing was saved: this change is not possible here. Check what you typed; if it keeps happening, tell the administrator.",
+      "failed": "Saving did not work, often because of the network. Try again: what you typed is kept.",
+      "tooLong": "too long: shorten the text",
+      "frRequired": "write at least the French text",
+      "required": "required",
+      "slugInvalid": "lower-case letters, numbers and dashes only (e.g. sunday-service)",
       "urlInvalid": "the link must start with https://",
-      "dateInvalid": "invalid date",
-      "timeInvalid": "invalid time",
-      "numberInvalid": "a positive whole number is expected",
-      "optionInvalid": "invalid choice",
-      "endBeforeStart": "the end must be after the start",
-      "hrefInvalid": "a site path (/page) or a link starting with https://, mailto or tel",
-      "colourInvalid": "a colour in #RRGGBB format is expected",
-      "phoneInvalid": "invalid phone number",
-      "emailInvalid": "invalid email address",
+      "dateInvalid": "wrong date (e.g. 25/12/2026)",
+      "timeInvalid": "wrong time (e.g. 09:30)",
+      "numberInvalid": "type a whole number (e.g. 12)",
+      "optionInvalid": "choose an option from the list",
+      "endBeforeStart": "the end must come after the start",
+      "hrefInvalid": "a page of the site (e.g. /contact) or a link starting with https://, mailto: or tel:",
+      "colourInvalid": "colour as #RRGGBB (e.g. #1E3A8A)",
+      "phoneInvalid": "wrong number (e.g. +243 970 000 000 or 0970 000 000)",
+      "emailInvalid": "wrong e-mail address (e.g. name@example.com)",
       "fileRequired": "choose a file",
-      "fileTooLarge": "file too large",
-      "fileType": "format not accepted (JPEG, PNG, WebP, AVIF or GIF)",
-      "conflict": "Refused: this overlaps a booking or a service already planned at those times.",
-      "insufficient": "The account balance is not enough for this operation.",
-      "amountInvalid": "invalid amount",
-      "tooShort": "text too short",
-      "witnessRequired": "a counting witness is required for a service",
-      "sameAccount": "choose another account or another currency",
-      "monthClosed": "This month is closed: no entry can be added to it or validated in it.",
-      "pendingEntries": "Entries of this month still wait for validation.",
-      "duplicateReference": "This payment reference is already recorded: the same transaction cannot be entered twice."
+      "fileTooLarge": "file too large: use a smaller picture",
+      "fileType": "format not accepted: use a JPEG, PNG, WebP, AVIF or GIF picture",
+      "conflict": "Not possible: a booking or a service is already planned at these times. Choose another slot.",
+      "insufficient": "The cash box does not have enough money for this. Check the amount or choose another cash box.",
+      "amountInvalid": "wrong amount (e.g. 150 or 150.50)",
+      "tooShort": "too short: write a little more",
+      "witnessRequired": "for a service, say who witnessed the count",
+      "sameAccount": "choose another cash box or another currency",
+      "monthClosed": "This month is closed: no entry can be added or validated. Use a date in the current month, or ask the treasurer to reopen it.",
+      "pendingEntries": "Some entries of this month still wait for validation. Validate them first (Finance → Journal).",
+      "duplicateReference": "This payment is already recorded (same reference). No need to enter it again."
     },
     "status": {
       "draft": "Draft",
@@ -720,7 +756,7 @@
       "excerpt": "Summary",
       "body": "Text",
       "description": "Description",
-      "slug": "Address (slug)",
+      "slug": "Page address",
       "page_type": "Type",
       "publish_at": "Scheduled publication",
       "seo_title": "Search engine title",
@@ -850,7 +886,7 @@
       }
     },
     "serviceTimes": {
-      "empty": "No service time recorded.",
+      "empty": "No service time saved. Add the Sunday service time below.",
       "delete": "Delete this time",
       "confirmDelete": "Delete this service time?",
       "add": "Add a service time",
@@ -937,8 +973,8 @@
         "city": "City and country",
         "kind": "Kind of ministry",
         "when": "Day and time of the gatherings",
-        "page": "Ministry page (page slug)",
-        "image": "Image (media id)",
+        "page": "Ministry page (page address)",
+        "image": "Image (from the media library)",
         "subtitle": "Subtitle",
         "summary": "Summary",
         "note": "Where to get the magazine"
@@ -1046,7 +1082,7 @@
       "noMatch": "No member matches",
       "noMatchBody": "Change the search or clear the filters.",
       "failed": "The register could not be read",
-      "failedBody": "The database did not answer. Reload the page; nothing was changed.",
+      "failedBody": "The list could not be shown. Reload the page; nothing was changed.",
       "count": "{count, plural, =0 {No members} one {# member} other {# members}}",
       "archived": "Archived",
       "since": "Member since {date}",
@@ -1212,7 +1248,7 @@
       "title": "Extra fields",
       "description": "The additional information your church wants to keep on each person. It appears on members’ records.",
       "current": "The church’s fields",
-      "none": "No extra field yet.",
+      "none": "No extra field. Add one below if the church wants to keep extra information.",
       "archived": "Archived",
       "archive": "Archive",
       "restore": "Restore",
@@ -1238,7 +1274,7 @@
       "title": "Membership applications",
       "description": "People asking to become members. Approval creates the member, gives them their number and records it in the history.",
       "pending": "Awaiting a decision",
-      "none": "No pending application.",
+      "none": "No request waiting. New requests will appear here.",
       "appliedOn": "Applied on {date}",
       "approve": "Approve",
       "approveConfirm": "Approve this application? The person becomes an active member.",
@@ -1313,7 +1349,7 @@
         "namesRequired": "last name and first name are required",
         "dateInvalid": "date not recognised",
         "optionInvalid": "gender or status not recognised",
-        "other": "refused by the database"
+        "other": "refused: check this line"
       },
       "problems": {
         "missingNames": "The first line must contain a “Last name” column and a “First name” column.",
@@ -1405,7 +1441,7 @@
       "noMatch": "No journey matches",
       "noMatchBody": "Change the search or clear the filters.",
       "failed": "The journeys could not be read",
-      "failedBody": "The database did not answer. Reload the page.",
+      "failedBody": "The list could not be shown. Reload the page.",
       "count": "{count, plural, =0 {No journeys} one {# journey} other {# journeys}}",
       "stageOf": "Stage {order} of {total} — {name}",
       "dueToday": "Next contact today",
@@ -1532,7 +1568,7 @@
       "details": "The household",
       "save": "Save",
       "people": "People in the household",
-      "peopleEmpty": "Nobody is attached to this household yet.",
+      "peopleEmpty": "Nobody is in this household yet. Click “Add a person”.",
       "role": "Role in the household",
       "saveRole": "Save the role",
       "remove": "Remove from the household",
@@ -2100,7 +2136,7 @@
     "days": {
       "title": "Readings of the plan ({count})",
       "draftBody": "Add the readings in order. Only references are stored, not the Bible text.",
-      "none": "No reading yet.",
+      "none": "No reading yet. Add the readings below, then publish the plan.",
       "day": "Day {number}",
       "lines": "Readings to add",
       "linesHelper": "One reading per line, in day order. To add a word for the day: John 3:1-21 | For God so loved the world.",
@@ -2342,7 +2378,7 @@
     },
     "programme": {
       "title": "Programme",
-      "none": "Nothing on the programme yet.",
+      "none": "The programme is empty. Add the first item below (e.g. opening prayer).",
       "minutes": "{count} min",
       "add": "Add an item",
       "addSubmit": "Add",
@@ -2358,7 +2394,7 @@
     "team": {
       "title": "Service team",
       "body": "Each person sees their service in their own space and answers: confirm, decline or ask for a substitute.",
-      "none": "Nobody is assigned yet.",
+      "none": "Nobody assigned yet. Choose the people serving at this service.",
       "role": "Role",
       "person": "Person",
       "assign": "Assign",
@@ -2404,7 +2440,7 @@
       "title": "Volunteers",
       "description": "The people who serve: their skills, availability and monthly limit.",
       "list": "Volunteers ({count})",
-      "none": "No volunteer recorded.",
+      "none": "No volunteer yet. Add the people who serve below.",
       "served": "{count, plural, =0 {never served} one {served # time} other {served # times}}",
       "limit": "{count} a month at most",
       "noDetail": "No detail",
@@ -2485,7 +2521,7 @@
       "title": "Tasks",
       "description": "Service preparation, cleaning, maintenance, security, technical setup, hospitality and logistics: who does what, by when.",
       "list": "Open tasks ({count})",
-      "none": "No task.",
+      "none": "No task. Click “New task” to give one.",
       "categories": {
         "service_preparation": "Service preparation",
         "cleaning": "Cleaning",
@@ -2634,7 +2670,7 @@
       "triageBody": "You see neither the author nor the text: only the category and the date, to assign it to a pastor.",
       "assign": "Assign",
       "assignTo": "Assign to",
-      "none": "No open request.",
+      "none": "No open prayer request.",
       "heldBy": "assigned to {name}",
       "unassigned": "unassigned",
       "follow": "Follow this request",
@@ -2860,7 +2896,7 @@
       "title": "Small groups",
       "description": "Who leads each group and who belongs to it. The leader runs the meetings from their own space.",
       "back": "Pastoral care",
-      "none": "No group yet.",
+      "none": "No group yet. Click “New group” to create the first one.",
       "ledBy": "led by {name}",
       "noLeader": "No leader",
       "members": "{count, plural, =0 {No member} one {# member} other {# members}}",
@@ -2914,7 +2950,7 @@
       "of": "Agenda of {name} (21 days)",
       "bodyMine": "You alone read everything. Your delegates see your private entries as “Busy”, with no title or place.",
       "bodyDelegate": "You manage this agenda as a delegate. Private entries appear as “Busy”.",
-      "none": "Nothing planned in the next 21 days.",
+      "none": "Nothing planned in the next 21 days. Click “Add an entry”.",
       "busy": "Busy",
       "counselling": "pastoral appointment",
       "conflict": "Overlap",
@@ -2941,7 +2977,7 @@
     "schedule": {
       "title": "Preaching schedule",
       "body": "Who preaches at which service in the coming weeks.",
-      "none": "No preaching scheduled.",
+      "none": "No sermon scheduled. Click “Schedule a sermon”.",
       "open": "preacher to be named",
       "guest": "guest",
       "add": "Schedule a sermon",
@@ -3019,7 +3055,7 @@
     "drafts": {
       "title": "My sermon drafts",
       "body": "Read by you alone. Neither leadership nor administration has access.",
-      "none": "No draft.",
+      "none": "No draft. Click “Start a draft” to prepare a message.",
       "draft": "Draft",
       "final": "Final",
       "preachOn": "to preach on {date}",
@@ -3109,14 +3145,14 @@
     "budget": {
       "title": "{year} budget",
       "body": "Amounts planned for the year, in dollars.",
-      "none": "No budget recorded for {year}.",
+      "none": "No budget for {year}. Open “Budget” to prepare it.",
       "income": "Planned income",
       "expense": "Planned expenses"
     },
     "projects": {
       "title": "Special projects",
       "body": "Amount collected against the target.",
-      "none": "No special project.",
+      "none": "No special project. Click “New special project” to create one.",
       "status": {
         "open": "Open",
         "closed": "Closed"
@@ -3209,7 +3245,7 @@
       "errors": {
         "notAllowed": "Your role does not allow importing finance data.",
         "failed": "The import failed. Nothing was added; try again.",
-        "notConnected": "No database is linked.",
+        "notConnected": "Nothing was imported: the app is not connected. Tell the administrator.",
         "signedOut": "Your session has expired. Sign in again and retry."
       }
     },
@@ -3315,7 +3351,7 @@
       "title": "Fixed costs and current expenses",
       "body": "The expenses that come back. Two days before each due date, the disbursement request opens by itself in the circuit.",
       "list": "{count, plural, =0 {No scheduled expense} one {# scheduled expense} other {# scheduled expenses}}",
-      "none": "No scheduled expense yet.",
+      "none": "No scheduled expense. Click “Schedule an expense” (e.g. rent, electricity).",
       "next": "next due {date}",
       "active": "Active",
       "paused": "Paused",
@@ -3505,7 +3541,7 @@
       "afterSave": "Each amount becomes an entry, counted in the balance once another person validates it.",
       "readOnly": "Your role can read, not record.",
       "recent": "Latest sheets",
-      "none": "No sheet recorded yet.",
+      "none": "No sheet yet. Click “New income sheet” after the service.",
       "witnessShort": "witness {name}",
       "handedByShort": "handed over by {name}",
       "pending": "{count, plural, one {# entry to validate} other {# entries to validate}}",
@@ -3817,7 +3853,7 @@
     "activities": {
       "add": "Plan an activity, meeting or project",
       "addSubmit": "Add to the calendar",
-      "none": "Nothing on the calendar for {year}.",
+      "none": "Nothing on the calendar for {year}. Add the first activity below.",
       "outcome": "Outcome and status",
       "participants": "{count, plural, one {# participant} other {# participants}}"
     },
@@ -3842,7 +3878,7 @@
     },
     "members": {
       "current": "Members ({count})",
-      "none": "Nobody has been added yet.",
+      "none": "Nobody enrolled yet. Find a person and click “Add”.",
       "you": "you",
       "since": "since {date}",
       "skills": "Skills",
@@ -3870,7 +3906,7 @@
       "churchBody": "The year's theme set in pastoral planning; the ministry's objectives build on it.",
       "noChurchPlan": "The year plan has not been published yet.",
       "objectives": "Ministry objectives {year}",
-      "none": "No objectives set for this year.",
+      "none": "No objective for this year. Click “Add an objective”.",
       "expected": "Expected outcome",
       "update": "Update",
       "add": "Add an objective",
@@ -3886,7 +3922,7 @@
       "challenges": "Challenges",
       "recommendations": "Recommendations",
       "saveDraft": "Save draft",
-      "none": "No reports yet.",
+      "none": "No report yet. Write the first one below, then hand it in to leadership.",
       "submit": "Submit to leadership",
       "submitConfirm": "Submit this report? It can no longer be changed.",
       "deleteConfirm": "Delete this draft?",
@@ -4231,7 +4267,7 @@
         "closed": "Closed",
         "all": "All"
       },
-      "none": "No cases.",
+      "none": "No case. Click “New request for help” when someone asks for help.",
       "late": "Late"
     },
     "people": {
@@ -4439,7 +4475,7 @@
         "notAllowed": "You may not import.",
         "failed": "The import failed.",
         "signedOut": "Sign in again.",
-        "notConnected": "Database not connected."
+        "notConnected": "Nothing was imported: the app is not connected. Tell the administrator."
       }
     },
     "rules": {
@@ -4634,7 +4670,7 @@
     "campaigns": {
       "new": "New campaign",
       "create": "Create the draft",
-      "none": "No campaigns for this year.",
+      "none": "No campaign this year. Click “New campaign”.",
       "minors": "Involves minors"
     },
     "fields": {
@@ -4862,7 +4898,7 @@
       "none": "No missions this year.",
       "new": "Prepare a mission",
       "all": "All missions",
-      "scope": "Scope",
+      "scope": "Reach",
       "destination": "Destination",
       "host": "Host church or partner",
       "leader": "Mission leader",
@@ -5296,7 +5332,7 @@
       "status": "Status",
       "current": "In post",
       "filter": "Filter",
-      "none": "No staff members.",
+      "none": "No staff member. Register the first person below.",
       "name": "Name",
       "register": "Register a staff member",
       "registerBody": "New hires normally go through recruitment. Use this form for staff already in post.",
@@ -5788,7 +5824,7 @@
       "kind": "Type",
       "external": "External",
       "member": "Member",
-      "none": "No students.",
+      "none": "No student. Enrol them from a class.",
       "registerMember": "Register a member",
       "registerMemberBody": "The member uses their church account.",
       "findMember": "Find a member",
@@ -5848,7 +5884,7 @@
     },
     "classes": {
       "title": "Classes ({count})",
-      "none": "No classes.",
+      "none": "No class. Create a course first, then “New class”.",
       "new": "New class",
       "newBody": "One run of a course, in a branch, with its instructors and students.",
       "pageTitle": "Class",
@@ -6468,7 +6504,7 @@
       "findPeople": "Find people (for “chosen people”)",
       "saveDraft": "Save the draft",
       "title": "Messages ({count})",
-      "none": "No messages.",
+      "none": "No message. Click “New message” to write to the church.",
       "planned": "planned for {when}",
       "recipients": "{count, plural, one {# recipient} other {# recipients}}"
     },
@@ -6486,7 +6522,7 @@
     "templates": {
       "title": "Templates",
       "body": "Reusable texts for frequent messages.",
-      "none": "No templates.",
+      "none": "No template. A template saves rewriting messages that come back often.",
       "name": "Template name",
       "active": "Offered when writing",
       "inactive": "Withdrawn",
@@ -6791,7 +6827,7 @@
     "events": {
       "active": "Current ({count})",
       "past": "Finished or cancelled ({count})",
-      "none": "No events."
+      "none": "No event. Click “New event” to prepare one."
     },
     "unplanned": {
       "title": "Website events without a plan",
@@ -6861,7 +6897,7 @@
     "programme": {
       "title": "Programme",
       "body": "The running order, visible to the team.",
-      "none": "Nothing on the programme.",
+      "none": "The programme is empty. Add the first item below.",
       "item": "Item",
       "speaker": "Speaker or person in charge",
       "note": "Note"
@@ -6869,7 +6905,7 @@
     "team": {
       "title": "Team",
       "body": "Everyone added is told and accepts or declines in their own area.",
-      "none": "Nobody on the team.",
+      "none": "Nobody in the team. Add those serving at this event.",
       "add": "Add to the team",
       "person": "Person",
       "role": "Role",
@@ -6908,7 +6944,7 @@
       "title": "Registrations ({count})",
       "feeLine": "Fee: {fee} per person.",
       "search": "Search (name, phone, ticket)",
-      "none": "No registrations.",
+      "none": "No registration yet. Click “Register someone” or share the registration link.",
       "checkedIn": "Checked in",
       "due": "{amount} due",
       "paid": "Paid",
@@ -7579,7 +7615,7 @@
       "registerTitle": "Document register",
       "registerManager": "Every document of the church, drafts included.",
       "registerReader": "The approved documents you may read.",
-      "none": "No document.",
+      "none": "No document. Add the church’s statutes or rules below.",
       "version": "Version {version}",
       "reviewDue": "Review by {date}",
       "expired": "Expired on {date}",
@@ -7641,7 +7677,7 @@
       "newBody": "Once saved, invite the participants and prepare the agenda.",
       "create": "Save the meeting",
       "upcomingTitle": "Planned meetings",
-      "noneUpcoming": "No planned meeting.",
+      "noneUpcoming": "No meeting planned. Prepare the next meeting below.",
       "actionsTitle": "Open actions",
       "actionsBody": "Actions decided in meetings, most urgent first.",
       "noActions": "No action.",
@@ -8355,10 +8391,10 @@
         "unreadable": "The copy cannot be read. Make it again in SLM App 7.5.",
         "failed": "Sending failed. Try again: nothing is created twice.",
         "notAllowed": "Your role does not allow importing data for the whole church.",
-        "refused": "The database refused a record. Try again or contact support.",
+        "refused": "A record was not accepted. Try again; if it keeps happening, tell the administrator.",
         "invalid": "Invalid data.",
         "signedOut": "Your session has expired. Sign in again.",
-        "notConnected": "The database is not connected."
+        "notConnected": "The app is not connected: nothing was imported."
       },
       "notUsed": "Not used: finances come from the Finances SLM file"
     }
@@ -8485,7 +8521,7 @@
       "settings": "Settings"
     },
     "descriptions": {
-      "accounts": "Who has an account, which church they belong to and which roles they hold. Give or withdraw a role here, without touching the database.",
+      "accounts": "Who has an account, which church they belong to and which roles they hold. Give or withdraw a role right here.",
       "roles": "What each role allows. Create your church’s own roles.",
       "churches": "Headquarters and extensions: pastor, contacts, location.",
       "settings": "Church name, language, time zone and pastors list."
@@ -8531,13 +8567,13 @@
       "departmentHelper": "The person is placed in it as leader (or volunteer for a team member). Their account must be linked to their member record."
     },
     "roles": {
-      "intro": "System roles are fixed and serve as models. For a need of your own (e.g. front desk), create a role: you can only give it rights you hold yourself.",
+      "intro": "Ready-made roles cannot be changed. For a need of your own (e.g. front desk), create a role: you can only give it what you are allowed to do yourself.",
       "createTitle": "Create a role",
-      "createBody": "A name, a scope, then tick what the role allows.",
+      "createBody": "A name, where it applies, then tick what the role allows.",
       "createOpen": "Open the form",
       "name": "Role name",
       "nameHelper": "As it will appear in Accounts.",
-      "scopeLabel": "Scope",
+      "scopeLabel": "Applies to",
       "scope": {
         "organization": "Whole church",
         "branch": "One local church",
@@ -8547,7 +8583,7 @@
       "toggleArea": "Tick / untick all",
       "create": "Create the role",
       "holders": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
-      "system": "System",
+      "system": "Ready-made",
       "own": "Church’s own",
       "allows": "What this role allows ({count})",
       "edit": "Edit this role",
@@ -8608,6 +8644,725 @@
         "audit": "Audit trail",
         "auditBody": "Who changed what, and when."
       }
+    }
+  },
+  "help": {
+    "ui": {
+      "button": "Help",
+      "title": "Help for this page",
+      "steps": "How to",
+      "tip": "Good to know",
+      "tour": "Replay the guided tour",
+      "close": "Close",
+      "more": "Still lost? Go back to Home: “To do today” tells you where to start."
+    },
+    "pages": {
+      "home": {
+        "title": "Home",
+        "purpose": "Your starting point: what needs your attention today and the church’s key figures.",
+        "steps": [
+          "Look at “To do today”: each line opens in one click.",
+          "Follow “First steps” if you are new: the list ticks itself.",
+          "Use the menu on the left (or at the bottom on a phone) to go elsewhere."
+        ],
+        "tip": "The search at the top (Ctrl K) finds a page or an action from a few letters."
+      },
+      "members": {
+        "title": "Members",
+        "purpose": "The list of everyone in the church, with their number, status and local church.",
+        "steps": [
+          "Type a name, number or phone in the search.",
+          "Click a name to open their record.",
+          "For a new person, click “Register a member”."
+        ],
+        "tip": "The member number is given automatically."
+      },
+      "membersNew": {
+        "title": "Register a member",
+        "purpose": "Create the record of a new person.",
+        "steps": [
+          "Fill in at least the first name, last name and local church.",
+          "Add the phone: it is used for WhatsApp and birthdays.",
+          "Click “Register”. If the person already exists, the app tells you."
+        ]
+      },
+      "memberRecord": {
+        "title": "Member record",
+        "purpose": "Everything the church knows about this person: contacts, family, baptism, history.",
+        "steps": [
+          "“Edit” to correct contact details.",
+          "Change the status or local church in their boxes.",
+          "“Archive” if the person has left; nothing is erased."
+        ],
+        "tip": "Every change is noted in the history."
+      },
+      "memberEdit": {
+        "title": "Edit the record",
+        "purpose": "Correct the person’s information.",
+        "steps": [
+          "Change what is wrong or missing.",
+          "Click “Save”."
+        ],
+        "tip": "Status and local church are changed from the record, not here."
+      },
+      "households": {
+        "title": "Households",
+        "purpose": "Families: who lives together and each person’s role.",
+        "steps": [
+          "Open a household to see its people.",
+          "“New household” to create a family, then “Add a person”."
+        ]
+      },
+      "applications": {
+        "title": "Membership requests",
+        "purpose": "People who want to become members.",
+        "steps": [
+          "Read the request.",
+          "Approve: the member is created with a number. Or refuse with a reason."
+        ]
+      },
+      "membersDashboard": {
+        "title": "People dashboard",
+        "purpose": "How many members, visitors, baptisms and transfers over the period chosen.",
+        "steps": [
+          "Choose the period at the top.",
+          "Click a figure to see the people, where available."
+        ]
+      },
+      "celebrations": {
+        "title": "Celebrations",
+        "purpose": "Upcoming birthdays, wedding and baptism anniversaries.",
+        "steps": [
+          "Choose the period and the type (birthdays, weddings, baptisms).",
+          "Click “Wish”: WhatsApp opens with the message ready, you just send it."
+        ],
+        "tip": "Nothing is sent automatically: you send it."
+      },
+      "customFields": {
+        "title": "Extra fields",
+        "purpose": "Extra information your church wants to keep on each person.",
+        "steps": [
+          "“Add a field”: give it a name and a type.",
+          "It then appears on every record."
+        ],
+        "tip": "The type cannot be changed afterwards."
+      },
+      "membersImport": {
+        "title": "Import a list",
+        "purpose": "Bring in a member list kept in a spreadsheet (Excel saved as CSV).",
+        "steps": [
+          "Download the template and fill it in.",
+          "Send the file: the app shows what will be created before doing it."
+        ]
+      },
+      "visitors": {
+        "title": "Visitors",
+        "purpose": "Newcomers and their welcome, until they become members.",
+        "steps": [
+          "“Register a visitor” on the day they come.",
+          "Open a visitor to note a call or a visit.",
+          "Visitors marked “late” are waiting for contact."
+        ]
+      },
+      "visitorsNew": {
+        "title": "Register a visitor",
+        "purpose": "Note a newcomer.",
+        "steps": [
+          "Note the name and a phone.",
+          "Choose how they heard of the church.",
+          "Click “Save”."
+        ]
+      },
+      "visitorRecord": {
+        "title": "Visitor follow-up",
+        "purpose": "This person’s welcome journey.",
+        "steps": [
+          "Note each contact (call, visit).",
+          "Move to the next stage when done.",
+          "“Register as member” when the person is ready."
+        ]
+      },
+      "reading": {
+        "title": "Bible reading",
+        "purpose": "The church’s reading plans and encouraging readers.",
+        "steps": [
+          "“New plan” to create a plan, then add the readings.",
+          "“Publish the plan” so members see it.",
+          "Open a plan to encourage readers."
+        ]
+      },
+      "readingPlan": {
+        "title": "Reading plan",
+        "purpose": "The plan’s readings, who follows it and words of encouragement.",
+        "steps": [
+          "Add the readings day by day.",
+          "Publish when ready.",
+          "Send a word to those who slowed down."
+        ],
+        "tip": "Members’ personal reflections stay private."
+      },
+      "readingDashboard": {
+        "title": "Spiritual growth",
+        "purpose": "How many read, progress and follow training.",
+        "steps": [
+          "Choose the period.",
+          "Spot those who would appreciate encouragement."
+        ]
+      },
+      "devotionals": {
+        "title": "Devotionals",
+        "purpose": "Devotionals sent to members.",
+        "steps": [
+          "“New devotional”: write the text and choose the date.",
+          "It appears in members’ space on that day."
+        ]
+      },
+      "formation": {
+        "title": "Training programmes",
+        "purpose": "Step-by-step paths to help members grow.",
+        "steps": [
+          "“New programme”, then add the steps.",
+          "Publish it so members can enrol."
+        ]
+      },
+      "readingMessages": {
+        "title": "Automatic messages",
+        "purpose": "Short messages sent to readers at key moments.",
+        "steps": [
+          "Switch each message on or off.",
+          "Click “Save”."
+        ]
+      },
+      "care": {
+        "title": "Pastoral care",
+        "purpose": "Prayer requests, confidential cases and support.",
+        "steps": [
+          "Handle the prayer requests received.",
+          "“Open a case” to follow a situation privately.",
+          "You only see what is entrusted to you."
+        ],
+        "tip": "Administrators never see pastoral content."
+      },
+      "careCase": {
+        "title": "Pastoral case",
+        "purpose": "Confidential follow-up of one person.",
+        "steps": [
+          "Add a note after each conversation.",
+          "“Hand over” if another pastor should take it."
+        ]
+      },
+      "discipleship": {
+        "title": "Discipleship paths",
+        "purpose": "Steps to accompany a believer, with a mentor.",
+        "steps": [
+          "“New path” then add the steps.",
+          "Enrol a person and choose their mentor.",
+          "Validate each step when done."
+        ]
+      },
+      "groups": {
+        "title": "Small groups",
+        "purpose": "Cell groups: their leader and members.",
+        "steps": [
+          "“New group”: name, leader, church.",
+          "“Add to group” to put people in it."
+        ]
+      },
+      "interviews": {
+        "title": "Pastoral interviews",
+        "purpose": "People received in interviews and their needs, as in SLM App 7.5.",
+        "steps": [
+          "“New interview” to receive someone.",
+          "Click a person to see all their interviews and the pastors’ comments.",
+          "“Upcoming follow-ups” shows who to see again soon."
+        ],
+        "tip": "Only the interview’s pastor and the senior pastor can read it."
+      },
+      "interviewNew": {
+        "title": "New interview",
+        "purpose": "The interview sheet, as on paper.",
+        "steps": [
+          "Choose the person (member or not).",
+          "Fill in the date, pastor and needs.",
+          "“Save and open the sheet” to print or complete it."
+        ]
+      },
+      "interviewPerson": {
+        "title": "Person’s file",
+        "purpose": "All of one person’s interviews and the pastors’ comments.",
+        "steps": [
+          "Read the history, newest first.",
+          "Add a comment with a need (e.g. prayer, advice).",
+          "“New interview” to receive them again."
+        ]
+      },
+      "interviewSheet": {
+        "title": "Interview sheet",
+        "purpose": "The full sheet of one interview.",
+        "steps": [
+          "Complete or correct, then “Save the sheet”.",
+          "Print it with the browser’s print button."
+        ]
+      },
+      "planning": {
+        "title": "Pastoral planning",
+        "purpose": "The pastor’s diary, the year plan and the preaching schedule.",
+        "steps": [
+          "“Add an entry” to your diary.",
+          "“Schedule a sermon” for a Sunday.",
+          "“Start a draft” to prepare a message."
+        ]
+      },
+      "planningItem": {
+        "title": "Detail",
+        "purpose": "The detail of this plan or draft.",
+        "steps": [
+          "Edit the text.",
+          "Click “Save”."
+        ]
+      },
+      "attendance": {
+        "title": "Services and attendance",
+        "purpose": "One session per service or meeting: who was there and how many.",
+        "steps": [
+          "“Open the session” for today’s service.",
+          "Tick who is present or enter the head counts.",
+          "“Close” at the end."
+        ],
+        "tip": "A closed session can be corrected with a reason."
+      },
+      "attendanceSession": {
+        "title": "Session",
+        "purpose": "Attendance for this service or meeting.",
+        "steps": [
+          "Find a person and tick them present.",
+          "Note the head counts (men, women, children…).",
+          "“Close” when finished."
+        ]
+      },
+      "attendanceDashboard": {
+        "title": "Operations board",
+        "purpose": "Next services, teams, tasks and bookings.",
+        "steps": [
+          "Spot what is missing (incomplete team, late task).",
+          "Click to fix it."
+        ]
+      },
+      "facilities": {
+        "title": "Rooms and equipment",
+        "purpose": "Rooms, vehicles and equipment, and their bookings.",
+        "steps": [
+          "Request a booking.",
+          "Managers approve and record maintenance."
+        ]
+      },
+      "tasks": {
+        "title": "Tasks",
+        "purpose": "Who does what, by when.",
+        "steps": [
+          "“New task”: what, who, by when.",
+          "Tick it when done."
+        ]
+      },
+      "volunteers": {
+        "title": "Volunteers",
+        "purpose": "People who serve, their skills and availability.",
+        "steps": [
+          "Add or update a volunteer.",
+          "Then pick them for service teams."
+        ]
+      },
+      "communications": {
+        "title": "Communication",
+        "purpose": "Messages sent to the church, after approval.",
+        "steps": [
+          "“New message”: write it and choose who receives it.",
+          "“Submit for approval”.",
+          "Once approved it is sent and you see the results."
+        ]
+      },
+      "message": {
+        "title": "Message",
+        "purpose": "A message, its approval and its delivery results.",
+        "steps": [
+          "Read the text again.",
+          "Submit it, or approve it if that is your role."
+        ]
+      },
+      "events": {
+        "title": "Events",
+        "purpose": "Prepare an event, get it approved, register people and welcome them.",
+        "steps": [
+          "“New event” then fill in the plan.",
+          "“Submit for approval”.",
+          "Once approved, registration opens."
+        ]
+      },
+      "event": {
+        "title": "Event",
+        "purpose": "The whole event: programme, team, budget, registrations, welcome.",
+        "steps": [
+          "Complete each part.",
+          "On the day, use “Door welcome” to check people in."
+        ]
+      },
+      "ministries": {
+        "title": "Ministries",
+        "purpose": "The church’s departments: leaders, members, programme, reports, budget.",
+        "steps": [
+          "Click a department to open it.",
+          "Leaders keep attendance, plan and reports there."
+        ]
+      },
+      "ministry": {
+        "title": "Department",
+        "purpose": "This department’s life.",
+        "steps": [
+          "Enrol members.",
+          "Add activities to the calendar and take attendance.",
+          "Write the report then “Hand in to leadership”."
+        ]
+      },
+      "social": {
+        "title": "Social action",
+        "purpose": "Requests for help, visits, decisions and aid given.",
+        "steps": [
+          "“New request for help”.",
+          "Make the visit and fill in the grid.",
+          "Record the decision and the aid."
+        ]
+      },
+      "socialCase": {
+        "title": "Social case",
+        "purpose": "One request for help, from start to finish.",
+        "steps": [
+          "Fill in the visit grid.",
+          "Record the decision.",
+          "Plan the follow-up."
+        ]
+      },
+      "evangelism": {
+        "title": "Evangelism",
+        "purpose": "Campaigns, field teams and follow-up of people reached.",
+        "steps": [
+          "“New campaign” then submit it for approval.",
+          "Note contacts so nobody is forgotten."
+        ]
+      },
+      "campaign": {
+        "title": "Campaign",
+        "purpose": "The detail of a campaign and its responses.",
+        "steps": [
+          "Add places and the team.",
+          "Note each contact and propose a follow-up."
+        ]
+      },
+      "hr": {
+        "title": "Human resources",
+        "purpose": "The church’s staff: contracts, leave, attendance, pay.",
+        "steps": [
+          "Open a person to see their file.",
+          "Use the tabs for leave, payroll or recruitment."
+        ],
+        "tip": "Salaries are visible only to designated HR managers."
+      },
+      "staffFile": {
+        "title": "Staff file",
+        "purpose": "Everything about this staff member.",
+        "steps": [
+          "Add a contract or a document.",
+          "Record training or an objective."
+        ]
+      },
+      "finance": {
+        "title": "Finance",
+        "purpose": "The church’s money: income, spending and cash balances.",
+        "steps": [
+          "“Record an entry” for income or spending.",
+          "Another person validates: only validated entries count.",
+          "Reports are in “Financial report”."
+        ],
+        "tip": "To bring in your data, use “Import”."
+      },
+      "financeEntries": {
+        "title": "Journal",
+        "purpose": "All money in and out.",
+        "steps": [
+          "Filter by period or cash box.",
+          "Validate entries recorded by someone else."
+        ]
+      },
+      "financeIncome": {
+        "title": "Income sheet",
+        "purpose": "Record a service’s offerings and tithes in one go.",
+        "steps": [
+          "“New income sheet”.",
+          "Enter amounts by type and currency.",
+          "“Save the sheet”."
+        ]
+      },
+      "financeRequests": {
+        "title": "Spending requests",
+        "purpose": "Ask for money and get it approved before paying.",
+        "steps": [
+          "“New one-off request”: amount and reason.",
+          "The pastor, then the board if needed, approve.",
+          "The treasurer then pays."
+        ]
+      },
+      "financeBudget": {
+        "title": "Budget",
+        "purpose": "What the church plans to receive and spend this year.",
+        "steps": [
+          "Enter planned amounts per line.",
+          "“Save the budget”."
+        ]
+      },
+      "financeProjects": {
+        "title": "Special projects",
+        "purpose": "Projects (building, purchase…) and members’ pledges.",
+        "steps": [
+          "“New special project”.",
+          "Add pledges and follow what is paid."
+        ]
+      },
+      "financeRecurring": {
+        "title": "Fixed costs",
+        "purpose": "Spending that comes back every month (rent, electricity…).",
+        "steps": [
+          "“Schedule an expense”.",
+          "You are reminded at each due date."
+        ]
+      },
+      "financeTransfers": {
+        "title": "Transfers and exchange",
+        "purpose": "Move money between cash boxes, or exchange USD and CDF.",
+        "steps": [
+          "“New operation”.",
+          "Choose the from and to cash boxes and the amount."
+        ]
+      },
+      "financeReports": {
+        "title": "Financial report",
+        "purpose": "The month’s or year’s summary, to print or share.",
+        "steps": [
+          "Choose the period.",
+          "Print with the browser’s print button."
+        ]
+      },
+      "financeClosing": {
+        "title": "Closing",
+        "purpose": "Close a month once cash boxes are counted.",
+        "steps": [
+          "“Count a cash box” and note any difference.",
+          "Close the month: it can no longer change without a reason."
+        ]
+      },
+      "financeImport": {
+        "title": "Import finance",
+        "purpose": "Bring your finance data in from a file.",
+        "steps": [
+          "Choose the file.",
+          "Check the preview.",
+          "Confirm the import."
+        ]
+      },
+      "financeGiving": {
+        "title": "Giving by person",
+        "purpose": "Each person’s gifts and their receipts.",
+        "steps": [
+          "Find the person.",
+          "Record the gift.",
+          "Print the receipt."
+        ]
+      },
+      "financeReconciliation": {
+        "title": "Reconciliation",
+        "purpose": "Check that the bank or Mobile Money account matches the entries.",
+        "steps": [
+          "Open the account.",
+          "Enter the statement balance.",
+          "“Save the reconciliation”."
+        ]
+      },
+      "financeAudit": {
+        "title": "Audit trail",
+        "purpose": "Who changed what in finance, and when.",
+        "steps": [
+          "Filter by period or person."
+        ]
+      },
+      "academy": {
+        "title": "Academy",
+        "purpose": "Courses, classes, students, fees and certificates.",
+        "steps": [
+          "“New course” then “New class”.",
+          "Enrol students in the class.",
+          "Issue the certificate at the end."
+        ]
+      },
+      "academyCourse": {
+        "title": "Course",
+        "purpose": "A course’s content: modules, lessons, assessments.",
+        "steps": [
+          "Add a module, then lessons.",
+          "Students only see what is published."
+        ]
+      },
+      "academyClass": {
+        "title": "Class",
+        "purpose": "A class: sessions, attendance, marks.",
+        "steps": [
+          "Add sessions and take attendance.",
+          "Record assessments."
+        ]
+      },
+      "academyStudent": {
+        "title": "Student",
+        "purpose": "A student’s path: classes, marks, payments.",
+        "steps": [
+          "Enrol them in a class.",
+          "Record a payment if needed."
+        ]
+      },
+      "website": {
+        "title": "Website",
+        "purpose": "What visitors see on the church’s public website.",
+        "steps": [
+          "Choose what to change (pages, sermons, events…).",
+          "Write, then publish."
+        ]
+      },
+      "websiteItem": {
+        "title": "Website content",
+        "purpose": "One piece of public website content.",
+        "steps": [
+          "Edit the text and pictures.",
+          "Send it for review, or publish if that is your role."
+        ]
+      },
+      "reports": {
+        "title": "Leadership figures",
+        "purpose": "The church’s figures for leadership, by period.",
+        "steps": [
+          "Choose the period.",
+          "Save a report to find it again later."
+        ],
+        "tip": "You only see the figures your roles allow."
+      },
+      "governance": {
+        "title": "Governance",
+        "purpose": "Official documents, board meetings and the audit trail.",
+        "steps": [
+          "Add a document and get it approved.",
+          "Prepare a meeting and its minutes."
+        ]
+      },
+      "import": {
+        "title": "Import from SLM App 7.5",
+        "purpose": "Bring in all the old application’s data.",
+        "steps": [
+          "Choose 7.5’s “Consultation copy” and type its password (it stays on your device).",
+          "Click “Open the copy” and check the figures.",
+          "Click “Import into Church OS”."
+        ],
+        "tip": "You can run the import again: nothing is created twice."
+      },
+      "adminAccounts": {
+        "title": "Accounts",
+        "purpose": "Who can sign in, and which roles each person has.",
+        "steps": [
+          "For someone without an account: “Invite someone”, then send the link by WhatsApp.",
+          "For someone with an account: “Give a role to an existing account”.",
+          "“Withdraw” to remove a role."
+        ]
+      },
+      "adminRoles": {
+        "title": "Roles",
+        "purpose": "What each role allows.",
+        "steps": [
+          "Open “What this role allows” to read the list.",
+          "“Create a role” if no role fits."
+        ]
+      },
+      "adminChurches": {
+        "title": "Churches",
+        "purpose": "Headquarters and extensions.",
+        "steps": [
+          "“Edit” to change the pastor or contacts.",
+          "“Add a church” for a new extension."
+        ]
+      },
+      "adminSettings": {
+        "title": "Settings",
+        "purpose": "Church name, language, time zone and pastors list.",
+        "steps": [
+          "Change what needs changing and click “Save”.",
+          "Add the pastors who hold interviews."
+        ]
+      },
+      "more": {
+        "title": "More",
+        "purpose": "The other parts of the app.",
+        "steps": [
+          "Click what you are looking for."
+        ]
+      },
+      "general": {
+        "title": "Help",
+        "purpose": "This page is part of Church OS.",
+        "steps": [
+          "Read the title and sentence at the top: they say what the page is for.",
+          "The main button is always at the top or bottom of the form.",
+          "If you are lost, go back to Home."
+        ]
+      },
+      "memberSpace": {
+        "title": "My space",
+        "purpose": "Your personal space at church: your record, readings, services, giving and messages.",
+        "steps": [
+          "Use the menu to move between parts.",
+          "“My contact details” to correct your phone or address.",
+          "“Prayer, listening and growth” to share a request with the pastoral team."
+        ],
+        "tip": "What you share with the pastoral team is never read by the administration."
+      }
+    },
+    "tour": {
+      "labels": {
+        "next": "Next",
+        "back": "Back",
+        "done": "Let’s go",
+        "skip": "Skip",
+        "count": "Step {n} of {total}"
+      },
+      "steps": [
+        {
+          "target": "menu",
+          "title": "The menu",
+          "body": "Every part of the app your roles open for you. Click a line to go there."
+        },
+        {
+          "target": "search",
+          "title": "Search",
+          "body": "Type a few letters, for example “member” or “expense”, to find a page or an action."
+        },
+        {
+          "target": "help",
+          "title": "Help",
+          "body": "On every page, this button explains what the page is for and how to use it, in a few lines."
+        },
+        {
+          "target": "todo",
+          "title": "To do today",
+          "body": "On Home, the app tells you what is waiting for you. One click is enough to deal with it."
+        },
+        {
+          "target": "none",
+          "title": "You are ready",
+          "body": "Start with “First steps” on Home. You can replay this tour any time from Help."
+        }
+      ]
     }
   }
 }

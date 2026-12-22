@@ -121,7 +121,7 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
                   <span className="block font-semibold text-neutral-900">{account.name}{account.is_me && <span className="ml-2"><Badge tone="info">{t("accounts.you")}</Badge></span>}</span>
                   {account.email && <span className="block truncate text-neutral-600">{account.email}</span>}
                   {account.person_id ? (
-                    <Link href={`/app/members/${account.person_id}`} className="text-caption font-semibold text-primary-700 hover:underline">{t("accounts.openRecord")}</Link>
+                    <Link href={`/app/members/${account.person_id}`} className="text-caption font-semibold text-brand hover:underline">{t("accounts.openRecord")}</Link>
                   ) : (
                     <span className="text-caption text-neutral-500">{t("accounts.noRecord")}</span>
                   )}
@@ -229,7 +229,7 @@ export async function RolesView({ context, data }: { context: AdminContext; data
       {canEdit && (
         <Panel title={t("roles.createTitle")} description={t("roles.createBody")}>
           <details className="group">
-            <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">{t("roles.createOpen")}</summary>
+            <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("roles.createOpen")}</summary>
             <div className="mt-4">
               <ActionForm action={createRole} labels={formLabels} submitLabel={t("roles.create")} resetOnSuccess connected>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -258,12 +258,12 @@ export async function RolesView({ context, data }: { context: AdminContext; data
               {role.is_system ? <Badge tone="neutral">{t("roles.system")}</Badge> : <Badge tone="info">{t("roles.own")}</Badge>}
             </div>
             <details>
-              <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">{t("roles.allows", { count: role.permissions.length })}</summary>
+              <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("roles.allows", { count: role.permissions.length })}</summary>
               <div className="mt-3"><RoleSummary role={role} locale={locale} /></div>
             </details>
             {canEdit && !role.is_system && (
               <details>
-                <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">{t("roles.edit")}</summary>
+                <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("roles.edit")}</summary>
                 <div className="mt-4 flex flex-col gap-4">
                   <ActionForm action={updateRole.bind(null, role.id)} labels={formLabels} submitLabel={t("roles.save")} connected>
                     <Input id={`role_name_${role.id}`} name="name" label={t("roles.name")} defaultValue={name(role)} maxLength={80} required />
@@ -321,7 +321,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
       {canEdit && (
         <Panel title={t("churches.createTitle")} description={t("churches.createBody")}>
           <details>
-            <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">{t("churches.createOpen")}</summary>
+            <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("churches.createOpen")}</summary>
             <div className="mt-4">
               <ActionForm action={createBranch} labels={formLabels} submitLabel={t("churches.create")} resetOnSuccess connected>
                 <BranchFields t={t} idPrefix="new_branch" />
@@ -363,7 +363,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
             </dl>
             {canEdit && (
               <details>
-                <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">{t("churches.edit")}</summary>
+                <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("churches.edit")}</summary>
                 <div className="mt-4">
                   <ActionForm action={updateBranch.bind(null, branch.id)} labels={formLabels} submitLabel={t("churches.save")} connected>
                     <BranchFields t={t} branch={branch} idPrefix={`b_${branch.id.slice(0, 8)}`} />
@@ -449,7 +449,7 @@ export async function SettingsView({ context, data, branches }: { context: Admin
             ] as const
           ).map(([href, key]) => (
             <li key={key}>
-              <Link href={href} className="block rounded-xl border border-neutral-200 p-3 hover:border-primary-300 hover:bg-primary-50">
+              <Link href={href} className="block rounded-xl border border-neutral-200 p-3 hover:border-brand/40 hover:bg-brand-soft">
                 <span className="block font-semibold text-neutral-900">{t(`settings.more.${key}`)}</span>
                 <span className="block text-neutral-600">{t(`settings.more.${key}Body`)}</span>
               </Link>

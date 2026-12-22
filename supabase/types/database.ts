@@ -12719,6 +12719,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
       }
+      my_todo: {
+        Args: { p_organization_id: string }
+        Returns: Json
+      }
       my_workspace: {
         Args: { p_organization_id: string }
         Returns: Json

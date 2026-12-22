@@ -25,6 +25,8 @@ import {
   type AdminSection,
 } from "@/modules/admin/sections";
 import { loadMyWorkspace } from "@/modules/admin/my-workspace";
+import { GuidedTour, type TourLabels, type TourStep } from "@/modules/help/guided-tour";
+import { HelpPanel, type HelpLabels, type PageHelp } from "@/modules/help/help-panel";
 import { signOut } from "@/modules/auth/actions";
 import { getProfile } from "@/modules/website/repository";
 import { createSupabaseServerClient, getSessionUserId } from "@/services/supabase/server";
@@ -103,6 +105,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
   ]);
   const { logo } = await getProfile(church.slug, locale);
   const connected = isSupabaseConfigured();
+  const help = await getTranslations("help");
   const sections = getAdminSections(church);
   const bottomNav = (visible: AdminSection[]) => splitForBottomNav(visible);
   const paletteFor = (visible: AdminSection[]): PaletteItem[] => [
@@ -150,7 +153,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
       <Suspense fallback={<NavSkeleton />}>
         <ForPerson churchSlug={church.slug} sections={sections} connected={connected}>
           {(visible) => (
-      <nav aria-label={t("nav")} className="flex flex-col gap-4">
+      <nav aria-label={t("nav")} data-tour="menu" className="flex flex-col gap-4">
         <ul className="flex flex-col gap-1">{visible.filter((section) => section.group === null).map(link)}</ul>
         {ADMIN_GROUPS.map((group) => {
           const items = visible.filter((section) => section.group === group);
@@ -234,6 +237,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                   </Badge>
                 </span>
               )}
+              <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} />
               <LanguageSwitcher
                 label={common("language")}
                 names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
@@ -274,12 +278,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           <footer className="mt-auto border-t border-neutral-200 pt-4 text-center text-caption text-neutral-600 print:hidden">{t("poweredBy")}</footer>
         </main>
       </div>
+      <GuidedTour steps={help.raw("tour.steps") as TourStep[]} labels={help.raw("tour.labels") as TourLabels} />
 
       <Suspense fallback={null}>
         <ForPerson churchSlug={church.slug} sections={sections} connected={connected}>
           {(visible) => (
       <nav
         aria-label={t("nav")}
+        data-tour="menu"
         className="floating fixed inset-x-3 bottom-3 z-20 rounded-[22px] md:hidden print:hidden"
       >
         <ul className="grid auto-cols-fr grid-flow-col">

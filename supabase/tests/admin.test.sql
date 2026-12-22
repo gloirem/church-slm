@@ -84,3 +84,19 @@ select tests.login('member1');
 select tests.row_count('AF08 [+] member1''s personal space now shows the role',
   $q$ select 1 from jsonb_array_elements(public.my_workspace(tests.org('org1')) -> 'roles') r where r ->> 'code' = 'department_leader' $q$, 1);
 rollback;
+
+\echo == AG. To do today and first steps
+begin;
+select tests.care_setup();
+select tests.login('member1');
+select tests.row_count('AG01 [+] a member reads their own to-do list (nothing to act on)',
+  $q$ select 1 from (select public.my_todo(tests.org('org1')) j) x
+      where (j ->> 'interviews_due')::int = 0 and (j ->> 'applications')::int = 0 and jsonb_typeof(j -> 'facts') = 'object' $q$, 1);
+select tests.login('org2_admin');
+select tests.rejects('AG02 [-] … never another church''s', $q$ select public.my_todo(tests.org('org1')) $q$);
+select tests.anon();
+select tests.rejects('AG03 [-] … nor anonymously', $q$ select public.my_todo(tests.org('org1')) $q$);
+select tests.login('org1_admin');
+select tests.row_count('AG04 [-] an administrator is never told about interview follow-ups',
+  $q$ select 1 where (public.my_todo(tests.org('org1')) ->> 'interviews_due')::int = 0 $q$, 1);
+rollback;

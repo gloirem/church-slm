@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { HelpPanel, type HelpLabels, type PageHelp } from "@/modules/help/help-panel";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,6 +38,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     getTranslations("admin"),
     getTranslations("common"),
   ]);
+  const help = await getTranslations("help");
   const { logo } = await getProfile(church.slug, locale);
   const connected = isSupabaseConfigured();
 
@@ -52,6 +54,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} />
             <LanguageSwitcher
               label={common("language")}
               names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}

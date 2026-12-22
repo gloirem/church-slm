@@ -68,7 +68,7 @@ export function AreaToggle({ area, label }: { area: string; label: string }) {
   return (
     <button
       type="button"
-      className="text-caption font-semibold text-primary-700 underline-offset-2 hover:underline"
+      className="text-caption font-semibold text-brand underline-offset-2 hover:underline"
       onClick={(event) => {
         const box = event.currentTarget.closest("fieldset");
         const inputs = box ? [...box.querySelectorAll<HTMLInputElement>(`input[data-area="${area}"]:not(:disabled)`)] : [];

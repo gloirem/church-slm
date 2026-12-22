@@ -364,7 +364,7 @@
     "nav": "Navigation de l’espace de gestion",
     "previewTitle": "Aperçu — non connecté",
     "previewBody": "Cet écran montre la structure de l’espace de gestion. Aucune donnée réelle n’est chargée tant que la base de données n’est pas reliée.",
-    "scope": "Portée",
+    "scope": "Où",
     "signOut": "Se déconnecter",
     "offline": "Hors ligne — vos saisies sont conservées sur cet appareil",
     "sections": {
@@ -402,13 +402,13 @@
       "admin": "Administration"
     },
     "sectionPending": {
-      "title": "Module en préparation",
-      "body": "Le module « {section} » sera livré dans une prochaine phase.",
+      "title": "Bientôt disponible",
+      "body": "La partie « {section} » arrive dans une prochaine version.",
       "back": "Retour au tableau de bord"
     },
     "more": {
       "title": "Plus",
-      "intro": "Les autres modules inclus dans la formule de votre église."
+      "intro": "Les autres parties de l’application que votre église utilise."
     },
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
@@ -473,7 +473,7 @@
     },
     "upcoming": {
       "title": "Prochains cultes",
-      "none": "Aucun culte ouvert à venir."
+      "none": "Aucun culte ouvert à venir. Ouvrez la séance du prochain culte dans « Cultes & présences »."
     },
     "branches": {
       "title": "Églises locales",
@@ -516,6 +516,42 @@
         "coordinator": "Coordinateur",
         "member": "Membre",
         "volunteer": "Bénévole"
+      }
+    },
+    "todo": {
+      "title": "À faire aujourd’hui",
+      "none": "Rien ne vous attend pour l’instant.",
+      "interviews": "Entretiens à revoir cette semaine",
+      "tasks": "Mes tâches à faire",
+      "applications": "Demandes d’adhésion à traiter",
+      "celebrations": "Célébrations cette semaine"
+    },
+    "firstSteps": {
+      "title": "Premiers pas",
+      "progress": "{done} sur {total} faits",
+      "done": "Fait",
+      "intro": {
+        "admin": "Pour que l’église soit prête à utiliser Church OS. Chaque ligne se coche toute seule quand c’est fait.",
+        "pastor": "Quatre gestes pour prendre en main votre espace de pasteur.",
+        "finance": "Trois gestes pour tenir les finances dans Church OS.",
+        "secretary": "Trois gestes pour le secrétariat.",
+        "department": "Deux gestes pour faire vivre votre département."
+      },
+      "steps": {
+        "churches": "Vérifier les églises : pasteur, téléphone, adresse",
+        "pastors": "Ajouter les pasteurs qui reçoivent en entretien",
+        "invite": "Inviter vos responsables (pasteurs, secrétaire, trésorier)",
+        "financeImport": "Importer les finances",
+        "service": "Saisir la présence d’un premier culte",
+        "interview": "Enregistrer un premier entretien",
+        "preaching": "Programmer une prédication",
+        "readingPlan": "Créer un plan de lecture biblique",
+        "incomeSheet": "Saisir les offrandes d’un culte",
+        "budget": "Préparer le budget de l’année",
+        "memberPhone": "Compléter le téléphone des membres",
+        "visitor": "Enregistrer un visiteur",
+        "ministryAttendance": "Noter les présences d’une activité",
+        "ministryReport": "Écrire un premier rapport"
       }
     }
   },
@@ -623,43 +659,43 @@
       "saved": "Enregistré",
       "failed": "Non enregistré",
       "preview": "Aperçu — non connecté : l’enregistrement est désactivé.",
-      "network": "Le serveur n’a pas répondu. Vérifiez votre réseau puis réessayez : votre saisie est conservée."
+      "network": "Pas de réponse. Vérifiez votre connexion internet puis réessayez : votre saisie est gardée."
     },
     "errors": {
-      "notConnected": "Aucune base de données n’est reliée : rien n’a été enregistré.",
-      "signedOut": "Votre session a expiré. Reconnectez-vous puis réessayez.",
-      "invalid": "Certaines informations ne sont pas acceptées.",
-      "notAllowed": "Votre rôle ne permet pas cette action, ou ce contenu n’est plus modifiable.",
-      "slugTaken": "Cette adresse est déjà utilisée par un autre contenu.",
-      "duplicate": "Cette personne est déjà membre, ou cet enregistrement existe déjà.",
-      "refused": "La base de données a refusé cette modification.",
-      "failed": "L’enregistrement a échoué. Réessayez : votre saisie est conservée.",
-      "tooLong": "texte trop long",
-      "frRequired": "le texte français est obligatoire",
-      "required": "champ obligatoire",
-      "slugInvalid": "minuscules, chiffres et tirets seulement",
+      "notConnected": "Rien n’a été enregistré : l’application n’est pas reliée à la base de données. Prévenez l’administrateur.",
+      "signedOut": "Vous avez été déconnecté. Reconnectez-vous, puis refaites l’action : votre saisie est gardée.",
+      "invalid": "Rien n’a été enregistré : un champ est mal rempli. Corrigez les champs marqués en rouge, puis réessayez.",
+      "notAllowed": "Votre rôle ne permet pas cette action. Demandez à l’administrateur de vous donner le bon rôle (Administration → Comptes).",
+      "slugTaken": "Cette adresse est déjà prise par un autre contenu. Choisissez-en une autre.",
+      "duplicate": "Cela existe déjà (même personne ou même enregistrement). Cherchez-le dans la liste au lieu de le recréer.",
+      "refused": "Rien n’a été enregistré : cette modification n’est pas possible ici. Vérifiez ce que vous avez saisi ; si cela continue, prévenez l’administrateur.",
+      "failed": "L’enregistrement n’a pas abouti, souvent à cause du réseau. Réessayez : votre saisie est gardée.",
+      "tooLong": "trop long : raccourcissez le texte",
+      "frRequired": "écrivez au moins le texte en français",
+      "required": "à remplir",
+      "slugInvalid": "lettres minuscules, chiffres et tirets seulement (ex. : culte-du-dimanche)",
       "urlInvalid": "le lien doit commencer par https://",
-      "dateInvalid": "date non valide",
-      "timeInvalid": "heure non valide",
-      "numberInvalid": "nombre entier positif attendu",
-      "optionInvalid": "choix non valide",
-      "endBeforeStart": "la fin doit être après le début",
-      "hrefInvalid": "chemin du site (/page) ou lien commençant par https://, mailto ou tel",
-      "colourInvalid": "couleur attendue au format #RRGGBB",
-      "phoneInvalid": "numéro de téléphone non valide",
-      "emailInvalid": "adresse e-mail non valide",
+      "dateInvalid": "date incorrecte (ex. : 25/12/2026)",
+      "timeInvalid": "heure incorrecte (ex. : 09:30)",
+      "numberInvalid": "écrivez un nombre entier (ex. : 12)",
+      "optionInvalid": "choisissez une option dans la liste",
+      "endBeforeStart": "la fin doit venir après le début",
+      "hrefInvalid": "une page du site (ex. : /contact) ou un lien qui commence par https, mailto ou tel",
+      "colourInvalid": "couleur au format #RRGGBB (ex. : #1E3A8A)",
+      "phoneInvalid": "numéro incorrect (ex. : +243 970 000 000 ou 0970 000 000)",
+      "emailInvalid": "adresse e-mail incorrecte (ex. : nom@exemple.com)",
       "fileRequired": "choisissez un fichier",
-      "fileTooLarge": "fichier trop lourd",
-      "fileType": "format non accepté (JPEG, PNG, WebP, AVIF ou GIF)",
-      "conflict": "Refusé : cela chevauche une réservation ou un service déjà prévu à ces heures.",
-      "insufficient": "Le solde de la caisse ne suffit pas pour cette opération.",
-      "amountInvalid": "montant non valide",
-      "tooShort": "texte trop court",
-      "witnessRequired": "le témoin du comptage est obligatoire pour un culte",
-      "sameAccount": "choisissez une autre caisse ou une autre devise",
-      "monthClosed": "Ce mois est clôturé : aucune écriture ne peut y être ajoutée ni validée.",
-      "pendingEntries": "Des écritures de ce mois attendent encore la validation.",
-      "duplicateReference": "Cette référence de paiement est déjà enregistrée : la même transaction ne peut pas être saisie deux fois."
+      "fileTooLarge": "fichier trop lourd : prenez une image plus petite",
+      "fileType": "format non accepté : utilisez une image JPEG, PNG, WebP, AVIF ou GIF",
+      "conflict": "Pas possible : une réservation ou un service est déjà prévu à ces heures. Choisissez un autre créneau.",
+      "insufficient": "La caisse n’a pas assez d’argent pour cette opération. Vérifiez le montant ou choisissez une autre caisse.",
+      "amountInvalid": "montant incorrect (ex. : 150 ou 150,50)",
+      "tooShort": "trop court : écrivez un peu plus",
+      "witnessRequired": "pour un culte, indiquez qui a été témoin du comptage",
+      "sameAccount": "choisissez une autre caisse ou une autre monnaie",
+      "monthClosed": "Ce mois est clôturé : on ne peut plus y ajouter ni valider d’écriture. Choisissez une date du mois en cours, ou demandez au trésorier de le rouvrir.",
+      "pendingEntries": "Des écritures de ce mois attendent encore d’être validées. Validez-les d’abord (Finances → Journal).",
+      "duplicateReference": "Ce paiement est déjà enregistré (même référence). Il n’est pas nécessaire de le saisir à nouveau."
     },
     "status": {
       "draft": "Brouillon",
@@ -720,7 +756,7 @@
       "excerpt": "Résumé",
       "body": "Texte",
       "description": "Description",
-      "slug": "Adresse (slug)",
+      "slug": "Adresse de la page",
       "page_type": "Type",
       "publish_at": "Mise en ligne programmée",
       "seo_title": "Titre pour les moteurs de recherche",
@@ -850,7 +886,7 @@
       }
     },
     "serviceTimes": {
-      "empty": "Aucun horaire enregistré.",
+      "empty": "Aucun horaire enregistré. Ajoutez l’heure du culte du dimanche ci-dessous.",
       "delete": "Supprimer cet horaire",
       "confirmDelete": "Supprimer cet horaire ?",
       "add": "Ajouter un horaire",
@@ -1046,7 +1082,7 @@
       "noMatch": "Aucun membre ne correspond",
       "noMatchBody": "Modifiez la recherche ou effacez les filtres.",
       "failed": "Le registre n’a pas pu être lu",
-      "failedBody": "La base de données n’a pas répondu. Rechargez la page ; rien n’a été modifié.",
+      "failedBody": "La liste n’a pas pu s’afficher. Rechargez la page ; rien n’a été modifié.",
       "count": "{count, plural, =0 {Aucun membre} one {# membre} other {# membres}}",
       "archived": "Archivée",
       "since": "Membre depuis le {date}",
@@ -1212,7 +1248,7 @@
       "title": "Champs supplémentaires",
       "description": "Les informations que votre église souhaite garder en plus sur chaque personne. Elles apparaissent sur la fiche des membres.",
       "current": "Champs de l’église",
-      "none": "Aucun champ supplémentaire pour l’instant.",
+      "none": "Aucun champ supplémentaire. Ajoutez-en un ci-dessous si l’église veut garder une information en plus.",
       "archived": "Archivé",
       "archive": "Archiver",
       "restore": "Rétablir",
@@ -1238,7 +1274,7 @@
       "title": "Demandes d’adhésion",
       "description": "Les personnes qui demandent à devenir membres. L’approbation crée le membre, lui donne son numéro et l’inscrit à l’historique.",
       "pending": "En attente de décision",
-      "none": "Aucune demande en attente.",
+      "none": "Aucune demande en attente. Les nouvelles demandes apparaîtront ici.",
       "appliedOn": "Demande du {date}",
       "approve": "Approuver",
       "approveConfirm": "Approuver cette demande ? La personne devient membre actif.",
@@ -1313,7 +1349,7 @@
         "namesRequired": "nom et prénom obligatoires",
         "dateInvalid": "date non reconnue",
         "optionInvalid": "sexe ou statut non reconnu",
-        "other": "refusée par la base de données"
+        "other": "refusée : vérifiez cette ligne"
       },
       "problems": {
         "missingNames": "La première ligne doit contenir une colonne « Nom » et une colonne « Prénom ».",
@@ -1405,7 +1441,7 @@
       "noMatch": "Aucun parcours ne correspond",
       "noMatchBody": "Modifiez la recherche ou effacez les filtres.",
       "failed": "Les parcours n’ont pas pu être lus",
-      "failedBody": "La base de données n’a pas répondu. Rechargez la page.",
+      "failedBody": "La liste n’a pas pu s’afficher. Rechargez la page.",
       "count": "{count, plural, =0 {Aucun parcours} one {# parcours} other {# parcours}}",
       "stageOf": "Étape {order} sur {total} — {name}",
       "dueToday": "Prochain contact aujourd’hui",
@@ -1532,7 +1568,7 @@
       "details": "Le foyer",
       "save": "Enregistrer",
       "people": "Personnes du foyer",
-      "peopleEmpty": "Personne n’est encore rattaché à ce foyer.",
+      "peopleEmpty": "Personne n’est encore dans ce foyer. Cliquez sur « Ajouter une personne ».",
       "role": "Rôle dans le foyer",
       "saveRole": "Enregistrer le rôle",
       "remove": "Retirer du foyer",
@@ -2100,7 +2136,7 @@
     "days": {
       "title": "Lectures du plan ({count})",
       "draftBody": "Ajoutez les lectures dans l’ordre. Seules les références sont enregistrées, pas le texte biblique.",
-      "none": "Aucune lecture pour l’instant.",
+      "none": "Aucune lecture pour l’instant. Ajoutez les lectures ci-dessous, puis publiez le plan.",
       "day": "Jour {number}",
       "lines": "Lectures à ajouter",
       "linesHelper": "Une lecture par ligne, dans l’ordre des jours. Pour ajouter un mot du jour : Jean 3:1-21 | Dieu a tant aimé le monde.",
@@ -2342,7 +2378,7 @@
     },
     "programme": {
       "title": "Programme",
-      "none": "Aucun élément au programme.",
+      "none": "Le programme est vide. Ajoutez le premier élément ci-dessous (ex. : prière d’ouverture).",
       "minutes": "{count} min",
       "add": "Ajouter un élément",
       "addSubmit": "Ajouter",
@@ -2358,7 +2394,7 @@
     "team": {
       "title": "Équipe de service",
       "body": "Chaque personne voit son service dans son espace et répond : confirmer, décliner ou demander un remplaçant.",
-      "none": "Personne n’est encore affecté.",
+      "none": "Personne n’est encore affecté. Choisissez les personnes qui servent à ce culte.",
       "role": "Rôle",
       "person": "Personne",
       "assign": "Affecter",
@@ -2404,7 +2440,7 @@
       "title": "Bénévoles",
       "description": "Les personnes qui servent : leurs compétences, leurs disponibilités et leur limite mensuelle.",
       "list": "Bénévoles ({count})",
-      "none": "Aucun bénévole enregistré.",
+      "none": "Aucun bénévole enregistré. Ajoutez les personnes qui servent ci-dessous.",
       "served": "{count, plural, =0 {aucun service} one {# service} other {# services}}",
       "limit": "{count} par mois au plus",
       "noDetail": "Aucune précision",
@@ -2485,7 +2521,7 @@
       "title": "Tâches",
       "description": "La préparation des cultes, le nettoyage, l’entretien, la sécurité, la technique, l’hospitalité et la logistique : qui fait quoi, pour quand.",
       "list": "Tâches en cours ({count})",
-      "none": "Aucune tâche.",
+      "none": "Aucune tâche. Cliquez sur « Nouvelle tâche » pour en confier une.",
       "categories": {
         "service_preparation": "Préparation du culte",
         "cleaning": "Nettoyage",
@@ -2634,7 +2670,7 @@
       "triageBody": "Vous ne voyez ni l’auteur ni le texte : seulement la catégorie et la date, pour la confier à un pasteur.",
       "assign": "Confier",
       "assignTo": "Confier à",
-      "none": "Aucune demande ouverte.",
+      "none": "Aucune demande de prière ouverte.",
       "heldBy": "confiée à {name}",
       "unassigned": "non confiée",
       "follow": "Suivre cette demande",
@@ -2860,7 +2896,7 @@
       "title": "Petits groupes",
       "description": "Qui conduit chaque groupe et qui en fait partie. Le responsable anime les rencontres depuis son propre espace.",
       "back": "Accompagnement",
-      "none": "Aucun groupe pour l’instant.",
+      "none": "Aucun groupe pour l’instant. Cliquez sur « Nouveau groupe » pour créer le premier.",
       "ledBy": "conduit par {name}",
       "noLeader": "Sans responsable",
       "members": "{count, plural, =0 {Aucun membre} one {# membre} other {# membres}}",
@@ -2914,7 +2950,7 @@
       "of": "Agenda de {name} (21 jours)",
       "bodyMine": "Vous seul lisez tout. Vos délégués voient vos rendez-vous privés comme « Occupé », sans titre ni lieu.",
       "bodyDelegate": "Vous gérez cet agenda par délégation. Les rendez-vous privés apparaissent comme « Occupé ».",
-      "none": "Rien de prévu dans les 21 jours.",
+      "none": "Rien de prévu dans les 21 jours. Cliquez sur « Ajouter un rendez-vous ».",
       "busy": "Occupé",
       "counselling": "entretien pastoral",
       "conflict": "Chevauchement",
@@ -2941,7 +2977,7 @@
     "schedule": {
       "title": "Calendrier des prédications",
       "body": "Qui prêche à quel culte, dans les semaines à venir.",
-      "none": "Aucune prédication programmée.",
+      "none": "Aucune prédication programmée. Cliquez sur « Programmer une prédication ».",
       "open": "prédicateur à désigner",
       "guest": "invité",
       "add": "Programmer une prédication",
@@ -3019,7 +3055,7 @@
     "drafts": {
       "title": "Mes brouillons de prédication",
       "body": "Lus par vous seul. Ni la direction ni l’administration n’y ont accès.",
-      "none": "Aucun brouillon.",
+      "none": "Aucun brouillon. Cliquez sur « Commencer un brouillon » pour préparer un message.",
       "draft": "Brouillon",
       "final": "Définitif",
       "preachOn": "à prêcher le {date}",
@@ -3109,14 +3145,14 @@
     "budget": {
       "title": "Budget {year}",
       "body": "Montants prévus pour l’année, en dollars.",
-      "none": "Aucun budget enregistré pour {year}.",
+      "none": "Aucun budget pour {year}. Ouvrez « Budget » pour le préparer.",
       "income": "Recettes prévues",
       "expense": "Dépenses prévues"
     },
     "projects": {
       "title": "Projets spéciaux",
       "body": "Montant encaissé par rapport à l’objectif.",
-      "none": "Aucun projet spécial.",
+      "none": "Aucun projet spécial. Cliquez sur « Nouveau projet spécial » pour en créer un.",
       "status": {
         "open": "Ouvert",
         "closed": "Clôturé"
@@ -3209,7 +3245,7 @@
       "errors": {
         "notAllowed": "Votre rôle ne permet pas d’importer les données de finances.",
         "failed": "L’import a échoué. Rien n’a été ajouté ; réessayez.",
-        "notConnected": "Aucune base de données n’est reliée.",
+        "notConnected": "Rien n’a été importé : l’application n’est pas reliée. Prévenez l’administrateur.",
         "signedOut": "Votre session a expiré. Reconnectez-vous puis réessayez."
       }
     },
@@ -3315,7 +3351,7 @@
       "title": "Coûts fixes et dépenses courantes",
       "body": "Les dépenses qui reviennent. Deux jours avant chaque échéance, la demande de décaissement s’ouvre toute seule dans le circuit.",
       "list": "{count, plural, =0 {Aucune dépense programmée} one {# dépense programmée} other {# dépenses programmées}}",
-      "none": "Aucune dépense programmée pour l’instant.",
+      "none": "Aucune dépense programmée. Cliquez sur « Programmer une dépense » (ex. : loyer, électricité).",
       "next": "prochaine échéance {date}",
       "active": "Active",
       "paused": "Suspendue",
@@ -3505,7 +3541,7 @@
       "afterSave": "Chaque montant devient une écriture, comptée dans le solde après validation par une autre personne.",
       "readOnly": "Votre rôle permet de consulter, pas de saisir.",
       "recent": "Dernières feuilles",
-      "none": "Aucune feuille saisie pour l’instant.",
+      "none": "Aucune feuille saisie. Cliquez sur « Nouvelle feuille d’entrées » après le culte.",
       "witnessShort": "témoin {name}",
       "handedByShort": "remis par {name}",
       "pending": "{count, plural, one {# écriture à valider} other {# écritures à valider}}",
@@ -3817,7 +3853,7 @@
     "activities": {
       "add": "Prévoir une activité, une réunion ou un projet",
       "addSubmit": "Ajouter au calendrier",
-      "none": "Rien d'inscrit au calendrier pour {year}.",
+      "none": "Rien au calendrier pour {year}. Ajoutez la première activité ci-dessous.",
       "outcome": "Compte rendu et statut",
       "participants": "{count, plural, one {# participant} other {# participants}}"
     },
@@ -3842,7 +3878,7 @@
     },
     "members": {
       "current": "Membres ({count})",
-      "none": "Personne n'est encore inscrit.",
+      "none": "Personne n’est encore inscrit. Cherchez une personne et cliquez sur « Inscrire ».",
       "you": "vous",
       "since": "depuis le {date}",
       "skills": "Compétences",
@@ -3870,7 +3906,7 @@
       "churchBody": "Le thème de l'année défini par la planification pastorale ; les objectifs du ministère s'y rattachent.",
       "noChurchPlan": "Le plan de l'année n'est pas encore publié.",
       "objectives": "Objectifs du ministère {year}",
-      "none": "Aucun objectif fixé pour cette année.",
+      "none": "Aucun objectif pour cette année. Cliquez sur « Ajouter un objectif ».",
       "expected": "Résultat attendu",
       "update": "Mettre à jour",
       "add": "Ajouter un objectif",
@@ -3886,7 +3922,7 @@
       "challenges": "Difficultés",
       "recommendations": "Recommandations",
       "saveDraft": "Enregistrer le brouillon",
-      "none": "Aucun rapport pour l'instant.",
+      "none": "Aucun rapport. Écrivez le premier ci-dessous, puis remettez-le à la direction.",
       "submit": "Remettre à la direction",
       "submitConfirm": "Remettre ce rapport ? Il ne pourra plus être modifié.",
       "deleteConfirm": "Supprimer ce brouillon ?",
@@ -4231,7 +4267,7 @@
         "closed": "Clôturés",
         "all": "Tous"
       },
-      "none": "Aucun dossier.",
+      "none": "Aucun dossier. Cliquez sur « Nouvelle demande d’assistance » quand quelqu’un demande de l’aide.",
       "late": "En retard"
     },
     "people": {
@@ -4439,7 +4475,7 @@
         "notAllowed": "Vous n'avez pas le droit d'importer.",
         "failed": "L'import a échoué.",
         "signedOut": "Reconnectez-vous.",
-        "notConnected": "Base de données non connectée."
+        "notConnected": "Rien n’a été importé : l’application n’est pas reliée. Prévenez l’administrateur."
       }
     },
     "rules": {
@@ -4634,7 +4670,7 @@
     "campaigns": {
       "new": "Nouvelle campagne",
       "create": "Créer le brouillon",
-      "none": "Aucune campagne pour cette année.",
+      "none": "Aucune campagne cette année. Cliquez sur « Nouvelle campagne ».",
       "minors": "Avec des mineurs"
     },
     "fields": {
@@ -4862,7 +4898,7 @@
       "none": "Aucune mission cette année.",
       "new": "Préparer une mission",
       "all": "Toutes les missions",
-      "scope": "Portée",
+      "scope": "Étendue",
       "destination": "Destination",
       "host": "Église ou partenaire hôte",
       "leader": "Responsable de la mission",
@@ -5296,7 +5332,7 @@
       "status": "Statut",
       "current": "En poste",
       "filter": "Filtrer",
-      "none": "Aucun membre du personnel.",
+      "none": "Aucun membre du personnel. Enregistrez la première personne ci-dessous.",
       "name": "Nom",
       "register": "Enregistrer un membre du personnel",
       "registerBody": "Les nouvelles embauches passent normalement par le recrutement. Utilisez ce formulaire pour le personnel déjà en poste.",
@@ -5788,7 +5824,7 @@
       "kind": "Type",
       "external": "Externe",
       "member": "Membre",
-      "none": "Aucun étudiant.",
+      "none": "Aucun étudiant. Inscrivez-les depuis une classe.",
       "registerMember": "Inscrire un membre",
       "registerMemberBody": "Le membre utilise son compte de l’église.",
       "findMember": "Chercher un membre",
@@ -5848,7 +5884,7 @@
     },
     "classes": {
       "title": "Classes ({count})",
-      "none": "Aucune classe.",
+      "none": "Aucune classe. Créez d’abord un cours, puis « Nouvelle classe ».",
       "new": "Nouvelle classe",
       "newBody": "Une session d’un cours, dans une branche, avec ses formateurs et ses étudiants.",
       "pageTitle": "Classe",
@@ -6468,7 +6504,7 @@
       "findPeople": "Chercher des personnes (pour « des personnes choisies »)",
       "saveDraft": "Enregistrer le brouillon",
       "title": "Messages ({count})",
-      "none": "Aucun message.",
+      "none": "Aucun message. Cliquez sur « Nouveau message » pour écrire à l’église.",
       "planned": "prévu le {when}",
       "recipients": "{count, plural, one {# destinataire} other {# destinataires}}"
     },
@@ -6486,7 +6522,7 @@
     "templates": {
       "title": "Modèles",
       "body": "Des textes réutilisables pour les messages fréquents.",
-      "none": "Aucun modèle.",
+      "none": "Aucun modèle. Un modèle évite de réécrire les messages qui reviennent.",
       "name": "Nom du modèle",
       "active": "Proposé à l’écriture",
       "inactive": "Retiré",
@@ -6791,7 +6827,7 @@
     "events": {
       "active": "En cours ({count})",
       "past": "Terminés ou annulés ({count})",
-      "none": "Aucun événement."
+      "none": "Aucun événement. Cliquez sur « Nouvel événement » pour en préparer un."
     },
     "unplanned": {
       "title": "Événements du site sans plan",
@@ -6861,7 +6897,7 @@
     "programme": {
       "title": "Programme",
       "body": "Le déroulé de l’événement, visible par l’équipe.",
-      "none": "Aucun élément au programme.",
+      "none": "Le programme est vide. Ajoutez le premier élément ci-dessous.",
       "item": "Élément",
       "speaker": "Orateur ou responsable",
       "note": "Remarque"
@@ -6869,7 +6905,7 @@
     "team": {
       "title": "Équipe",
       "body": "Chaque personne ajoutée est prévenue et accepte ou refuse dans son espace.",
-      "none": "Personne dans l’équipe.",
+      "none": "Personne dans l’équipe. Ajoutez ceux qui servent à cet événement.",
       "add": "Ajouter à l’équipe",
       "person": "Personne",
       "role": "Rôle",
@@ -6908,7 +6944,7 @@
       "title": "Inscriptions ({count})",
       "feeLine": "Frais : {fee} par personne.",
       "search": "Chercher (nom, téléphone, billet)",
-      "none": "Aucune inscription.",
+      "none": "Aucune inscription pour l’instant. Cliquez sur « Inscrire quelqu’un » ou partagez le lien d’inscription.",
       "checkedIn": "Entré",
       "due": "Reste {amount}",
       "paid": "Payé",
@@ -7579,7 +7615,7 @@
       "registerTitle": "Registre des documents",
       "registerManager": "Tous les documents de l’Église, brouillons compris.",
       "registerReader": "Les documents approuvés que vous pouvez lire.",
-      "none": "Aucun document.",
+      "none": "Aucun document. Ajoutez les statuts ou le règlement de l’église ci-dessous.",
       "version": "Version {version}",
       "reviewDue": "À revoir le {date}",
       "expired": "Expiré le {date}",
@@ -7641,7 +7677,7 @@
       "newBody": "Après l’enregistrement, invitez les participants et préparez l’ordre du jour.",
       "create": "Enregistrer la réunion",
       "upcomingTitle": "Réunions prévues",
-      "noneUpcoming": "Aucune réunion prévue.",
+      "noneUpcoming": "Aucune réunion prévue. Préparez la prochaine réunion ci-dessous.",
       "actionsTitle": "Actions en cours",
       "actionsBody": "Les actions décidées en réunion, les plus urgentes d’abord.",
       "noActions": "Aucune action.",
@@ -8355,10 +8391,10 @@
         "unreadable": "La copie est illisible. Refaites-la dans SLM App 7.5.",
         "failed": "L’envoi a échoué. Réessayez : rien n’est créé en double.",
         "notAllowed": "Votre rôle ne permet pas d’importer des données pour toute l’église.",
-        "refused": "La base de données a refusé une fiche. Réessayez ou contactez le support.",
+        "refused": "Une fiche n’a pas été acceptée. Réessayez ; si cela continue, prévenez l’administrateur.",
         "invalid": "Données non valides.",
         "signedOut": "Votre session a expiré. Reconnectez-vous.",
-        "notConnected": "La base de données n’est pas reliée."
+        "notConnected": "L’application n’est pas reliée : rien n’a été importé."
       },
       "notUsed": "Non utilisé : les finances viennent du fichier Finances SLM"
     }
@@ -8485,7 +8521,7 @@
       "settings": "Paramètres"
     },
     "descriptions": {
-      "accounts": "Qui a un compte, à quelle église il appartient et quels rôles il a. Donnez ou retirez un rôle ici, sans passer par la base de données.",
+      "accounts": "Qui a un compte, à quelle église il appartient et quels rôles il a. Donnez ou retirez un rôle directement ici.",
       "roles": "Ce que chaque rôle permet. Créez les rôles propres à votre église.",
       "churches": "Le siège et les extensions : pasteur, contacts, localisation.",
       "settings": "Nom de l’église, langue, fuseau horaire et liste des pasteurs."
@@ -8531,13 +8567,13 @@
       "departmentHelper": "La personne y est inscrite comme responsable (ou bénévole pour un membre d’équipe). Son compte doit être lié à sa fiche membre."
     },
     "roles": {
-      "intro": "Les rôles système sont fixes et vous servent de modèle. Pour un besoin propre à votre église (ex. : secrétariat d’accueil), créez un rôle : vous ne pouvez y mettre que des droits que vous avez vous-même.",
+      "intro": "Les rôles prêts à l’emploi ne se modifient pas. Pour un besoin propre à votre église (ex. : secrétariat d’accueil), créez un rôle : vous ne pouvez y mettre que ce que vous avez le droit de faire vous-même.",
       "createTitle": "Créer un rôle",
-      "createBody": "Un nom, une portée, puis cochez ce que le rôle permet.",
+      "createBody": "Un nom, où il s’applique, puis cochez ce que le rôle permet.",
       "createOpen": "Ouvrir le formulaire",
       "name": "Nom du rôle",
       "nameHelper": "Tel qu’il apparaîtra dans les Comptes.",
-      "scopeLabel": "Portée",
+      "scopeLabel": "S’applique à",
       "scope": {
         "organization": "Toute l’église",
         "branch": "Une église locale",
@@ -8547,7 +8583,7 @@
       "toggleArea": "Tout cocher / décocher",
       "create": "Créer le rôle",
       "holders": "{count, plural, =0 {Personne} one {# personne} other {# personnes}}",
-      "system": "Système",
+      "system": "Prêt à l’emploi",
       "own": "Propre à l’église",
       "allows": "Ce que ce rôle permet ({count})",
       "edit": "Modifier ce rôle",
@@ -8608,6 +8644,725 @@
         "audit": "Journal des modifications",
         "auditBody": "Qui a changé quoi, et quand."
       }
+    }
+  },
+  "help": {
+    "ui": {
+      "button": "Aide",
+      "title": "Aide de cette page",
+      "steps": "Comment faire",
+      "tip": "Bon à savoir",
+      "tour": "Revoir la visite guidée",
+      "close": "Fermer",
+      "more": "Toujours perdu ? Revenez à l’Accueil : « À faire aujourd’hui » vous dit par où commencer."
+    },
+    "pages": {
+      "home": {
+        "title": "Accueil",
+        "purpose": "Votre point de départ : ce qui demande votre attention aujourd’hui et les chiffres clés de l’église.",
+        "steps": [
+          "Regardez « À faire aujourd’hui » : chaque ligne s’ouvre d’un clic.",
+          "Suivez « Premiers pas » si vous débutez : la liste se coche toute seule.",
+          "Utilisez le menu à gauche (ou en bas sur téléphone) pour aller ailleurs."
+        ],
+        "tip": "La recherche en haut (Ctrl K) trouve une page ou une action en tapant quelques lettres."
+      },
+      "members": {
+        "title": "Membres",
+        "purpose": "La liste de toutes les personnes de l’église, avec leur numéro, leur statut et leur église locale.",
+        "steps": [
+          "Tapez un nom, un numéro ou un téléphone dans la recherche.",
+          "Cliquez sur un nom pour ouvrir sa fiche.",
+          "Pour une nouvelle personne, cliquez sur « Inscrire un membre »."
+        ],
+        "tip": "Le numéro de membre est donné automatiquement."
+      },
+      "membersNew": {
+        "title": "Inscrire un membre",
+        "purpose": "Créer la fiche d’une nouvelle personne.",
+        "steps": [
+          "Remplissez au moins le prénom, le nom et l’église locale.",
+          "Ajoutez le téléphone : il sert pour WhatsApp et les anniversaires.",
+          "Cliquez sur « Inscrire ». Si la personne existe déjà, l’application vous le signale."
+        ]
+      },
+      "memberRecord": {
+        "title": "Fiche du membre",
+        "purpose": "Tout ce que l’église sait de cette personne : coordonnées, famille, baptême, historique.",
+        "steps": [
+          "« Modifier » pour corriger les coordonnées.",
+          "Changez le statut ou l’église locale dans les cadres prévus.",
+          "« Archiver » si la personne n’est plus là ; rien n’est effacé."
+        ],
+        "tip": "Chaque changement est noté dans l’historique."
+      },
+      "memberEdit": {
+        "title": "Modifier la fiche",
+        "purpose": "Corriger les informations de la personne.",
+        "steps": [
+          "Changez ce qui est faux ou manquant.",
+          "Cliquez sur « Enregistrer »."
+        ],
+        "tip": "Le statut et l’église locale se changent depuis la fiche, pas ici."
+      },
+      "households": {
+        "title": "Foyers",
+        "purpose": "Les familles : qui vit ensemble et le rôle de chacun.",
+        "steps": [
+          "Ouvrez un foyer pour voir ses membres.",
+          "« Nouveau foyer » pour créer une famille, puis « Ajouter une personne »."
+        ]
+      },
+      "applications": {
+        "title": "Demandes d’adhésion",
+        "purpose": "Les personnes qui veulent devenir membres.",
+        "steps": [
+          "Lisez la demande.",
+          "Approuvez : le membre est créé avec son numéro. Ou refusez avec un motif."
+        ]
+      },
+      "membersDashboard": {
+        "title": "Tableau de bord des personnes",
+        "purpose": "Combien de membres, de visiteurs, de baptêmes et de transferts, sur la période choisie.",
+        "steps": [
+          "Choisissez la période en haut.",
+          "Cliquez sur un chiffre pour voir les personnes concernées, quand c’est possible."
+        ]
+      },
+      "celebrations": {
+        "title": "Célébrations",
+        "purpose": "Les anniversaires, mariages et baptêmes à venir.",
+        "steps": [
+          "Choisissez la période et le type (anniversaires, mariages, baptêmes).",
+          "Cliquez sur « Souhaiter » : WhatsApp s’ouvre avec le message prêt, vous n’avez qu’à l’envoyer."
+        ],
+        "tip": "Rien n’est envoyé tout seul : c’est vous qui envoyez."
+      },
+      "customFields": {
+        "title": "Champs supplémentaires",
+        "purpose": "Les informations en plus que votre église veut garder sur chaque personne.",
+        "steps": [
+          "« Ajouter un champ » : donnez-lui un nom et un type.",
+          "Il apparaît ensuite sur toutes les fiches."
+        ],
+        "tip": "Le type ne peut plus être changé après."
+      },
+      "membersImport": {
+        "title": "Importer une liste",
+        "purpose": "Reprendre une liste de membres tenue dans un tableur (Excel enregistré en CSV).",
+        "steps": [
+          "Téléchargez le modèle et remplissez-le.",
+          "Envoyez le fichier : l’application montre ce qui sera créé avant de le faire."
+        ]
+      },
+      "visitors": {
+        "title": "Visiteurs",
+        "purpose": "Les nouveaux venus et leur accueil, jusqu’à ce qu’ils deviennent membres.",
+        "steps": [
+          "« Enregistrer un visiteur » le jour même de sa venue.",
+          "Ouvrez un visiteur pour noter un appel ou une visite.",
+          "Les visiteurs « en retard » attendent un contact."
+        ]
+      },
+      "visitorsNew": {
+        "title": "Enregistrer un visiteur",
+        "purpose": "Noter un nouveau venu.",
+        "steps": [
+          "Notez le nom et un téléphone.",
+          "Choisissez comment il a connu l’église.",
+          "Cliquez sur « Enregistrer »."
+        ]
+      },
+      "visitorRecord": {
+        "title": "Suivi du visiteur",
+        "purpose": "Le parcours d’accueil de cette personne.",
+        "steps": [
+          "Notez chaque contact (appel, visite).",
+          "Passez à l’étape suivante quand c’est fait.",
+          "« Inscrire comme membre » quand la personne est prête."
+        ]
+      },
+      "reading": {
+        "title": "Lecture biblique",
+        "purpose": "Les plans de lecture de l’église et l’encouragement des lecteurs.",
+        "steps": [
+          "« Nouveau plan » pour créer un plan, puis ajoutez les lectures.",
+          "« Publier le plan » pour que les membres le voient.",
+          "Ouvrez un plan pour encourager les lecteurs."
+        ]
+      },
+      "readingPlan": {
+        "title": "Plan de lecture",
+        "purpose": "Les lectures du plan, ceux qui le suivent et les mots d’encouragement.",
+        "steps": [
+          "Ajoutez les lectures jour par jour.",
+          "Publiez quand c’est prêt.",
+          "Envoyez un mot à ceux qui ont ralenti."
+        ],
+        "tip": "Les réflexions personnelles des membres restent privées."
+      },
+      "readingDashboard": {
+        "title": "Croissance spirituelle",
+        "purpose": "Combien lisent, avancent et suivent les formations.",
+        "steps": [
+          "Choisissez la période.",
+          "Repérez ceux qui auraient besoin d’un encouragement."
+        ]
+      },
+      "devotionals": {
+        "title": "Méditations",
+        "purpose": "Les méditations envoyées aux membres.",
+        "steps": [
+          "« Nouvelle méditation » : écrivez le texte et choisissez la date.",
+          "Elle paraît dans l’espace des membres ce jour-là."
+        ]
+      },
+      "formation": {
+        "title": "Programmes de formation",
+        "purpose": "Des parcours d’étapes pour faire grandir les membres.",
+        "steps": [
+          "« Nouveau programme », puis ajoutez les étapes.",
+          "Publiez-le pour que les membres puissent s’inscrire."
+        ]
+      },
+      "readingMessages": {
+        "title": "Messages automatiques",
+        "purpose": "Les petits messages envoyés aux lecteurs à des moments clés.",
+        "steps": [
+          "Activez ou coupez chaque message.",
+          "Cliquez sur « Enregistrer »."
+        ]
+      },
+      "care": {
+        "title": "Suivi pastoral",
+        "purpose": "Les demandes de prière, les dossiers confidentiels et l’accompagnement.",
+        "steps": [
+          "Traitez les demandes de prière reçues.",
+          "« Ouvrir un dossier » pour suivre une situation en privé.",
+          "Vous ne voyez que ce qui vous est confié."
+        ],
+        "tip": "Les administrateurs ne voient jamais le contenu pastoral."
+      },
+      "careCase": {
+        "title": "Dossier pastoral",
+        "purpose": "Le suivi confidentiel d’une personne.",
+        "steps": [
+          "Ajoutez une note après chaque échange.",
+          "« Transmettre » si un autre pasteur doit le reprendre."
+        ]
+      },
+      "discipleship": {
+        "title": "Parcours de disciple",
+        "purpose": "Les étapes pour accompagner un croyant, avec un mentor.",
+        "steps": [
+          "« Nouveau parcours » puis ajoutez les étapes.",
+          "Inscrivez une personne et choisissez son mentor.",
+          "Validez chaque étape quand elle est faite."
+        ]
+      },
+      "groups": {
+        "title": "Petits groupes",
+        "purpose": "Les cellules : leur responsable et leurs membres.",
+        "steps": [
+          "« Nouveau groupe » : nom, responsable, église.",
+          "« Ajouter au groupe » pour y mettre des personnes."
+        ]
+      },
+      "interviews": {
+        "title": "Entretiens pastoraux",
+        "purpose": "Les personnes reçues en entretien et leurs besoins, comme dans SLM App 7.5.",
+        "steps": [
+          "« Nouvel entretien » pour recevoir quelqu’un.",
+          "Cliquez sur une personne pour voir tous ses entretiens et les commentaires des pasteurs.",
+          "« Suivis à venir » montre qui revoir bientôt."
+        ],
+        "tip": "Seuls le pasteur de l’entretien et le pasteur principal le lisent."
+      },
+      "interviewNew": {
+        "title": "Nouvel entretien",
+        "purpose": "La fiche d’entretien, comme sur papier.",
+        "steps": [
+          "Choisissez la personne (membre ou non).",
+          "Remplissez la date, le pasteur et les besoins.",
+          "« Enregistrer et ouvrir la fiche » pour imprimer ou compléter."
+        ]
+      },
+      "interviewPerson": {
+        "title": "Dossier de la personne",
+        "purpose": "Tous les entretiens d’une personne et les commentaires des pasteurs.",
+        "steps": [
+          "Lisez l’historique, du plus récent au plus ancien.",
+          "Ajoutez un commentaire avec un besoin (ex. : prière, conseil).",
+          "« Nouvel entretien » pour la recevoir à nouveau."
+        ]
+      },
+      "interviewSheet": {
+        "title": "Fiche d’entretien",
+        "purpose": "La fiche complète d’un entretien.",
+        "steps": [
+          "Complétez ou corrigez puis « Enregistrer la fiche ».",
+          "Imprimez-la avec le bouton d’impression du navigateur."
+        ]
+      },
+      "planning": {
+        "title": "Agenda pastoral",
+        "purpose": "L’agenda du pasteur, le plan de l’année et le calendrier des prédications.",
+        "steps": [
+          "« Ajouter un rendez-vous » à votre agenda.",
+          "« Programmer une prédication » pour un dimanche.",
+          "« Commencer un brouillon » pour préparer un message."
+        ]
+      },
+      "planningItem": {
+        "title": "Détail",
+        "purpose": "Le détail de ce plan ou de ce brouillon.",
+        "steps": [
+          "Modifiez le texte.",
+          "Cliquez sur « Enregistrer »."
+        ]
+      },
+      "attendance": {
+        "title": "Cultes et présences",
+        "purpose": "Une séance par culte ou réunion : qui était là et combien.",
+        "steps": [
+          "« Ouvrir la séance » pour le culte du jour.",
+          "Cochez les présents ou entrez les effectifs comptés.",
+          "« Clôturer » à la fin."
+        ],
+        "tip": "Une séance clôturée peut être corrigée avec un motif."
+      },
+      "attendanceSession": {
+        "title": "Séance",
+        "purpose": "Le pointage de ce culte ou de cette réunion.",
+        "steps": [
+          "Cherchez une personne et cochez-la présente.",
+          "Notez les effectifs (hommes, femmes, enfants…).",
+          "« Clôturer » quand c’est fini."
+        ]
+      },
+      "attendanceDashboard": {
+        "title": "Tableau des opérations",
+        "purpose": "Les prochains cultes, les équipes, les tâches et les réservations.",
+        "steps": [
+          "Repérez ce qui manque (équipe incomplète, tâche en retard).",
+          "Cliquez pour régler."
+        ]
+      },
+      "facilities": {
+        "title": "Salles et matériel",
+        "purpose": "Les salles, véhicules et équipements, et leurs réservations.",
+        "steps": [
+          "Demandez une réservation.",
+          "Les responsables approuvent et notent l’entretien."
+        ]
+      },
+      "tasks": {
+        "title": "Tâches",
+        "purpose": "Qui fait quoi, et pour quand.",
+        "steps": [
+          "« Nouvelle tâche » : quoi, qui, pour quand.",
+          "Cochez quand c’est fait."
+        ]
+      },
+      "volunteers": {
+        "title": "Bénévoles",
+        "purpose": "Les personnes qui servent, leurs compétences et disponibilités.",
+        "steps": [
+          "Ajoutez ou mettez à jour un bénévole.",
+          "Choisissez-les ensuite dans les équipes des cultes."
+        ]
+      },
+      "communications": {
+        "title": "Communication",
+        "purpose": "Les messages envoyés à l’église, après approbation.",
+        "steps": [
+          "« Nouveau message » : écrivez, choisissez à qui.",
+          "« Soumettre pour approbation ».",
+          "Après approbation, il part et vous voyez les résultats."
+        ]
+      },
+      "message": {
+        "title": "Message",
+        "purpose": "Un message, son approbation et ses résultats d’envoi.",
+        "steps": [
+          "Relisez le texte.",
+          "Soumettez-le, ou approuvez-le si c’est votre rôle."
+        ]
+      },
+      "events": {
+        "title": "Événements",
+        "purpose": "Préparer un événement, le faire approuver, inscrire les gens et les accueillir.",
+        "steps": [
+          "« Nouvel événement » puis remplissez le plan.",
+          "« Soumettre pour approbation ».",
+          "Après approbation, les inscriptions s’ouvrent."
+        ]
+      },
+      "event": {
+        "title": "Événement",
+        "purpose": "Tout l’événement : programme, équipe, budget, inscriptions, accueil.",
+        "steps": [
+          "Complétez chaque partie.",
+          "Le jour J, utilisez « Accueil à l’entrée » pour pointer les arrivées."
+        ]
+      },
+      "ministries": {
+        "title": "Ministères",
+        "purpose": "Les départements de l’église : responsables, membres, programme, rapports, budget.",
+        "steps": [
+          "Cliquez sur un département pour l’ouvrir.",
+          "Les responsables y tiennent les présences, le plan et les rapports."
+        ]
+      },
+      "ministry": {
+        "title": "Département",
+        "purpose": "La vie de ce département.",
+        "steps": [
+          "Inscrivez des membres.",
+          "Ajoutez les activités au calendrier et notez les présences.",
+          "Écrivez le rapport puis « Remettre à la direction »."
+        ]
+      },
+      "social": {
+        "title": "Action sociale",
+        "purpose": "Les demandes d’aide, les visites, les décisions et les aides données.",
+        "steps": [
+          "« Nouvelle demande d’assistance ».",
+          "Faites la visite et remplissez la grille.",
+          "Enregistrez la décision et l’aide."
+        ]
+      },
+      "socialCase": {
+        "title": "Dossier social",
+        "purpose": "Une demande d’aide, du début à la fin.",
+        "steps": [
+          "Remplissez la grille de visite.",
+          "Enregistrez la décision.",
+          "Prévoyez le suivi."
+        ]
+      },
+      "evangelism": {
+        "title": "Évangélisation",
+        "purpose": "Les campagnes, les équipes sur le terrain et le suivi des personnes touchées.",
+        "steps": [
+          "« Nouvelle campagne » puis soumettez-la pour approbation.",
+          "Notez les contacts pour que personne ne soit oublié."
+        ]
+      },
+      "campaign": {
+        "title": "Campagne",
+        "purpose": "Le détail d’une campagne et de ses réponses.",
+        "steps": [
+          "Ajoutez les lieux et l’équipe.",
+          "Notez chaque contact et proposez un suivi."
+        ]
+      },
+      "hr": {
+        "title": "Ressources humaines",
+        "purpose": "Le personnel de l’église : contrats, congés, présences, salaires.",
+        "steps": [
+          "Ouvrez une personne pour voir son dossier.",
+          "Utilisez les onglets pour les congés, la paie ou le recrutement."
+        ],
+        "tip": "Les salaires ne sont visibles que par les responsables RH désignés."
+      },
+      "staffFile": {
+        "title": "Dossier du personnel",
+        "purpose": "Tout sur ce membre du personnel.",
+        "steps": [
+          "Ajoutez un contrat ou un document.",
+          "Notez une formation ou un objectif."
+        ]
+      },
+      "finance": {
+        "title": "Finances",
+        "purpose": "L’argent de l’église : entrées, dépenses et soldes des caisses.",
+        "steps": [
+          "« Saisir une écriture » pour une recette ou une dépense.",
+          "Une autre personne valide : seules les écritures validées comptent.",
+          "Les rapports se trouvent dans « Rapport financier »."
+        ],
+        "tip": "Pour reprendre vos données, utilisez « Importer »."
+      },
+      "financeEntries": {
+        "title": "Journal des écritures",
+        "purpose": "Toutes les entrées et sorties d’argent.",
+        "steps": [
+          "Filtrez par période ou par caisse.",
+          "Validez les écritures saisies par un autre."
+        ]
+      },
+      "financeIncome": {
+        "title": "Saisie des entrées",
+        "purpose": "Noter les offrandes et dîmes d’un culte en une fois.",
+        "steps": [
+          "« Nouvelle feuille d’entrées ».",
+          "Entrez les montants par type et par monnaie.",
+          "« Enregistrer la feuille »."
+        ]
+      },
+      "financeRequests": {
+        "title": "Demandes de décaissement",
+        "purpose": "Demander de l’argent, et le faire approuver avant de payer.",
+        "steps": [
+          "« Nouvelle demande ponctuelle » : montant et motif.",
+          "Le pasteur, puis le conseil si besoin, approuvent.",
+          "Le trésorier paie ensuite."
+        ]
+      },
+      "financeBudget": {
+        "title": "Budget",
+        "purpose": "Ce que l’église prévoit de recevoir et de dépenser cette année.",
+        "steps": [
+          "Entrez les montants prévus par poste.",
+          "« Enregistrer le budget »."
+        ]
+      },
+      "financeProjects": {
+        "title": "Projets spéciaux",
+        "purpose": "Les projets (construction, achat…) et les promesses des fidèles.",
+        "steps": [
+          "« Nouveau projet spécial ».",
+          "Ajoutez les souscriptions et suivez ce qui est versé."
+        ]
+      },
+      "financeRecurring": {
+        "title": "Coûts fixes",
+        "purpose": "Les dépenses qui reviennent chaque mois (loyer, électricité…).",
+        "steps": [
+          "« Programmer une dépense ».",
+          "Elle vous est rappelée à chaque échéance."
+        ]
+      },
+      "financeTransfers": {
+        "title": "Transferts et change",
+        "purpose": "Déplacer de l’argent entre caisses, ou changer USD et CDF.",
+        "steps": [
+          "« Nouvelle opération ».",
+          "Choisissez la caisse de départ, d’arrivée et le montant."
+        ]
+      },
+      "financeReports": {
+        "title": "Rapport financier",
+        "purpose": "Le résumé du mois ou de l’année, à imprimer ou partager.",
+        "steps": [
+          "Choisissez la période.",
+          "Imprimez avec le bouton d’impression du navigateur."
+        ]
+      },
+      "financeClosing": {
+        "title": "Clôture",
+        "purpose": "Fermer un mois une fois les caisses comptées.",
+        "steps": [
+          "« Compter une caisse » et notez l’écart s’il y en a.",
+          "Clôturez le mois : il ne peut plus être modifié sans motif."
+        ]
+      },
+      "financeImport": {
+        "title": "Importer les finances",
+        "purpose": "Reprendre vos données de finances d’un fichier.",
+        "steps": [
+          "Choisissez le fichier.",
+          "Vérifiez l’aperçu.",
+          "Confirmez l’import."
+        ]
+      },
+      "financeGiving": {
+        "title": "Dons par fidèle",
+        "purpose": "Les dons de chaque personne et leurs reçus.",
+        "steps": [
+          "Cherchez la personne.",
+          "Enregistrez le don.",
+          "Imprimez le reçu."
+        ]
+      },
+      "financeReconciliation": {
+        "title": "Rapprochement",
+        "purpose": "Vérifier que la banque ou le compte Mobile Money correspond aux écritures.",
+        "steps": [
+          "Ouvrez le compte.",
+          "Entrez le solde du relevé.",
+          "« Enregistrer le rapprochement »."
+        ]
+      },
+      "financeAudit": {
+        "title": "Journal d’audit",
+        "purpose": "Qui a changé quoi dans les finances, et quand.",
+        "steps": [
+          "Filtrez par période ou par personne."
+        ]
+      },
+      "academy": {
+        "title": "Académie",
+        "purpose": "Les cours, classes, étudiants, frais et certificats.",
+        "steps": [
+          "« Nouveau cours » puis « Nouvelle classe ».",
+          "Inscrivez les étudiants dans la classe.",
+          "Délivrez le certificat à la fin."
+        ]
+      },
+      "academyCourse": {
+        "title": "Cours",
+        "purpose": "Le contenu d’un cours : modules, leçons, évaluations.",
+        "steps": [
+          "Ajoutez un module, puis des leçons.",
+          "Les étudiants ne voient que ce qui est publié."
+        ]
+      },
+      "academyClass": {
+        "title": "Classe",
+        "purpose": "Une classe : séances, présences, notes.",
+        "steps": [
+          "Ajoutez les séances et notez les présences.",
+          "Notez les évaluations."
+        ]
+      },
+      "academyStudent": {
+        "title": "Étudiant",
+        "purpose": "Le parcours d’un étudiant : classes, notes, paiements.",
+        "steps": [
+          "Inscrivez-le dans une classe.",
+          "Enregistrez un paiement si besoin."
+        ]
+      },
+      "website": {
+        "title": "Site web",
+        "purpose": "Ce que les visiteurs voient sur le site public de l’église.",
+        "steps": [
+          "Choisissez ce que vous voulez changer (pages, prédications, événements…).",
+          "Écrivez, puis publiez."
+        ]
+      },
+      "websiteItem": {
+        "title": "Contenu du site",
+        "purpose": "Un contenu du site public.",
+        "steps": [
+          "Modifiez le texte et les images.",
+          "Envoyez en relecture ou publiez si c’est votre rôle."
+        ]
+      },
+      "reports": {
+        "title": "Pilotage",
+        "purpose": "Les chiffres de l’église pour la direction, par période.",
+        "steps": [
+          "Choisissez la période.",
+          "Enregistrez un rapport pour le retrouver plus tard."
+        ],
+        "tip": "Vous ne voyez que les chiffres que vos rôles permettent."
+      },
+      "governance": {
+        "title": "Gouvernance",
+        "purpose": "Les documents officiels, les réunions du conseil et le journal des modifications.",
+        "steps": [
+          "Ajoutez un document et faites-le approuver.",
+          "Préparez une réunion et son procès-verbal."
+        ]
+      },
+      "import": {
+        "title": "Importer depuis SLM App 7.5",
+        "purpose": "Ramener toutes les données de l’ancienne application.",
+        "steps": [
+          "Choisissez la « Copie de consultation » de 7.5 et tapez son mot de passe (il reste sur votre appareil).",
+          "Cliquez sur « Ouvrir la copie » et vérifiez les chiffres.",
+          "Cliquez sur « Importer dans Church OS »."
+        ],
+        "tip": "Vous pouvez relancer l’import : rien n’est créé deux fois."
+      },
+      "adminAccounts": {
+        "title": "Comptes",
+        "purpose": "Qui peut se connecter, et quels rôles chacun a.",
+        "steps": [
+          "Pour quelqu’un sans compte : « Inviter quelqu’un », puis envoyez le lien par WhatsApp.",
+          "Pour quelqu’un qui a déjà un compte : « Donner un rôle à un compte existant ».",
+          "« Retirer » pour enlever un rôle."
+        ]
+      },
+      "adminRoles": {
+        "title": "Rôles",
+        "purpose": "Ce que chaque rôle permet de faire.",
+        "steps": [
+          "Ouvrez « Ce que ce rôle permet » pour lire la liste.",
+          "« Créer un rôle » si aucun rôle ne correspond."
+        ]
+      },
+      "adminChurches": {
+        "title": "Églises",
+        "purpose": "Le siège et les extensions.",
+        "steps": [
+          "« Modifier » pour changer le pasteur ou les contacts.",
+          "« Ajouter une église » pour une nouvelle extension."
+        ]
+      },
+      "adminSettings": {
+        "title": "Paramètres",
+        "purpose": "Le nom de l’église, la langue, le fuseau horaire et la liste des pasteurs.",
+        "steps": [
+          "Changez ce qui doit l’être et cliquez sur « Enregistrer ».",
+          "Ajoutez les pasteurs qui reçoivent en entretien."
+        ]
+      },
+      "more": {
+        "title": "Plus",
+        "purpose": "Les autres parties de l’application.",
+        "steps": [
+          "Cliquez sur ce que vous cherchez."
+        ]
+      },
+      "general": {
+        "title": "Aide",
+        "purpose": "Cette page fait partie de Church OS.",
+        "steps": [
+          "Lisez le titre et la phrase en haut de la page : ils disent à quoi elle sert.",
+          "Le bouton principal est toujours en haut ou en bas du formulaire.",
+          "Si vous êtes perdu, revenez à l’Accueil."
+        ]
+      },
+      "memberSpace": {
+        "title": "Mon espace",
+        "purpose": "Votre espace personnel à l’église : votre fiche, vos lectures, vos services, vos dons et vos messages.",
+        "steps": [
+          "Utilisez le menu pour aller d’une partie à l’autre.",
+          "« Mes coordonnées » pour corriger votre téléphone ou votre adresse.",
+          "« Prière, écoute et croissance » pour confier une demande à l’équipe pastorale."
+        ],
+        "tip": "Ce que vous confiez à l’équipe pastorale n’est jamais lu par l’administration."
+      }
+    },
+    "tour": {
+      "labels": {
+        "next": "Suivant",
+        "back": "Retour",
+        "done": "C’est parti",
+        "skip": "Passer",
+        "count": "Étape {n} sur {total}"
+      },
+      "steps": [
+        {
+          "target": "menu",
+          "title": "Le menu",
+          "body": "Toutes les parties de l’application que vos rôles vous ouvrent. Cliquez sur une ligne pour y aller."
+        },
+        {
+          "target": "search",
+          "title": "La recherche",
+          "body": "Tapez quelques lettres, par exemple « membre » ou « dépense », pour trouver une page ou une action."
+        },
+        {
+          "target": "help",
+          "title": "L’aide",
+          "body": "Sur chaque page, ce bouton explique à quoi elle sert et comment faire, en quelques lignes."
+        },
+        {
+          "target": "todo",
+          "title": "À faire aujourd’hui",
+          "body": "Sur l’Accueil, l’application vous dit ce qui attend votre action. Un clic suffit pour s’en occuper."
+        },
+        {
+          "target": "none",
+          "title": "Vous êtes prêt",
+          "body": "Commencez par « Premiers pas » sur l’Accueil. Vous pouvez revoir cette visite à tout moment depuis l’Aide."
+        }
+      ]
     }
   }
 }

@@ -10,6 +10,7 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { Panel } from "@/modules/cms/ui";
 import { topSlices } from "@/modules/finance/model";
 import { loadMyWorkspace, mainRole, PASTOR_ROLES } from "@/modules/admin/my-workspace";
+import { FirstStepsCard, loadHomeHelp, TodoCard } from "@/modules/help/home-cards";
 import { roleName } from "@/modules/governance/model";
 import { getMembersAccess } from "@/modules/members/access";
 import { CelebrationList } from "@/modules/members/celebration-list";
@@ -51,10 +52,11 @@ export default async function DashboardPage() {
     );
   }
   await connection();
-  const [{ data: raw }, celebrations, me] = await Promise.all([
+  const [{ data: raw }, celebrations, me, homeHelp] = await Promise.all([
     access.supabase.rpc("home_dashboard", { p_organization_id: access.organizationId }),
     access.can("persons.view") ? loadCelebrations(access, 7) : Promise.resolve(null),
     loadMyWorkspace(church.slug),
+    loadHomeHelp(access),
   ]);
   const home = raw as unknown as Home | null;
   const number = (value: number | null | undefined) => (value === null || value === undefined ? null : formatNumber(Number(value), locale));
@@ -111,12 +113,19 @@ export default async function DashboardPage() {
         </div>
       </section>
 
+      {homeHelp && (
+        <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+          {await TodoCard({ data: homeHelp, celebrations: celebrations?.rows?.length ?? 0 })}
+          {me && (await FirstStepsCard({ me, facts: homeHelp.todo.facts }))}
+        </div>
+      )}
+
       {(me?.departments.length ?? 0) > 0 && (
         <Panel title={t("myDepartments.title")} description={leading.length > 0 ? t("myDepartments.leadBody") : t("myDepartments.body")}>
           <ul className="flex flex-wrap gap-2">
             {me!.departments.map((department) => (
               <li key={department.id}>
-                <Link href={`/app/ministries/${department.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-neutral-200 bg-neutral-0 px-4 text-body-sm font-semibold text-neutral-900 hover:border-primary-300 hover:bg-primary-50">
+                <Link href={`/app/ministries/${department.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-neutral-200 bg-neutral-0 px-4 text-body-sm font-semibold text-neutral-900 hover:border-brand/40 hover:bg-brand-soft">
                   {department.name}
                   <span className="text-caption font-medium text-neutral-500">{t(`myDepartments.roles.${department.role}`)}</span>
                 </Link>

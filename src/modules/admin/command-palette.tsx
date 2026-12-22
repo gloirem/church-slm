@@ -92,6 +92,7 @@ export function CommandPalette({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        data-tour="search"
         className="palette-trigger flex min-h-11 items-center gap-2 rounded-full px-3 text-body-sm text-neutral-500 md:min-w-64 md:px-4"
         aria-haspopup="dialog"
       >
