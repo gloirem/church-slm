@@ -15,7 +15,7 @@ export async function loadPeople(access: MembersAccess, branchId?: string) {
     .is("archived_at", null)
     .order("last_name")
     .order("first_name")
-    .limit(400);
+    .limit(1000);
   if (branchId) query = query.eq("primary_branch_id", branchId);
   const { data } = await query;
   return (data ?? []).map((person) => ({ id: person.id, name: nameOf(person), born: person.date_of_birth }));

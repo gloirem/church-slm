@@ -1946,18 +1946,24 @@
       },
       "appointments": {
         "title": "Rencontrer un pasteur",
-        "body": "Demandez un rendez-vous. Un pasteur ou un conseiller vous proposera une heure.",
-        "hours": "Heures de réception",
-        "when": "Vos disponibilités",
-        "whenHelper": "Par exemple : samedi matin, ou en semaine après 17 h.",
+        "body": "Choisissez le jour et l’heure. Le jour venu, dites ici que vous êtes arrivé : les pasteurs reçoivent dans l’ordre d’arrivée.",
+        "who": "Pasteur",
+        "anyone": "Peu importe",
+        "day": "Jour",
+        "time": "Heure",
+        "anyTime": "Peu importe",
+        "taken": "déjà prise",
+        "full": "Toutes les heures de ce jour sont prises. Choisissez un autre jour.",
         "topic": "Sujet, en quelques mots",
-        "topicHelper": "Rien d’obligatoire. Lu par le conseiller seulement.",
-        "submit": "Demander un rendez-vous",
-        "waiting": "En attente d’une heure",
-        "join": "Rejoindre la rencontre en ligne",
+        "topicHelper": "Rien d’obligatoire. Seuls les pasteurs le lisent.",
+        "submit": "Prendre rendez-vous",
+        "withPastor": "avec {name}",
+        "arrive": "Je suis arrivé",
+        "arrived": "Votre arrivée est notée",
+        "inside": "En entretien",
         "cancel": "Annuler ce rendez-vous",
         "cancelConfirm": "Annuler ce rendez-vous ?",
-        "reason": "Motif"
+        "booked": "Réservé"
       }
     },
     "growth": {
@@ -9040,13 +9046,14 @@
       },
       "interviews": {
         "title": "Entretiens pastoraux",
-        "purpose": "Les personnes reçues en entretien et leurs besoins, comme dans SLM App 7.5.",
+        "purpose": "La file d’attente du jour, puis toutes les personnes reçues en entretien et leurs besoins.",
         "steps": [
-          "« Nouvel entretien » pour recevoir quelqu’un.",
-          "Cliquez sur une personne pour voir tous ses entretiens et les commentaires des pasteurs.",
-          "« Suivis à venir » montre qui revoir bientôt."
+          "Les rendez-vous pris sur le site, dans l’espace membre ou à l’accueil arrivent seuls dans la file d’attente.",
+          "Quand la personne arrive, appuyez sur « Arrivé » : la file se range toute seule par heure d’arrivée.",
+          "Appuyez sur une carte pour voir la personne : profession, famille, contacts, derniers entretiens.",
+          "« Commencer » ouvre la fiche d’entretien. La personne précédente passe à « Reçu »."
         ],
-        "tip": "Seuls le pasteur de l’entretien et le pasteur principal le lisent."
+        "tip": "L’accueil voit seulement les noms, le téléphone et les heures. Le motif et la fiche restent aux pasteurs."
       },
       "interviewNew": {
         "title": "Nouvel entretien",

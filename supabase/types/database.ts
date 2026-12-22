@@ -11684,6 +11684,12 @@ export type Database = {
           { foreignKeyName: "pastoral_comments_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
         ]
       }
+      interview_bookings: {
+        Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; phone: string | null; email: string | null; occupation: string | null; district: string | null; home_church: string | null; wants_to_join: boolean; booked_on: string; booked_time: string | null; counselor_name: string | null; topic: string | null; source: string; status: string; arrived_at: string | null; started_at: string | null; started_by: string | null; finished_at: string | null; interview_id: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null; phone?: string | null; email?: string | null; occupation?: string | null; district?: string | null; home_church?: string | null; wants_to_join?: boolean; booked_on: string; booked_time?: string | null; counselor_name?: string | null; topic?: string | null; source: string; status?: string; arrived_at?: string | null; started_at?: string | null; started_by?: string | null; finished_at?: string | null; interview_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; branch_id?: string; person_id?: string | null; external_name?: string | null; phone?: string | null; email?: string | null; occupation?: string | null; district?: string | null; home_church?: string | null; wants_to_join?: boolean; booked_on?: string; booked_time?: string | null; counselor_name?: string | null; topic?: string | null; source?: string; status?: string; arrived_at?: string | null; started_at?: string | null; started_by?: string | null; finished_at?: string | null; interview_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
       pastoral_interviews: {
         Row: {
           id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null
@@ -12816,6 +12822,18 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      interview_times_taken: { Args: { p_organization_slug: string }; Returns: Json }
+      book_interview_public: { Args: { p_organization_slug: string; p: Json }; Returns: string }
+      book_my_interview: { Args: { p_organization_id: string; p_on: string; p_time?: string; p_counselor?: string; p_topic?: string }; Returns: string }
+      my_interview_bookings: {
+        Args: { p_organization_id: string }
+        Returns: { id: string; booked_on: string; booked_time: string | null; counselor_name: string | null; status: string; arrived_at: string | null; is_today: boolean }[]
+      }
+      act_my_interview_booking: { Args: { p_id: string; p_action: string }; Returns: undefined }
+      interview_queue: { Args: { p_organization_id: string; p_on?: string }; Returns: Json }
+      interview_queue_days: { Args: { p_organization_id: string }; Returns: { booked_on: string; total: number }[] }
+      book_interview: { Args: { p_organization_id: string; p_branch_id: string; p: Json }; Returns: string }
+      act_interview_booking: { Args: { p_id: string; p_action: string; p_on?: string; p_time?: string }; Returns: string }
       interview_counselors: {
         Args: { p_organization_id: string }
         Returns: { name: string }[]

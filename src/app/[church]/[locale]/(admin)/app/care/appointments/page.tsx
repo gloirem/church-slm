@@ -10,11 +10,14 @@ import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { NoAccess, Panel } from "@/modules/cms/ui";
+import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { fdate } from "@/modules/interviews/model";
+import { QueuePanel } from "@/modules/interviews/queue-panel";
+import { workLine } from "@/modules/interviews/queue";
 import { fold, groupPeople, labelIndex } from "@/modules/interviews/people";
 import { interviewName, loadComments, loadInterviews } from "@/modules/interviews/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { getWorkLabels } from "@/modules/members/ui";
 import { todayIn } from "@/modules/members/celebrations";
 
 type Props = PageProps<"/[church]/[locale]/app/care/appointments">;
@@ -32,9 +35,20 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 export default async function InterviewsPage({ searchParams }: Props) {
   const [query, church, locale, t] = await Promise.all([searchParams, getCurrentChurch(), getCurrentLocale(), getTranslations("interviews")]);
   const access = await getMembersAccess(church.slug);
-  if (!access.can("care.appointments.manage") && !access.can("care.interviews.all")) return <NoAccess />;
+  const pastor = access.can("care.appointments.manage") || access.can("care.interviews.all");
+  if (!pastor && !access.can("care.reception")) return <NoAccess />;
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
   await connection();
+  const formLabels = await getFormLabels();
+  // The reception desk: the day's list, nothing of the register.
+  if (!pastor) {
+    return (
+      <>
+        <PageHeader title="Entretiens" description="Accueil des personnes qui viennent voir un pasteur." />
+        <QueuePanel access={access} church={church} day={one(query.day)} formLabels={formLabels} interviews={[]} comments={[]} />
+      </>
+    );
+  }
   const [interviews, comments] = await Promise.all([loadInterviews(access), loadComments(access)]);
   const people = groupPeople(interviews ?? [], comments);
   const labels = labelIndex(comments, people);
@@ -49,6 +63,8 @@ export default async function InterviewsPage({ searchParams }: Props) {
   if (selected) rows = rows.filter((person) => person.labels.includes(selected));
   if (search) rows = rows.filter((person) => fold([nameOf(person), phoneOf(person), person.externalName, ...person.comments.map((comment) => `${comment.label} ${comment.body}`)].join(" ")).includes(search));
   rows = [...rows].sort((a, b) => b.last.localeCompare(a.last) || nameOf(a).localeCompare(nameOf(b)));
+  const { situations } = await getWorkLabels();
+  const workOf = (person: (typeof people)[number]) => workLine(person.interviews[0]?.person?.custom_fields as Record<string, string> | undefined, situations);
   const month = todayIn(church.timeZone).slice(0, 7);
   const href = (params: Record<string, string>) => {
     const next = new URLSearchParams({ ...(search ? { q: one(query.q) } : {}), ...(selected ? { need: selected } : {}), ...params });
@@ -68,11 +84,13 @@ export default async function InterviewsPage({ searchParams }: Props) {
         actions={
           <Link href="/app/care/appointments/new" className={buttonClasses("primary")}>
             <Icon name="plus" className="size-4" />
-            Ajouter
+            Nouvel entretien
           </Link>
         }
       />
       {interviews === null && <Notice tone="error">{t("failed")}</Notice>}
+
+      <QueuePanel access={access} church={church} day={one(query.day)} formLabels={formLabels} interviews={interviews ?? []} comments={comments} />
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <Kpi label="Personnes suivies" value={formatNumber(people.length, locale)} />
@@ -116,7 +134,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
         {rows.length === 0 ? (
           <p className="py-8 text-center text-body text-neutral-600">{people.length ? "Aucune personne ne correspond." : "Aucun entretien enregistré."}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[46rem] text-left text-body-sm">
               <thead>
                 <tr className="border-b border-neutral-300 text-neutral-600">
@@ -136,6 +154,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
                       <th scope="row" className="py-2.5 pr-3 font-semibold text-neutral-900">
                         <Link href={personHref(person)} className="hover:underline">{nameOf(person)}</Link>{" "}
                         {!person.personId && <Badge>Non membre</Badge>}
+                        {workOf(person) && <span className="block text-caption font-normal text-neutral-700">{workOf(person)}</span>}
                         {phoneOf(person) && <span className="block text-caption font-normal text-neutral-600">{phoneOf(person)}</span>}
                       </th>
                       <td className="py-2.5 pr-3">

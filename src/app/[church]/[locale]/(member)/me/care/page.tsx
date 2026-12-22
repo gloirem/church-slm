@@ -17,6 +17,7 @@ import { MyGrowth } from "@/modules/care/my-growth";
 import { loadMyCare } from "@/modules/care/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
+import { MyAppointments } from "@/modules/interviews/my-appointments";
 import { getMembersAccess } from "@/modules/members/access";
 import { oneOf } from "@/modules/operations/model";
 import { MEMBER_HOME } from "@/modules/portal/model";
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-/** The member's own prayer requests and growth. Interviews are recorded by the pastors (SLM App 7.5 practice). */
+/** The member's own prayer requests, appointments with a pastor and growth. */
 export default async function MyCarePage() {
   const [church, locale, t, c, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("portal.care"), getTranslations("care"), getFormLabels()]);
   const portal = await loadPortal(church.slug);
@@ -56,6 +57,8 @@ export default async function MyCarePage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description", { church: church.name })} actions={back} />
+
+      <MyAppointments access={access} church={church} locale={locale} formLabels={formLabels} />
 
       <Panel title={t("prayer.title")} description={t("prayer.body")}>
         <ActionForm action={submitPrayerRequest} labels={formLabels} submitLabel={t("prayer.submit")} connected resetOnSuccess>

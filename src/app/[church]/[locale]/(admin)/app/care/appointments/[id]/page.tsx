@@ -12,6 +12,8 @@ import { fdate, interviewNumber, NEXT_STEPS, ORIENTATIONS, readSheet, sheetName 
 import { personKey } from "@/modules/interviews/people";
 import { loadInterviews } from "@/modules/interviews/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { getWorkLabels } from "@/modules/members/ui";
+import { workLine } from "@/modules/interviews/queue";
 import { todayIn } from "@/modules/members/celebrations";
 
 type Props = PageProps<"/[church]/[locale]/app/care/appointments/[id]">;
@@ -58,6 +60,7 @@ export default async function InterviewSheetPage({ params }: Props) {
   const status = c.person_id
     ? ((await access.supabase.from("members").select("status").eq("person_id", c.person_id).maybeSingle()).data?.status ?? null)
     : null;
+  const { data: booking } = await access.supabase.from("interview_bookings").select("phone, occupation").eq("interview_id", c.id).maybeSingle();
   const today = todayIn(church.timeZone);
   const name = sheetName(c.person, c.external_name);
   const years = age(c.person?.date_of_birth, today);
@@ -77,9 +80,10 @@ export default async function InterviewSheetPage({ params }: Props) {
   const info: [string, string][] = [
     ["Date", fdate(c.interview_on) + (c.interview_time ? ` à ${c.interview_time.slice(0, 5)}` : "")],
     ["Personne reçue", name],
-    ["Téléphone", c.person?.phone ?? ""],
+    ["Téléphone", c.person?.phone ?? booking?.phone ?? ""],
     ["Statut", c.person_id ? (status ? (STATUS_75[status] ?? "Membre") : "Visiteur") : "Non membre"],
     ["Âge / état civil", [years !== null ? `${years} ans` : "", custom.etat_civil ?? ""].filter(Boolean).join(" · ")],
+    ["Profession / activité", workLine(custom, (await getWorkLabels()).situations) || (booking?.occupation ?? "")],
     ["Pasteur / conseiller", c.counselor_name ?? ""],
     ["Motif", c.topic ?? ""],
     ["Statut du suivi", c.status ?? ""],

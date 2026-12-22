@@ -67,6 +67,8 @@ export interface Church {
   printFonts?: { title?: string; signature?: string };
   /** Letterhead of the church's printed sheets (as in its earlier tool): the line under the name, the address, the city of "Fait à …". */
   letterhead?: { line: string; address: string; city: string; stripBranchPrefix?: string };
+  /** When the pastors receive, and who: the times a member may choose. Omitted: any day and time. */
+  receiving?: { weekday: number; from: string; to: string; stepMinutes: number; pastors: string[] };
   /**
    * The church's own public website, when it is not this platform's. Its public
    * pages here then send visitors there; the address root opens the sign-in;

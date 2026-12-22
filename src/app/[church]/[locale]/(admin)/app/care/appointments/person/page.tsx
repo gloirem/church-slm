@@ -16,6 +16,8 @@ import { fdate } from "@/modules/interviews/model";
 import { fold, groupPeople, labelIndex } from "@/modules/interviews/people";
 import { interviewName, loadComments, loadInterviews, loadPersonFile, type PersonFile } from "@/modules/interviews/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { isWorkSituation } from "@/modules/members/model";
+import { getWorkLabels } from "@/modules/members/ui";
 import { todayIn } from "@/modules/members/celebrations";
 
 type Props = PageProps<"/[church]/[locale]/app/care/appointments/person">;
@@ -37,7 +39,7 @@ const age = (born: string | null | undefined, today: string) => {
 };
 
 /** 7.5's groups of the member file, filled from what Church OS keeps. */
-function fileGroups(file: PersonFile, branchName: string, today: string): [string, [string, ReactNode][]][] {
+function fileGroups(file: PersonFile, branchName: string, today: string, situations: Record<string, string>): [string, [string, ReactNode][]][] {
   const p = file.person as Record<string, string | null> & PersonFile["person"];
   const x = file.person.custom_fields ?? {};
   const years = age(p.date_of_birth, today);
@@ -57,7 +59,7 @@ function fileGroups(file: PersonFile, branchName: string, today: string): [strin
       ["Situation matrimoniale", x.etat_civil], ["Type de mariage", x.type_mariage], ["Téléphone du conjoint", x.tel_conjoint],
       ["Date de mariage", p.married_on ? fdate(p.married_on) : null], ["Famille", file.household],
     ]],
-    ["Profession et études", [["Profession", x.profession], ["Qualification", x.qualification]]],
+    ["Profession et études", [["Situation", isWorkSituation(x.situation_pro) ? situations[x.situation_pro] : x.situation_pro], ["Profession", x.profession], ["Activité ou entreprise", x.activite], ["Qualification", x.qualification]]],
     ["Vie dans l'église", [
       ["Statut", file.member ? (STATUS_75[file.member.status] ?? file.member.status) : "Visiteur"],
       ["Église", branchName || null],
@@ -168,7 +170,7 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
         <Card className="flex flex-col p-4 md:p-6">
           <h2 className="text-h3 font-bold text-neutral-900">Fiche de la personne</h2>
           {file ? (
-            fileGroups(file, branchName, today)
+            fileGroups(file, branchName, today, (await getWorkLabels()).situations)
               .filter(([, cells]) => cells.length)
               .map(([title, cells]) => (
                 <div key={title} className="border-t border-neutral-200 py-3.5 first-of-type:mt-3">

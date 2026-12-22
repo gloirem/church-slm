@@ -1946,18 +1946,24 @@
       },
       "appointments": {
         "title": "Meet a pastor",
-        "body": "Ask for an appointment. A pastor or counsellor will propose a time.",
-        "hours": "Counselling hours",
-        "when": "When you are available",
-        "whenHelper": "For example: Saturday morning, or weekdays after 5 pm.",
+        "body": "Choose the day and the time. On the day, say here that you have arrived: the pastors receive people in order of arrival.",
+        "who": "Pastor",
+        "anyone": "Any pastor",
+        "day": "Day",
+        "time": "Time",
+        "anyTime": "Any time",
+        "taken": "already taken",
+        "full": "Every time that day is taken. Choose another day.",
         "topic": "Subject, in a few words",
-        "topicHelper": "Nothing is required. Read by the counsellor only.",
-        "submit": "Ask for an appointment",
-        "waiting": "Waiting for a time",
-        "join": "Join the online meeting",
+        "topicHelper": "Not required. Only the pastors read it.",
+        "submit": "Book the appointment",
+        "withPastor": "with {name}",
+        "arrive": "I have arrived",
+        "arrived": "Your arrival is noted",
+        "inside": "With the pastor",
         "cancel": "Cancel this appointment",
         "cancelConfirm": "Cancel this appointment?",
-        "reason": "Reason"
+        "booked": "Booked"
       }
     },
     "growth": {
@@ -9040,13 +9046,14 @@
       },
       "interviews": {
         "title": "Pastoral interviews",
-        "purpose": "People received in interviews and their needs, as in SLM App 7.5.",
+        "purpose": "Today’s waiting list, then every person received and their needs.",
         "steps": [
-          "“New interview” to receive someone.",
-          "Click a person to see all their interviews and the pastors’ comments.",
-          "“Upcoming follow-ups” shows who to see again soon."
+          "Appointments made on the website, in the member space or at the desk appear in the waiting list by themselves.",
+          "When the person arrives, press “Arrivé”: the list orders itself by time of arrival.",
+          "Press a card to see the person: occupation, family, contacts, last interviews.",
+          "“Commencer” opens the interview sheet. The person before is marked as received."
         ],
-        "tip": "Only the interview’s pastor and the senior pastor can read it."
+        "tip": "The reception desk sees only names, telephone and times. The reason and the sheet stay with the pastors."
       },
       "interviewNew": {
         "title": "New interview",

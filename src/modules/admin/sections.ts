@@ -83,7 +83,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   visitors: { any: ["persons.view"] },
   reading: { any: ["reading.view", "reading.manage", "reading.encourage"] },
   care: { any: ["care.dashboard", "care.cases.open", "care.cases.reassign", "care.prayer.manage", "care.rules.manage", "discipleship.manage", "groups.manage"] },
-  interviews: { any: ["care.appointments.manage", "care.interviews.all"] },
+  interviews: { any: ["care.appointments.manage", "care.interviews.all", "care.reception"] },
   academy: { any: ["academy.view", "academy.manage", "academy.finance", "academy.certify"] },
   planning: { any: ["planning.view", "planning.manage", "planning.calendar", "sermons.draft"] },
   communications: { any: ["comms.view", "comms.send", "comms.approve", "comms.manage"], department: true },

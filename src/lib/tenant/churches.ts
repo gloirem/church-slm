@@ -25,6 +25,8 @@ const SLM: Church = {
   // Letterhead of SLM App 7.5's interview sheet, kept as it was (owner, 21 Dec 2026).
   letterhead: { line: "Église Sel & Lumière", address: "904, Av. Kabinda, Q/Joli Site, Kolwezi – RDC · Réf. : derrière le Gouvernorat", city: "Kolwezi", stripBranchPrefix: "Sel & Lumière - " },
   // Owner, 22 Dec 2026: this platform's public site is switched off for SLM; visitors use SLM's own site, which reads its events from here (/site-feed.json).
+  // As published on SLM's own site: every Tuesday, 17:00 to 21:00, 20 minutes each.
+  receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },
   externalSite: "https://slmkzi.netlify.app/",
   // Home-screen app (owner, 22 Dec 2026): icons made from SLM's logo.
   app: { icons: "/churches/slm/app", themeColor: "#1F3A63" },

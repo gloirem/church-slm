@@ -27,6 +27,7 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
     key: "pastoral", fr: "Suivi pastoral et entretiens", en: "Pastoral care and interviews",
     codes: {
       "care.appointments.manage": ["Mener des entretiens pastoraux et tenir son propre agenda d’entretiens", "Hold pastoral interviews and keep one’s own diary"],
+      "care.reception": ["Accueillir les personnes reçues par les pasteurs : liste du jour et arrivées, sans le motif ni la fiche", "Welcome people coming to see a pastor: the day’s list and arrivals, never the reason nor the sheet"],
       "care.interviews.all": ["Lire et tenir tous les entretiens des églises couvertes (pasteur principal)", "Read and keep every interview of the churches covered (senior pastor)"],
       "care.cases.open": ["Ouvrir des dossiers pastoraux confidentiels", "Open confidential pastoral cases"],
       "care.cases.reassign": ["Confier un dossier à un autre pasteur, sans le lire", "Hand a case to another pastor without reading it"],
