@@ -20,6 +20,7 @@ import { loadCase } from "@/modules/social/queries";
 import { CaseForm, FORM_NAMES, formsFor, procedureOf } from "@/modules/social/forms";
 import { CASE_DETAILS, DETAIL_LABELS, LINKS, MANUAL, stepDue } from "@/modules/social/schedule";
 import { buttonClasses } from "@/components/ui/button";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -365,6 +366,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
           {row.partner_id && <p className="text-body-sm text-neutral-700">{t("status.referredTo", { name: data.partners.find((partner) => partner.id === row.partner_id)?.name ?? "—" })}</p>}
         </Panel>
       </div>
+      <DeleteRecord kind="social_case" id={row.id} allowed={can.lead} redirectTo="/app/social?tab=cases" />
     </>
   );
 }

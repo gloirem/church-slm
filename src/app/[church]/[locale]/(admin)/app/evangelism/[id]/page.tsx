@@ -19,6 +19,7 @@ import { CATEGORIES, share } from "@/modules/evangelism/model";
 import { loadCampaign } from "@/modules/evangelism/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -309,6 +310,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           </Panel>
         )}
       </div>
+      <DeleteRecord kind="campaign" id={c.id} allowed={access.can("evangelism.manage")} redirectTo="/app/evangelism" />
     </>
   );
 }

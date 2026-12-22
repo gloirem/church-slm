@@ -14,6 +14,7 @@ import { addRegisterEntry, auditRegisters, recordDisbursement, reviewRegisterEnt
 import { EXIT_REASONS, HEADINGS, MODES, REGISTERS, type socialAbilities, type SocialDashboard } from "./model";
 import type { loadSocialExtra } from "./queries";
 import { addDays, budgetByHeading, lastDay, MANUAL, monday, monthlyDates, occurrences, REPORT_TEXTS, shiftMonth, type Recurring, type SocialEvent } from "./schedule";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 /** Screens carried over from the church's "Social SLM" tool. Their wording is the tool's own. */
 
@@ -206,6 +207,7 @@ export function RegistersView({ extra, can, people, month, today, formLabels, t,
             </ActionForm>
           </details>
         )}
+        <DeleteRecord kind="register_entry" id={row.id} allowed={can.lead} />
       </li>
     );
   };

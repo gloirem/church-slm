@@ -9,11 +9,12 @@ import { profileHome } from "./profiles";
 import { isInvitationToken, landingPath, MEMBER_HOME, safeNextPath, STAFF_HOME } from "@/modules/portal/model";
 import { requestOrigin } from "@/modules/website/site-files";
 import { createSupabaseServerClient } from "@/services/supabase/server";
+import { isInternalEmail } from "./phone";
 import { forgotSchema, resetSchema, signUpSchema, type AuthFormError, type AuthFormResult } from "./schemas";
 import { signInSchema } from "./sign-in-schema";
 import { lookupOrganization } from "@/services/supabase/lookups";
 
-export type SignInError = "notConfigured" | "invalidCredentials" | "network";
+export type SignInError = "notConfigured" | "invalidCredentials" | "tooMany" | "network";
 type Client = NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>;
 
 function localized(locale: unknown, path: string): string {
@@ -59,7 +60,8 @@ function authError(error: { code?: string; status?: number; message?: string }):
 }
 
 /**
- * Signs in with email and password. Returns an error key, or redirects on
+ * Signs in with a password and an e-mail address or a telephone number. For a
+ * number, the database names the account only when the password is right. Returns an error key, or redirects on
  * success: to `next` when it is a known path of the application, otherwise to
  * the workspace (staff) or the member's own space. Never reports success
  * without Supabase's confirmation.
@@ -77,7 +79,16 @@ export async function signIn(
   if (!supabase) return { error: "notConfigured" };
 
   try {
-    const { error } = await supabase.auth.signInWithPassword(parsed.data);
+    let email = parsed.data.login;
+    if (!email.includes("@")) {
+      const { data, error } = await supabase.rpc("phone_login", { p_phone: email, p_password: parsed.data.password });
+      if (error) return { error: "network" };
+      const answer = data as { status: string; email?: string } | null;
+      if (answer?.status === "locked") return { error: "tooMany" };
+      if (answer?.status !== "ok" || !answer.email) return { error: "invalidCredentials" };
+      email = answer.email;
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password: parsed.data.password });
     if (error) return { error: error.status === 400 ? "invalidCredentials" : "network" };
   } catch {
     return { error: "network" };
@@ -140,17 +151,21 @@ export async function updatePassword(locale: string, values: unknown): Promise<A
  */
 export async function signUpForInvitation(locale: string, token: string, values: unknown): Promise<AuthFormResult> {
   if (!isInvitationToken(token)) return { error: "invitationInvalid" };
-  const parsed = signUpSchema.safeParse(values);
-  if (!parsed.success) return { error: "invalid" };
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { error: "notConfigured" };
+  // An invitation sent to a telephone number knows its own internal address.
+  const invited = await phoneInvitation(token);
+  const parsed = (invited ? resetSchema : signUpSchema).safeParse(values);
+  if (!parsed.success) return { error: "invalid" };
+  const email = invited?.email ?? ("email" in parsed.data ? String(parsed.data.email) : "");
+  if (!invited && isInternalEmail(email)) return { error: "invalid" };
   const emailRedirectTo = await confirmUrl(locale, `/invitation/${token}`);
   if (!emailRedirectTo) return { error: "failed" };
 
   let signedIn = false;
   try {
     const { data, error } = await supabase.auth.signUp({
-      email: parsed.data.email,
+      email,
       password: parsed.data.password,
       options: { emailRedirectTo },
     });
@@ -164,6 +179,37 @@ export async function signUpForInvitation(locale: string, token: string, values:
   const redeemed = await redeemInvitation(supabase, token);
   if (redeemed.error) return { error: "invitationInvalid" };
   redirect(localized(locale, redeemed.landing ?? MEMBER_HOME));
+}
+
+/** The number behind an invitation sent by telephone; null for an ordinary one. */
+export async function phoneInvitation(token: string): Promise<{ phone: string; email: string } | null> {
+  if (!isInvitationToken(token)) return null;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("invitation_phone", { p_token: token });
+  return (data as { phone: string; email: string } | null) ?? null;
+}
+
+/**
+ * New password from a link made by the church office (Comptes). The server
+ * function checks the link and changes the password; then the person is signed in.
+ */
+export async function setPasswordByLink(locale: string, token: string, values: unknown): Promise<AuthFormResult> {
+  if (!isInvitationToken(token)) return { error: "linkExpired" };
+  const parsed = resetSchema.safeParse(values);
+  if (!parsed.success) return { error: "invalid" };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "notConfigured" };
+  try {
+    const { data, error } = await supabase.functions.invoke<{ email?: string; error?: AuthFormError }>("password-link", { body: { token, password: parsed.data.password } });
+    if (error || !data) return { error: "network" };
+    if (!data.email) return { error: data.error ?? "failed" };
+    const signedIn = await supabase.auth.signInWithPassword({ email: data.email, password: parsed.data.password });
+    if (signedIn.error) return { error: "failed" };
+  } catch {
+    return { error: "network" };
+  }
+  redirect(localized(locale, await landing(supabase)));
 }
 
 /**

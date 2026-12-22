@@ -17,6 +17,7 @@ import { OpenFileButton } from "./client";
 import { ACCESS_LEVELS, ATTENDANCE, DOC_KINDS, DOC_TONE, dueSoon, INVITEE_ROLES, MEETING_BODIES, MEETING_TONE, OUTCOMES } from "./model";
 import type { GovDocument, loadDocuments, loadMeetings } from "./queries";
 import type { GovContext } from "./views";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Docs = NonNullable<Awaited<ReturnType<typeof loadDocuments>>>;
 type Meetings = NonNullable<Awaited<ReturnType<typeof loadMeetings>>>;
@@ -232,6 +233,7 @@ async function DocumentDetail({ context, data, doc, t }: { context: GovContext; 
           </Panel>
         </>
       )}
+      <DeleteRecord kind="document" id={doc.id} allowed={canManage} redirectTo="/app/governance?tab=documents" />
     </>
   );
 }
@@ -565,6 +567,7 @@ async function MeetingDetail({ context, data, t }: { context: GovContext; data: 
           )}
         </Panel>
       )}
+      <DeleteRecord kind="meeting" id={m.id} allowed={access.can("governance.manage")} redirectTo="/app/governance?tab=meetings" />
     </>
   );
 }

@@ -11,6 +11,7 @@ import { getFormLabels, NoAccess } from "@/modules/cms/ui";
 import { ClassWorkspace } from "@/modules/academy/class-workspace";
 import { loadClass } from "@/modules/academy/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -52,6 +53,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
         candidates={(students ?? []).filter((row) => !inClass.has(row.id)).map((row) => ({ id: row.id, name: `${row.first_name} ${row.last_name} · ${row.student_number}` }))}
         courseHref={`/app/academy/courses/${data.klass.course_id}`}
       />
+      <DeleteRecord kind="class" id={data.klass.id} allowed={canManage} redirectTo="/app/academy?tab=classes" />
     </>
   );
 }

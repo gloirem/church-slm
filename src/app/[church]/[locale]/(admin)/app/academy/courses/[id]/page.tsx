@@ -11,6 +11,7 @@ import { getFormLabels, NoAccess } from "@/modules/cms/ui";
 import { CourseEditor } from "@/modules/academy/course-editor";
 import { loadCourse } from "@/modules/academy/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -34,6 +35,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
     <>
       <PageHeader title={`${data.course.code} · ${data.course.title}`} description={t("course.description")} actions={<Link href="/app/academy?tab=catalogue" className={buttonClasses("secondary")}>{t("back")}</Link>} />
       <CourseEditor data={data} formLabels={formLabels} canEditDetails={catalogue} />
+      <DeleteRecord kind="course" id={data.course.id} allowed={catalogue} redirectTo="/app/academy?tab=catalogue" />
     </>
   );
 }

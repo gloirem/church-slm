@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useAppPath } from "@/i18n/navigation";
+import { ShareLink } from "@/modules/auth/share-link";
 import { inviteToPortal, revokePortalInvitation } from "./actions";
 
 export interface InvitePanelLabels {
@@ -21,6 +22,8 @@ export interface InvitePanelLabels {
   linkField: string;
   copy: string;
   copied: string;
+  whatsapp: string;
+  message: string;
   /** Offered when the church can send e-mail. */
   byEmail?: string;
   emailed?: string;
@@ -47,19 +50,17 @@ export function InvitePanel({
 }) {
   const { locale } = useAppPath();
   const [busy, startTransition] = useTransition();
-  const [created, setCreated] = useState<{ link: string; email: string; emailed: boolean | null } | null>(null);
+  const [created, setCreated] = useState<{ link: string; email: string; emailed: boolean | null; phone: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     setError(null);
-    setCopied(false);
     startTransition(async () => {
       try {
         const outcome = await inviteToPortal(personId, locale, formData);
-        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email, emailed: outcome.emailed });
+        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email, emailed: outcome.emailed, phone: outcome.phone });
         else setError(outcome.fields?.email ?? outcome.error);
       } catch {
         setError("failed");
@@ -81,15 +82,6 @@ export function InvitePanel({
     });
   }
 
-  async function copy() {
-    if (!created) return;
-    try {
-      await navigator.clipboard.writeText(created.link);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -103,13 +95,7 @@ export function InvitePanel({
           </Notice>
           {created.emailed === true && labels.emailed && <Notice tone="info">{labels.emailed.replace("{email}", created.email)}</Notice>}
           {created.emailed === false && labels.emailFailed && <Notice tone="pending">{labels.emailFailed}</Notice>}
-          <Input id="invitation_link" label={labels.linkField} value={created.link} readOnly onFocus={(event) => event.currentTarget.select()} />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="secondary" onClick={copy}>
-              {labels.copy}
-            </Button>
-            {copied && <span className="text-body-sm font-medium text-neutral-900">{labels.copied}</span>}
-          </div>
+          <ShareLink id="invitation_link" link={created.link} phone={created.phone} message={labels.message} labels={{ field: labels.linkField, copy: labels.copy, copied: labels.copied, whatsapp: labels.whatsapp }} />
         </div>
       )}
       {pending && !created && (
@@ -119,8 +105,7 @@ export function InvitePanel({
         <Input
           id="invite_email"
           name="email"
-          type="email"
-          inputMode="email"
+          type="text"
           autoCapitalize="none"
           spellCheck={false}
           autoComplete="off"

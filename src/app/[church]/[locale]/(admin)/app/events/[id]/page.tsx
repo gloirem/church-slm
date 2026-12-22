@@ -14,6 +14,7 @@ import {
 } from "@/modules/events/plan-views";
 import { loadPlan } from "@/modules/events/queries";
 import { getMembersAccess } from "@/modules/members/access";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -59,6 +60,7 @@ export default async function EventPlanPage({ params, searchParams }: { params: 
         ))}
       </nav>
       {await View(context)}
+      {data.event && <DeleteRecord kind="event" id={data.event.id} allowed={access.can("events.manage")} redirectTo="/app/events?tab=events" />}
     </>
   );
 }

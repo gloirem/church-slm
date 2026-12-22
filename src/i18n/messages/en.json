@@ -293,7 +293,7 @@
       "emailRequired": "Enter your email address.",
       "emailInvalid": "This email address is not valid.",
       "passwordRequired": "Enter your password.",
-      "invalidCredentials": "Incorrect email or password.",
+      "invalidCredentials": "Wrong number, e-mail or password.",
       "network": "Could not sign in. Check your network and try again: what you typed is kept.",
       "passwordShort": "At least {min} characters.",
       "passwordLong": "72 characters at most.",
@@ -305,7 +305,10 @@
       "samePassword": "This is already your current password. Choose another one.",
       "linkExpired": "The link is no longer valid. Ask for a new one from “Forgot your password”.",
       "invitationInvalid": "This invitation is no longer valid, or it was sent to a different e-mail address from the one of your account. Ask the church office for a new link.",
-      "failed": "The request failed. Try again in a moment."
+      "failed": "The request failed. Try again in a moment.",
+      "loginRequired": "Enter your phone number or e-mail address.",
+      "loginInvalid": "Enter a phone number (for example 0817 000 000) or a full e-mail address.",
+      "tooManyTries": "Too many tries with this number. Wait 15 minutes, then try again."
     },
     "newPassword": "New password",
     "confirmPassword": "Confirm the password",
@@ -316,7 +319,8 @@
       "title": "Forgot your password",
       "intro": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
       "submit": "Send the link",
-      "submitting": "Sending…"
+      "submitting": "Sending…",
+      "byPhone": "Do you sign in with your phone number? Ask the church office for a link to choose a new password."
     },
     "reset": {
       "title": "New password",
@@ -339,7 +343,8 @@
       "accept": "Open my space",
       "accepting": "Opening…",
       "wrongAccount": "Not the address you were invited at?",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "samePhone": "Your number {phone} will be your sign-in name. Choose a password to open your account."
     },
     "notices": {
       "sent": "If an account exists for this address, an e-mail has just been sent. Open it on this device and follow the link. Check your spam folder too.",
@@ -358,7 +363,8 @@
       "member": "Member",
       "note": "The profile only opens your starting page. What you see depends on the roles the church gave you.",
       "placeholder": "Choose your profile"
-    }
+    },
+    "login": "Phone number or e-mail address"
   },
   "admin": {
     "nav": "Workspace navigation",
@@ -393,7 +399,8 @@
       "adminRoles": "Roles",
       "adminChurches": "Churches",
       "adminSettings": "Settings",
-      "adminAppearance": "Appearance"
+      "adminAppearance": "Appearance",
+      "adminBin": "Recycle bin"
     },
     "groups": {
       "people": "People",
@@ -695,7 +702,10 @@
       "sameAccount": "choose another cash box or another currency",
       "monthClosed": "This month is closed: no entry can be added or validated. Use a date in the current month, or ask the treasurer to reopen it.",
       "pendingEntries": "Some entries of this month still wait for validation. Validate them first (Finance → Journal).",
-      "duplicateReference": "This payment is already recorded (same reference). No need to enter it again."
+      "duplicateReference": "This payment is already recorded (same reference). No need to enter it again.",
+      "contactInvalid": "enter a phone number (for example 0817 000 000) or an e-mail address",
+      "phoneTaken": "this number already opens another account",
+      "phoneOnlyLogin": "this account has no e-mail address, so it must keep a number"
     },
     "status": {
       "draft": "Draft",
@@ -1229,8 +1239,8 @@
       "active": "This person has an account linked to their record",
       "noneCannotInvite": "No account. Only the church administrator can send an invitation.",
       "archived": "Archived record: no invitation possible.",
-      "email": "The person’s e-mail address",
-      "emailHelper": "They will have to create their account with this exact address.",
+      "email": "The person’s phone number or e-mail",
+      "emailHelper": "No e-mail? The number is enough. The person will sign in with it.",
       "send": "Create the invitation link",
       "sending": "Creating…",
       "renew": "Create a new link",
@@ -1238,13 +1248,15 @@
       "revoke": "Cancel the invitation",
       "revokeConfirm": "Cancel this invitation? Its link will stop working.",
       "linkTitle": "Link created: pass it on now",
-      "linkBody": "Send this link to the person (WhatsApp, SMS or e-mail). It is valid for 7 days, works once, and only with the address {email}. It will not be shown again after you leave this page.",
+      "linkBody": "Send this link to the person. It is valid for 7 days, works once, and opens the account of {email}. It will not be shown again after you leave this page.",
       "linkField": "Invitation link",
       "copy": "Copy the link",
       "copied": "Link copied",
       "byEmail": "Also send the link by e-mail",
       "emailed": "The link was also e-mailed to {email}.",
-      "emailFailed": "The e-mail could not be sent (e-mail may not be switched on yet): pass the link on yourself."
+      "emailFailed": "The e-mail could not be sent (e-mail may not be switched on yet): pass the link on yourself.",
+      "whatsapp": "Send by WhatsApp",
+      "message": "Hello, here is your link to open your account:"
     },
     "tools": {
       "label": "Register tools",
@@ -7490,14 +7502,14 @@
       "kpiMembers": "Members with access",
       "inviteTitle": "Invite someone to a role",
       "inviteBody": "A personal link is created; it is valid for 7 days. You can only give roles you could hold yourself, in the places you administer.",
-      "email": "E-mail address",
+      "email": "The person’s phone number or e-mail",
       "role": "Role",
       "where": "Where",
       "byEmail": "Also send the link by e-mail (if e-mail sending is switched on)",
       "send": "Create the invitation",
       "sending": "Creating…",
       "linkTitle": "Invitation created",
-      "linkBody": "Pass this link on to {email}. It will not be shown again.",
+      "linkBody": "Send this link to the person. It is valid for 7 days, works once, and opens the account of {email}. It will not be shown again after you leave this page.",
       "linkField": "Invitation link",
       "copy": "Copy the link",
       "copied": "Link copied",
@@ -7522,7 +7534,9 @@
       "endedBody": "Roles removed or past their end date.",
       "noEnded": "No role ended in the last 90 days.",
       "endedBy": "removed by {name}",
-      "expired": "reached its end date"
+      "expired": "reached its end date",
+      "whatsapp": "Send by WhatsApp",
+      "message": "Hello, here is your link to open your account:"
     },
     "areas": {
       "people": "People and members",
@@ -8701,7 +8715,8 @@
       "roles": "Roles",
       "churches": "Churches",
       "settings": "Settings",
-      "appearance": "Appearance"
+      "appearance": "Appearance",
+      "bin": "Recycle bin"
     },
     "descriptions": {
       "accounts": "Who has an account, which church they belong to and which roles they hold. Give or withdraw a role right here.",
@@ -8724,7 +8739,7 @@
       "grant": "Give the role",
       "pick": "Choose…",
       "inviteTitle": "Invite someone",
-      "inviteBody": "For someone without an account: an invitation link is created; send it by WhatsApp or email.",
+      "inviteBody": "For someone without an account: an invitation link is created with their phone number or e-mail. Send it by WhatsApp.",
       "listTitle": "Church accounts",
       "listBody": "Everyone who can sign in. “Member only”: they see their member space, with no service role.",
       "colUser": "User",
@@ -8747,7 +8762,22 @@
       "cancelInviteConfirm": "Cancel this invitation? The link will stop working.",
       "department": "Department",
       "noDepartment": "None for now",
-      "departmentHelper": "The person is placed in it as leader (or volunteer for a team member). Their account must be linked to their member record."
+      "departmentHelper": "The person is placed in it as leader (or volunteer for a team member). Their account must be linked to their member record.",
+      "login": {
+        "open": "Number and password",
+        "phone": "Sign-in number",
+        "phoneHelper": "The person can sign in with this number or with their e-mail.",
+        "save": "Save the number",
+        "password": "Create a link for a new password",
+        "passwordHelp": "Forgotten password? Create a link and send it to the person, who chooses the new password themselves.",
+        "passwordConfirm": "Create a link for a new password? It is valid for 48 hours and works once.",
+        "passwordReady": "Link created. Send it only to this person.",
+        "message": "Hello, here is your link to choose a new password:",
+        "field": "Link (valid for 48 hours)",
+        "copy": "Copy the link",
+        "copied": "Link copied",
+        "whatsapp": "Send by WhatsApp"
+      }
     },
     "roles": {
       "intro": "Ready-made roles cannot be changed. For a need of your own (e.g. front desk), create a role: you can only give it what you are allowed to do yourself.",
@@ -9546,6 +9576,16 @@
           "Click “Save the appearance”: everyone sees the new style."
         ],
         "tip": "“Back to the original style” restores the starting style if you do not like the result."
+      },
+      "adminBin": {
+        "title": "Recycle bin",
+        "purpose": "Find what was deleted and bring it back.",
+        "steps": [
+          "Open the record and press Delete, at the bottom of the page.",
+          "Read what leaves with it, then confirm.",
+          "To undo, come back here and press Bring back."
+        ],
+        "tip": "A record linked to gifts, attendance or registrations is not deleted: archive it."
       }
     },
     "tour": {
@@ -9692,5 +9732,113 @@
         "classic": "The app’s first style"
       }
     }
+  },
+  "recycle": {
+    "open": "Delete",
+    "checking": "Checking…",
+    "title": "Delete “{name}”?",
+    "body": "It goes to the recycle bin. You can bring it back in Administration, Recycle bin.",
+    "attached": "These leave with it: {list}.",
+    "linksKept": "Kept, only unlinked: {count}.",
+    "blocked": "Not possible, because other information depends on it: {list}.",
+    "blockedHelp": "Delete those first, or keep this record and archive it.",
+    "reason": "Why (optional)",
+    "confirm": "Move to the recycle bin",
+    "cancel": "Cancel",
+    "refusals": {
+      "account": "This person has an account. First remove their roles in Accounts, then archive the record.",
+      "sent": "A message already sent or under way is not deleted.",
+      "approved": "What was approved is kept. You can archive it.",
+      "headquarters": "The main church cannot be deleted."
+    },
+    "words": {
+      "member": "member record",
+      "history": "history",
+      "baptism": "baptism",
+      "relationship": "family link",
+      "followup": "follow-up",
+      "application": "membership request",
+      "consent": "consent",
+      "teamPlace": "place in a team",
+      "reminder": "reminder",
+      "attendance": "attendance",
+      "service": "service or meeting",
+      "money": "finance entry",
+      "pledge": "pledge",
+      "aid": "social aid",
+      "registration": "registration",
+      "pastoral": "pastoral interview or care",
+      "appointment": "appointment",
+      "student": "student or course enrolment",
+      "class": "class",
+      "employee": "staff file",
+      "assignment": "assignment",
+      "activity": "activity",
+      "task": "task",
+      "meeting": "meeting",
+      "message": "message",
+      "reader": "enrolled reader",
+      "day": "reading day",
+      "socialCase": "social case",
+      "beneficiary": "beneficiary",
+      "register": "register entry",
+      "socialDepartment": "social department setting",
+      "person": "person",
+      "household": "family",
+      "event": "event",
+      "role": "role given",
+      "participant": "participant",
+      "response": "Gospel response",
+      "booking": "booking",
+      "line": "programme or budget line",
+      "other": "other item"
+    },
+    "kinds": {
+      "person": "Person",
+      "household": "Family",
+      "event": "Event",
+      "service": "Service or meeting",
+      "ministry": "Department",
+      "ministry_activity": "Activity",
+      "reading_plan": "Reading plan",
+      "formation": "Spiritual formation",
+      "interview": "Pastoral interview",
+      "small_group": "Small group",
+      "pathway": "Discipleship pathway",
+      "campaign": "Evangelism campaign",
+      "mission": "Mission",
+      "prayer_campaign": "Prayer campaign",
+      "course": "Course",
+      "class": "Class",
+      "programme": "Academy programme",
+      "message": "Message",
+      "document": "Document",
+      "meeting": "Meeting",
+      "risk": "Risk",
+      "asset": "Church asset",
+      "compliance": "Obligation",
+      "social_case": "Social case",
+      "beneficiary": "Beneficiary",
+      "register_entry": "Social register entry",
+      "partner": "Social partner",
+      "branch": "Local church",
+      "fin_project": "Project",
+      "pledge": "Pledge",
+      "recurring": "Recurring item",
+      "resource": "Room or equipment",
+      "guest": "Guest speaker",
+      "preaching": "Planned sermon",
+      "task": "Task"
+    },
+    "pageTitle": "Recycle bin",
+    "pageBody": "What was deleted, by mistake or on purpose. Bring anything back with one click.",
+    "listTitle": "{count, plural, one {# deleted item} other {# deleted items}}",
+    "empty": "The recycle bin is empty",
+    "emptyBody": "The Delete button is at the bottom of each record. What you delete arrives here.",
+    "withOthers": "{count, plural, one {# linked item} other {# linked items}}",
+    "deletedBy": "Deleted by {name} on {date}",
+    "restore": "Bring back",
+    "purge": "Delete for good",
+    "purgeConfirm": "Delete {name} for good? Nobody will be able to bring it back."
   }
 }

@@ -8,13 +8,13 @@ const firstError = (input: unknown) => {
 
 describe("signInSchema", () => {
   it("accepts a valid email and password, trimming the email", () => {
-    const result = signInSchema.parse({ email: "  marie@example.org ", password: "secret" });
-    expect(result.email).toBe("marie@example.org");
+    const result = signInSchema.parse({ login: "  marie@example.org ", password: "secret" });
+    expect(result.login).toBe("marie@example.org");
   });
 
   it("returns translation keys as error messages", () => {
-    expect(firstError({ email: "", password: "x" })).toBe("emailRequired");
-    expect(firstError({ email: "marie@", password: "x" })).toBe("emailInvalid");
-    expect(firstError({ email: "marie@example.org", password: "" })).toBe("passwordRequired");
+    expect(firstError({ login: "", password: "x" })).toBe("loginRequired");
+    expect(firstError({ login: "marie@", password: "x" })).toBe("loginInvalid");
+    expect(firstError({ login: "marie@example.org", password: "" })).toBe("passwordRequired");
   });
 });

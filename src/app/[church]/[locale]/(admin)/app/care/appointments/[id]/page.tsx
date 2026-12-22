@@ -15,6 +15,7 @@ import { getMembersAccess } from "@/modules/members/access";
 import { getWorkLabels } from "@/modules/members/ui";
 import { workLine } from "@/modules/interviews/queue";
 import { todayIn } from "@/modules/members/celebrations";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/care/appointments/[id]">;
 
@@ -240,6 +241,7 @@ export default async function InterviewSheetPage({ params }: Props) {
             <div className="ffoot">Document confidentiel — couvert par le secret pastoral. Ne pas copier ni diffuser.</div>
           </div>
         </ActionForm>
+        <DeleteRecord kind="interview" id={c.id} allowed={true} redirectTo="/app/care/appointments" />
       </div>
     </div>
   );

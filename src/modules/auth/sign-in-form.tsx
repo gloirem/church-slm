@@ -11,7 +11,7 @@ import { signIn, type SignInError } from "./actions";
 import { signInSchema, type SignInFieldError, type SignInValues } from "./sign-in-schema";
 
 export interface SignInLabels {
-  email: string;
+  login: string;
   password: string;
   submit: string;
   submitting: string;
@@ -66,15 +66,14 @@ export function SignInForm({ labels, next, profiles, profilesLabel, profilesPlac
       )}
       {submitError && <Notice tone="error">{labels.errors[submitError]}</Notice>}
       <Input
-        id="sign-in-email"
-        type="email"
-        label={labels.email}
-        autoComplete="email"
-        inputMode="email"
+        id="sign-in-login"
+        type="text"
+        label={labels.login}
+        autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
-        error={fieldError(errors.email?.message)}
-        {...register("email")}
+        error={fieldError(errors.login?.message)}
+        {...register("login")}
       />
       <Input
         id="sign-in-password"

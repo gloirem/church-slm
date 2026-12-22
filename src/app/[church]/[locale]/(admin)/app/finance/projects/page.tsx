@@ -15,6 +15,7 @@ import { FinanceNav } from "@/modules/finance/nav";
 import { loadAccounts, loadProjects } from "@/modules/finance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -111,6 +112,7 @@ export default async function FinanceProjectsPage() {
             <div className="h-2.5 overflow-hidden rounded-full bg-neutral-100" role="img" aria-label={t("projects.collectedShare", { share })}>
               <div className="h-full rounded-full" style={{ width: `${share}%`, background: "var(--chart-1)" }} />
             </div>
+            <DeleteRecord kind="fin_project" id={project.id} allowed={access.can("finance.manage")} />
             {project.pending > 0 && <Notice tone="pending">{t("projectsPage.pending", { count: project.pending })}</Notice>}
             <details open={project.pledges.length > 0 && project.pledges.length <= 12}>
               <summary className="cursor-pointer text-body-sm font-semibold text-link">{t("projectsPage.pledges", { count: project.pledges.length })}</summary>
@@ -131,6 +133,7 @@ export default async function FinanceProjectsPage() {
                           <td className="py-2.5 pr-3">
                             <span className="font-medium text-neutral-900">{pledge.name}</span>
                             {pledge.phone && <span className="block text-caption text-neutral-600">{pledge.phone}</span>}
+                            <DeleteRecord kind="pledge" id={pledge.id} allowed={access.can("finance.manage")} />
                             {canEnter && project.status === "open" && accounts.length > 0 && (
                               <details className="mt-1">
                                 <summary className="cursor-pointer text-caption font-semibold text-link">{t("projectsPage.release")}</summary>

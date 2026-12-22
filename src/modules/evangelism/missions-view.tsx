@@ -13,6 +13,7 @@ import type { MembersAccess } from "@/modules/members/access";
 import { addMissionReport, addParticipant, addPartner, decide, removeParticipant, requestMissionFunds, saveMission, setParticipantFlag, submitForApproval } from "./actions";
 import type { loadMissions } from "./extension-queries";
 import { MISSING_KEYS, MISSION_SCOPES, PARTICIPANT_ROLES, PARTNER_KINDS } from "./model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Data = NonNullable<Awaited<ReturnType<typeof loadMissions>>>;
 type Labels = Parameters<typeof ActionForm>[0]["labels"];
@@ -305,6 +306,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
                     <span className="text-caption text-neutral-600">{[t(`scopes.${row.scope}`), row.destination, branchName.get(row.branch_id), `${day(row.starts_on)} – ${day(row.ends_on)}`].filter(Boolean).join(" · ")}</span>
                   </Link>
                   <span className="flex gap-1">{row.minors_involved && <Badge tone="warning">{t("campaigns.minors")}</Badge>}<Badge tone={TONE[row.status]}>{t(`statuses.${row.status}`)}</Badge></span>
+                  <DeleteRecord kind="mission" id={row.id} allowed={canManage} />
                 </li>
               ))}
             </ul>

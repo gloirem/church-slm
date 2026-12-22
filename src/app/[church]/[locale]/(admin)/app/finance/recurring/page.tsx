@@ -15,6 +15,7 @@ import { FinanceNav } from "@/modules/finance/nav";
 import { loadAccounts, loadRecurringItems } from "@/modules/finance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -123,6 +124,7 @@ export default async function FinanceRecurringPage() {
                           </div>
                         </details>
                       )}
+                      <DeleteRecord kind="recurring" id={item.id} allowed={canManage} />
                     </div>
                   </li>
                 );

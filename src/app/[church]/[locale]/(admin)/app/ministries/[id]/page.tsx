@@ -61,6 +61,7 @@ import {
 } from "@/modules/ministries/model";
 import { findPeople, loadWorkspace } from "@/modules/ministries/queries";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -344,6 +345,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                           <Textarea id={`oc_text_${row.id}`} name="outcome" label={t("fields.outcome")} maxLength={2000} rows={2} defaultValue={row.outcome ?? ""} />
                         </ActionForm>
                       </details>
+                      <DeleteRecord kind="ministry_activity" id={row.id} allowed={access.can("ministries.manage")} />
                     </div>
                   )}
                 </article>
@@ -867,6 +869,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
         </nav>
       )}
       {sections[tab]()}
+      {tab === "overview" && <DeleteRecord kind="ministry" id={id} allowed={access.can("ministries.manage")} redirectTo="/app/ministries" />}
     </>
   );
 }

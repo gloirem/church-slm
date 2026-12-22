@@ -25,6 +25,7 @@ import { InvitePanel } from "@/modules/portal/invite-panel";
 import { PhotoUpload } from "@/modules/members/photo-upload";
 import { loadPortalAccess } from "@/modules/portal/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/members/[id]">;
 
@@ -384,7 +385,7 @@ export default async function MemberPage({ params }: Props) {
         ) : (
           <InvitePanel
             personId={person.id}
-            defaultEmail={person.email ?? ""}
+            defaultEmail={person.email ?? person.phone ?? ""}
             pending={online.pending ? { id: online.pending.id, email: online.pending.email } : null}
             labels={{
               email: t("online.email"),
@@ -405,6 +406,8 @@ export default async function MemberPage({ params }: Props) {
               linkField: t("online.linkField"),
               copy: t("online.copy"),
               copied: t("online.copied"),
+              whatsapp: t("online.whatsapp"),
+              message: t("online.message"),
               byEmail: t("online.byEmail"),
               emailed: t("online.emailed", { email: "{email}" }),
               emailFailed: t("online.emailFailed"),
@@ -497,6 +500,7 @@ export default async function MemberPage({ params }: Props) {
           />
         </Panel>
       )}
+      <DeleteRecord kind="person" id={person.id} allowed={access.can("persons.archive")} redirectTo="/app/members" />
     </>
   );
 }

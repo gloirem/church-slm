@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useAppPath } from "@/i18n/navigation";
-import { acceptInvitation, requestPasswordReset, signUpForInvitation, updatePassword } from "./actions";
+import { acceptInvitation, requestPasswordReset, setPasswordByLink, signUpForInvitation, updatePassword } from "./actions";
 import { AUTH_FIELDS, AUTH_SCHEMAS, type AuthFormKind, type AuthFormResult } from "./schemas";
 
 export interface AuthFormLabels {
@@ -55,7 +55,9 @@ export function AuthForm({ kind, token, labels }: { kind: AuthFormKind; token?: 
             ? await requestPasswordReset(locale, values)
             : kind === "reset"
               ? await updatePassword(locale, values)
-              : await signUpForInvitation(locale, token ?? "", values);
+              : kind === "link"
+                ? await setPasswordByLink(locale, token ?? "", values)
+                : await signUpForInvitation(locale, token ?? "", values);
         if (outcome) setResult(outcome);
       } catch {
         setResult({ error: "network" });

@@ -17,6 +17,7 @@ import { getMembersAccess } from "@/modules/members/access";
 import { addPlanDays, addReadingFollowup, closeReadingFollowup, removeLastDay, runNudges, saveDayContent, sendWord, setPlanStatus } from "@/modules/reading/actions";
 import { dayDate, isPlanKind, isPlanStatus, todayIn } from "@/modules/reading/model";
 import { loadPlan } from "@/modules/reading/queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/reading/[id]">;
 
@@ -303,6 +304,7 @@ export default async function ReadingPlanPage({ params, searchParams }: Props) {
           )}
         </Panel>
       )}
+      <DeleteRecord kind="reading_plan" id={plan.id} allowed={access.can("reading.manage")} redirectTo="/app/reading" />
     </>
   );
 }

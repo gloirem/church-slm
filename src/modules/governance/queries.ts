@@ -1,4 +1,5 @@
 import "server-only";
+import { showPhone } from "@/modules/auth/phone";
 import type { MembersAccess } from "@/modules/members/access";
 import type { AuditArea, DpKind, DpStatus } from "./model";
 
@@ -60,9 +61,10 @@ export interface GrantableRole {
 /** Who holds which role, the open invitations, recent removals, and the roles the reader may hand out. */
 export async function loadAccess(access: MembersAccess) {
   if (!access.supabase || !access.organizationId) return null;
-  const [register, roles] = await Promise.all([
+  const [register, roles, byPhone] = await Promise.all([
     access.supabase.rpc("gov_access_register", { p_organization_id: access.organizationId }),
     access.supabase.rpc("gov_grantable_roles", { p_organization_id: access.organizationId }),
+    access.supabase.from("invitations").select("id, phone").eq("organization_id", access.organizationId).eq("status", "pending").not("phone", "is", null),
   ]);
   if (register.error) {
     console.error("[governance]", register.error.code, register.error.message);
@@ -71,7 +73,11 @@ export async function loadAccess(access: MembersAccess) {
   const data = obj(register.data);
   return {
     assignments: arr(data.assignments) as unknown as Assignment[],
-    invitations: arr(data.invitations) as unknown as PendingInvitation[],
+    // An invitation sent to a telephone shows the number, never its internal address.
+    invitations: (arr(data.invitations) as unknown as PendingInvitation[]).map((row) => {
+      const phone = byPhone.data?.find((item) => item.id === row.id)?.phone;
+      return phone ? { ...row, email: showPhone(phone) } : row;
+    }),
     ended: arr(data.ended) as unknown as EndedAssignment[],
     membersWithAccess: Number(data.members_with_access ?? 0),
     grantable: arr(roles.data) as unknown as GrantableRole[],

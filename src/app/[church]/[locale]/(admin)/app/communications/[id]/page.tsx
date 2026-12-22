@@ -16,6 +16,7 @@ import { ActionForm } from "@/modules/cms/action-form";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -101,6 +102,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
       {(mine || access.can("comms.approve")) && ["draft", "submitted", "approved", "returned"].includes(m.status) && (
         <ActionForm action={cancelMessage.bind(null, m.id)} labels={formLabels} submitLabel={t("message.cancel")} variant="ghost" connected quiet confirm={t("message.cancelConfirm")} />
       )}
+      <DeleteRecord kind="message" id={m.id} allowed={m.status === "draft" && access.can("comms.manage")} redirectTo="/app/communications?tab=messages" />
     </>
   );
 }

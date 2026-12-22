@@ -17,6 +17,7 @@ import { createTask, setTaskStatus } from "@/modules/operations/actions";
 import { oneOf, TASK_CATEGORIES } from "@/modules/operations/model";
 import { loadPeople, loadTasks } from "@/modules/operations/queries";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -64,6 +65,7 @@ export default async function TasksPage() {
                   ) : (
                     <ActionForm action={setTaskStatus.bind(null, task.id, "open")} labels={formLabels} submitLabel={t("reopen")} variant="ghost" connected quiet />
                   )}
+                  <DeleteRecord kind="task" id={task.id} allowed={access.can("tasks.manage")} />
                 </li>
               );
             })}

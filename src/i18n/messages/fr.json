@@ -293,7 +293,7 @@
       "emailRequired": "Saisissez votre adresse e-mail.",
       "emailInvalid": "Cette adresse e-mail n’est pas valide.",
       "passwordRequired": "Saisissez votre mot de passe.",
-      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "invalidCredentials": "Numéro, e-mail ou mot de passe incorrect.",
       "network": "Connexion impossible. Vérifiez votre réseau puis réessayez : votre saisie est conservée.",
       "passwordShort": "Au moins {min} caractères.",
       "passwordLong": "72 caractères au plus.",
@@ -305,7 +305,10 @@
       "samePassword": "C’est déjà votre mot de passe actuel. Choisissez-en un autre.",
       "linkExpired": "Le lien n’est plus valable. Demandez-en un nouveau depuis « Mot de passe oublié ».",
       "invitationInvalid": "Cette invitation n’est plus valable, ou elle a été envoyée à une autre adresse e-mail que celle de votre compte. Demandez un nouveau lien au secrétariat.",
-      "failed": "La demande a échoué. Réessayez dans un instant."
+      "failed": "La demande a échoué. Réessayez dans un instant.",
+      "loginRequired": "Saisissez votre numéro de téléphone ou votre adresse e-mail.",
+      "loginInvalid": "Écrivez un numéro (ex. : 0817 000 000) ou une adresse e-mail complète.",
+      "tooManyTries": "Trop d’essais avec ce numéro. Attendez 15 minutes, puis réessayez."
     },
     "newPassword": "Nouveau mot de passe",
     "confirmPassword": "Confirmez le mot de passe",
@@ -316,7 +319,8 @@
       "title": "Mot de passe oublié",
       "intro": "Saisissez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
       "submit": "Envoyer le lien",
-      "submitting": "Envoi…"
+      "submitting": "Envoi…",
+      "byPhone": "Vous vous connectez avec votre téléphone ? Demandez au secrétariat de l’église un lien pour choisir un nouveau mot de passe."
     },
     "reset": {
       "title": "Nouveau mot de passe",
@@ -339,7 +343,8 @@
       "accept": "Ouvrir mon espace",
       "accepting": "Ouverture…",
       "wrongAccount": "Ce n’est pas l’adresse à laquelle vous avez été invité(e) ?",
-      "signOut": "Me déconnecter"
+      "signOut": "Me déconnecter",
+      "samePhone": "Votre numéro {phone} sera votre identifiant. Choisissez un mot de passe pour ouvrir votre compte."
     },
     "notices": {
       "sent": "Si un compte existe pour cette adresse, un e-mail vient de partir. Ouvrez-le sur cet appareil et suivez le lien. Pensez à regarder dans les indésirables.",
@@ -358,7 +363,8 @@
       "member": "Membre",
       "note": "Le profil ouvre seulement votre page de départ. Ce que vous voyez dépend des rôles que l’église vous a donnés.",
       "placeholder": "Choisissez votre profil"
-    }
+    },
+    "login": "Téléphone ou adresse e-mail"
   },
   "admin": {
     "nav": "Navigation de l’espace de gestion",
@@ -393,7 +399,8 @@
       "adminRoles": "Rôles",
       "adminChurches": "Églises",
       "adminSettings": "Paramètres",
-      "adminAppearance": "Apparence"
+      "adminAppearance": "Apparence",
+      "adminBin": "Corbeille"
     },
     "groups": {
       "people": "Personnes",
@@ -695,7 +702,10 @@
       "sameAccount": "choisissez une autre caisse ou une autre monnaie",
       "monthClosed": "Ce mois est clôturé : on ne peut plus y ajouter ni valider d’écriture. Choisissez une date du mois en cours, ou demandez au trésorier de le rouvrir.",
       "pendingEntries": "Des écritures de ce mois attendent encore d’être validées. Validez-les d’abord (Finances → Journal).",
-      "duplicateReference": "Ce paiement est déjà enregistré (même référence). Il n’est pas nécessaire de le saisir à nouveau."
+      "duplicateReference": "Ce paiement est déjà enregistré (même référence). Il n’est pas nécessaire de le saisir à nouveau.",
+      "contactInvalid": "écrivez un numéro (ex. : 0817 000 000) ou une adresse e-mail",
+      "phoneTaken": "ce numéro ouvre déjà un autre compte",
+      "phoneOnlyLogin": "ce compte n’a pas d’adresse e-mail : il doit garder un numéro"
     },
     "status": {
       "draft": "Brouillon",
@@ -1229,8 +1239,8 @@
       "active": "Cette personne a un compte relié à sa fiche",
       "noneCannotInvite": "Pas de compte. Seul l’administrateur de l’église peut envoyer une invitation.",
       "archived": "Fiche archivée : aucune invitation possible.",
-      "email": "Adresse e-mail de la personne",
-      "emailHelper": "Elle devra créer son compte avec cette adresse exacte.",
+      "email": "Téléphone ou e-mail de la personne",
+      "emailHelper": "Sans e-mail, son numéro suffit. Elle se connectera avec.",
       "send": "Créer le lien d’invitation",
       "sending": "Création…",
       "renew": "Créer un nouveau lien",
@@ -1238,13 +1248,15 @@
       "revoke": "Annuler l’invitation",
       "revokeConfirm": "Annuler cette invitation ? Son lien cessera de fonctionner.",
       "linkTitle": "Lien créé : transmettez-le maintenant",
-      "linkBody": "Envoyez ce lien à la personne (WhatsApp, SMS ou e-mail). Il est valable 7 jours, ne sert qu’une fois, et ne fonctionne qu’avec l’adresse {email}. Il ne sera plus affiché après avoir quitté cette page.",
+      "linkBody": "Envoyez ce lien à la personne. Il est valable 7 jours, ne sert qu’une fois, et ouvre le compte de {email}. Il ne sera plus affiché après avoir quitté cette page.",
       "linkField": "Lien d’invitation",
       "copy": "Copier le lien",
       "copied": "Lien copié",
       "byEmail": "Envoyer aussi le lien par e-mail",
       "emailed": "Le lien a aussi été envoyé par e-mail à {email}.",
-      "emailFailed": "L’e-mail n’a pas pu partir (l’e-mail n’est peut-être pas encore activé) : transmettez le lien vous-même."
+      "emailFailed": "L’e-mail n’a pas pu partir (l’e-mail n’est peut-être pas encore activé) : transmettez le lien vous-même.",
+      "whatsapp": "Envoyer par WhatsApp",
+      "message": "Bonjour, voici votre lien pour ouvrir votre compte :"
     },
     "tools": {
       "label": "Outils du registre",
@@ -7490,14 +7502,14 @@
       "kpiMembers": "Membres avec un accès",
       "inviteTitle": "Inviter quelqu’un à un rôle",
       "inviteBody": "Un lien personnel est créé ; il est valable 7 jours. Vous ne pouvez donner que des rôles que vous pourriez tenir vous-même, aux endroits que vous administrez.",
-      "email": "Adresse e-mail",
+      "email": "Téléphone ou e-mail de la personne",
       "role": "Rôle",
       "where": "Où",
       "byEmail": "Envoyer aussi le lien par e-mail (si l’envoi d’e-mails est activé)",
       "send": "Créer l’invitation",
       "sending": "Création…",
       "linkTitle": "Invitation créée",
-      "linkBody": "Transmettez ce lien à {email}. Il ne sera plus affiché.",
+      "linkBody": "Envoyez ce lien à la personne. Il est valable 7 jours, ne sert qu’une fois, et ouvre le compte de {email}. Il ne sera plus affiché après avoir quitté cette page.",
       "linkField": "Lien d’invitation",
       "copy": "Copier le lien",
       "copied": "Lien copié",
@@ -7522,7 +7534,9 @@
       "endedBody": "Les rôles retirés ou arrivés à échéance.",
       "noEnded": "Aucun rôle terminé ces 90 derniers jours.",
       "endedBy": "retiré par {name}",
-      "expired": "arrivé à échéance"
+      "expired": "arrivé à échéance",
+      "whatsapp": "Envoyer par WhatsApp",
+      "message": "Bonjour, voici votre lien pour ouvrir votre compte :"
     },
     "areas": {
       "people": "Personnes et membres",
@@ -8701,7 +8715,8 @@
       "roles": "Rôles",
       "churches": "Églises",
       "settings": "Paramètres",
-      "appearance": "Apparence"
+      "appearance": "Apparence",
+      "bin": "Corbeille"
     },
     "descriptions": {
       "accounts": "Qui a un compte, à quelle église il appartient et quels rôles il a. Donnez ou retirez un rôle directement ici.",
@@ -8724,7 +8739,7 @@
       "grant": "Donner le rôle",
       "pick": "Choisir…",
       "inviteTitle": "Inviter quelqu’un",
-      "inviteBody": "Pour une personne sans compte : un lien d’invitation est créé ; envoyez-le par WhatsApp ou par e-mail.",
+      "inviteBody": "Pour une personne sans compte : un lien d’invitation est créé avec son numéro de téléphone ou son e-mail. Envoyez-le par WhatsApp.",
       "listTitle": "Comptes de l’église",
       "listBody": "Chaque personne qui peut se connecter. « Membre seulement » : elle voit son espace membre, sans rôle de service.",
       "colUser": "Utilisateur",
@@ -8747,7 +8762,22 @@
       "cancelInviteConfirm": "Annuler cette invitation ? Le lien ne marchera plus.",
       "department": "Département",
       "noDepartment": "Aucun pour l’instant",
-      "departmentHelper": "La personne y est inscrite comme responsable (ou bénévole pour un membre d’équipe). Son compte doit être lié à sa fiche membre."
+      "departmentHelper": "La personne y est inscrite comme responsable (ou bénévole pour un membre d’équipe). Son compte doit être lié à sa fiche membre.",
+      "login": {
+        "open": "Numéro et mot de passe",
+        "phone": "Numéro de connexion",
+        "phoneHelper": "La personne peut se connecter avec ce numéro ou avec son e-mail.",
+        "save": "Enregistrer le numéro",
+        "password": "Créer un lien pour un nouveau mot de passe",
+        "passwordHelp": "Mot de passe oublié ? Créez un lien et envoyez-le à la personne : elle choisira elle-même son nouveau mot de passe.",
+        "passwordConfirm": "Créer un lien pour un nouveau mot de passe ? Il est valable 48 heures et ne sert qu’une fois.",
+        "passwordReady": "Lien créé. Envoyez-le seulement à cette personne.",
+        "message": "Bonjour, voici votre lien pour choisir un nouveau mot de passe :",
+        "field": "Lien (valable 48 heures)",
+        "copy": "Copier le lien",
+        "copied": "Lien copié",
+        "whatsapp": "Envoyer par WhatsApp"
+      }
     },
     "roles": {
       "intro": "Les rôles prêts à l’emploi ne se modifient pas. Pour un besoin propre à votre église (ex. : secrétariat d’accueil), créez un rôle : vous ne pouvez y mettre que ce que vous avez le droit de faire vous-même.",
@@ -9546,6 +9576,16 @@
           "Cliquez sur « Enregistrer l’apparence » : tout le monde voit le nouveau style."
         ],
         "tip": "« Revenir au style d’origine » remet le style de départ si le résultat ne plaît pas."
+      },
+      "adminBin": {
+        "title": "Corbeille",
+        "purpose": "Retrouver ce qui a été supprimé et le remettre en place.",
+        "steps": [
+          "Ouvrez la fiche à supprimer et touchez Supprimer, en bas de la page.",
+          "Lisez ce qui part avec elle, puis confirmez.",
+          "Pour annuler, revenez ici et touchez Remettre en place."
+        ],
+        "tip": "Une fiche liée à des dons, des présences ou des inscriptions ne se supprime pas : archivez-la."
       }
     },
     "tour": {
@@ -9692,5 +9732,113 @@
         "classic": "Le premier style de l’application"
       }
     }
+  },
+  "recycle": {
+    "open": "Supprimer",
+    "checking": "Vérification…",
+    "title": "Supprimer « {name} » ?",
+    "body": "L’élément va dans la corbeille. Vous pourrez le remettre en place dans Administration, Corbeille.",
+    "attached": "Partent avec lui : {list}.",
+    "linksKept": "Restent en place, seulement détachés : {count}.",
+    "blocked": "Impossible, car d’autres informations en dépendent : {list}.",
+    "blockedHelp": "Supprimez d’abord ces éléments, ou gardez cette fiche et archivez-la.",
+    "reason": "Pourquoi (facultatif)",
+    "confirm": "Mettre à la corbeille",
+    "cancel": "Annuler",
+    "refusals": {
+      "account": "Cette personne a un compte pour se connecter. Retirez d’abord ses rôles dans Comptes, puis archivez sa fiche.",
+      "sent": "Un message déjà envoyé ou en cours ne se supprime pas.",
+      "approved": "Ce qui a été approuvé est conservé. Vous pouvez l’archiver.",
+      "headquarters": "L’église centrale ne se supprime pas."
+    },
+    "words": {
+      "member": "fiche membre",
+      "history": "historique",
+      "baptism": "baptême",
+      "relationship": "lien de famille",
+      "followup": "suivi",
+      "application": "demande d’adhésion",
+      "consent": "consentement",
+      "teamPlace": "place dans une équipe",
+      "reminder": "rappel",
+      "attendance": "présences",
+      "service": "culte ou réunion",
+      "money": "écriture de finances",
+      "pledge": "promesse de don",
+      "aid": "aide sociale",
+      "registration": "inscription",
+      "pastoral": "entretien ou suivi pastoral",
+      "appointment": "rendez-vous",
+      "student": "étudiant ou inscription à un cours",
+      "class": "classe",
+      "employee": "dossier du personnel",
+      "assignment": "service attribué",
+      "activity": "activité",
+      "task": "tâche",
+      "meeting": "rencontre",
+      "message": "message",
+      "reader": "lecteur inscrit",
+      "day": "jour de lecture",
+      "socialCase": "dossier social",
+      "beneficiary": "bénéficiaire",
+      "register": "inscription dans un registre",
+      "socialDepartment": "réglage du département social",
+      "person": "personne",
+      "household": "famille",
+      "event": "événement",
+      "role": "rôle donné",
+      "participant": "participant",
+      "response": "réponse à l’Évangile",
+      "booking": "réservation",
+      "line": "ligne de programme ou de budget",
+      "other": "autre élément"
+    },
+    "kinds": {
+      "person": "Personne",
+      "household": "Famille",
+      "event": "Événement",
+      "service": "Culte ou réunion",
+      "ministry": "Département",
+      "ministry_activity": "Activité",
+      "reading_plan": "Plan de lecture",
+      "formation": "Formation spirituelle",
+      "interview": "Entretien pastoral",
+      "small_group": "Petit groupe",
+      "pathway": "Parcours de disciple",
+      "campaign": "Campagne d’évangélisation",
+      "mission": "Mission",
+      "prayer_campaign": "Campagne de prière",
+      "course": "Cours",
+      "class": "Classe",
+      "programme": "Programme de l’Académie",
+      "message": "Message",
+      "document": "Document",
+      "meeting": "Réunion",
+      "risk": "Risque",
+      "asset": "Bien de l’église",
+      "compliance": "Obligation",
+      "social_case": "Dossier social",
+      "beneficiary": "Bénéficiaire",
+      "register_entry": "Inscription au registre social",
+      "partner": "Partenaire social",
+      "branch": "Église locale",
+      "fin_project": "Projet",
+      "pledge": "Promesse de don",
+      "recurring": "Dépense ou recette régulière",
+      "resource": "Salle ou matériel",
+      "guest": "Prédicateur invité",
+      "preaching": "Prédication prévue",
+      "task": "Tâche"
+    },
+    "pageTitle": "Corbeille",
+    "pageBody": "Ce qui a été supprimé par erreur ou volontairement. Remettez un élément en place d’un seul geste.",
+    "listTitle": "{count, plural, one {# élément supprimé} other {# éléments supprimés}}",
+    "empty": "La corbeille est vide",
+    "emptyBody": "Le bouton Supprimer se trouve en bas de chaque fiche. Ce que vous supprimez arrive ici.",
+    "withOthers": "{count, plural, one {# élément lié} other {# éléments liés}}",
+    "deletedBy": "Supprimé par {name} le {date}",
+    "restore": "Remettre en place",
+    "purge": "Supprimer définitivement",
+    "purgeConfirm": "Supprimer définitivement {name} ? Personne ne pourra plus le récupérer."
   }
 }

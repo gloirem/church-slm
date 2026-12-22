@@ -17,6 +17,7 @@ import { addMaintenance, createResource, decideBooking, requestBooking, setResou
 import { CONDITIONS, oneOf, RESOURCE_KINDS } from "@/modules/operations/model";
 import { loadFacilities, loadPeople } from "@/modules/operations/queries";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -124,6 +125,7 @@ export default async function FacilitiesPage() {
                       </Select>
                     </ActionForm>
                   )}
+                  <DeleteRecord kind="resource" id={resource.id} allowed={canManage(resource.branch_id)} />
                 </li>
               );
             })}

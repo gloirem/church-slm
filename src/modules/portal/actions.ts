@@ -7,6 +7,8 @@ import { localizePath } from "@/lib/routing";
 import { churchForHost } from "@/lib/tenant/host";
 import type { ActionResult } from "@/modules/cms/actions";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
+import { invitationContact, invitedPhone } from "@/modules/auth/invitation-contact";
+import { showPhone } from "@/modules/auth/phone";
 import { fail, failure, readForm, staffContext, type Failure } from "@/modules/members/context";
 import { inviteSchema, myContactSchema } from "@/modules/members/schemas";
 import { requestOrigin } from "@/modules/website/site-files";
@@ -44,7 +46,7 @@ export async function updateMyContact(formData: FormData): Promise<ActionResult>
   return { ok: true, id: saved.data.id };
 }
 
-export type InviteResult = { ok: true; link: string; email: string; emailed: boolean | null } | Failure;
+export type InviteResult = { ok: true; link: string; email: string; emailed: boolean | null; phone: string | null } | Failure;
 
 /**
  * Invites a person of the register to their own space. Creates the secret
@@ -81,7 +83,7 @@ export async function inviteToPortal(personId: string, locale: string, formData:
   const token = newInvitationToken();
   const created = await context.supabase.from("invitations").insert({
     organization_id: context.organizationId,
-    email: parsed.data.email,
+    ...invitationContact(parsed.data.email),
     role_id: role.data.id,
     scope_type: "organization",
     person_id: personId,
@@ -92,9 +94,10 @@ export async function inviteToPortal(personId: string, locale: string, formData:
 
   const path = localizePath(isLocale(locale) ? locale : church.defaultLocale, `/invitation/${token}`);
   const link = `${requestOrigin(church, host)}${path}`;
-  const emailed = formData.get("by_email") === "on" ? await emailInvitation(context.supabase, "staff", token, link) : null;
+  const phone = invitedPhone(parsed.data.email);
+  const emailed = !phone && formData.get("by_email") === "on" ? await emailInvitation(context.supabase, "staff", token, link) : null;
   refresh();
-  return { ok: true, link, email: parsed.data.email, emailed };
+  return { ok: true, link, email: phone ? showPhone(phone) : parsed.data.email, emailed, phone };
 }
 
 /** Withdraws an open invitation: its link stops working. */

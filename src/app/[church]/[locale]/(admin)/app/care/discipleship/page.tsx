@@ -17,6 +17,7 @@ import { loadPeople } from "@/modules/operations/queries";
 import { addStage, createPathway, enrollPerson, setStageDone, updateEnrollment } from "@/modules/care/actions";
 import { ENROLLMENT_STATUSES } from "@/modules/care/model";
 import { loadDiscipleship } from "@/modules/care/queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -45,6 +46,7 @@ export default async function DiscipleshipPage() {
         const enrolled = data.enrollments.filter((row) => row.pathway_id === pathway.id);
         return (
           <Panel key={pathway.id} title={pathway.name} description={pathway.description ?? undefined}>
+            <DeleteRecord kind="pathway" id={pathway.id} allowed={access.can("discipleship.manage")} />
             {pathway.stages.length === 0 ? (
               <p className="text-body-sm text-neutral-600">{t("noStage")}</p>
             ) : (

@@ -1,3 +1,4 @@
+import { isPhoneEntry } from "@/modules/auth/phone";
 import * as z from "zod";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { FIELD_TYPES, GENDERS, HOUSEHOLD_ROLES, MEMBER_STATUSES, RELATIONSHIP_KINDS, WORK_SITUATIONS } from "./model";
@@ -63,7 +64,8 @@ export const inviteSchema = z.object({
     .trim()
     .toLowerCase()
     .pipe(z.string().min(1, "required"))
-    .pipe(z.email("emailInvalid")),
+    // An e-mail address, or a telephone number for someone who has none.
+    .pipe(z.string().refine((value) => isPhoneEntry(value) || z.email().safeParse(value).success, "contactInvalid")),
 });
 
 const memberDates = { joined_on: date, first_visit_on: date };

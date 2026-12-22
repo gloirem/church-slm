@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { showPhone } from "@/modules/auth/phone";
 import type { MembersAccess } from "@/modules/members/access";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import type { FamilyLink, HouseholdPerson } from "./model";
@@ -105,13 +106,13 @@ export async function loadPortalAccess(access: MembersAccess, personId: string) 
 
   const { data: pending } = await access.supabase
     .from("invitations")
-    .select("id, email, expires_at")
+    .select("id, email, phone, expires_at")
     .eq("person_id", personId)
     .eq("status", "pending")
     .maybeSingle();
   return {
     hasLogin,
     canInvite,
-    pending: pending ? { id: pending.id, email: pending.email, expiresAt: pending.expires_at } : null,
+    pending: pending ? { id: pending.id, email: pending.phone ? showPhone(pending.phone) : pending.email, expiresAt: pending.expires_at } : null,
   };
 }

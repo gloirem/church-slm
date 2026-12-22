@@ -49,6 +49,7 @@ import {
 import { loadSocial, loadSocialExtra, socialYear } from "@/modules/social/queries";
 import { CaseTypeFields } from "@/modules/social/case-fields";
 import { BudgetTable, CalendarView, GuideView, OncallView, OverviewExtras, RegistersView, ReportView, ScheduleView, StatementView, type ViewProps } from "@/modules/social/views";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -354,6 +355,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                     </ActionForm>
                   </details>
                 )}
+                <DeleteRecord kind="beneficiary" id={row.id} allowed={can.lead} />
               </li>
             ))}
           </ul>
@@ -369,6 +371,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                 <p className="font-medium text-neutral-900">{row.name} <span className="font-normal text-neutral-600">· {t(`partnerKinds.${row.kind}`)}</span></p>
                 {row.services && <p className="text-neutral-700">{row.services}</p>}
                 {row.contact && <p className="text-caption text-neutral-600">{row.contact}</p>}
+                <DeleteRecord kind="partner" id={row.id} allowed={can.lead} />
               </li>
             ))}
           </ul>

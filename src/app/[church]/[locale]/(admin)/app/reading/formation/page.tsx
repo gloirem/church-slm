@@ -15,6 +15,7 @@ import { ActionForm } from "@/modules/cms/action-form";
 import { addProgrammeStep, createProgramme, setProgrammeStatus } from "@/modules/reading/actions";
 import { FORMATION_KINDS, isPlanStatus, oneOfKind } from "@/modules/reading/model";
 import { loadProgrammes } from "@/modules/reading/queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -57,6 +58,7 @@ export default async function FormationPage() {
                 {programme.participants !== null && ` · ${t("formation.participants", { count: programme.participants })}`}
               </p>
             </div>
+            <DeleteRecord kind="formation" id={programme.id} allowed={access.can("reading.manage")} />
             {programme.steps.length === 0 ? (
               <p className="text-body-sm text-neutral-600">{t("formation.noSteps")}</p>
             ) : (

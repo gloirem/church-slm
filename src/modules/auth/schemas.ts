@@ -13,12 +13,15 @@ export const forgotSchema = z.object({ email });
 export const resetSchema = z.object({ password, confirm: z.string() }).check(z.refine(same, mismatch));
 export const signUpSchema = z.object({ email, password, confirm: z.string() }).check(z.refine(same, mismatch));
 
-export const AUTH_SCHEMAS = { forgot: forgotSchema, reset: resetSchema, signUp: signUpSchema } as const;
+/** `phone`: account opened from an invitation sent to a telephone number. `link`: new password from a link given by the church office. */
+export const AUTH_SCHEMAS = { forgot: forgotSchema, reset: resetSchema, signUp: signUpSchema, phone: resetSchema, link: resetSchema } as const;
 export type AuthFormKind = keyof typeof AUTH_SCHEMAS;
 export const AUTH_FIELDS: Record<AuthFormKind, readonly ("email" | "password" | "confirm")[]> = {
   forgot: ["email"],
   reset: ["password", "confirm"],
   signUp: ["email", "password", "confirm"],
+  phone: ["password", "confirm"],
+  link: ["password", "confirm"],
 };
 
 export const AUTH_FIELD_ERRORS = [

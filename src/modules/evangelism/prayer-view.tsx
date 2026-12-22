@@ -12,6 +12,7 @@ import type { MembersAccess } from "@/modules/members/access";
 import { commitToPray, markPrayed, removeCommitment, savePrayerCampaign, sendPrayerRequest, setPrayerCampaignStatus } from "./actions";
 import type { loadPrayer } from "./extension-queries";
 import { PRAYER_CONFIDENTIALITY, share } from "./model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Data = NonNullable<Awaited<ReturnType<typeof loadPrayer>>>;
 type Labels = Parameters<typeof ActionForm>[0]["labels"];
@@ -175,6 +176,7 @@ export async function PrayerView({ access, data, year, locale, today, formLabels
                 <span className="text-caption text-neutral-600">{[row.branch_id ? branchName.get(row.branch_id) : t("wholeChurch"), `${day(row.starts_on)} – ${day(row.ends_on)}`, row.schedule].filter(Boolean).join(" · ")}</span>
               </Link>
               <Badge tone={row.status === "open" ? "success" : "neutral"}>{t(`prayerStatus.${row.status}`)}</Badge>
+              <DeleteRecord kind="prayer_campaign" id={row.id} allowed={access.can("evangelism.manage")} />
             </li>
           ))}
         </ul>

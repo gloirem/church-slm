@@ -2440,6 +2440,7 @@ export type Database = {
           invited_by: string | null
           organization_id: string
           person_id: string | null
+          phone: string | null
           region_id: string | null
           role_id: string
           scope_type: string
@@ -2460,6 +2461,7 @@ export type Database = {
           invited_by?: string | null
           organization_id: string
           person_id?: string | null
+          phone?: string | null
           region_id?: string | null
           role_id: string
           scope_type: string
@@ -2480,6 +2482,7 @@ export type Database = {
           invited_by?: string | null
           organization_id?: string
           person_id?: string | null
+          phone?: string | null
           region_id?: string | null
           role_id?: string
           scope_type?: string
@@ -12890,6 +12893,16 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      phone_login: { Args: { p_phone: string; p_password: string }; Returns: Json }
+      invitation_phone: { Args: { p_token: string }; Returns: Json }
+      set_login_phone: { Args: { p_organization_id: string; p_profile: string; p_phone: string }; Returns: undefined }
+      create_password_link: { Args: { p_organization_id: string; p_profile: string; p_token_hash: string }; Returns: undefined }
+      admin_logins: { Args: { p_organization_id: string }; Returns: { profile_id: string; phone: string | null; internal_email: boolean; can_help: boolean }[] }
+      recycle_preview: { Args: { p_organization_id: string; p_kind: string; p_id: string }; Returns: Json }
+      recycle_delete: { Args: { p_organization_id: string; p_kind: string; p_id: string; p_reason?: string }; Returns: string }
+      recycle_restore: { Args: { p_bin: string }; Returns: string }
+      recycle_purge: { Args: { p_bin: string }; Returns: undefined }
+      recycle_list: { Args: { p_organization_id: string }; Returns: { id: string; kind: string; label: string; reason: string | null; attached: number; deleted_by_name: string | null; deleted_at: string; can_purge: boolean }[] }
       admin_accounts: {
         Args: { p_organization_id: string }
         Returns: Json

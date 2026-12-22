@@ -90,16 +90,17 @@ export async function getAuthFormLabels(submit: string, submitting: string, firs
 export async function getSignInLabels(): Promise<SignInLabels> {
   const t = await getTranslations("auth");
   return {
-    email: t("email"),
+    login: t("login"),
     password: t("password"),
     submit: t("submit"),
     submitting: t("submitting"),
     errors: {
-      emailRequired: t("errors.emailRequired"),
-      emailInvalid: t("errors.emailInvalid"),
+      loginRequired: t("errors.loginRequired"),
+      loginInvalid: t("errors.loginInvalid"),
       passwordRequired: t("errors.passwordRequired"),
       notConfigured: t("notConfiguredBody"),
       invalidCredentials: t("errors.invalidCredentials"),
+      tooMany: t("errors.tooManyTries"),
       network: t("errors.network"),
     },
   };

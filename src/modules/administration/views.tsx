@@ -15,8 +15,11 @@ import { roleName } from "@/modules/governance/model";
 import type { MembersAccess } from "@/modules/members/access";
 import { addPastor, archiveRole, createBranch, createRole, removePastor, updateBranch, updateOrganization, updateRole } from "./actions";
 import { AreaToggle, GrantRoleForm } from "./client";
+import { showPhone } from "@/modules/auth/phone";
+import { LoginTools, type LoginToolsLabels } from "./login-tools";
 import { areaLabel, groupPermissions, permissionLabel } from "./permission-labels";
 import type { ChurchBranch, loadAccounts, loadRoles, loadSettings, RoleRow } from "./queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export interface AdminContext {
   access: MembersAccess;
@@ -31,6 +34,7 @@ export const ADMIN_PAGES = [
   { key: "churches", href: "/app/admin/churches" },
   { key: "settings", href: "/app/admin/settings" },
   { key: "appearance", href: "/app/admin/appearance" },
+  { key: "bin", href: "/app/admin/bin" },
 ] as const;
 export type AdminPage = (typeof ADMIN_PAGES)[number]["key"];
 
@@ -64,6 +68,11 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
     .map((role) => ({ id: role.id, code: role.code, name: roleName(role.name, locale), organization: role.organization, branches: role.branches }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
   const canManage = access.can("access.manage");
+  const loginLabels: LoginToolsLabels = {
+    open: t("accounts.login.open"), phone: t("accounts.login.phone"), phoneHelper: t("accounts.login.phoneHelper"), save: t("accounts.login.save"), password: t("accounts.login.password"),
+    passwordHelp: t("accounts.login.passwordHelp"), passwordConfirm: t("accounts.login.passwordConfirm"), passwordReady: t("accounts.login.passwordReady"), message: t("accounts.login.message"),
+    share: { field: t("accounts.login.field"), copy: t("accounts.login.copy"), copied: t("accounts.login.copied"), whatsapp: t("accounts.login.whatsapp") },
+  };
   const withRole = data.accounts.filter((account) => account.roles.length > 0).length;
   const others = data.accounts.filter((account) => !account.is_me).map((account) => ({ id: account.profile_id, name: account.email && account.name !== account.email ? `${account.name} · ${account.email}` : (account.name ?? account.profile_id) }));
 
@@ -99,7 +108,7 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
               labels={{
                 email: g("access.email"), role: g("access.role"), scope: g("access.where"), churchWide: g("access.churchWide"), byEmail: g("access.byEmail"),
                 send: g("access.send"), sending: g("access.sending"), linkTitle: g("access.linkTitle"), linkBody: g.raw("access.linkBody") as string, linkField: g("access.linkField"),
-                copy: g("access.copy"), copied: g("access.copied"), emailed: g.raw("access.emailed") as string, emailFailed: g("access.emailFailed"),
+                copy: g("access.copy"), copied: g("access.copied"), whatsapp: g("access.whatsapp"), message: g("access.message"), emailed: g.raw("access.emailed") as string, emailFailed: g("access.emailFailed"),
                 errors: { ...formLabels.errors, ...formLabels.fields },
               }}
             />
@@ -121,11 +130,13 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
                 <div className="min-w-0">
                   <span className="block font-semibold text-neutral-900">{account.name}{account.is_me && <span className="ml-2"><Badge tone="info">{t("accounts.you")}</Badge></span>}</span>
                   {account.email && <span className="block truncate text-neutral-600">{account.email}</span>}
+                  {account.phone && <span className="block text-neutral-600">{showPhone(account.phone)}</span>}
                   {account.person_id ? (
                     <Link href={`/app/members/${account.person_id}`} className="text-caption font-semibold text-brand hover:underline">{t("accounts.openRecord")}</Link>
                   ) : (
                     <span className="text-caption text-neutral-500">{t("accounts.noRecord")}</span>
                   )}
+                  {(account.is_me || account.can_help) && <LoginTools profileId={account.profile_id} phone={account.phone} canHelp={account.can_help} labels={loginLabels} formLabels={formLabels} />}
                 </div>
                 <div className="text-neutral-700"><span className="block text-caption text-neutral-500 md:hidden">{t("accounts.colChurch")}</span>{account.branch_name ?? "—"}</div>
                 <div className="min-w-0">
@@ -372,6 +383,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
                 </div>
               </details>
             )}
+            <DeleteRecord kind="branch" id={branch.id} allowed={!branch.is_headquarters && access.can("structure.manage")} />
           </Panel>
         ))}
       </div>

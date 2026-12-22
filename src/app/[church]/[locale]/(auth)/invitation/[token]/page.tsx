@@ -4,8 +4,9 @@ import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { signOut } from "@/modules/auth/actions";
+import { phoneInvitation, signOut } from "@/modules/auth/actions";
 import { AcceptInvitationButton, AuthForm } from "@/modules/auth/auth-form";
+import { isInternalEmail, showPhone } from "@/modules/auth/phone";
 import { AuthShell, getAuthFormLabels, getSignInLabels } from "@/modules/auth/shell";
 import { SignInForm } from "@/modules/auth/sign-in-form";
 import { isInvitationToken } from "@/modules/portal/model";
@@ -38,7 +39,7 @@ export default async function InvitationPage({ params }: Props) {
 
   const supabase = await createSupabaseServerClient();
   const claims = supabase ? (await supabase.auth.getClaims()).data?.claims : null;
-  const email = typeof claims?.email === "string" ? claims.email : null;
+  const email = typeof claims?.email === "string" && !isInternalEmail(claims.email) ? claims.email : null;
 
   if (!supabase) {
     return (
@@ -54,7 +55,7 @@ export default async function InvitationPage({ params }: Props) {
     const labels = await getAuthFormLabels(t("invitation.accept"), t("invitation.accepting"));
     return (
       <AuthShell title={t("invitation.title")} intro={t("invitation.intro", { church: church.name })}>
-        <p className="text-body text-white">{t("invitation.signedInAs", { email: email ?? "—" })}</p>
+        {email && <p className="text-body text-white">{t("invitation.signedInAs", { email })}</p>}
         <AcceptInvitationButton token={token} labels={labels} />
         <form action={signOut} className="flex flex-col gap-2 border-t border-neutral-200 pt-4">
           <input type="hidden" name="locale" value={locale} />
@@ -67,14 +68,15 @@ export default async function InvitationPage({ params }: Props) {
     );
   }
 
-  const [labels, signInLabels] = await Promise.all([
+  const [labels, signInLabels, invited] = await Promise.all([
     getAuthFormLabels(t("invitation.create"), t("invitation.creating"), true),
     getSignInLabels(),
+    phoneInvitation(token),
   ]);
   return (
     <AuthShell title={t("invitation.title")} intro={t("invitation.intro", { church: church.name })}>
-      <Notice tone="info">{t("invitation.sameEmail")}</Notice>
-      <AuthForm kind="signUp" token={token} labels={labels} />
+      <Notice tone="info">{invited ? t("invitation.samePhone", { phone: showPhone(invited.phone) }) : t("invitation.sameEmail")}</Notice>
+      <AuthForm kind={invited ? "phone" : "signUp"} token={token} labels={labels} />
       <details className="rounded-md border border-neutral-200 p-4">
         <summary className="cursor-pointer text-body font-semibold text-white">{t("invitation.haveAccount")}</summary>
         <div className="mt-4">

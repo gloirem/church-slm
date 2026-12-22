@@ -15,6 +15,7 @@ import { loadPeople } from "@/modules/operations/queries";
 
 import { addGroupMember, createGroup, removeGroupMember, setGroupLeader } from "@/modules/care/actions";
 import { loadGroups } from "@/modules/care/queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -43,6 +44,7 @@ export default async function GroupsPage() {
       {groups.map((group) => (
         <Panel key={group.id} title={group.name} description={[group.leader ? t("ledBy", { name: group.leader }) : t("noLeader"), group.meeting_day, group.place].filter(Boolean).join(" · ")}>
           {!group.leader && <Badge tone="warning">{t("noLeader")}</Badge>}
+          <DeleteRecord kind="small_group" id={group.id} allowed={access.can("groups.manage")} />
           <p className="text-body font-semibold text-neutral-900">{t("members", { count: group.members.length })}</p>
           {group.members.length > 0 && (
             <ul className="flex flex-col divide-y divide-neutral-200">

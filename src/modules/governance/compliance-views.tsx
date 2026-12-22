@@ -18,6 +18,7 @@ import {
 } from "./model";
 import type { Asset, ComplianceItem, loadAssets, loadCompliance, loadRisks, Risk } from "./queries";
 import type { GovContext } from "./views";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type T = Awaited<ReturnType<typeof getTranslations<"governance">>>;
 const href = (tab: string, extra: Record<string, string> = {}) => `/app/governance?${new URLSearchParams({ tab, ...extra }).toString()}`;
@@ -217,6 +218,7 @@ function ComplianceLine({ item, t, context, canManage, owner, evidence, document
           </div>
         </details>
       )}
+      <DeleteRecord kind="compliance" id={item.id} allowed={canManage} />
     </li>
   );
 }
@@ -355,6 +357,7 @@ export async function RisksView({ context, data }: { context: GovContext; data: 
             </ActionForm>
           </Panel>
         )}
+        <DeleteRecord kind="risk" id={r.id} allowed={canManage} redirectTo="/app/governance?tab=risks" />
       </>
     );
   }
@@ -555,6 +558,7 @@ export async function AssetsView({ context, data }: { context: GovContext; data:
             </ActionForm>
           </Panel>
         )}
+        <DeleteRecord kind="asset" id={a.id} allowed={access.can("governance.manage")} redirectTo="/app/governance?tab=assets" />
       </>
     );
   }

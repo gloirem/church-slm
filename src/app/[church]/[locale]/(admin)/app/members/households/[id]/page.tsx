@@ -16,6 +16,7 @@ import { getMembersAccess } from "@/modules/members/access";
 import { removeHouseholdMember, setHouseholdMember, updateHousehold } from "@/modules/members/family-actions";
 import { loadHousehold } from "@/modules/members/family-queries";
 import { HOUSEHOLD_ROLES } from "@/modules/members/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/members/households/[id]">;
 
@@ -140,6 +141,7 @@ export default async function HouseholdPage({ params, searchParams }: Props) {
           </ActionForm>
         </Panel>
       )}
+      <DeleteRecord kind="household" id={household.id} allowed={access.can("persons.archive")} redirectTo="/app/members/households" />
     </>
   );
 }

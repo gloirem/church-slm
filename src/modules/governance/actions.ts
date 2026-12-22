@@ -8,6 +8,9 @@ import { churchForHost } from "@/lib/tenant/host";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { emailInvitation } from "@/modules/comms/invitation-email";
+import { inviteSchema as inviteContactSchema } from "@/modules/members/schemas";
+import { invitationContact, invitedPhone } from "@/modules/auth/invitation-contact";
+import { showPhone } from "@/modules/auth/phone";
 import { fail, readForm, staffContext, type Failure } from "@/modules/members/context";
 import { hashInvitationToken, newInvitationToken } from "@/modules/portal/tokens";
 import { requestOrigin } from "@/modules/website/site-files";
@@ -45,11 +48,11 @@ async function write<S extends z.ZodType>(schema: S | null, formData: FormData |
 // Roles and access ----------------------------------------------------------------------------------
 
 const inviteSchema = z.object({
-  email: z.string().trim().toLowerCase().max(254, "tooLong").email("emailInvalid"),
+  email: inviteContactSchema.shape.email,
   role_id: z.string().refine(validId, "required"),
   scope: z.string().refine((value) => value === "organization" || validId(value), "optionInvalid"),
 });
-export type RoleInviteResult = { ok: true; link: string; email: string; emailed: boolean | null } | Failure;
+export type RoleInviteResult = { ok: true; link: string; email: string; emailed: boolean | null; phone: string | null } | Failure;
 
 /**
  * Invites someone by e-mail to a staff role, church-wide or for one local
@@ -68,7 +71,7 @@ export async function inviteToRole(locale: string, formData: FormData): Promise<
   const token = newInvitationToken();
   const created = await context.supabase.from("invitations").insert({
     organization_id: context.organizationId,
-    email: parsed.data.email,
+    ...invitationContact(parsed.data.email),
     role_id: parsed.data.role_id,
     scope_type: branch ? "branch" : "organization",
     branch_id: branch,
@@ -78,9 +81,10 @@ export async function inviteToRole(locale: string, formData: FormData): Promise<
   if (created.error) return failure(created.error);
   const path = localizePath(isLocale(locale) ? locale : church.defaultLocale, `/invitation/${token}`);
   const link = `${requestOrigin(church, host)}${path}`;
-  const emailed = formData.get("by_email") === "on" ? await emailInvitation(context.supabase, "staff", token, link) : null;
+  const phone = invitedPhone(parsed.data.email);
+  const emailed = !phone && formData.get("by_email") === "on" ? await emailInvitation(context.supabase, "staff", token, link) : null;
   refresh();
-  return { ok: true, link, email: parsed.data.email, emailed };
+  return { ok: true, link, email: phone ? showPhone(phone) : parsed.data.email, emailed, phone };
 }
 
 /** Ends a role assignment. The database keeps it in the history and refuses it for one's own roles. */

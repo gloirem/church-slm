@@ -33,7 +33,8 @@ export interface AdminSection {
     | "adminRoles"
     | "adminChurches"
     | "adminSettings"
-    | "adminAppearance";
+    | "adminAppearance"
+    | "adminBin";
   /** Path below `/app`; empty for the dashboard. */
   segment: string;
   icon: IconName;
@@ -68,6 +69,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "adminChurches", segment: "admin/churches", icon: "globe", group: "admin", module: null },
   { key: "adminSettings", segment: "admin/settings", icon: "edit", group: "admin", module: null },
   { key: "adminAppearance", segment: "admin/appearance", icon: "palette", group: "admin", module: null },
+  { key: "adminBin", segment: "admin/bin", icon: "trash", group: "admin", module: null },
   { key: "website", segment: "website", icon: "globe", group: "admin", module: "website" },
 ];
 
@@ -102,6 +104,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   adminChurches: { any: ["structure.manage", "persons.view"] },
   adminSettings: { any: ["settings.view", "settings.manage", "organization.edit"] },
   adminAppearance: { any: ["settings.view", "settings.manage", "organization.edit"] },
+  adminBin: { any: ["persons.archive", "settings.manage", "ministries.manage", "events.manage", "attendance.manage", "governance.manage", "finance.manage", "academy.manage", "evangelism.manage", "groups.manage", "social.manage"] },
 };
 
 /** The entries this person's roles open: permissions held, and whether they serve in a department. */
@@ -115,7 +118,7 @@ export function sectionsForUser(sections: AdminSection[], held: ReadonlySet<stri
 
 export const ADMIN_GROUPS: readonly AdminGroup[] = ["people", "growth", "operations", "reports", "admin"];
 /** Screens below `/app/admin`. */
-export const ADMINISTRATION_TOOLS = ["roles", "churches", "settings", "appearance"];
+export const ADMINISTRATION_TOOLS = ["roles", "churches", "settings", "appearance", "bin"];
 export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";

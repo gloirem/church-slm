@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useAppPath } from "@/i18n/navigation";
+import { ShareLink } from "@/modules/auth/share-link";
 import { exportPersonData, inviteToRole, openDocumentFile } from "./actions";
 
 export interface InviteRoleLabels {
@@ -20,6 +21,8 @@ export interface InviteRoleLabels {
   linkField: string;
   copy: string;
   copied: string;
+  whatsapp: string;
+  message: string;
   emailed: string;
   emailFailed: string;
   errors: Record<string, string>;
@@ -42,9 +45,8 @@ export function InviteRoleForm({
   const { locale } = useAppPath();
   const [busy, startTransition] = useTransition();
   const [roleId, setRoleId] = useState(roles[0]?.id ?? "");
-  const [created, setCreated] = useState<{ link: string; email: string; emailed: boolean | null } | null>(null);
+  const [created, setCreated] = useState<{ link: string; email: string; emailed: boolean | null; phone: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const role = roles.find((row) => row.id === roleId);
   const places = [
     ...(role?.organization ? [{ id: "organization", name: labels.churchWide }] : []),
@@ -55,11 +57,10 @@ export function InviteRoleForm({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     setError(null);
-    setCopied(false);
     startTransition(async () => {
       try {
         const outcome = await inviteToRole(locale, formData);
-        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email, emailed: outcome.emailed });
+        if (outcome.ok) setCreated({ link: outcome.link, email: outcome.email, emailed: outcome.emailed, phone: outcome.phone });
         else setError(outcome.fields?.email ?? outcome.error);
       } catch {
         setError("failed");
@@ -67,15 +68,6 @@ export function InviteRoleForm({
     });
   }
 
-  async function copy() {
-    if (!created) return;
-    try {
-      await navigator.clipboard.writeText(created.link);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -87,17 +79,11 @@ export function InviteRoleForm({
           </Notice>
           {created.emailed === true && <Notice tone="info">{labels.emailed.replace("{email}", created.email)}</Notice>}
           {created.emailed === false && <Notice tone="pending">{labels.emailFailed}</Notice>}
-          <Input id="role_invitation_link" label={labels.linkField} value={created.link} readOnly onFocus={(event) => event.currentTarget.select()} />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="secondary" onClick={copy}>
-              {labels.copy}
-            </Button>
-            {copied && <span className="text-body-sm font-medium text-neutral-900">{labels.copied}</span>}
-          </div>
+          <ShareLink id="role_invitation_link" link={created.link} phone={created.phone} message={labels.message} labels={{ field: labels.linkField, copy: labels.copy, copied: labels.copied, whatsapp: labels.whatsapp }} />
         </div>
       )}
       <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-3">
-        <Input id="role_invite_email" name="email" type="email" autoComplete="off" required label={labels.email} />
+        <Input id="role_invite_email" name="email" type="text" autoCapitalize="none" spellCheck={false} autoComplete="off" required label={labels.email} />
         <Select id="role_invite_role" name="role_id" label={labels.role} value={roleId} onChange={(event) => setRoleId(event.currentTarget.value)}>
           {roles.map((row) => (
             <option key={row.id} value={row.id}>

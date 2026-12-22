@@ -1,3 +1,4 @@
+import { isInternalEmail, showPhone } from "@/modules/auth/phone";
 import type { MembersAccess } from "@/modules/members/access";
 import { loadAccess } from "@/modules/governance/queries";
 import { myPermissions } from "@/services/supabase/lookups";
@@ -23,21 +24,34 @@ export interface Account {
   branch_name: string | null;
   is_me: boolean;
   roles: AccountRole[];
+  /** Number the account signs in with. */
+  phone: string | null;
+  /** The reader may give a new password link and change the number. */
+  can_help: boolean;
 }
 
 /** Administration → Comptes: every login, the roles each holds, and what the reader may hand out. */
 export async function loadAccounts(access: MembersAccess) {
   if (!access.supabase || !access.organizationId) return null;
-  const [accounts, register, departments] = await Promise.all([
+  const [accounts, register, departments, logins] = await Promise.all([
     access.supabase.rpc("admin_accounts", { p_organization_id: access.organizationId }),
     loadAccess(access),
     access.supabase.from("ministries").select("id, name").eq("organization_id", access.organizationId).eq("status", "active").order("name"),
+    access.supabase.rpc("admin_logins", { p_organization_id: access.organizationId }),
   ]);
   if (accounts.error || !register) {
     if (accounts.error) console.error("[administration]", accounts.error.code, accounts.error.message);
     return null;
   }
-  return { accounts: arr(accounts.data) as unknown as Account[], departments: (departments.data ?? []) as { id: string; name: string }[], ...register };
+  if (logins.error) console.error("[administration]", logins.error.code, logins.error.message);
+  const login = new Map((logins.data ?? []).map((row) => [row.profile_id, row]));
+  const rows = (arr(accounts.data) as unknown as Account[]).map((account) => {
+    const own = login.get(account.profile_id);
+    const internal = own?.internal_email ?? isInternalEmail(account.email);
+    const name = isInternalEmail(account.name) ? (own?.phone ? showPhone(own.phone) : null) : account.name;
+    return { ...account, name, email: internal ? null : account.email, phone: own?.phone ?? null, can_help: own?.can_help ?? false };
+  });
+  return { accounts: rows, departments: (departments.data ?? []) as { id: string; name: string }[], ...register };
 }
 
 export interface RoleRow {

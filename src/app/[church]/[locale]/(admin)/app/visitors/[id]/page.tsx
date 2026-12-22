@@ -17,6 +17,7 @@ import { displayName } from "@/modules/members/model";
 import { advanceFollowup, assignFollowup, becomeMember, closeFollowup, logContact } from "@/modules/visitors/actions";
 import { CONTACT_KINDS, LOG_ICONS, OUTCOMES } from "@/modules/visitors/model";
 import { loadFollowup, loadStages } from "@/modules/visitors/queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/visitors/[id]">;
 
@@ -246,6 +247,7 @@ export default async function VisitorPage({ params }: Props) {
           ))}
         </ol>
       </Panel>
+      <DeleteRecord kind="person" id={person.id} allowed={access.can("persons.archive")} redirectTo="/app/visitors" />
     </>
   );
 }

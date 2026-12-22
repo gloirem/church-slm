@@ -31,6 +31,7 @@ import {
 import { ENTRY_KINDS, groupByDay, INVITATION_STATUSES, OPEN_INVITATION, SLOT_STATUSES, statusesFor } from "@/modules/planning/model";
 import { loadCalendars, loadPlanning, loadSermonDrafts } from "@/modules/planning/queries";
 import { todayIn } from "@/modules/reading/model";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
 
@@ -192,6 +193,7 @@ export default async function PlanningPage() {
                         </Select>
                       </ActionForm>
                     )}
+                    <DeleteRecord kind="preaching" id={slot.id} allowed={mine} />
                   </li>
                 );
               })}
@@ -243,6 +245,14 @@ export default async function PlanningPage() {
                       <Input id="guest_email" name="email" type="email" label={t("guests.email")} optionalLabel={t("optional")} maxLength={200} />
                     </div>
                   </ActionForm>
+                  <ul className="mt-4 flex flex-col divide-y divide-neutral-200">
+                    {planning.guests.map((guest) => (
+                      <li key={guest.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-body-sm text-neutral-900">
+                        {guest.name}
+                        <DeleteRecord kind="guest" id={guest.id} allowed={true} />
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </details>
             </>

@@ -17,6 +17,7 @@ export default async function ForgotPasswordPage() {
   return (
     <AuthShell title={t("forgot.title")} intro={t("forgot.intro")}>
       <AuthForm kind="forgot" labels={labels} />
+      <p className="text-body-sm text-white/80">{t("forgot.byPhone")}</p>
       <Link
         href="/sign-in"
         className="flex min-h-11 items-center self-start rounded-md text-body-sm font-semibold text-link hover:underline"

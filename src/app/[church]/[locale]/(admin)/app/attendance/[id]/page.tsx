@@ -21,6 +21,7 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { ServicePlanning } from "@/modules/operations/planning";
 import { requestOrigin } from "@/modules/website/site-files";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/attendance/[id]">;
 
@@ -195,6 +196,7 @@ export default async function AttendanceSessionPage({ params, searchParams }: Pr
           </ol>
         </Panel>
       )}
+      <DeleteRecord kind="service" id={session.id} allowed={access.can("attendance.manage")} redirectTo="/app/attendance" />
     </>
   );
 }

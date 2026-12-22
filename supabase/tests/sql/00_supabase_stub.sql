@@ -19,6 +19,7 @@ grant usage on schema public to anon, authenticated, service_role;
 
 create schema extensions authorization postgres;
 grant usage on schema extensions to anon, authenticated, service_role;
+create extension pgcrypto schema extensions;
 
 alter default privileges for role postgres in schema public grant all on tables    to anon, authenticated, service_role;
 alter default privileges for role postgres in schema public grant all on functions to anon, authenticated, service_role;
@@ -31,6 +32,7 @@ create table auth.users (
   id                 uuid primary key default gen_random_uuid(),
   email              text unique,
   email_confirmed_at timestamptz,
+  encrypted_password text,
   raw_user_meta_data jsonb not null default '{}',
   created_at         timestamptz not null default now()
 );

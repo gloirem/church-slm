@@ -35,6 +35,7 @@ import {
 import { AcademyInvite, FileUpload, OpenAcademyFile } from "./client";
 import { CATALOGUE_STATUSES, CLASS_STATUSES, CURRENCIES, DELIVERIES, FEE_KINDS, PACES } from "./model";
 import type { loadAcademy } from "./queries";
+import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Data = NonNullable<Awaited<ReturnType<typeof loadAcademy>>>;
 type Labels = Parameters<typeof ActionForm>[0]["labels"];
@@ -210,6 +211,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
                   </li>
                 ))}
               </ul>
+              <DeleteRecord kind="programme" id={programme.id} allowed={manage} />
               {manage && (
                 <>
                   <ActionForm action={addProgrammeCourse.bind(null, programme.id)} labels={formLabels} submitLabel={t("catalogue.addCourse")} variant="ghost" connected resetOnSuccess>

@@ -309,7 +309,7 @@ export async function AccessView({ context, data }: { context: GovContext; data:
             labels={{
               email: t("access.email"), role: t("access.role"), scope: t("access.where"), churchWide: t("access.churchWide"), byEmail: t("access.byEmail"),
               send: t("access.send"), sending: t("access.sending"), linkTitle: t("access.linkTitle"), linkBody: t.raw("access.linkBody") as string, linkField: t("access.linkField"),
-              copy: t("access.copy"), copied: t("access.copied"), emailed: t.raw("access.emailed") as string, emailFailed: t("access.emailFailed"),
+              copy: t("access.copy"), copied: t("access.copied"), whatsapp: t("access.whatsapp"), message: t("access.message"), emailed: t.raw("access.emailed") as string, emailFailed: t("access.emailFailed"),
               errors: { ...formLabels.errors, ...formLabels.fields },
             }}
           />
