@@ -774,7 +774,6 @@ html:has(#mobile-menu) {
 
 /* Menu footer: the product mark. */
 .rail-footer { background: var(--rail-foot, linear-gradient(135deg, #f6f8fc, #eef2f8)); box-shadow: inset 0 0 0 1px var(--hairline, rgb(15 23 42 / 0.04)); }
-.rail-footer > span:first-child { background: linear-gradient(135deg, #c9a24a, #e8cf8a 45%, #a37b25); box-shadow: 0 6px 14px -6px rgb(163 123 37 / 0.8); }
 
 /* Greeting banner: a fine gold edge for SLM. */
 .hero-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 24px 48px -24px color-mix(in srgb, var(--hero-from, #143d2f) 80%, transparent); }

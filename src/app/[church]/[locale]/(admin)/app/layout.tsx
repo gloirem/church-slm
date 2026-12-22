@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
+import { EyanoTechIcon, PoweredBy } from "@/components/layout/eyano-tech-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -175,7 +176,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
         </ForPerson>
       </Suspense>
       <div className="rail-footer mt-auto flex items-center gap-3 rounded-[18px] p-3">
-        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl text-body-sm font-extrabold text-white">E</span>
+        <EyanoTechIcon className="size-9 shrink-0" />
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-body-sm font-bold text-neutral-900">EYANO Church OS</span>
           <span className="truncate text-caption text-neutral-500">Powered by Eyano Tech</span>
@@ -286,7 +287,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           <Suspense fallback={<ContentSkeleton />}>
             {connected ? <SessionGate>{children}</SessionGate> : children}
           </Suspense>
-          <footer className="mt-auto border-t border-neutral-200 pt-4 text-center text-caption text-neutral-600 print:hidden">{t("poweredBy")}</footer>
+          <footer className="mt-auto border-t border-neutral-200 pt-4 text-neutral-600 print:hidden">
+            <PoweredBy />
+          </footer>
         </main>
       </div>
       <GuidedTour steps={help.raw("tour.steps") as TourStep[]} labels={help.raw("tour.labels") as TourLabels} />

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
+import { PoweredBy } from "@/components/layout/eyano-tech-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -60,7 +61,7 @@ export async function AuthShell({ title, intro, children }: { title: string; int
           {children}
         </div>
       </div>
-      <p className="relative z-10 pb-5 text-center text-caption text-white/60">EYANO Church OS · Powered by Eyano Tech</p>
+      <PoweredBy className="relative z-10 px-4 pb-5 text-white/75" />
     </main>
   );
 }
