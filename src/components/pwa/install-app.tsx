@@ -111,7 +111,7 @@ export function InstallApp({ labels, tone = "light" }: { labels: InstallLabels; 
     >
       <div className="flex flex-col gap-1">
         <p className={dark ? "text-body font-semibold text-white" : "text-body font-semibold text-neutral-900"}>{mode === "ios" ? labels.iosTitle : labels.title}</p>
-        <p className={dark ? "text-body-sm text-white/80" : "text-body-sm text-neutral-600"}>{mode === "ios" ? labels.iosBody : labels.body}</p>
+        <p className={dark ? "text-body-sm text-white/80 [@media(min-width:840px)_and_(max-height:640px)]:hidden" : "text-body-sm text-neutral-600"}>{mode === "ios" ? labels.iosBody : labels.body}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {mode === "android" && <Button type="button" onClick={install} className={dark ? "flex-1" : undefined}>{labels.install}</Button>}

@@ -19,7 +19,22 @@ export default async function SignInPage() {
   const [church, t, labels] = await Promise.all([getCurrentChurch(), getTranslations("auth"), getSignInLabels()]);
 
   return (
-    <AuthShell title={t("title")} intro={t("intro", { church: church.name })}>
+    <AuthShell
+      title={t("title")}
+      intro={t("intro", { church: church.name })}
+      aside={
+        <>
+          <p className="text-body-sm text-white/75">{t("profiles.note")}</p>
+          <Link
+            href="/forgot-password"
+            className="flex min-h-11 items-center self-start rounded-md wide-low:self-center text-body-sm font-semibold text-link hover:underline"
+          >
+            {t("forgot.link")}
+          </Link>
+          <InstallApp labels={await getInstallLabels()} tone="dark" />
+        </>
+      }
+    >
       {!isSupabaseConfigured() && (
         <Notice tone="pending" title={t("notConfiguredTitle")}>
           {t("notConfiguredBody")}
@@ -31,14 +46,6 @@ export default async function SignInPage() {
         profilesPlaceholder={t("profiles.placeholder")}
         profiles={SIGN_IN_PROFILES.map((profile) => ({ key: profile.key, label: t(`profiles.${profile.key}`) }))}
       />
-      <p className="text-body-sm text-white/75">{t("profiles.note")}</p>
-      <Link
-        href="/forgot-password"
-        className="flex min-h-11 items-center self-start rounded-md text-body-sm font-semibold text-link hover:underline"
-      >
-        {t("forgot.link")}
-      </Link>
-      <InstallApp labels={await getInstallLabels()} tone="dark" />
     </AuthShell>
   );
 }

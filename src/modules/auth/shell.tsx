@@ -16,8 +16,10 @@ import { Waves } from "./waves";
 /**
  * Frame of the pages around sign-in: back to the site, language, the church's
  * logo, one card. Lines, button and links take the church's colours.
+ * On a tablet held sideways the card has two columns, so the form fits the
+ * screen: logo, title and `aside` (help, links) on the left, the form on the right.
  */
-export async function AuthShell({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+export async function AuthShell({ title, intro, aside, children }: { title: string; intro?: string; aside?: ReactNode; children: ReactNode }) {
   const [church, locale, t, common] = await Promise.all([
     getCurrentChurch(),
     getCurrentLocale(),
@@ -34,7 +36,7 @@ export async function AuthShell({ title, intro, children }: { title: string; int
       style={{ ...look.style, background: SIGN_IN_BACKGROUND } as CSSProperties}
     >
       <Waves upper={look.upper} lower={look.lower} glow={look.glow} />
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-8">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-8 wide-low:py-1.5">
         {church.externalSite ? (
           <a href={church.externalSite} className={backClass}>
             ← {t("backToSite")}
@@ -49,8 +51,8 @@ export async function AuthShell({ title, intro, children }: { title: string; int
           names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
         />
       </div>
-      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-10">
-        <div className="auth-glass flex w-full max-w-[26rem] flex-col gap-6 rounded-[34px] px-6 py-8 md:px-9 md:py-10">
+      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-10 wide-low:pb-3">
+        <div className="auth-glass flex w-full max-w-[26rem] flex-col gap-6 rounded-[34px] px-6 py-8 md:px-9 md:py-10 wide-low:grid wide-low:max-w-[54rem] wide-low:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] wide-low:grid-rows-[auto_1fr] wide-low:gap-x-10 wide-low:gap-y-4 wide-low:p-7">
           <div className="flex flex-col items-center gap-3 text-center">
             <span className="flex size-[4.25rem] items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 shadow-[0_10px_34px_-8px_var(--auth-halo)] ring-1 ring-white/30">
               <ChurchLogo logo={logo} shortName={church.shortName} className="size-14" />
@@ -58,10 +60,11 @@ export async function AuthShell({ title, intro, children }: { title: string; int
             <h1 className="text-h1 font-semibold text-white">{title}</h1>
             {intro && <p className="text-body-sm text-white/80">{intro}</p>}
           </div>
-          {children}
+          <div className="flex flex-col gap-6 wide-low:col-start-2 wide-low:row-span-2 wide-low:row-start-1 wide-low:border-l wide-low:border-white/10 wide-low:pl-10">{children}</div>
+          {aside && <div className="flex flex-col gap-4 wide-low:col-start-1 wide-low:row-start-2 wide-low:items-center wide-low:gap-2 wide-low:text-center">{aside}</div>}
         </div>
       </div>
-      <PoweredBy className="relative z-10 px-4 pb-5 text-white/75" />
+      <PoweredBy className="relative z-10 px-4 pb-5 text-white/75 wide-low:pb-3" />
     </main>
   );
 }
