@@ -73,4 +73,10 @@ export interface Church {
    * sign-in, member space, workspace, tickets and forms stay here.
    */
   externalSite?: string;
+  /**
+   * Installable app (phones' home screen): the folder holding icon-192.png,
+   * icon-512.png, maskable-512.png and apple-touch-icon.png, and the colour of
+   * the bar. Without it the platform's own icon is used.
+   */
+  app?: { icons: string; themeColor: string };
 }

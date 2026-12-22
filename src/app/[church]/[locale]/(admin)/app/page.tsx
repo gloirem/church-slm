@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { AreaLines, BarPairs, Donut, Kpi, Ring } from "@/components/ui/charts";
 import { Notice } from "@/components/ui/notice";
+import { InstallApp } from "@/components/pwa/install-app";
+import { getInstallLabels } from "@/components/pwa/install-labels";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatMonthYear, formatNumber } from "@/lib/format";
@@ -90,6 +92,7 @@ export default async function DashboardPage() {
 
   return (
     <>
+      <InstallApp labels={await getInstallLabels()} />
       <section className="hero-card relative overflow-hidden rounded-[26px] px-6 py-6 text-white md:px-8 md:py-7">
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
           <div className="flex max-w-2xl flex-col gap-1.5">

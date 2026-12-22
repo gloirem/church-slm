@@ -9490,7 +9490,8 @@
         "steps": [
           "Use the menu to move between parts.",
           "“My contact details” to correct your phone or address.",
-          "“Prayer, listening and growth” to share a request with the pastoral team."
+          "“Prayer, listening and growth” to share a request with the pastoral team.",
+          "On a phone, tap “Install” to put the app on the home screen."
         ],
         "tip": "What you share with the pastoral team is never read by the administration."
       },
@@ -9551,5 +9552,14 @@
         }
       ]
     }
+  },
+  "install": {
+    "title": "Install the app",
+    "body": "Add it to your phone to open it in one tap, like an app.",
+    "install": "Install",
+    "later": "Later",
+    "iosTitle": "Add to Home Screen",
+    "iosBody": "In Safari, tap the Share button (the square with an arrow), then “Add to Home Screen”.",
+    "done": "App installed. You will find it on your home screen."
   }
 }

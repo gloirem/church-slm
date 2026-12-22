@@ -14,7 +14,7 @@ describe("a church with its own website", () => {
     }
   });
   it("keeps sign-in, member space, workspace, tickets and forms here", () => {
-    for (const path of ["/sign-in", "/forgot-password", "/invitation/abc", "/me", "/me/reading", "/app", "/app/members", "/tickets/AB12", "/unsubscribe/t", "/respond/x"]) {
+    for (const path of ["/start", "/sign-in", "/forgot-password", "/invitation/abc", "/me", "/me/reading", "/app", "/app/members", "/tickets/AB12", "/unsubscribe/t", "/respond/x"]) {
       expect(externalSiteRoute(SITE, path)).toEqual({ kind: "stay" });
     }
   });

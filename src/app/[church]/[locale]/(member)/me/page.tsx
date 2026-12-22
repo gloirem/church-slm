@@ -4,6 +4,8 @@ import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
+import { InstallApp } from "@/components/pwa/install-app";
+import { getInstallLabels } from "@/components/pwa/install-labels";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
@@ -146,6 +148,7 @@ export default async function MyPage() {
         title={displayName({ firstName: person.first_name, lastName: person.last_name, otherNames: person.other_names })}
         actions={portal.staff ? staffLink : undefined}
       />
+      <InstallApp labels={await getInstallLabels()} />
       <div>
         {status ? (
           <MemberStatusChip status={status} label={statusLabels[status]} />

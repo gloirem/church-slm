@@ -9490,7 +9490,8 @@
         "steps": [
           "Utilisez le menu pour aller d’une partie à l’autre.",
           "« Mes coordonnées » pour corriger votre téléphone ou votre adresse.",
-          "« Prière, écoute et croissance » pour confier une demande à l’équipe pastorale."
+          "« Prière, écoute et croissance » pour confier une demande à l’équipe pastorale.",
+          "Sur un téléphone, touchez « Installer » pour mettre l’application sur l’écran d’accueil."
         ],
         "tip": "Ce que vous confiez à l’équipe pastorale n’est jamais lu par l’administration."
       },
@@ -9551,5 +9552,14 @@
         }
       ]
     }
+  },
+  "install": {
+    "title": "Installer l’application",
+    "body": "Ajoutez-la à votre téléphone pour l’ouvrir en un geste, comme une application.",
+    "install": "Installer",
+    "later": "Plus tard",
+    "iosTitle": "Ajouter à l’écran d’accueil",
+    "iosBody": "Dans Safari, touchez le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».",
+    "done": "Application installée. Vous la trouverez sur votre écran d’accueil."
   }
 }

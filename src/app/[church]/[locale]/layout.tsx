@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter, Josefin_Sans, Plus_Jakarta_Sans, Source_San
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
+import { ServiceWorker } from "@/components/pwa/install-app";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { siteOrigin } from "@/lib/seo";
 import { getChurch, getChurches } from "@/lib/tenant/churches";
@@ -50,6 +51,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[church]/[local
     title: { default: church.name, template: `%s · ${church.name}` },
     description: t("description", { church: church.name }),
     openGraph: { siteName: church.name, type: "website" },
+    // Installable on phones (see /manifest.webmanifest and public/sw.js).
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, title: church.shortName, statusBarStyle: "default" },
+    ...(church.app ? { icons: { apple: `${church.app.icons}/apple-touch-icon.png` } } : {}),
   };
 }
 
@@ -66,7 +71,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[ch
       className={`${inter.variable} ${sourceSerif.variable} ${bricolage.variable} ${josefin.variable} ${sourceSans.variable} ${jakarta.variable} antialiased`}
       style={brandCssVars({ ...church.brand, ...brand }) as CSSProperties}
     >
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <ServiceWorker />
+      </body>
     </html>
   );
 }

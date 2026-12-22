@@ -26,6 +26,8 @@ const SLM: Church = {
   letterhead: { line: "Église Sel & Lumière", address: "904, Av. Kabinda, Q/Joli Site, Kolwezi – RDC · Réf. : derrière le Gouvernorat", city: "Kolwezi", stripBranchPrefix: "Sel & Lumière - " },
   // Owner, 22 Dec 2026: this platform's public site is switched off for SLM; visitors use SLM's own site, which reads its events from here (/site-feed.json).
   externalSite: "https://slmkzi.netlify.app/",
+  // Home-screen app (owner, 22 Dec 2026): icons made from SLM's logo.
+  app: { icons: "/churches/slm/app", themeColor: "#1F3A63" },
 };
 
 /**

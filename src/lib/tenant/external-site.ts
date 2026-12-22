@@ -4,7 +4,7 @@
  * the member space (/me), the workspace (/app), and the working public pages
  * people reach from a message or a QR code (tickets, unsubscribe, forms).
  */
-const STAYS = ["/sign-in", "/forgot-password", "/reset-password", "/auth", "/invitation", "/me", "/app", "/tickets", "/unsubscribe", "/respond", "/not-found"];
+const STAYS = ["/start", "/sign-in", "/forgot-password", "/reset-password", "/auth", "/invitation", "/me", "/app", "/tickets", "/unsubscribe", "/respond", "/not-found"];
 
 export type ExternalSiteRoute = { kind: "stay" } | { kind: "sign-in" } | { kind: "external"; url: string };
 

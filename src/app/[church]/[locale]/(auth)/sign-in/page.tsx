@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { InstallApp } from "@/components/pwa/install-app";
+import { getInstallLabels } from "@/components/pwa/install-labels";
 import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch } from "@/lib/tenant/current";
@@ -36,6 +38,7 @@ export default async function SignInPage() {
       >
         {t("forgot.link")}
       </Link>
+      <InstallApp labels={await getInstallLabels()} />
     </AuthShell>
   );
 }
