@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appearanceStyle, cleanSettings, contrast, lookFromColors } from "./model";
+import { appearanceStyle, cleanSettings, contrast, lookFromColors, signInLook, SIGN_IN_BACKGROUND } from "./model";
 
 describe("a church's look", () => {
   it("keeps only well-formed settings", () => {
@@ -38,5 +38,21 @@ describe("colours from SLM's logo", () => {
     const look = lookFromColors(["#2F1D1A", "#D5DAD2", "#234054", "#75141C", "#506775", "#8C5054", "#C0B0AC", "#B08181"]);
     expect(["#234054", "#75141C"].map((c) => c.toUpperCase())).toContain(look.primary);
     expect(look.chart!.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("draws the sign-in lines and button in the church's colours, visible on the dark page", () => {
+    const navy = signInLook({}, "navy");
+    expect(navy.glow).toBe("#8E1B2C");
+    const saved = signInLook({ primary: "#2E7D32", heroTo: "#1565C0", accent: "#F9A825" }, "navy");
+    expect(saved.glow).toBe("#2E7D32");
+    expect(saved.style["--auth-button"]).toContain("#2E7D32");
+    for (const color of [...saved.upper, ...saved.lower, ...navy.upper, ...navy.lower]) {
+      expect(contrast(color, SIGN_IN_BACKGROUND)).toBeGreaterThanOrEqual(3.2);
+    }
+    expect(contrast(saved.style["--auth-link"], SIGN_IN_BACKGROUND)).toBeGreaterThanOrEqual(7);
+    // The lines keep the hue: a red stays red, it does not turn grey.
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(navy.upper[0].slice(i, i + 2), 16));
+    expect(r).toBeGreaterThan(g + 40);
+    expect(r).toBeGreaterThan(b + 40);
   });
 });

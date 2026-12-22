@@ -31,14 +31,14 @@ export default async function SignInPage() {
         profilesPlaceholder={t("profiles.placeholder")}
         profiles={SIGN_IN_PROFILES.map((profile) => ({ key: profile.key, label: t(`profiles.${profile.key}`) }))}
       />
-      <p className="text-caption text-neutral-600">{t("profiles.note")}</p>
+      <p className="text-body-sm text-white/75">{t("profiles.note")}</p>
       <Link
         href="/forgot-password"
         className="flex min-h-11 items-center self-start rounded-md text-body-sm font-semibold text-link hover:underline"
       >
         {t("forgot.link")}
       </Link>
-      <InstallApp labels={await getInstallLabels()} />
+      <InstallApp labels={await getInstallLabels()} tone="dark" />
     </AuthShell>
   );
 }

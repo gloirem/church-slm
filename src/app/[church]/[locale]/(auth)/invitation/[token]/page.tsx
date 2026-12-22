@@ -54,11 +54,11 @@ export default async function InvitationPage({ params }: Props) {
     const labels = await getAuthFormLabels(t("invitation.accept"), t("invitation.accepting"));
     return (
       <AuthShell title={t("invitation.title")} intro={t("invitation.intro", { church: church.name })}>
-        <p className="text-body text-neutral-900">{t("invitation.signedInAs", { email: email ?? "—" })}</p>
+        <p className="text-body text-white">{t("invitation.signedInAs", { email: email ?? "—" })}</p>
         <AcceptInvitationButton token={token} labels={labels} />
         <form action={signOut} className="flex flex-col gap-2 border-t border-neutral-200 pt-4">
           <input type="hidden" name="locale" value={locale} />
-          <p className="text-body-sm text-neutral-600">{t("invitation.wrongAccount")}</p>
+          <p className="text-body-sm text-white/80">{t("invitation.wrongAccount")}</p>
           <Button type="submit" variant="secondary" className="w-full">
             {t("invitation.signOut")}
           </Button>
@@ -76,7 +76,7 @@ export default async function InvitationPage({ params }: Props) {
       <Notice tone="info">{t("invitation.sameEmail")}</Notice>
       <AuthForm kind="signUp" token={token} labels={labels} />
       <details className="rounded-md border border-neutral-200 p-4">
-        <summary className="cursor-pointer text-body font-semibold text-neutral-900">{t("invitation.haveAccount")}</summary>
+        <summary className="cursor-pointer text-body font-semibold text-white">{t("invitation.haveAccount")}</summary>
         <div className="mt-4">
           <SignInForm labels={signInLabels} next={`/invitation/${token}`} />
         </div>

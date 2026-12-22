@@ -48,10 +48,18 @@ export default async function WebsiteOverviewPage() {
         title={t("title")}
         description={t("overview.intro")}
         actions={
-          <Link href="/" className={buttonClasses("secondary")}>
-            <Icon name="external" className="size-4" />
-            {t("overview.viewSite")}
-          </Link>
+          church.externalSite ? (
+            // The church's live site is elsewhere (SLM: slmkzi): open it in a new tab.
+            <a href={church.externalSite} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary")}>
+              <Icon name="external" className="size-4" />
+              {t("overview.viewSite")}
+            </a>
+          ) : (
+            <Link href="/" className={buttonClasses("secondary")}>
+              <Icon name="external" className="size-4" />
+              {t("overview.viewSite")}
+            </Link>
+          )
         }
       />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

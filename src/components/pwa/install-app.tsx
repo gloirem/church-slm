@@ -44,9 +44,10 @@ export function ServiceWorker() {
 /**
  * "Installer l'application": on Android, the browser's own install window; on
  * iPhone, the two taps to add it to the home screen. Hidden once installed,
- * and for two weeks after "Plus tard".
+ * and for two weeks after "Plus tard". `tone="dark"`: for the sign-in card,
+ * stacked so the text keeps the full width.
  */
-export function InstallApp({ labels }: { labels: InstallLabels }) {
+export function InstallApp({ labels, tone = "light" }: { labels: InstallLabels; tone?: "light" | "dark" }) {
   const [prompt, setPrompt] = useState<InstallEvent | null>(null);
   const [mode, setMode] = useState<"hidden" | "android" | "ios" | "done">("hidden");
 
@@ -91,15 +92,29 @@ export function InstallApp({ labels }: { labels: InstallLabels }) {
   }
 
   if (mode === "hidden") return null;
-  if (mode === "done") return <p role="status" className="rounded-lg bg-success-soft px-4 py-3 text-body-sm text-neutral-900">{labels.done}</p>;
+  const dark = tone === "dark";
+  if (mode === "done") {
+    return (
+      <p role="status" className={dark ? "rounded-[20px] bg-white/10 px-4 py-3 text-body-sm text-white" : "rounded-lg bg-success-soft px-4 py-3 text-body-sm text-neutral-900"}>
+        {labels.done}
+      </p>
+    );
+  }
   return (
-    <section aria-label={mode === "ios" ? labels.iosTitle : labels.title} className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-0 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <section
+      aria-label={mode === "ios" ? labels.iosTitle : labels.title}
+      className={
+        dark
+          ? "flex flex-col gap-3 rounded-[20px] border border-white/15 bg-white/[0.06] p-4"
+          : "flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-0 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+      }
+    >
       <div className="flex flex-col gap-1">
-        <p className="text-body font-semibold text-neutral-900">{mode === "ios" ? labels.iosTitle : labels.title}</p>
-        <p className="text-body-sm text-neutral-600">{mode === "ios" ? labels.iosBody : labels.body}</p>
+        <p className={dark ? "text-body font-semibold text-white" : "text-body font-semibold text-neutral-900"}>{mode === "ios" ? labels.iosTitle : labels.title}</p>
+        <p className={dark ? "text-body-sm text-white/80" : "text-body-sm text-neutral-600"}>{mode === "ios" ? labels.iosBody : labels.body}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {mode === "android" && <Button type="button" onClick={install}>{labels.install}</Button>}
+        {mode === "android" && <Button type="button" onClick={install} className={dark ? "flex-1" : undefined}>{labels.install}</Button>}
         <Button type="button" variant="ghost" onClick={later}>{labels.later}</Button>
       </div>
     </section>

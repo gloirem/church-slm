@@ -139,6 +139,54 @@ export function readableOnWhite(hex: string): string {
   for (let i = 0; i < 12 && contrast(color, "#FFFFFF") < 4.5; i++) color = mix(color, "#000000", 0.12);
   return color;
 }
+/** Lightens a colour (same hue) until it stands out on the near-black sign-in page. */
+export function glowOnDark(hex: string, min = 4.5): string {
+  const [h, s, l] = rgbToHsl(...hexToRgb(hex));
+  let color = hex;
+  for (let step = 1; step <= 20 && contrast(color, SIGN_IN_BACKGROUND) < min; step++) {
+    color = hslToHex(h, Math.max(s, 0.55), Math.min(0.92, l + step * 0.035));
+  }
+  return color;
+}
+
+/** Background of the sign-in pages. */
+export const SIGN_IN_BACKGROUND = "#030504";
+
+export interface SignInLook {
+  /** CSS variables for the sign-in pages: button, links, focus, glows. */
+  style: Record<string, string>;
+  /** Three colours along each ribbon of lines. */
+  upper: [string, string, string];
+  lower: [string, string, string];
+  glow: string;
+}
+
+/**
+ * The sign-in pages in the church's colours: the lines and the button follow
+ * the look chosen in Apparence (or the church's starting look), brightened
+ * where needed so they show on the dark background.
+ */
+export function signInLook(settings: AppearanceSettings, theme: string | undefined): SignInLook {
+  const look = { ...baseLook(theme), ...settings };
+  const chart = look.chart.length ? look.chart : DEFAULT_LOOK.chart;
+  const line = (hex: string) => glowOnDark(hex, 3.2);
+  const buttonFrom = readableOnWhite(look.primary);
+  const buttonTo = readableOnWhite(look.heroTo);
+  return {
+    style: {
+      "--auth-button": `linear-gradient(135deg, ${buttonFrom}, ${buttonTo})`,
+      "--auth-button-shadow": buttonTo,
+      "--auth-link": glowOnDark(look.accent, 7),
+      "--auth-focus": glowOnDark(look.heroTo, 5),
+      "--auth-tint": look.primary,
+      "--auth-halo": glowOnDark(look.primary, 3.2),
+    },
+    upper: [line(look.primary), line(look.heroTo), line(look.accent)],
+    lower: [line(look.heroFrom), line(chart[0]), line(look.primary)],
+    glow: look.primary,
+  };
+}
+
 const hueDistance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
 /**

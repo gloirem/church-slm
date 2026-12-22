@@ -1,16 +1,21 @@
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ChurchLogo } from "@/components/layout/church-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { signInLook, SIGN_IN_BACKGROUND } from "@/modules/appearance/model";
+import { getAppearance } from "@/modules/appearance/queries";
 import { getProfile } from "@/modules/website/repository";
 import { AUTH_FIELD_ERRORS, AUTH_FORM_ERRORS, AUTH_NOTICES, PASSWORD_MIN } from "./schemas";
 import type { AuthFormLabels } from "./auth-form";
 import type { SignInLabels } from "./sign-in-form";
 import { Waves } from "./waves";
 
-/** Frame of the pages around sign-in: back to the site, language, the church's logo, one card. */
+/**
+ * Frame of the pages around sign-in: back to the site, language, the church's
+ * logo, one card. Lines, button and links take the church's colours.
+ */
 export async function AuthShell({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   const [church, locale, t, common] = await Promise.all([
     getCurrentChurch(),
@@ -18,15 +23,26 @@ export async function AuthShell({ title, intro, children }: { title: string; int
     getTranslations("auth"),
     getTranslations("common"),
   ]);
-  const { logo } = await getProfile(church.slug, locale);
+  const [{ logo }, appearance] = await Promise.all([getProfile(church.slug, locale), getAppearance(church.slug)]);
+  const look = signInLook(appearance.settings, church.staff?.theme);
+  const backClass = "flex min-h-11 items-center rounded-full px-3 text-body-sm font-semibold text-white/85 hover:bg-white/10 hover:text-white";
 
   return (
-    <main className="auth-dark on-dark relative isolate flex min-h-dvh w-full flex-1 flex-col overflow-hidden" style={{ background: "#030504" }}>
-      <Waves />
+    <main
+      className="auth-dark on-dark relative isolate flex min-h-dvh w-full flex-1 flex-col overflow-hidden"
+      style={{ ...look.style, background: SIGN_IN_BACKGROUND } as CSSProperties}
+    >
+      <Waves upper={look.upper} lower={look.lower} glow={look.glow} />
       <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-8">
-        <Link href="/" className="flex min-h-11 items-center rounded-full px-3 text-body-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white">
-          ← {t("backToSite")}
-        </Link>
+        {church.externalSite ? (
+          <a href={church.externalSite} className={backClass}>
+            ← {t("backToSite")}
+          </a>
+        ) : (
+          <Link href="/" className={backClass}>
+            ← {t("backToSite")}
+          </Link>
+        )}
         <LanguageSwitcher
           label={common("language")}
           names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}
@@ -35,16 +51,16 @@ export async function AuthShell({ title, intro, children }: { title: string; int
       <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-10">
         <div className="auth-glass flex w-full max-w-[26rem] flex-col gap-6 rounded-[34px] px-6 py-8 md:px-9 md:py-10">
           <div className="flex flex-col items-center gap-3 text-center">
-            <span className="flex size-[4.25rem] items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 shadow-[0_10px_34px_-8px_rgb(34_197_94/0.7)] ring-1 ring-white/30">
+            <span className="flex size-[4.25rem] items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 shadow-[0_10px_34px_-8px_var(--auth-halo)] ring-1 ring-white/30">
               <ChurchLogo logo={logo} shortName={church.shortName} className="size-14" />
             </span>
             <h1 className="text-h1 font-semibold text-white">{title}</h1>
-            {intro && <p className="text-body-sm text-white/65">{intro}</p>}
+            {intro && <p className="text-body-sm text-white/80">{intro}</p>}
           </div>
           {children}
         </div>
       </div>
-      <p className="relative z-10 pb-5 text-center text-caption text-white/40">EYANO Church OS · Powered by Eyano Tech</p>
+      <p className="relative z-10 pb-5 text-center text-caption text-white/60">EYANO Church OS · Powered by Eyano Tech</p>
     </main>
   );
 }

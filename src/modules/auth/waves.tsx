@@ -1,6 +1,6 @@
 /**
- * Flowing lines behind the sign-in card: two ribbons of thin curves, green
- * to blue, drifting slowly. Plain SVG drawn on the server; the motion is CSS
+ * Flowing lines behind the sign-in card: two ribbons of thin curves in the
+ * church's colours (Apparence), drifting slowly. Plain SVG drawn on the server; the motion is CSS
  * and stops for people who ask their device for less motion.
  */
 function ribbon(count: number, base: number, amp: number, phase: number, tilt: number): string[] {
@@ -25,24 +25,26 @@ function ribbon(count: number, base: number, amp: number, phase: number, tilt: n
   });
 }
 
-export function Waves() {
+type Stops = readonly [string, string, string];
+
+export function Waves({ upper: upperColors, lower: lowerColors, glow }: { upper: Stops; lower: Stops; glow: string }) {
   const upper = ribbon(46, 330, 150, 0.4, 120);
   const lower = ribbon(46, 560, 120, 2.6, -90);
   return (
     <svg aria-hidden="true" className="auth-waves pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="wave-a" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#1e40ff" />
-          <stop offset="45%" stopColor="#14b87a" />
-          <stop offset="100%" stopColor="#2563eb" />
+          <stop offset="0%" stopColor={upperColors[0]} />
+          <stop offset="45%" stopColor={upperColors[1]} />
+          <stop offset="100%" stopColor={upperColors[2]} />
         </linearGradient>
         <linearGradient id="wave-b" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#22c55e" />
-          <stop offset="55%" stopColor="#1d4ed8" />
-          <stop offset="100%" stopColor="#16a34a" />
+          <stop offset="0%" stopColor={lowerColors[0]} />
+          <stop offset="55%" stopColor={lowerColors[1]} />
+          <stop offset="100%" stopColor={lowerColors[2]} />
         </linearGradient>
         <radialGradient id="wave-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#0f5132" stopOpacity="0.55" />
+          <stop offset="0%" stopColor={glow} stopOpacity="0.45" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
       </defs>
