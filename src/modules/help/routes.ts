@@ -22,6 +22,7 @@ const ROUTES: readonly (readonly [pattern: string, key: string])[] = [
   ["/app/members/fields", "customFields"],
   ["/app/members/import", "membersImport"],
   ["/app/members/cards", "memberCards"],
+  ["/app/members/duplicates", "memberDuplicates"],
   ["/app/visitors", "visitors"],
   ["/app/visitors/new", "visitorsNew"],
   ["/app/visitors/*", "visitorRecord"],

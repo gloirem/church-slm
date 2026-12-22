@@ -14,6 +14,9 @@ import {
   removeBudgetLine, removeProgrammeItem, removeTeamMember, requestBooking, savePlan, submitPlan, undoCheckIn,
 } from "./actions";
 import { DoorDesk, type DoorLabels } from "./door-desk";
+import { saveSiteInfo } from "./poster-actions";
+import { PosterFields } from "./poster-fields";
+import { getPosterLabels } from "./poster-labels";
 import { amountDue, byCurrency, CURRENCIES, eventTitle, KINDS, METHODS, MODES, TASK_CATEGORIES } from "./model";
 import type { loadPlan } from "./queries";
 import { localParts, money, moneyList, PLAN_TONE, when } from "./views";
@@ -86,7 +89,7 @@ export async function PlanHeader({ data, locale, timeZone, formLabels }: PlanVie
   );
 }
 
-export async function PlanTabView({ data, locale, timeZone, formLabels }: PlanView) {
+export async function PlanTabView({ access, data, locale, timeZone, formLabels }: PlanView) {
   const t = await getTranslations("events");
   const { plan, event, can, summary } = data;
   if (!event) return null;
@@ -149,6 +152,7 @@ export async function PlanTabView({ data, locale, timeZone, formLabels }: PlanVi
           </fieldset>
         </ActionForm>
       </Panel>
+      {can.manage && (await PosterPanel({ eventId: event.id, access, formLabels }))}
       {can.manage && plan.status === "approved" && started && (
         <Panel title={t("plan.close")} description={t("plan.closeBody")}>
           <ActionForm action={closePlan.bind(null, plan.id)} labels={formLabels} submitLabel={t("plan.closeSubmit")} connected confirm={t("plan.closeConfirm")}>
@@ -521,5 +525,20 @@ export async function ResultsView({ data, locale }: PlanView) {
       </div>
       {eventTitle(data.event?.title, locale) && <p className="text-caption text-neutral-600">{t("results.privacy")}</p>}
     </>
+  );
+}
+
+/** The poster and the details shown on the church's website, with "Remplir depuis l'affiche". */
+async function PosterPanel({ eventId, access, formLabels }: { eventId: string; access: MembersAccess; formLabels: Labels }) {
+  const t = await getTranslations("events.poster");
+  const info = access.supabase
+    ? (await access.supabase.from("event_site_info").select("poster, theme, speakers, verse, verse_ref, schedule, invitation").eq("event_id", eventId).maybeSingle()).data
+    : null;
+  return (
+    <Panel title={t("panel")} description={t("panelBody")}>
+      <ActionForm action={saveSiteInfo.bind(null, eventId)} labels={formLabels} submitLabel={t("save")} connected={access.connected}>
+        <PosterFields labels={await getPosterLabels()} values={info ?? {}} canRead />
+      </ActionForm>
+    </Panel>
   );
 }

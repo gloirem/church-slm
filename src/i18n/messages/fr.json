@@ -1255,7 +1255,8 @@
       "export": "Exporter (CSV)",
       "exportFiltered": "Exporter la sélection (CSV)",
       "v75": "Depuis SLM App 7.5",
-      "cards": "Cartes de membre"
+      "cards": "Cartes de membre",
+      "duplicates": "Doublons"
     },
     "baptism": {
       "title": "Baptême",
@@ -1502,6 +1503,31 @@
         }
       },
       "activityShort": "Activité ou entreprise"
+    },
+    "duplicates": {
+      "title": "Doublons",
+      "description": "Fiches ou familles qui semblent enregistrées deux fois. Gardez la bonne fiche : tout ce qui est rattaché à l'autre (famille, département, présences, entretiens, dons…) passe sur celle que vous gardez, et l'autre est archivée.",
+      "back": "Retour aux membres",
+      "keep": "Garder celle-ci",
+      "differentPeople": "Ce sont deux personnes différentes",
+      "differentFamilies": "Ce sont deux familles différentes",
+      "member": "Membre",
+      "visitor": "Visiteur",
+      "contact": "Enfant ou contact",
+      "born": "Né(e) le",
+      "people": "Personnes",
+      "family": "Famille",
+      "count": "{count, plural, one {# doublon possible} other {# doublons possibles}}",
+      "kinds": {
+        "person": "Personne",
+        "household": "Famille"
+      },
+      "reasons": {
+        "phone": "Même numéro de téléphone",
+        "name": "Même nom, écrit presque pareil"
+      },
+      "emptyTitle": "Aucun doublon trouvé",
+      "emptyBody": "Quand deux fiches se ressemblent (même téléphone, même nom), elles apparaissent ici."
     }
   },
   "visitors": {
@@ -7266,6 +7292,34 @@
       },
       "keep": "Gardez ce lien : il permet de voir et d’annuler votre billet. Ne le partagez pas.",
       "eventPage": "Voir l’événement"
+    },
+    "poster": {
+      "panel": "Affiche et site internet",
+      "panelBody": "L’affiche et ces détails apparaissent sur le site de l’église dès que l’événement est approuvé et public.",
+      "save": "Enregistrer l’affiche et les détails",
+      "legend": "Affiche et site internet",
+      "help": "Chargez l’affiche, puis cliquez sur « Remplir depuis l’affiche » : l’application remplit les cases vides. Vérifiez-les avant d’enregistrer.",
+      "pick": "Charger une affiche",
+      "change": "Changer l’affiche",
+      "remove": "Retirer l’affiche",
+      "none": "Aucune affiche",
+      "preparing": "Préparation de l’affiche…",
+      "tooBig": "Cette image ne peut pas être réduite assez. Essayez une image JPG ou PNG plus simple.",
+      "fill": "✨ Remplir depuis l’affiche",
+      "reading": "Lecture de l’affiche…",
+      "filled": "Cases remplies depuis l’affiche. Vérifiez-les avant d’enregistrer.",
+      "noKey": "La lecture des affiches n’est pas encore activée : l’administrateur doit ajouter une clé GEMINI_API_KEY (gratuite) dans les réglages du site sur Netlify. En attendant, remplissez les cases à la main.",
+      "failed": "Lecture impossible pour le moment. Remplissez les cases à la main.",
+      "optional": "facultatif",
+      "theme": "Thème",
+      "speakers": "Orateur(s) ou invité(s)",
+      "speakersHelp": "Séparez plusieurs noms par une virgule.",
+      "verse": "Verset de l’affiche",
+      "verseRef": "Référence du verset (ex. : Ésaïe 60 :1)",
+      "schedule": "Horaires détaillés",
+      "scheduleHelp": "Une ligne par créneau, par exemple « Mardi – vendredi | 16h00 – 19h00 ».",
+      "invitation": "Texte d’invitation",
+      "invitationHelp": "Le message qui donne envie de venir. Il s’affiche sur le site sous l’affiche."
     }
   },
   "governance": {
@@ -9449,6 +9503,16 @@
           "Cliquez sur « Imprimer les cartes » : 10 cartes par feuille A4."
         ],
         "tip": "Le code QR ouvre la fiche du membre pour le secrétariat (connexion nécessaire)."
+      },
+      "memberDuplicates": {
+        "title": "Doublons",
+        "purpose": "Réunir les fiches ou familles enregistrées deux fois.",
+        "steps": [
+          "Lisez les deux fiches côte à côte : numéro, téléphone, date de naissance, famille.",
+          "Cliquez sur « Garder celle-ci » sous la bonne fiche. L'autre est archivée et tout ce qui y était rattaché passe sur la fiche gardée.",
+          "Si ce sont deux personnes différentes, cliquez sur « Ce sont deux personnes différentes » : la paire ne sera plus proposée."
+        ],
+        "tip": "Gardez de préférence la fiche de membre la plus complète. Une fusion ne se défait pas d'un clic."
       }
     },
     "tour": {

@@ -10,7 +10,8 @@ export async function GET() {
   const church = churchForHost(host);
   if (!church) return new Response("Not found\n", { status: 404 });
 
-  const pages = sitemapPages(church, await getSiteIndex(church.slug));
+  // A church whose website is elsewhere lists nothing here.
+  const pages = church.externalSite ? [] : sitemapPages(church, await getSiteIndex(church.slug));
   return new Response(renderSitemap(requestOrigin(church, host), pages, church.defaultLocale), {
     headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" },
   });

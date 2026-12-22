@@ -11664,6 +11664,12 @@ export type Database = {
         }
         Relationships: []
       }
+      event_site_info: {
+        Row: { event_id: string; organization_id: string; poster: string | null; poster_updated_at: string | null; theme: string | null; speakers: string | null; verse: string | null; verse_ref: string | null; schedule: string | null; invitation: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { event_id: string; organization_id: string; poster?: string | null; poster_updated_at?: string | null; theme?: string | null; speakers?: string | null; verse?: string | null; verse_ref?: string | null; schedule?: string | null; invitation?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { event_id?: string; organization_id?: string; poster?: string | null; poster_updated_at?: string | null; theme?: string | null; speakers?: string | null; verse?: string | null; verse_ref?: string | null; schedule?: string | null; invitation?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
       church_pastors: {
         Row: { id: string; organization_id: string; branch_id: string | null; name: string; sort_order: number; archived_at: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
         Insert: { id?: string; organization_id: string; branch_id?: string | null; name: string; sort_order?: number; archived_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
@@ -12721,6 +12727,26 @@ export type Database = {
       v75_summary: {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
+      }
+      site_feed: {
+        Args: { p_organization_slug: string }
+        Returns: Json
+      }
+      duplicate_candidates: {
+        Args: { p_organization_id: string }
+        Returns: { kind: string; reason: string; first_id: string; second_id: string }[]
+      }
+      merge_persons: {
+        Args: { p_keep: string; p_drop: string }
+        Returns: Json
+      }
+      merge_households: {
+        Args: { p_keep: string; p_drop: string }
+        Returns: Json
+      }
+      dismiss_duplicate: {
+        Args: { p_kind: string; p_first: string; p_second: string }
+        Returns: undefined
       }
       household_directory: {
         Args: { p_organization_id: string; p_search?: string; p_branch_id?: string; p_limit?: number; p_offset?: number }

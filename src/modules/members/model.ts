@@ -265,7 +265,7 @@ export function directoryHref(query: DirectoryQuery, page: number, base = "/app/
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
 /** Screens of the members module besides the register and the records. */
-export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "celebrations", "cards"] as const;
+export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "celebrations", "cards", "duplicates"] as const;
 
 /** Route below `/app/members`: the list, `new`, one member (`<uuid>` and `<uuid>/edit`), or `households/…`. */
 export function isMembersRoute(parts: readonly string[]): boolean {

@@ -111,6 +111,11 @@ export default async function MembersPage({ searchParams }: Props) {
         <Link href="/app/members/fields" className={buttonClasses("secondary")}>
           {t("tools.fields")}
         </Link>
+        {access.can("persons.edit") && access.can("persons.archive") && (
+          <Link href="/app/members/duplicates" className={buttonClasses("secondary")}>
+            {t("tools.duplicates")}
+          </Link>
+        )}
         {exportable && access.connected && (
           // A plain link: the answer is a file, not a page.
           <a href={localizePath(locale, directoryHref({ ...query, archived: false }, 1, "/app/members/export"))} className={buttonClasses("secondary")}>

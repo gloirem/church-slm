@@ -9,6 +9,8 @@ import { formatMoney, formatNumber, type CurrencyCode } from "@/lib/format";
 import { ActionForm } from "@/modules/cms/action-form";
 import { Panel } from "@/modules/cms/ui";
 import type { MembersAccess } from "@/modules/members/access";
+import { getPosterLabels } from "./poster-labels";
+import { PosterFields } from "./poster-fields";
 import { createEvent, planExistingEvent, saveEventsSettings } from "./actions";
 import { eventTitle, KINDS } from "./model";
 import type { EventRow, loadEvents } from "./queries";
@@ -146,6 +148,7 @@ export async function EventsListView({ data, locale, timeZone, access, formLabel
                 </Select>
               )}
             </div>
+            <PosterFields labels={await getPosterLabels()} canRead />
             <div className="flex flex-col gap-2 text-body-sm">
               <label className="flex items-center gap-2"><input type="checkbox" name="is_public" defaultChecked className="size-4" />{t("fields.isPublic")}</label>
               {churchWide && <label className="flex items-center gap-2"><input type="checkbox" name="church_wide" className="size-4" />{t("fields.churchWide")}</label>}

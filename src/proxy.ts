@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { isAdminPath, splitLocale } from "@/lib/routing";
+import { externalSiteRoute } from "@/lib/tenant/external-site";
 import { churchForHost } from "@/lib/tenant/host";
 import { isAdminRoute } from "@/modules/admin/sections";
 import { isInvitationToken, isMemberPath } from "@/modules/portal/model";
@@ -21,6 +22,8 @@ const UNKNOWN_HOST_HTML = `<!doctype html><html lang="fr"><meta charset="utf-8">
  *    refreshes the session and redirects anonymous users to sign-in.
  * 6. For the member's own space (`/me`), refreshes the session and redirects
  *    anonymous users to sign-in.
+ * 7. For a church whose public website is elsewhere, sends its public pages
+ *    there and opens the sign-in at the root.
  */
 export async function proxy(request: NextRequest) {
   const church = churchForHost(request.headers.get("host"));
@@ -40,6 +43,16 @@ export async function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = `/${isLocale(remembered) ? remembered : church.defaultLocale}${pathname === "/" ? "" : pathname}`;
     return NextResponse.redirect(target);
+  }
+
+  // A church whose public website is elsewhere: its public pages go there.
+  const external = externalSiteRoute(church.externalSite, rest);
+  if (external.kind === "external") return NextResponse.redirect(external.url, 302);
+  if (external.kind === "sign-in") {
+    const signInPage = request.nextUrl.clone();
+    signInPage.pathname = `/${locale}/sign-in`;
+    signInPage.search = "";
+    return NextResponse.redirect(signInPage);
   }
 
   const admin = isAdminPath(rest);

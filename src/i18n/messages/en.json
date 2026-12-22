@@ -1255,7 +1255,8 @@
       "export": "Export (CSV)",
       "exportFiltered": "Export the selection (CSV)",
       "v75": "From SLM App 7.5",
-      "cards": "Membership cards"
+      "cards": "Membership cards",
+      "duplicates": "Duplicates"
     },
     "baptism": {
       "title": "Baptism",
@@ -1502,6 +1503,31 @@
         }
       },
       "activityShort": "Activity or business"
+    },
+    "duplicates": {
+      "title": "Duplicates",
+      "description": "Records or families that look entered twice. Keep the right one: everything attached to the other (family, department, attendance, interviews, giving…) moves to the one you keep, and the other is archived.",
+      "back": "Back to members",
+      "keep": "Keep this one",
+      "differentPeople": "These are two different people",
+      "differentFamilies": "These are two different families",
+      "member": "Member",
+      "visitor": "Visitor",
+      "contact": "Child or contact",
+      "born": "Born",
+      "people": "People",
+      "family": "Family",
+      "count": "{count, plural, one {# possible duplicate} other {# possible duplicates}}",
+      "kinds": {
+        "person": "Person",
+        "household": "Family"
+      },
+      "reasons": {
+        "phone": "Same phone number",
+        "name": "Same name, spelt almost the same"
+      },
+      "emptyTitle": "No duplicates found",
+      "emptyBody": "When two records look alike (same phone, same name), they show here."
     }
   },
   "visitors": {
@@ -7266,6 +7292,34 @@
       },
       "keep": "Keep this link: it lets you see and cancel your ticket. Do not share it.",
       "eventPage": "See the event"
+    },
+    "poster": {
+      "panel": "Poster and website",
+      "panelBody": "The poster and these details show on the church’s website once the event is approved and public.",
+      "save": "Save the poster and details",
+      "legend": "Poster and website",
+      "help": "Load the poster, then click “Fill from the poster”: the app fills the empty boxes. Check them before saving.",
+      "pick": "Load a poster",
+      "change": "Change the poster",
+      "remove": "Remove the poster",
+      "none": "No poster",
+      "preparing": "Preparing the poster…",
+      "tooBig": "This picture cannot be made small enough. Try a simpler JPG or PNG.",
+      "fill": "✨ Fill from the poster",
+      "reading": "Reading the poster…",
+      "filled": "Boxes filled from the poster. Check them before saving.",
+      "noKey": "Poster reading is not switched on yet: the administrator must add a GEMINI_API_KEY (free) in the site’s settings on Netlify. Meanwhile, fill the boxes by hand.",
+      "failed": "The poster could not be read right now. Fill the boxes by hand.",
+      "optional": "optional",
+      "theme": "Theme",
+      "speakers": "Speaker(s) or guest(s)",
+      "speakersHelp": "Separate several names with a comma.",
+      "verse": "Verse on the poster",
+      "verseRef": "Verse reference (e.g. Isaiah 60:1)",
+      "schedule": "Detailed times",
+      "scheduleHelp": "One line per slot, for example “Tuesday – Friday | 4 pm – 7 pm”.",
+      "invitation": "Invitation text",
+      "invitationHelp": "The message that makes people want to come. It shows on the website under the poster."
     }
   },
   "governance": {
@@ -9449,6 +9503,16 @@
           "Click “Print the cards”: 10 cards per A4 sheet."
         ],
         "tip": "The QR code opens the member’s record for the church office (sign-in needed)."
+      },
+      "memberDuplicates": {
+        "title": "Duplicates",
+        "purpose": "Bring together records or families entered twice.",
+        "steps": [
+          "Read the two records side by side: number, phone, birth date, family.",
+          "Click “Keep this one” under the right record. The other is archived and everything attached to it moves to the one kept.",
+          "If they are two different people, click “These are two different people”: the pair is not suggested again."
+        ],
+        "tip": "Prefer keeping the most complete member record. A merge cannot be undone with one click."
       }
     },
     "tour": {

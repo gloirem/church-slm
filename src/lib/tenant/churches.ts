@@ -24,6 +24,8 @@ const SLM: Church = {
   printFonts: { title: "/churches/slm/fonts/the-chairman.otf", signature: "/churches/slm/fonts/crustaceans-signature.otf" },
   // Letterhead of SLM App 7.5's interview sheet, kept as it was (owner, 21 Dec 2026).
   letterhead: { line: "Église Sel & Lumière", address: "904, Av. Kabinda, Q/Joli Site, Kolwezi – RDC · Réf. : derrière le Gouvernorat", city: "Kolwezi", stripBranchPrefix: "Sel & Lumière - " },
+  // Owner, 22 Dec 2026: this platform's public site is switched off for SLM; visitors use SLM's own site, which reads its events from here (/site-feed.json).
+  externalSite: "https://slmkzi.netlify.app/",
 };
 
 /**

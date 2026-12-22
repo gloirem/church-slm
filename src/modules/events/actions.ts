@@ -6,6 +6,7 @@ import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
 import { zonedInstant } from "@/modules/operations/model";
 import { cleanCode, CURRENCIES, KINDS, METHODS, MODES, TASK_CATEGORIES, type CheckInResult } from "./model";
+import { siteInfoSchema, writeSiteInfo } from "./site-info";
 
 const validId = (id: unknown): id is string => typeof id === "string" && UUID_SCHEMA.safeParse(id).success;
 const optionalUuid = z.string().default("").refine((value) => value === "" || validId(value), "optionInvalid").transform((value) => value || null);
@@ -76,12 +77,24 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
   if (!starts) return fail("invalid", { start_date: "dateInvalid" });
   const ends = v.end_date || v.end_time ? instant(v.end_date || v.start_date, v.end_time, v.time_zone, "23:00") : null;
   if (ends === false || (ends && ends <= starts)) return fail("invalid", { end_date: "dateInvalid" });
-  return write(null, null, (context) =>
-    context.supabase.rpc("ev_create_event", {
+  const site = siteInfoSchema.safeParse(readForm(formData));
+  if (!site.success) return fail("invalid", fieldErrors(site.error));
+  return write(null, null, async (context) => {
+    const created = withId(await context.supabase.rpc("ev_create_event", {
       p_organization_id: context.organizationId, p_branch: v.branch_id, p_church_wide: v.church_wide, p_title_fr: v.title_fr || null, p_title_en: v.title_en || null,
       p_venue: v.venue, p_starts_at: starts, p_ends_at: ends || null, p_is_public: v.is_public, p_kind: v.kind, p_ministry: v.ministry_id,
-    }).then(withId),
-  );
+    }));
+    // The poster and the website details go with the new event.
+    const info = site.data;
+    if (!created.error && typeof created.data === "string" && (info.poster || info.theme || info.speakers || info.verse || info.schedule || info.invitation)) {
+      const { data: plan } = await context.supabase.from("ev_plans").select("event_id").eq("id", created.data).maybeSingle();
+      if (plan?.event_id) {
+        const error = await writeSiteInfo(context, plan.event_id, info);
+        if (error) console.error("[events] poster", error.code, error.message);
+      }
+    }
+    return created;
+  });
 }
 
 const planEventSchema = z.object({ event_id: uuid, branch_id: uuid, kind: option(KINDS) });
