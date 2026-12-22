@@ -2,8 +2,10 @@
 
 import { refresh } from "next/cache";
 import type { ActionResult } from "@/modules/cms/actions";
+import type { Json } from "@/services/supabase/types";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "./context";
+import { withWork } from "./model";
 import {
   convertPersonSchema,
   memberStatusSchema,
@@ -76,10 +78,21 @@ export async function registerMember(formData: FormData): Promise<RegisterResult
   });
   if (error) return failure(error);
   if (!data) return fail("notAllowed");
-  // The wedding date is not a parameter of register_member: it is written on the new person afterwards.
-  if (values.married_on) {
+  // The wedding date and the work answers are not parameters of register_member:
+  // they are written on the new person afterwards.
+  const work = { situation_pro: values.situation_pro, profession: values.profession, activite: values.activite };
+  if (values.married_on || work.situation_pro || work.profession || work.activite) {
     const member = await context.supabase.from("members").select("person_id").eq("id", data).maybeSingle();
-    if (member.data) await context.supabase.from("persons").update({ married_on: values.married_on }).eq("id", member.data.person_id);
+    if (member.data) {
+      const person = await context.supabase.from("persons").select("custom_fields").eq("id", member.data.person_id).maybeSingle();
+      await context.supabase
+        .from("persons")
+        .update({
+          ...(values.married_on ? { married_on: values.married_on } : {}),
+          custom_fields: withWork(person.data?.custom_fields, work) as Json,
+        })
+        .eq("id", member.data.person_id);
+    }
   }
   return { ok: true, id: data };
 }
@@ -109,7 +122,7 @@ export async function updateMember(memberId: string, formData: FormData): Promis
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
   if (!context.ok) return context.result;
-  const { joined_on, first_visit_on, ...person } = parsed.data;
+  const { joined_on, first_visit_on, situation_pro, profession, activite, ...person } = parsed.data;
 
   // The member row first: it is the one the permission is checked on. A write
   // that matches no row was filtered out by row-level security.
@@ -123,9 +136,11 @@ export async function updateMember(memberId: string, formData: FormData): Promis
   if (member.error) return failure(member.error);
   if (!member.data) return fail("notAllowed");
 
+  const current = await context.supabase.from("persons").select("custom_fields").eq("id", member.data.person_id).maybeSingle();
+  if (current.error) return failure(current.error);
   const saved = await context.supabase
     .from("persons")
-    .update(person)
+    .update({ ...person, custom_fields: withWork(current.data?.custom_fields, { situation_pro, profession, activite }) as Json })
     .eq("id", member.data.person_id)
     .eq("organization_id", context.organizationId)
     .select("id")

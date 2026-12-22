@@ -1,7 +1,25 @@
 import { getTranslations } from "next-intl/server";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/status-chip";
-import { GENDERS, MEMBER_STATUS_STYLE, MEMBER_STATUSES, type BranchOption, type MemberStatus } from "./model";
+import { ACTIVITY_SITUATIONS, GENDERS, MEMBER_STATUS_STYLE, MEMBER_STATUSES, WORK_SITUATIONS, type BranchOption, type MemberStatus, type WorkSituation } from "./model";
+import { WorkFields, type WorkFieldLabels } from "./work-fields";
+
+/** Wording of the work fields (situation, trade, activity or business). */
+export async function getWorkLabels(): Promise<WorkFieldLabels> {
+  const t = await getTranslations("members");
+  return {
+    optional: t("fields.optional"),
+    situation: t("work.situation"),
+    situationHelper: t("work.situationHelper"),
+    situationNone: t("work.situationNone"),
+    situations: Object.fromEntries(WORK_SITUATIONS.map((value) => [value, t(`work.situations.${value}`)])) as Record<WorkSituation, string>,
+    profession: t("work.profession"),
+    professionHelper: t("work.professionHelper"),
+    activity: Object.fromEntries(
+      ACTIVITY_SITUATIONS.map((value) => [value, { label: t(`work.activity.${value}.label`), helper: t(`work.activity.${value}.helper`) }]),
+    ) as WorkFieldLabels["activity"],
+  };
+}
 
 export async function getMemberStatusLabels(): Promise<Record<MemberStatus, string>> {
   const t = await getTranslations("members.status");
@@ -29,6 +47,9 @@ export interface PersonValues {
   preferred_locale?: string | null;
   joined_on?: string | null;
   first_visit_on?: string | null;
+  situation_pro?: string | null;
+  profession?: string | null;
+  activite?: string | null;
 }
 
 const GROUP = "grid gap-5 md:grid-cols-2";
@@ -46,7 +67,7 @@ export async function MemberFields({
   values?: PersonValues;
   membership?: { branches: BranchOption[]; statusLabels: Record<MemberStatus, string> };
 }) {
-  const t = await getTranslations("members");
+  const [t, workLabels] = await Promise.all([getTranslations("members"), getWorkLabels()]);
   const optional = t("fields.optional");
   const today = new Date().toISOString().slice(0, 10);
 
@@ -84,6 +105,13 @@ export async function MemberFields({
             <option value="fr">{t("fields.fr")}</option>
             <option value="en">{t("fields.en")}</option>
           </Select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className={LEGEND}>{t("work.legend")}</legend>
+        <div className={GROUP}>
+          <WorkFields labels={workLabels} values={values} />
         </div>
       </fieldset>
 

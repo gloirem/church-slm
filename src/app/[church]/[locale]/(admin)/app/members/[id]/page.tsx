@@ -15,7 +15,7 @@ import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { changeMemberStatus, setMemberArchived, transferMember } from "@/modules/members/actions";
-import { displayName, INVERSE_KIND, isMemberStatus, MEMBER_STATUSES, RELATIONSHIP_KINDS, type RelationshipKind } from "@/modules/members/model";
+import { asksActivity, displayName, INVERSE_KIND, isMemberStatus, isWorkSituation, MEMBER_STATUSES, RELATIONSHIP_KINDS, WORK_KEYS, type RelationshipKind } from "@/modules/members/model";
 import { addRelationship, archiveRelationship } from "@/modules/members/family-actions";
 import { loadFamily } from "@/modules/members/family-queries";
 import { restoreMember, saveBaptism, saveCustomFields } from "@/modules/members/lifecycle-actions";
@@ -68,6 +68,9 @@ export default async function MemberPage({ params }: Props) {
     ? person.custom_fields
     : {}) as Record<string, unknown>;
   const extraValue = (key: string) => (typeof extraValues[key] === "string" ? (extraValues[key] as string) : "");
+  // Work is asked on the member form itself; the extra-fields panel leaves it out.
+  const otherFields = extraFields.filter((field) => !(WORK_KEYS as readonly string[]).includes(field.key));
+  const situation = extraValue("situation_pro");
   const kindLabel = (kind: string, own: boolean) => {
     const known = (RELATIONSHIP_KINDS as readonly string[]).includes(kind) ? (kind as RelationshipKind) : "other";
     return h(`kinds.${own ? known : INVERSE_KIND[known]}`);
@@ -93,6 +96,9 @@ export default async function MemberPage({ params }: Props) {
     [t("profile.married"), date(person.married_on)],
     [t("profile.gender"), person.gender === "female" || person.gender === "male" ? t(`fields.${person.gender}`) : null],
     [t("profile.language"), person.preferred_locale === "fr" || person.preferred_locale === "en" ? t(`fields.${person.preferred_locale}`) : null],
+    [t("work.situation"), isWorkSituation(situation) ? t(`work.situations.${situation}`) : situation || null],
+    [t("work.profession"), extraValue("profession") || null],
+    ...(extraValue("activite") ? [[isWorkSituation(situation) && asksActivity(situation) ? t(`work.activity.${situation as "liberale"}.label`) : t("work.activityShort"), extraValue("activite")] as [string, string]] : []),
   ];
   const contact: [string, string | null, string | null][] = [
     [t("profile.phone"), person.phone, person.phone && `tel:${person.phone.replace(/[^+\d]/g, "")}`],
@@ -312,11 +318,11 @@ export default async function MemberPage({ params }: Props) {
           )}
         </Panel>
 
-        {extraFields.length > 0 && (
+        {otherFields.length > 0 && (
           <Panel title={t("extra.panel")}>
             {canEdit ? (
               <ActionForm action={saveCustomFields.bind(null, person.id)} labels={formLabels} submitLabel={t("extra.save")} connected>
-                {extraFields.map((field) =>
+                {otherFields.map((field) =>
                   field.type === "choice" ? (
                     <Select key={field.key} id={`cf_${field.key}`} name={`cf_${field.key}`} label={field.label} optionalLabel={t("fields.optional")} defaultValue={extraValue(field.key)}>
                       <option value="">—</option>
@@ -343,7 +349,7 @@ export default async function MemberPage({ params }: Props) {
               </ActionForm>
             ) : (
               <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                {extraFields.map((field) => (
+                {otherFields.map((field) => (
                   <div key={field.key} className={FACT}>
                     <dt className={TERM}>{field.label}</dt>
                     <dd className={extraValue(field.key) ? VALUE : MISSING}>{extraValue(field.key) || t("profile.notGiven")}</dd>

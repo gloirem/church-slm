@@ -1095,13 +1095,16 @@
       "more": "Plus de filtres",
       "searching": "Recherche…",
       "fields": {
-        "profession": "Profession",
+        "profession": "Métier / profession",
         "qualification": "Qualification",
         "niveau_etudes": "Niveau d’études",
         "fonction": "Fonction exercée",
         "quartier": "Quartier",
-        "etat_civil": "Situation matrimoniale"
-      }
+        "etat_civil": "Situation matrimoniale",
+        "situation_pro": "Situation professionnelle",
+        "activite": "Activité ou entreprise"
+      },
+      "anySituation": "Toutes les situations"
     },
     "list": {
       "empty": "Aucun membre inscrit",
@@ -1465,6 +1468,40 @@
       "failed": "La photo n’a pas été enregistrée. Réessayez.",
       "hint": "Sur téléphone, l’appareil photo s’ouvre. La photo est réduite avant l’envoi.",
       "card": "Carte de membre"
+    },
+    "work": {
+      "legend": "Travail",
+      "situation": "Situation professionnelle",
+      "situationHelper": "Choisissez ce qui décrit le mieux sa situation aujourd'hui.",
+      "situationNone": "— Non précisée —",
+      "situations": {
+        "salarie": "Salarié(e) (travaille pour un employeur)",
+        "fonctionnaire": "Fonctionnaire / agent de l'État",
+        "liberale": "Profession libérale",
+        "entrepreneur": "Entrepreneur / commerçant(e)",
+        "sans_emploi": "Sans emploi",
+        "etudiant": "Étudiant(e) / élève",
+        "foyer": "Au foyer",
+        "retraite": "Retraité(e)",
+        "autre": "Autre"
+      },
+      "profession": "Métier / profession",
+      "professionHelper": "Par exemple : ingénieur, enseignante, infirmier, chauffeur.",
+      "activity": {
+        "liberale": {
+          "label": "Activité exercée",
+          "helper": "Ce qu'il fait comme indépendant. Par exemple : avocat, consultant, coiffeuse à domicile."
+        },
+        "entrepreneur": {
+          "label": "Entreprise ou commerce",
+          "helper": "Le nom et ce qu'elle fait. Par exemple : Boutique Grâce, vente de pagnes."
+        },
+        "sans_emploi": {
+          "label": "Activité ou petit travail en ce moment",
+          "helper": "S'il fait quelque chose pour vivre. Par exemple : petit commerce, travail journalier, formation."
+        }
+      },
+      "activityShort": "Activité ou entreprise"
     }
   },
   "visitors": {
@@ -8757,6 +8794,7 @@
         "steps": [
           "Remplissez au moins le prénom, le nom et l’église locale.",
           "Ajoutez le téléphone : il sert pour WhatsApp et les anniversaires.",
+          "Dans « Travail », choisissez la situation. Pour une profession libérale, un entrepreneur ou une personne sans emploi, une case de plus apparaît pour noter son activité ou son entreprise.",
           "Cliquez sur « Inscrire ». Si la personne existe déjà, l’application vous le signale."
         ]
       },

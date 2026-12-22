@@ -37,6 +37,8 @@ export default async function EditMemberPage({ params }: Props) {
   const record = await loadMember(access, id);
   if (!record) notFound();
   const { member, person } = record;
+  const extra = (person.custom_fields && typeof person.custom_fields === "object" && !Array.isArray(person.custom_fields) ? person.custom_fields : {}) as Record<string, unknown>;
+  const text = (key: string) => (typeof extra[key] === "string" ? (extra[key] as string) : null);
   if (!access.branchesFor("persons.edit").some((branch) => branch.id === member.branch_id)) return <NoAccess />;
 
   return (
@@ -61,7 +63,16 @@ export default async function EditMemberPage({ params }: Props) {
           redirectTo="/app/members/{id}"
           className="gap-8"
         >
-          <MemberFields values={{ ...person, joined_on: member.joined_on, first_visit_on: member.first_visit_on }} />
+          <MemberFields
+            values={{
+              ...person,
+              joined_on: member.joined_on,
+              first_visit_on: member.first_visit_on,
+              situation_pro: text("situation_pro"),
+              profession: text("profession"),
+              activite: text("activite"),
+            }}
+          />
         </ActionForm>
       </Panel>
     </>

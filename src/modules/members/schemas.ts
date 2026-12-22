@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { FIELD_TYPES, GENDERS, HOUSEHOLD_ROLES, MEMBER_STATUSES, RELATIONSHIP_KINDS } from "./model";
+import { FIELD_TYPES, GENDERS, HOUSEHOLD_ROLES, MEMBER_STATUSES, RELATIONSHIP_KINDS, WORK_SITUATIONS } from "./model";
 
 /** Error messages are keys under `cms.errors` (shared form vocabulary). */
 const text = (max: number) => z.string().trim().max(max, "tooLong").default("");
@@ -68,6 +68,17 @@ export const inviteSchema = z.object({
 
 const memberDates = { joined_on: date, first_visit_on: date };
 
+/** Work: the situation from the list, the trade, and the activity or business when the situation asks for it. */
+const workFields = {
+  situation_pro: z
+    .string()
+    .default("")
+    .pipe(z.union([z.literal(""), z.enum(WORK_SITUATIONS, "optionInvalid")]))
+    .transform((value) => value || null),
+  profession: optional(120),
+  activite: optional(200),
+};
+
 const datesInOrder = (values: { joined_on: string | null; first_visit_on: string | null }) =>
   !values.joined_on || !values.first_visit_on || values.first_visit_on <= values.joined_on;
 
@@ -75,6 +86,7 @@ export const registerMemberSchema = z
   .object({
     ...personFields,
     ...memberDates,
+    ...workFields,
     branch_id: uuid,
     status: z.enum(MEMBER_STATUSES, "optionInvalid"),
     /** "on" once the user has seen the possible duplicates and wants a new record anyway. */
@@ -86,7 +98,7 @@ export const registerMemberSchema = z
   .refine(datesInOrder, { message: "endBeforeStart", path: ["first_visit_on"] });
 
 export const updateMemberSchema = z
-  .object({ ...personFields, ...memberDates })
+  .object({ ...personFields, ...memberDates, ...workFields })
   .refine(datesInOrder, { message: "endBeforeStart", path: ["first_visit_on"] });
 
 export const memberStatusSchema = z.object({

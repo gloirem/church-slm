@@ -1095,13 +1095,16 @@
       "more": "More filters",
       "searching": "Searching…",
       "fields": {
-        "profession": "Profession",
+        "profession": "Trade / profession",
         "qualification": "Qualification",
         "niveau_etudes": "Level of studies",
         "fonction": "Role held",
         "quartier": "Neighbourhood",
-        "etat_civil": "Marital status"
-      }
+        "etat_civil": "Marital status",
+        "situation_pro": "Work situation",
+        "activite": "Activity or business"
+      },
+      "anySituation": "All situations"
     },
     "list": {
       "empty": "No member registered yet",
@@ -1465,6 +1468,40 @@
       "failed": "The photo was not saved. Try again.",
       "hint": "On a phone, the camera opens. The photo is shrunk before sending.",
       "card": "Membership card"
+    },
+    "work": {
+      "legend": "Work",
+      "situation": "Work situation",
+      "situationHelper": "Pick what best describes their situation today.",
+      "situationNone": "— Not given —",
+      "situations": {
+        "salarie": "Employee (works for an employer)",
+        "fonctionnaire": "Civil servant",
+        "liberale": "Self-employed professional",
+        "entrepreneur": "Business owner / trader",
+        "sans_emploi": "Without a job",
+        "etudiant": "Student / pupil",
+        "foyer": "Stays at home",
+        "retraite": "Retired",
+        "autre": "Other"
+      },
+      "profession": "Trade / profession",
+      "professionHelper": "For example: engineer, teacher, nurse, driver.",
+      "activity": {
+        "liberale": {
+          "label": "Their activity",
+          "helper": "What they do on their own account. For example: lawyer, consultant, hairdresser at home."
+        },
+        "entrepreneur": {
+          "label": "Business or shop",
+          "helper": "Its name and what it does. For example: Boutique Grâce, sells wax fabric."
+        },
+        "sans_emploi": {
+          "label": "Activity or small work at the moment",
+          "helper": "If they do something to get by. For example: small trade, day work, training."
+        }
+      },
+      "activityShort": "Activity or business"
     }
   },
   "visitors": {
@@ -8757,6 +8794,7 @@
         "steps": [
           "Fill in at least the first name, last name and local church.",
           "Add the phone: it is used for WhatsApp and birthdays.",
+          "Under “Work”, pick the situation. For a self-employed professional, a business owner or someone without a job, one more box appears for their activity or business.",
           "Click “Register”. If the person already exists, the app tells you."
         ]
       },

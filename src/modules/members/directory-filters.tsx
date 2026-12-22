@@ -60,6 +60,8 @@ export function DirectoryFilters({
   statuses,
   branches,
   fields,
+  choices = {},
+  anyChoice = "—",
   labels,
   filtered,
 }: {
@@ -67,6 +69,9 @@ export function DirectoryFilters({
   statuses: { value: string; label: string }[];
   branches: { id: string; name: string }[];
   fields: { key: string; label: string }[];
+  /** Fields answered from a list: the value is picked, not typed. */
+  choices?: Record<string, { value: string; label: string }[]>;
+  anyChoice?: string;
   labels: DirectoryFilterLabels;
   filtered: boolean;
 }) {
@@ -75,6 +80,8 @@ export function DirectoryFilters({
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [pending, startTransition] = useTransition();
+  const [field, setField] = useState(values.field || fields[0]?.key || "");
+  const fieldChoices = choices[field];
   const [open, setOpen] = useState(Boolean(values.gender || values.agemin || values.agemax || values.value || values.from || values.to || values.archived));
 
   function go() {
@@ -152,12 +159,21 @@ export function DirectoryFilters({
         <Input id="agemin" name="agemin" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMin} defaultValue={values.agemin} />
         <Input id="agemax" name="agemax" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMax} defaultValue={values.agemax} />
         <span className="hidden md:block" />
-        <Select id="field" name="field" label={labels.field} defaultValue={values.field || fields[0]?.key}>
-          {fields.map((field) => (
-            <option key={field.key} value={field.key}>{field.label}</option>
+        <Select id="field" name="field" label={labels.field} value={field} onChange={(event) => setField(event.target.value)}>
+          {fields.map((option) => (
+            <option key={option.key} value={option.key}>{option.label}</option>
           ))}
         </Select>
-        <Input id="value" name="value" label={labels.fieldValue} placeholder={labels.fieldPlaceholder} defaultValue={values.value} maxLength={60} />
+        {fieldChoices ? (
+          <Select key={field} id="value" name="value" label={labels.fieldValue} defaultValue={field === values.field ? values.value : ""} onChange={go}>
+            <option value="">{anyChoice}</option>
+            {fieldChoices.map((choice) => (
+              <option key={choice.value} value={choice.value}>{choice.label}</option>
+            ))}
+          </Select>
+        ) : (
+          <Input key={field} id="value" name="value" label={labels.fieldValue} placeholder={labels.fieldPlaceholder} defaultValue={field === values.field ? values.value : ""} maxLength={60} />
+        )}
         <Input id="from" name="from" type="date" label={labels.joinedFrom} defaultValue={values.from} />
         <Input id="to" name="to" type="date" label={labels.joinedTo} defaultValue={values.to} />
         <label htmlFor="archived" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900 md:col-span-2">

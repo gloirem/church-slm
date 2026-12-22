@@ -16,7 +16,7 @@ import { NoAccess } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { canExport } from "@/modules/members/lifecycle-queries";
 import { DirectoryFilters } from "@/modules/members/directory-filters";
-import { DIRECTORY_FIELDS, directoryHref, displayName, MEMBER_STATUSES, pageCount, parseDirectoryQuery } from "@/modules/members/model";
+import { DIRECTORY_FIELDS, directoryHref, displayName, isWorkSituation, MEMBER_STATUSES, pageCount, parseDirectoryQuery, WORK_KEYS, WORK_SITUATIONS } from "@/modules/members/model";
 import { loadDirectory, loadPeopleTotals, photoLinks } from "@/modules/members/queries";
 import { ageOn } from "@/modules/members/age";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
@@ -30,12 +30,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The membership register: counts, filters, one alphabetical page of members. */
 export default async function MembersPage({ searchParams }: Props) {
-  const [params, church, locale, t, h, statusLabels] = await Promise.all([
+  const [params, church, locale, t, h, w, statusLabels] = await Promise.all([
     searchParams,
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("members"),
     getTranslations("households"),
+    getTranslations("members.work"),
     getMemberStatusLabels(),
   ]);
   const access = await getMembersAccess(church.slug);
@@ -58,7 +59,11 @@ export default async function MembersPage({ searchParams }: Props) {
     const label = row?.label as Record<string, string> | undefined;
     return label?.[locale] ?? label?.fr ?? t(`filters.fields.${key}`);
   };
-  const filterFields = DIRECTORY_FIELDS.filter((key) => (fieldDefs.data ?? []).some((field) => field.key === key)).map((key) => ({ key, label: fieldLabel(key) }));
+  // Work is on every church's member form; the other fields only where the church has them.
+  const filterFields = DIRECTORY_FIELDS.filter(
+    (key) => (WORK_KEYS as readonly string[]).includes(key) || (fieldDefs.data ?? []).some((field) => field.key === key),
+  ).map((key) => ({ key, label: (WORK_KEYS as readonly string[]).includes(key) ? t(`filters.fields.${key}`) : fieldLabel(key) }));
+  const situationLabel = (value: string | undefined) => (isWorkSituation(value) ? w(`situations.${value}`) : null);
   const membersTotal = directory.counts ? Object.values(directory.counts).reduce((sum, value) => sum + value, 0) : null;
   const today = new Date().toISOString().slice(0, 10);
 
@@ -169,6 +174,8 @@ export default async function MembersPage({ searchParams }: Props) {
           statuses={MEMBER_STATUSES.map((status) => ({ value: status, label: statusLabels[status] }))}
           branches={access.branches}
           fields={filterFields}
+          choices={{ situation_pro: WORK_SITUATIONS.map((value) => ({ value, label: w(`situations.${value}`) })) }}
+          anyChoice={t("filters.anySituation")}
           filtered={filtered}
           labels={{
             label: t("filters.label"), search: t("filters.search"), searchPlaceholder: t("filters.searchPlaceholder"), searchHint: t("filters.searchHint"),
@@ -230,7 +237,7 @@ export default async function MembersPage({ searchParams }: Props) {
                     <p className="truncate text-body-sm text-neutral-600">
                       {[row.memberNumber, row.branchName, row.phone, row.dateOfBirth ? t("list.age", { count: ageOn(row.dateOfBirth, today) }) : null].filter(Boolean).join(" · ")}
                     </p>
-                    {(row.householdName || row.extra?.qualification || row.extra?.niveau_etudes || row.extra?.profession) && (
+                    {(row.householdName || row.extra?.situation_pro || row.extra?.activite || row.extra?.qualification || row.extra?.niveau_etudes || row.extra?.profession) && (
                       <p className="relative z-10 flex flex-wrap gap-x-3 gap-y-1 text-caption text-neutral-600">
                         {row.householdName && row.householdId && (
                           <Link href={`/app/members/households/${row.householdId}`} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
@@ -238,7 +245,7 @@ export default async function MembersPage({ searchParams }: Props) {
                             {row.householdName}
                           </Link>
                         )}
-                        {[row.extra?.profession, row.extra?.qualification, row.extra?.niveau_etudes].filter(Boolean).map((value) => (
+                        {[situationLabel(row.extra?.situation_pro), row.extra?.profession, row.extra?.activite, row.extra?.qualification, row.extra?.niveau_etudes].filter(Boolean).map((value) => (
                           <span key={value}>{value}</span>
                         ))}
                       </p>

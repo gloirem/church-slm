@@ -147,7 +147,62 @@ export interface DirectoryQuery {
 }
 
 /** Extra fields the list can be filtered on (keys of the church's extra fields). */
-export const DIRECTORY_FIELDS = ["profession", "qualification", "niveau_etudes", "fonction", "quartier", "etat_civil"] as const;
+export const DIRECTORY_FIELDS = ["situation_pro", "profession", "activite", "qualification", "niveau_etudes", "fonction", "quartier", "etat_civil"] as const;
+
+/**
+ * Work, asked on the registration form for every church. Kept with the
+ * person's extra fields (`custom_fields`) under these keys, so the list can
+ * show and filter them like the fields imported from 7.5.
+ */
+export const WORK_KEYS = ["situation_pro", "profession", "activite"] as const;
+export const WORK_SITUATIONS = [
+  "salarie",
+  "fonctionnaire",
+  "liberale",
+  "entrepreneur",
+  "sans_emploi",
+  "etudiant",
+  "foyer",
+  "retraite",
+  "autre",
+] as const;
+export type WorkSituation = (typeof WORK_SITUATIONS)[number];
+/** Situations for which the form asks what the person does: their activity or business. */
+export const ACTIVITY_SITUATIONS = ["liberale", "entrepreneur", "sans_emploi"] as const satisfies readonly WorkSituation[];
+
+export function isWorkSituation(value: unknown): value is WorkSituation {
+  return typeof value === "string" && (WORK_SITUATIONS as readonly string[]).includes(value);
+}
+export function asksActivity(situation: unknown): boolean {
+  return typeof situation === "string" && (ACTIVITY_SITUATIONS as readonly string[]).includes(situation);
+}
+
+export interface WorkValues {
+  situation_pro: WorkSituation | null;
+  profession: string | null;
+  activite: string | null;
+}
+
+/**
+ * The person's extra fields with the work answers written in. Other extra
+ * fields are kept; an empty answer removes its key; the activity is dropped
+ * when the situation no longer asks for it.
+ */
+export function withWork(current: unknown, work: WorkValues): Record<string, unknown> {
+  const next: Record<string, unknown> =
+    current && typeof current === "object" && !Array.isArray(current) ? { ...(current as Record<string, unknown>) } : {};
+  const values: Record<(typeof WORK_KEYS)[number], string | null> = {
+    situation_pro: work.situation_pro,
+    profession: work.profession,
+    activite: asksActivity(work.situation_pro) ? work.activite : null,
+  };
+  for (const key of WORK_KEYS) {
+    const value = values[key]?.trim();
+    if (value) next[key] = value;
+    else delete next[key];
+  }
+  return next;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
