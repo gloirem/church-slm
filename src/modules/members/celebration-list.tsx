@@ -33,7 +33,7 @@ export async function CelebrationList({ rows, today, locale, church, compact = f
             <span
               aria-hidden="true"
               className={`flex size-12 shrink-0 flex-col items-center justify-center rounded-2xl leading-none ${diff === 0 ? "text-white" : "bg-neutral-100 text-neutral-800"}`}
-              style={diff === 0 ? { background: "var(--rail-active)" } : undefined}
+              style={diff === 0 ? { background: "var(--button-fill)" } : undefined}
             >
               <span className="text-h3 font-bold">{dayNumber.format(date)}</span>
               <span className="text-caption uppercase">{month.format(date).replace(".", "")}</span>

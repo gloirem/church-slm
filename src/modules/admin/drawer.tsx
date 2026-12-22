@@ -66,7 +66,7 @@ export function AdminDrawer({
             tabIndex={-1}
             aria-hidden="true"
             onClick={() => setOpenedOn(null)}
-            className="absolute inset-0 cursor-default bg-neutral-900/40"
+            className="absolute inset-0 cursor-default bg-ink/50"
           />
         </div>
       )}

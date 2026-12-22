@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appearanceStyle, cleanSettings, contrast, lookFromColors, signInLook, SIGN_IN_BACKGROUND } from "./model";
+import { appearanceData, appearanceStyle, cleanSettings, contrast, fullLook, lookFromColors, LOOKS, lookPreset, signInLook, SIGN_IN_BACKGROUND } from "./model";
 
 describe("a church's look", () => {
   it("keeps only well-formed settings", () => {
@@ -41,7 +41,7 @@ describe("colours from SLM's logo", () => {
   });
 
   it("draws the sign-in lines and button in the church's colours, visible on the dark page", () => {
-    const navy = signInLook({}, "navy");
+    const navy = signInLook({ look: "classic" }, "navy");
     expect(navy.glow).toBe("#8E1B2C");
     const saved = signInLook({ primary: "#2E7D32", heroTo: "#1565C0", accent: "#F9A825" }, "navy");
     expect(saved.glow).toBe("#2E7D32");
@@ -54,5 +54,24 @@ describe("colours from SLM's logo", () => {
     const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(navy.upper[0].slice(i, i + 2), 16));
     expect(r).toBeGreaterThan(g + 40);
     expect(r).toBeGreaterThan(b + 40);
+  });
+});
+
+describe("ready-made looks", () => {
+  it("opens with Minuit until a church chooses, and keeps the church's own changes on top", () => {
+    expect(fullLook({}).look).toBe("minuit");
+    expect(appearanceData(fullLook({}))["data-look"]).toBe("minuit");
+    expect(fullLook({ look: "ivoire", primary: "#123456" })).toEqual({ ...lookPreset("ivoire"), primary: "#123456" });
+    expect(fullLook({ look: "classic" }, "navy").primary).toBe("#8E1B2C");
+    expect(cleanSettings({ look: "neon", menu: "soft" })).toEqual({ menu: "soft" });
+  });
+  it("every look is readable: white on its buttons and banner, links on its cards", () => {
+    for (const name of LOOKS) {
+      const look = lookPreset(name, "navy");
+      const style = appearanceStyle(look);
+      expect(contrast(look.primary, "#FFFFFF"), name).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(style["--link"], name === "minuit" ? "#111A2C" : "#FFFFFF"), name).toBeGreaterThanOrEqual(4.5);
+      expect(cleanSettings(look)).toEqual(look);
+    }
   });
 });

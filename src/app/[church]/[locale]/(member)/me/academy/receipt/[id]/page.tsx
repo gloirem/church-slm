@@ -35,7 +35,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <PrintButton label={t("print")} />
       </div>
       {p.fin_status === "rejected" && <Notice tone="error">{t("rejected")}</Notice>}
-      <article className="flex flex-col gap-4 rounded-lg border border-neutral-200 bg-neutral-0 p-6 shadow-elev-1 print:shadow-none">
+      <article className="paper flex flex-col gap-4 rounded-lg border border-neutral-200 bg-neutral-0 p-6 shadow-elev-1 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-2">
           <div><p className="text-body font-semibold">{church.name}</p><p className="text-caption text-neutral-600">{t("academy")}</p></div>
           <div className="text-right"><p className="text-h4 font-semibold">{t("title")}</p><p className="text-body-sm">{p.receipt_number}</p></div>

@@ -11,13 +11,24 @@ import {
   CHART_PRESETS,
   CHART_STYLES,
   CORNERS,
-  DEFAULT_LOOK,
+  DEFAULT_LOOK_NAME,
+  fullLook,
+  isDark,
   lookFromColors,
+  lookPreset,
+  LOOKS,
   MENUS,
+  type Look,
   type AppearanceSettings,
 } from "./model";
 
 export interface EditorLabels {
+  looksTitle: string;
+  looksHelp: string;
+  /** With {name} where the look's name goes. */
+  lookChosen: string;
+  looks: Record<Look, string>;
+  looksAbout: Record<Look, string>;
   logoTitle: string;
   logoHelp: string;
   logoChange: string;
@@ -109,6 +120,30 @@ function ColorField({ id, label, help, value, onChange }: { id: string; label: s
   );
 }
 
+/** A tiny drawing of a look: menu, banner, figures and a curve in its colours. */
+function LookThumb({ look }: { look: Required<AppearanceSettings> }) {
+  const dark = isDark(look.look);
+  const [page, card, line] = dark ? ["#090E1A", "#16203A", "#33415F"] : look.look === "pastel" ? ["#F1EEFB", "#FFFFFF", "#D9D3F2"] : ["#F1F3F6", "#FFFFFF", "#D5DAE3"];
+  return (
+    <svg viewBox="0 0 160 96" className="h-auto w-full" aria-hidden="true">
+      <rect width="160" height="96" fill={page} />
+      <rect x="6" y="6" width="34" height="84" rx="6" fill={card} />
+      <circle cx="14" cy="15" r="4" fill={look.accent} />
+      {[28, 38, 58, 68].map((y) => <rect key={y} x="11" y={y} width="22" height="3" rx="1.5" fill={line} />)}
+      <rect x="9" y="45" width="28" height="9" rx="3" fill={look.primary} />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect x={46 + i * 37} y="6" width="33" height="22" rx="4" fill={look.look === "pastel" || look.look === "classic" ? look.chart[i] : card} fillOpacity={look.look === "pastel" || look.look === "classic" ? 0.25 : 1} />
+          <rect x={50 + i * 37} y="16" width="18" height="5" rx="2" fill={dark ? "#EEF2FA" : "#1C2433"} />
+        </g>
+      ))}
+      <rect x="46" y="33" width="107" height="57" rx="5" fill={card} />
+      <path d="M52 78 C62 58 72 50 84 60 S104 74 116 54 S138 46 147 66" fill="none" stroke={look.chart[0]} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M52 82 C64 70 74 66 86 68 S106 78 118 66 S138 60 147 74" fill="none" stroke={look.chart[1]} strokeWidth="1.8" strokeDasharray="4 3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** What a few screens look like with the chosen look: banner, menu, buttons, figures and charts. */
 function Preview({ settings, logo, labels }: { settings: Required<AppearanceSettings>; logo: string | null; labels: EditorLabels }) {
   const bars = [42, 58, 51, 66, 72, 61];
@@ -132,7 +167,7 @@ function Preview({ settings, logo, labels }: { settings: Required<AppearanceSett
         </div>
       </div>
       <div className="grid grid-cols-[7.5rem_1fr] gap-3">
-        <div className="rail flex flex-col gap-1 rounded-[16px] bg-white p-2">
+        <div className="rail flex flex-col gap-1 rounded-[16px] p-2">
           <nav className="flex flex-col gap-1 text-caption">
             <a aria-current="page" className="flex min-h-9 items-center gap-2 px-2 font-semibold">
               <Icon name="users" className="size-4" />
@@ -157,7 +192,7 @@ function Preview({ settings, logo, labels }: { settings: Required<AppearanceSett
               </div>
             ))}
           </dl>
-          <div className="ui-card border border-neutral-100 bg-white p-3">
+          <div className="ui-card border border-neutral-100 bg-neutral-0 p-3">
             <p className="text-caption font-semibold text-neutral-700">{labels.previewChart}</p>
             <svg viewBox="0 0 300 120" className="chart h-auto w-full" role="img" aria-label={labels.previewChart}>
               <defs>
@@ -174,7 +209,7 @@ function Preview({ settings, logo, labels }: { settings: Required<AppearanceSett
               ))}
               <path className="chart-area" d={`${path} L${20 + 5 * 52},110 L20,110 Z`} fill="url(#look-area)" />
               <path className="chart-line" d={path} fill="none" stroke="var(--chart-2)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ animation: "none", strokeDasharray: "none" }} />
-              <circle className="chart-dot" cx={20 + 5 * 52} cy={110 - (line[5] / max) * 90} r="5" fill="#fff" stroke="var(--chart-2)" strokeWidth="2.5" />
+              <circle className="chart-dot" cx={20 + 5 * 52} cy={110 - (line[5] / max) * 90} r="5" fill="var(--color-neutral-0)" stroke="var(--chart-2)" strokeWidth="2.5" />
             </svg>
             <div className="mt-1 flex gap-1.5">
               {settings.chart.map((color, i) => (
@@ -184,7 +219,7 @@ function Preview({ settings, logo, labels }: { settings: Required<AppearanceSett
           </div>
           <div className="flex flex-wrap gap-2">
             <span className="btn btn-primary inline-flex min-h-10 items-center bg-brand px-4 text-body-sm font-semibold text-white">{labels.previewButton}</span>
-            <span className="btn inline-flex min-h-10 items-center border border-neutral-300 bg-white px-4 text-body-sm font-semibold text-link">{labels.previewSecondary}</span>
+            <span className="btn inline-flex min-h-10 items-center border border-neutral-300 bg-neutral-0 px-4 text-body-sm font-semibold text-link">{labels.previewSecondary}</span>
           </div>
         </div>
       </div>
@@ -197,13 +232,14 @@ function Preview({ settings, logo, labels }: { settings: Required<AppearanceSett
  * in one click), chart palette and style, corners and background, seen live
  * before saving. The saved look applies to the workspace and the member space.
  */
-export function AppearanceEditor({ initial, base = DEFAULT_LOOK, initialLogo, fallbackLogo, labels, canEdit }: { initial: AppearanceSettings; base?: Required<AppearanceSettings>; initialLogo: string | null; fallbackLogo: string | null; labels: EditorLabels; canEdit: boolean }) {
-  const [settings, setSettings] = useState<Required<AppearanceSettings>>({ ...base, ...initial });
+export function AppearanceEditor({ initial, theme, initialLogo, fallbackLogo, labels, canEdit }: { initial: AppearanceSettings; theme?: string; initialLogo: string | null; fallbackLogo: string | null; labels: EditorLabels; canEdit: boolean }) {
+  const [settings, setSettings] = useState<Required<AppearanceSettings>>(fullLook(initial, theme));
   const [chosen, setChosen] = useState<AppearanceSettings>(initial);
   const [logo, setLogo] = useState<string | null>(initialLogo);
   const [logoMode, setLogoMode] = useState<"keep" | "set" | "remove">("keep");
   const [found, setFound] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const [lookMessage, setLookMessage] = useState("");
   const shownLogo = logo ?? (logoMode === "remove" ? fallbackLogo : initialLogo ?? fallbackLogo);
 
   const set = <K extends keyof AppearanceSettings>(key: K, value: Required<AppearanceSettings>[K]) => {
@@ -213,6 +249,12 @@ export function AppearanceEditor({ initial, base = DEFAULT_LOOK, initialLogo, fa
   const setMany = (values: AppearanceSettings) => {
     setSettings((current) => ({ ...current, ...values }) as Required<AppearanceSettings>);
     setChosen((current) => ({ ...current, ...values }));
+  };
+  const pickLook = (look: Look) => {
+    const preset = lookPreset(look, theme);
+    setSettings(preset);
+    setChosen(preset);
+    setLookMessage(labels.lookChosen.replace("{name}", labels.looks[look]));
   };
   const saved = useMemo(() => JSON.stringify(chosen), [chosen]);
 
@@ -252,6 +294,27 @@ export function AppearanceEditor({ initial, base = DEFAULT_LOOK, initialLogo, fa
       <input type="hidden" name="logo_mode" value={logoMode} />
       <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-5">
         <section className={section}>
+          <h2 className={heading}>{labels.looksTitle}</h2>
+          <p className="text-body-sm text-neutral-600">{labels.looksHelp}</p>
+          <div role="radiogroup" aria-label={labels.looksTitle} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {LOOKS.map((look) => (
+              <label key={look} className={`flex cursor-pointer flex-col overflow-hidden rounded-2xl border-2 bg-neutral-0 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand/40 ${settings.look === look ? "border-brand" : "border-neutral-200"}`}>
+                <input type="radio" name="look-name" value={look} checked={settings.look === look} onChange={() => pickLook(look)} className="sr-only" />
+                <LookThumb look={lookPreset(look, theme)} />
+                <span className="flex items-start justify-between gap-2 p-3">
+                  <span className="flex flex-col">
+                    <span className="text-body-sm font-bold text-neutral-900">{labels.looks[look]}</span>
+                    <span className="text-caption text-neutral-600">{labels.looksAbout[look]}</span>
+                  </span>
+                  {settings.look === look && <Icon name="check" className="size-5 shrink-0 text-brand" />}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p role="status" className="text-body-sm text-neutral-700">{lookMessage}</p>
+        </section>
+
+        <section className={section}>
           <h2 className={heading}>{labels.logoTitle}</h2>
           <p className="text-body-sm text-neutral-600">{labels.logoHelp}</p>
           <div className="flex flex-wrap items-center gap-4">
@@ -284,7 +347,7 @@ export function AppearanceEditor({ initial, base = DEFAULT_LOOK, initialLogo, fa
               <p className="text-body-sm font-semibold text-neutral-900">{labels.found}</p>
               <ul className="flex flex-wrap gap-2">
                 {found.map((color) => (
-                  <li key={color} className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white py-1 pr-1 pl-1.5">
+                  <li key={color} className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-0 py-1 pr-1 pl-1.5">
                     <span className="size-7 rounded-full border border-neutral-200" style={{ background: color }} aria-hidden="true" />
                     <span className="text-caption font-medium text-neutral-700">{color}</span>
                     <button type="button" className="rounded-full bg-neutral-100 px-2 py-1 text-caption font-semibold text-neutral-800" onClick={() => set("primary", color)}>{labels.useAsPrimary}</button>
@@ -328,12 +391,12 @@ export function AppearanceEditor({ initial, base = DEFAULT_LOOK, initialLogo, fa
             </div>
             <div className="flex flex-wrap gap-2">
               {found.length > 0 && (
-                <button type="button" className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-caption font-semibold" onClick={() => setMany({ chart: lookFromColors(found).chart })}>
+                <button type="button" className="rounded-full border border-neutral-200 bg-neutral-0 px-3 py-1.5 text-caption font-semibold" onClick={() => setMany({ chart: lookFromColors(found).chart })}>
                   {labels.presetLogo}
                 </button>
               )}
               {presetNames.map((name) => (
-                <button key={name} type="button" className="flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-caption font-semibold" onClick={() => set("chart", CHART_PRESETS[name])}>
+                <button key={name} type="button" className="flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-0 px-3 py-1.5 text-caption font-semibold" onClick={() => set("chart", CHART_PRESETS[name])}>
                   <span className="flex" aria-hidden="true">
                     {CHART_PRESETS[name].slice(0, 4).map((color) => <span key={color} className="-ml-1 size-3.5 rounded-full border border-white first:ml-0" style={{ background: color }} />)}
                   </span>
@@ -363,8 +426,9 @@ export function AppearanceEditor({ initial, base = DEFAULT_LOOK, initialLogo, fa
               type="button"
               variant="ghost"
               onClick={() => {
-                setSettings({ ...base });
+                setSettings(lookPreset(DEFAULT_LOOK_NAME, theme));
                 setChosen({});
+                setLookMessage("");
                 setMessage(labels.resetDone);
               }}
             >

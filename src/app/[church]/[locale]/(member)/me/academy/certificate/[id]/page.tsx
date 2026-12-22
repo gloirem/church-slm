@@ -53,7 +53,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
         {c.status === "valid" && <PrintButton label={t("print")} />}
       </div>
       {c.status !== "valid" && <Notice tone="error">{t(`status.${c.status}`)}{c.status_reason ? ` — ${c.status_reason}` : ""}</Notice>}
-      <article className={`relative flex flex-col items-center gap-5 rounded-lg border-4 border-double border-primary-700 bg-neutral-0 px-6 py-10 text-center shadow-elev-1 print:border-primary-700 print:shadow-none ${c.status !== "valid" ? "opacity-60" : ""}`}>
+      <article className={`paper relative flex flex-col items-center gap-5 rounded-lg border-4 border-double border-primary-700 bg-neutral-0 px-6 py-10 text-center shadow-elev-1 print:border-primary-700 print:shadow-none ${c.status !== "valid" ? "opacity-60" : ""}`}>
         <ChurchLogo logo={logo} shortName={church.shortName} />
         <p className="text-caption font-semibold tracking-widest text-primary-700 uppercase">{church.name}</p>
         <h1 className="font-display text-h2 text-neutral-900" style={title}>{c.kind === "programme" ? t("headingProgramme") : t("headingCourse")}</h1>

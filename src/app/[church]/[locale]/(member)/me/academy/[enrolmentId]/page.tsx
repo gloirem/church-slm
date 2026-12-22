@@ -80,7 +80,7 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
                     </summary>
                     <div className="mt-3 flex flex-col gap-3">
                       {video && (
-                        <div className="aspect-video w-full overflow-hidden rounded-md bg-neutral-900">
+                        <div className="aspect-video w-full overflow-hidden rounded-md bg-ink">
                           <iframe src={video} title={lesson.title} className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
                         </div>
                       )}

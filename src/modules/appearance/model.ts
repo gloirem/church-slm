@@ -7,13 +7,19 @@
 export const CHART_STYLES = ["soft", "bold", "minimal"] as const;
 export const CORNERS = ["soft", "medium", "sharp"] as const;
 export const BACKGROUNDS = ["glow", "plain", "pattern"] as const;
-export const MENUS = ["gradient", "solid"] as const;
+export const MENUS = ["gradient", "solid", "soft"] as const;
+/** Ready-made looks: the frame of the app (light or dark surfaces, typeface, figure tiles). */
+export const LOOKS = ["ivoire", "minuit", "pastel", "classic"] as const;
+export type Look = (typeof LOOKS)[number];
+/** The look of a church that has not chosen one (owner, 22 Dec 2026). */
+export const DEFAULT_LOOK_NAME: Look = "minuit";
 export type ChartStyle = (typeof CHART_STYLES)[number];
 export type Corners = (typeof CORNERS)[number];
 export type Background = (typeof BACKGROUNDS)[number];
 export type MenuStyle = (typeof MENUS)[number];
 
 export interface AppearanceSettings {
+  look?: Look;
   primary?: string;
   accent?: string;
   heroFrom?: string;
@@ -32,8 +38,9 @@ export interface Appearance {
 
 export const HEX = /^#[0-9a-fA-F]{6}$/;
 
-/** The platform's own look, used for anything the church has not chosen. */
+/** The platform's first look ("Classique"). */
 export const DEFAULT_LOOK: Required<AppearanceSettings> = {
+  look: "classic",
   primary: "#143D2F",
   accent: "#C79A3A",
   heroFrom: "#143D2F",
@@ -57,6 +64,32 @@ export function baseLook(theme: string | undefined): Required<AppearanceSettings
   return theme === "navy" ? NAVY_LOOK : DEFAULT_LOOK;
 }
 
+/** Everything a ready-made look sets; the church can still change each part afterwards. */
+export function lookPreset(look: Look, theme?: string): Required<AppearanceSettings> {
+  return look === "classic" ? baseLook(theme) : PRESETS[look];
+}
+const PRESETS: Record<Exclude<Look, "classic">, Required<AppearanceSettings>> = {
+  ivoire: {
+    look: "ivoire", primary: "#23407A", accent: "#C9962E", heroFrom: "#16294F", heroTo: "#3A5FA8", menu: "soft",
+    chart: ["#23407A", "#B4233C", "#C9962E", "#7A93C2", "#D98A99"], chartStyle: "soft", corners: "medium", background: "plain",
+  },
+  minuit: {
+    look: "minuit", primary: "#C92745", accent: "#F2B84B", heroFrom: "#7A1730", heroTo: "#7B2E9E", menu: "soft",
+    chart: ["#F2B84B", "#F0566E", "#8B7CF6", "#5EB3F6", "#F9A8D4"], chartStyle: "soft", corners: "medium", background: "glow",
+  },
+  pastel: {
+    look: "pastel", primary: "#5B3FD6", accent: "#E5487A", heroFrom: "#6D4AFF", heroTo: "#C93468", menu: "gradient",
+    chart: ["#5B3FD6", "#E5487A", "#F4A340", "#38BDF8", "#34D399"], chartStyle: "soft", corners: "soft", background: "glow",
+  },
+};
+/** The complete look of a church: its ready-made look, with its own choices on top. */
+export function fullLook(settings: AppearanceSettings, theme?: string): Required<AppearanceSettings> {
+  return { ...lookPreset(settings.look ?? DEFAULT_LOOK_NAME, theme), ...settings } as Required<AppearanceSettings>;
+}
+export const isDark = (look: Look | undefined) => look === "minuit";
+/** Card and page colours of the dark look; the same values are in globals.css. */
+const NIGHT = { card: "#111A2C", canvas: "#090E1A" };
+
 /** Ready-made palettes for the charts. */
 export const CHART_PRESETS: Record<string, string[]> = {
   fresh: DEFAULT_LOOK.chart,
@@ -76,10 +109,12 @@ export function cleanSettings(raw: unknown): AppearanceSettings {
     if (typeof color === "string" && HEX.test(color)) out[key] = color.toUpperCase();
   }
   const pick = <T extends string>(key: string, allowed: readonly T[]) => (allowed.includes(value[key] as T) ? (value[key] as T) : undefined);
+  const look = pick("look", LOOKS);
   const menu = pick("menu", MENUS);
   const chartStyle = pick("chartStyle", CHART_STYLES);
   const corners = pick("corners", CORNERS);
   const background = pick("background", BACKGROUNDS);
+  if (look) out.look = look;
   if (menu) out.menu = menu;
   if (chartStyle) out.chartStyle = chartStyle;
   if (corners) out.corners = corners;
@@ -140,10 +175,10 @@ export function readableOnWhite(hex: string): string {
   return color;
 }
 /** Lightens a colour (same hue) until it stands out on the near-black sign-in page. */
-export function glowOnDark(hex: string, min = 4.5): string {
+export function glowOnDark(hex: string, min = 4.5, background = SIGN_IN_BACKGROUND): string {
   const [h, s, l] = rgbToHsl(...hexToRgb(hex));
   let color = hex;
-  for (let step = 1; step <= 20 && contrast(color, SIGN_IN_BACKGROUND) < min; step++) {
+  for (let step = 1; step <= 20 && contrast(color, background) < min; step++) {
     color = hslToHex(h, Math.max(s, 0.55), Math.min(0.92, l + step * 0.035));
   }
   return color;
@@ -167,7 +202,7 @@ export interface SignInLook {
  * where needed so they show on the dark background.
  */
 export function signInLook(settings: AppearanceSettings, theme: string | undefined): SignInLook {
-  const look = { ...baseLook(theme), ...settings };
+  const look = fullLook(settings, theme);
   const chart = look.chart.length ? look.chart : DEFAULT_LOOK.chart;
   const line = (hex: string) => glowOnDark(hex, 3.2);
   const buttonFrom = readableOnWhite(look.primary);
@@ -237,23 +272,34 @@ const CORNER_RADIUS: Record<Corners, [string, string, string]> = {
   sharp: ["6px", "6px", "4px"],
 };
 
-/** CSS variables of a look, set on the workspace (and the member space). */
+/** CSS variables of a look, set on the workspace (and the member space). Pass a complete look (`fullLook`). */
 export function appearanceStyle(settings: AppearanceSettings): Record<string, string> {
   const style: Record<string, string> = {};
   const { primary, accent, heroFrom, heroTo, chart, menu, corners } = settings;
+  const dark = isDark(settings.look);
+  const surface = dark ? NIGHT.card : "#FFFFFF";
+  const canvas = dark ? NIGHT.canvas : "#FFFFFF";
   if (primary) {
+    // Text in the church's colour: on dark surfaces the accent reads better than a deep main colour.
+    const ink = dark ? glowOnDark(accent ?? primary, 6, NIGHT.card) : readableOnWhite(primary);
     style["--brand-primary"] = primary;
     style["--brand-primary-hover"] = mix(primary, "#000000", 0.16);
-    style["--brand-primary-soft"] = mix(primary, "#FFFFFF", 0.9);
-    style["--link"] = readableOnWhite(primary);
-    style["--rail-active-shadow"] = primary;
-    style["--rail-active"] = menu === "solid" ? primary : `linear-gradient(135deg, ${primary}, ${mix(primary, accent ?? "#3F7CF0", 0.35)})`;
-    style["--canvas-glow-a"] = mix(primary, "#FFFFFF", 0.86);
+    style["--brand-primary-soft"] = mix(primary, surface, dark ? 0.82 : 0.9);
+    style["--brand-ink"] = ink;
+    style["--link"] = ink;
+    style["--focus-ring"] = ink;
+    style["--rail-active-shadow"] = menu === "soft" ? "transparent" : primary;
+    style["--rail-active"] =
+      menu === "soft" ? (dark ? "#1C2741" : mix(primary, "#FFFFFF", 0.91)) : menu === "solid" ? primary : `linear-gradient(135deg, ${primary}, ${mix(primary, accent ?? "#3F7CF0", 0.35)})`;
+    style["--rail-active-ink"] = menu !== "soft" ? "#FFFFFF" : dark ? "#EEF2FA" : "#0E1726";
+    style["--rail-active-icon"] = menu === "soft" ? ink : "#FFFFFF";
+    style["--canvas-glow-a"] = mix(primary, canvas, dark ? 0.78 : 0.86);
+    style["--button-fill"] = dark && heroTo ? `linear-gradient(135deg, ${primary}, ${heroTo})` : primary;
   }
   if (accent) {
     style["--brand-accent"] = accent;
-    style["--accent-on-light"] = readableOnWhite(accent);
-    style["--canvas-glow-b"] = mix(accent, "#FFFFFF", 0.86);
+    style["--accent-on-light"] = dark ? glowOnDark(accent, 5, NIGHT.card) : readableOnWhite(accent);
+    style["--canvas-glow-b"] = mix(accent, canvas, dark ? 0.9 : 0.86);
   }
   if (heroFrom) style["--hero-from"] = heroFrom;
   if (heroTo) style["--hero-to"] = heroTo;
@@ -269,9 +315,10 @@ export function appearanceStyle(settings: AppearanceSettings): Record<string, st
   return style;
 }
 
-/** Data attributes that switch the chart style and the background. */
+/** Data attributes that switch the look, the chart style and the background. */
 export function appearanceData(settings: AppearanceSettings): Record<string, string> {
   return {
+    "data-look": settings.look ?? DEFAULT_LOOK_NAME,
     "data-charts": settings.chartStyle ?? "soft",
     "data-canvas": settings.background ?? "glow",
     "data-tiles": settings.chart?.length ? "palette" : "default",

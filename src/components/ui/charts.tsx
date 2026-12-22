@@ -152,8 +152,8 @@ export function BarPairs({ label, data, names, format }: { label: string; data: 
   );
 }
 
-/** One or two smooth curves over time, each with a fill that fades into the background. */
-export function AreaLines({ label, labels, series, format }: { label: string; labels: string[]; series: { name: string; values: number[] }[]; format: (n: number) => string }) {
+/** One or two smooth curves over time, each with a fill that fades into the background. A `dashed` series is a plain dashed line; `endLabels={false}` leaves out the value written at the end. */
+export function AreaLines({ label, labels, series, format, endLabels = true }: { label: string; labels: string[]; series: { name: string; values: number[]; dashed?: boolean }[]; format: (n: number) => string; endLabels?: boolean }) {
   const ticks = axisTicks(Math.max(1, ...series.flatMap((s) => s.values)));
   const top = ticks[ticks.length - 1];
   const inner = { w: W - PAD.left - PAD.right, h: H - PAD.top - PAD.bottom };
@@ -181,8 +181,8 @@ export function AreaLines({ label, labels, series, format }: { label: string; la
           const last = points[points.length - 1];
           return (
             <g key={s.name}>
-              <path className="chart-area" d={`${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#${gid(label, k)})`} />
-              <path className="chart-line" d={line} fill="none" stroke={colors[k]} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+              {!s.dashed && <path className="chart-area" d={`${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#${gid(label, k)})`} />}
+              <path className={s.dashed ? undefined : "chart-line"} d={line} fill="none" stroke={colors[k]} strokeWidth={s.dashed ? 2 : 3} strokeDasharray={s.dashed ? "6 5" : undefined} strokeLinejoin="round" strokeLinecap="round" />
               {s.values.map((v, i) =>
                 dots || i === s.values.length - 1 ? (
                   <circle key={i} className="chart-dot" cx={x(i)} cy={y(v)} r={i === s.values.length - 1 ? 5 : 3} fill="var(--color-neutral-0)" stroke={colors[k]} strokeWidth="2.5">
@@ -194,10 +194,10 @@ export function AreaLines({ label, labels, series, format }: { label: string; la
                   </circle>
                 ),
               )}
-              {last && (
+              {last && endLabels && (
                 <g>
                   <rect x={last[0] - 26} y={last[1] - 30} width="52" height="20" rx="10" fill={colors[k]} />
-                  <text x={last[0]} y={last[1] - 16} textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">
+                  <text x={last[0]} y={last[1] - 16} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--chart-on, #ffffff)">
                     {format(s.values[s.values.length - 1])}
                   </text>
                 </g>
@@ -378,10 +378,10 @@ function KpiValue({ value }: { value: string | null }) {
   }
   const { amount, currency, before } = splitAmount(value);
   const plain = currency === null && /[A-Za-z]/.test(value);
-  const size = plain ? "text-h2 break-words" : amount.length > 9 ? "text-h2 whitespace-nowrap" : "text-display-sm whitespace-nowrap";
-  const unit = currency && <span className="text-body font-semibold tracking-normal text-neutral-500">{currency}</span>;
+  const size = currency ? "kpi-money" : plain ? "text-h2 break-words" : amount.length > 9 ? "text-h2 whitespace-nowrap" : "text-display-sm whitespace-nowrap";
+  const unit = currency && <span className="kpi-unit font-semibold tracking-normal text-neutral-500">{currency}</span>;
   return (
-    <dd className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 font-display font-bold tracking-tight text-neutral-900 tabular-nums ${size}`}>
+    <dd className={`flex min-w-0 items-baseline gap-x-1.5 font-display font-bold tracking-tight text-neutral-900 tabular-nums ${size}`}>
       {before && unit}
       <span>{amount}</span>
       {!before && unit}
@@ -390,8 +390,8 @@ function KpiValue({ value }: { value: string | null }) {
 }
 
 /** A key figure in a soft coloured tile, with an optional status line and trend. */
-export function Kpi({ label, value, note, tone = "neutral", trend, icon }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad"; trend?: number[]; icon?: IconName }) {
-  const tones = { neutral: "bg-white/70 text-neutral-700", good: "bg-white/80 text-success-ink", warn: "bg-white/80 text-warning-ink", bad: "bg-white/80 text-danger-ink" };
+export function Kpi({ label, value, note, tone = "neutral", trend, trendColor = 0, icon }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad"; trend?: number[]; trendColor?: number; icon?: IconName }) {
+  const tones = { neutral: "text-neutral-700", good: "text-success-ink", warn: "text-warning-ink", bad: "text-danger-ink" };
   const marks = { neutral: "", good: "▲ ", warn: "● ", bad: "▼ " };
   return (
     <div className="kpi relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[20px] p-4 md:p-5">
@@ -404,10 +404,10 @@ export function Kpi({ label, value, note, tone = "neutral", trend, icon }: { lab
       <KpiValue value={value} />
       {trend && trend.length > 1 && (
         <dd className="-mx-1">
-          <Sparkline values={trend} label={label} />
+          <Sparkline values={trend} label={label} color={trendColor} />
         </dd>
       )}
-      {note && <dd className={`w-max max-w-full truncate rounded-full px-2.5 py-0.5 text-caption font-semibold shadow-sm ${tones[tone]}`}>{marks[tone]}{note}</dd>}
+      {note && <dd className={`kpi-note w-max max-w-full truncate rounded-full px-2.5 py-0.5 text-caption font-semibold shadow-sm ${tones[tone]}`}>{marks[tone]}{note}</dd>}
     </div>
   );
 }

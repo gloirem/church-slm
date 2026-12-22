@@ -3782,7 +3782,8 @@
       "printStatement": "Imprimer le relevé de l’année",
       "onlyConfirmed": "Seuls les dons enregistrés à votre nom et vérifiés apparaissent ici. Les offrandes déposées anonymement pendant le culte n’y figurent pas.",
       "noRecord": "Votre fiche de membre n’est pas encore reliée à votre compte. Adressez-vous au secrétariat."
-    }
+    },
+    "newEntry": "Nouvelle écriture"
   },
   "ministries": {
     "title": "Ministères et départements",
@@ -9607,7 +9608,8 @@
       "menu": "Page ouverte dans le menu",
       "menus": {
         "gradient": "Dégradé",
-        "solid": "Couleur unie"
+        "solid": "Couleur unie",
+        "soft": "Discret"
       }
     },
     "charts": {
@@ -9653,6 +9655,23 @@
       "visitors": "Visiteurs",
       "families": "Familles",
       "chart": "Présences du mois"
+    },
+    "looks": {
+      "title": "Style prêt à l’emploi",
+      "help": "Choisissez un style complet en un clic. Vous pouvez ensuite changer chaque couleur et chaque détail plus bas.",
+      "chosen": "Style « {name} » choisi. Regardez l’aperçu, puis enregistrez.",
+      "names": {
+        "ivoire": "Ivoire",
+        "minuit": "Minuit",
+        "pastel": "Pastel",
+        "classic": "Classique"
+      },
+      "about": {
+        "ivoire": "Clair, net et calme",
+        "minuit": "Sombre, or et cramoisi",
+        "pastel": "Doux et coloré",
+        "classic": "Le premier style de l’application"
+      }
     }
   }
 }

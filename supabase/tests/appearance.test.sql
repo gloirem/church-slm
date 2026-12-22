@@ -20,6 +20,10 @@ select tests.affects('AP06 [+] keeping the logo while changing colours',
   $q$ select public.save_appearance(tests.org('org1'), '{"primary":"#123456"}', null, 'keep') $q$, 1);
 select tests.row_count('AP07 [+] … the logo is still there',
   $q$ select 1 from public.org_appearance where organization_id = tests.org('org1') and logo is not null and settings ->> 'primary' = '#123456' $q$, 1);
+select tests.affects('AP10 [+] a ready-made look with a soft menu is saved',
+  $q$ select public.save_appearance(tests.org('org1'), '{"look":"minuit","menu":"soft","primary":"#C92745"}') $q$, 1);
+select tests.rejects('AP11 [-] an unknown look is refused',
+  $q$ select public.save_appearance(tests.org('org1'), '{"look":"neon"}') $q$, '23514');
 select tests.login('member1');
 select tests.rejects('AP08 [-] a member cannot change the look',
   $q$ select public.save_appearance(tests.org('org1'), '{}') $q$);

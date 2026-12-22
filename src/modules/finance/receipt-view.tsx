@@ -21,7 +21,7 @@ export async function ReceiptView({ receipt, church, locale }: { receipt: Receip
     [t("checkedBy"), receipt.validated_by_name ?? "—"],
   ];
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-lg border border-neutral-200 bg-neutral-0 p-6 sm:p-10 print:border-0 print:p-0">
+    <article className="paper mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-lg border border-neutral-200 bg-neutral-0 p-6 sm:p-10 print:border-0 print:p-0">
       <header className="flex items-center gap-4 border-b border-neutral-200 pb-5">
         {church.staff?.logo && <Image src={church.staff.logo} alt="" width={128} height={128} className="size-16 object-contain" />}
         <div>

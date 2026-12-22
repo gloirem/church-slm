@@ -119,7 +119,7 @@ export function DoorDesk({ planId, labels, people, locale }: { planId: string; l
           </Button>
         )}
         {canScan === false && <p className="text-caption text-neutral-600">{labels.noCamera}</p>}
-        {scanning && <video ref={video} muted playsInline className="aspect-square w-full max-w-sm rounded-lg bg-neutral-900 object-cover" />}
+        {scanning && <video ref={video} muted playsInline className="aspect-square w-full max-w-sm rounded-lg bg-ink object-cover" />}
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={(event) => {

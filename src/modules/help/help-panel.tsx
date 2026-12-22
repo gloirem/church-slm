@@ -59,7 +59,7 @@ export function HelpPanel({ pages, labels }: { pages: Record<string, PageHelp>; 
       </button>
       {open && help && (
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={labels.title}>
-          <button type="button" aria-label={labels.close} className="absolute inset-0 bg-neutral-900/30" onClick={() => setOpen(false)} />
+          <button type="button" aria-label={labels.close} className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <aside className="relative flex h-full w-full max-w-md flex-col gap-5 overflow-y-auto bg-neutral-0 p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>

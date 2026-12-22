@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { signOut } from "@/modules/auth/actions";
-import { appearanceStyle } from "@/modules/appearance/model";
+import { appearanceStyle, fullLook } from "@/modules/appearance/model";
 import { getAppearance } from "@/modules/appearance/queries";
 import { getProfile } from "@/modules/website/repository";
 import { isSupabaseConfigured } from "@/services/supabase/config";
@@ -42,11 +42,12 @@ export default async function MemberLayout({ children }: { children: ReactNode }
   ]);
   const help = await getTranslations("help");
   const [{ logo }, look] = await Promise.all([getProfile(church.slug, locale), getAppearance(church.slug)]);
+  const settings = fullLook(look.settings, church.staff?.theme);
   const connected = isSupabaseConfigured();
 
   return (
     // The church's colours from Administration → Apparence (buttons, links).
-    <div className="flex flex-1 flex-col bg-neutral-50" style={appearanceStyle(look.settings) as CSSProperties}>
+    <div className="member-space flex flex-1 flex-col bg-neutral-50 text-neutral-900" style={appearanceStyle(settings) as CSSProperties} data-look={settings.look}>
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-0 shadow-elev-1 print:hidden">
         <div className="mx-auto flex min-h-14 w-full max-w-3xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-3">

@@ -94,7 +94,7 @@ export function V75Importer({ labels, locale }: { labels: ImporterLabels; locale
               accept=".html,text/html"
               required
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="rounded-xl border border-neutral-300 bg-white p-3 text-body-sm font-normal file:mr-3 file:rounded-full file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:font-semibold"
+              className="rounded-xl border border-neutral-300 bg-neutral-0 p-3 text-body-sm font-normal file:mr-3 file:rounded-full file:border-0 file:bg-neutral-100 file:px-4 file:py-2 file:font-semibold"
             />
             <span className="font-normal text-neutral-600">{labels.fileHelp}</span>
           </label>
@@ -106,7 +106,7 @@ export function V75Importer({ labels, locale }: { labels: ImporterLabels; locale
               autoComplete="off"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="rounded-xl border border-neutral-300 bg-white p-3 text-body font-normal"
+              className="rounded-xl border border-neutral-300 bg-neutral-0 p-3 text-body font-normal"
             />
             <span className="font-normal text-neutral-600">{labels.passwordHelp}</span>
           </label>
@@ -175,7 +175,7 @@ export function V75Importer({ labels, locale }: { labels: ImporterLabels; locale
         <div className="flex flex-col gap-2" role="status" aria-live="polite">
           <p className="text-body-sm font-semibold text-neutral-800">{fill(labels.sending, { done: progress.done, total: progress.total })}</p>
           <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
-            <div className="h-full rounded-full transition-all" style={{ width: `${progress.total ? (progress.done * 100) / progress.total : 0}%`, background: "var(--rail-active)" }} />
+            <div className="h-full rounded-full transition-all" style={{ width: `${progress.total ? (progress.done * 100) / progress.total : 0}%`, background: "var(--button-fill)" }} />
           </div>
         </div>
       )}

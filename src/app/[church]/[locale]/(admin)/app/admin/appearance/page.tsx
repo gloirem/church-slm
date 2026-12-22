@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentChurch } from "@/lib/tenant/current";
 import { saveAppearance } from "@/modules/appearance/actions";
 import { AppearanceEditor, type EditorLabels } from "@/modules/appearance/editor";
-import { baseLook, BACKGROUNDS, CHART_PRESETS, CHART_STYLES, CORNERS, MENUS } from "@/modules/appearance/model";
+import { BACKGROUNDS, CHART_PRESETS, CHART_STYLES, CORNERS, LOOKS, MENUS } from "@/modules/appearance/model";
 import { getAppearance } from "@/modules/appearance/queries";
 import { AdminTabs } from "@/modules/administration/views";
 import { ActionForm } from "@/modules/cms/action-form";
@@ -32,6 +32,7 @@ export default async function AppearancePage() {
   const say = t as unknown as (key: string) => string;
   const map = <T extends string>(keys: readonly T[], prefix: string) => Object.fromEntries(keys.map((key) => [key, say(`${prefix}.${key}`)])) as Record<T, string>;
   const labels: EditorLabels = {
+    looksTitle: t("looks.title"), looksHelp: t("looks.help"), lookChosen: (t.raw as (key: string) => string)("looks.chosen"), looks: map(LOOKS, "looks.names"), looksAbout: map(LOOKS, "looks.about"),
     logoTitle: t("logo.title"), logoHelp: t("logo.help"), logoChange: t("logo.change"), logoRemove: t("logo.remove"), logoNone: t("logo.none"),
     logoTooBig: t("logo.tooBig"), fromLogo: t("logo.fromLogo"), fromLogoDone: t("logo.fromLogoDone"), fromLogoNone: t("logo.fromLogoNone"),
     found: t("logo.found"), useAsPrimary: t("logo.useAsPrimary"), useAsAccent: t("logo.useAsAccent"),
@@ -51,7 +52,7 @@ export default async function AppearancePage() {
       <ActionForm action={saveAppearance} labels={formLabels} submitLabel={t("save")} connected allowed={canEdit}>
         <AppearanceEditor
           initial={appearance.settings}
-          base={baseLook(church.staff?.theme)}
+          theme={church.staff?.theme}
           initialLogo={appearance.logo}
           fallbackLogo={church.staff?.logo ?? null}
           labels={labels}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, Josefin_Sans, Plus_Jakarta_Sans, Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { Geist, Manrope, Outfit, Bricolage_Grotesque, Inter, Josefin_Sans, Plus_Jakarta_Sans, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
@@ -32,6 +32,10 @@ const bricolage = Bricolage_Grotesque({
 const josefin = Josefin_Sans({ subsets: ["latin"], display: "swap", variable: "--font-josefin", weight: ["600", "700"], preload: false });
 // The management area and sign-in pages (premium look, 21 Dec 2026).
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap", variable: "--font-jakarta", weight: ["400", "500", "600", "700", "800"], preload: false });
+// Typefaces of the ready-made looks (Apparence): only the chosen one is downloaded.
+const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist", preload: false });
+const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope", preload: false });
+const outfit = Outfit({ subsets: ["latin"], display: "swap", variable: "--font-outfit", preload: false });
 const sourceSans = Source_Sans_3({ subsets: ["latin"], display: "swap", variable: "--font-source-sans", weight: ["400", "600", "700"], preload: false });
 
 export function generateStaticParams() {
@@ -68,7 +72,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[ch
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${sourceSerif.variable} ${bricolage.variable} ${josefin.variable} ${sourceSans.variable} ${jakarta.variable} antialiased`}
+      className={`${inter.variable} ${sourceSerif.variable} ${bricolage.variable} ${josefin.variable} ${sourceSans.variable} ${jakarta.variable} ${geist.variable} ${manrope.variable} ${outfit.variable} antialiased`}
       style={brandCssVars({ ...church.brand, ...brand }) as CSSProperties}
     >
       <body className="flex min-h-dvh flex-col">

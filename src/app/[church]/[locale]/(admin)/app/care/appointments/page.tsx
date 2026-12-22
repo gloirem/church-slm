@@ -58,7 +58,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
   };
   const personHref = (person: (typeof people)[number]) =>
     person.personId ? `/app/care/appointments/person?m=${person.personId}` : `/app/care/appointments/person?x=${encodeURIComponent(person.externalName)}`;
-  const chip = (active: boolean) => `rounded-full border-[1.5px] px-3 py-1.5 text-body-sm font-bold ${active ? "border-transparent text-white" : "border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50"}`;
+  const chip = (active: boolean) => `rounded-full border-[1.5px] px-3 py-1.5 text-body-sm font-bold ${active ? "border-transparent text-white" : "border-neutral-300 bg-neutral-0 text-neutral-800 hover:bg-neutral-50"}`;
 
   return (
     <>
@@ -85,18 +85,18 @@ export default async function InterviewsPage({ searchParams }: Props) {
         <form className="flex flex-wrap gap-2" role="search">
           {selected && <input type="hidden" name="need" value={selected} />}
           <label className="sr-only" htmlFor="q">Rechercher</label>
-          <input id="q" name="q" type="search" defaultValue={one(query.q)} placeholder="Rechercher une personne, un besoin, un mot dans les commentaires…" className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-body-sm" />
+          <input id="q" name="q" type="search" defaultValue={one(query.q)} placeholder="Rechercher une personne, un besoin, un mot dans les commentaires…" className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-neutral-0 px-4 py-2.5 text-body-sm" />
         </form>
 
         <div className="flex flex-wrap items-center gap-2">
           {labels.list.length ? (
             <>
               <span className="mr-1 text-caption font-bold tracking-wider text-neutral-600 uppercase">Besoins notés par les pasteurs :</span>
-              <Link href={href({ need: "" })} className={chip(!selected)} style={!selected ? { background: "var(--rail-active)" } : undefined}>
+              <Link href={href({ need: "" })} className={chip(!selected)} style={!selected ? { background: "var(--button-fill)" } : undefined}>
                 Tous <i className="not-italic opacity-70">{people.length}</i>
               </Link>
               {labels.list.map((label) => (
-                <Link key={label.key} href={href({ need: selected === label.key ? "" : label.key })} className={chip(selected === label.key)} style={selected === label.key ? { background: "var(--rail-active)" } : undefined}>
+                <Link key={label.key} href={href({ need: selected === label.key ? "" : label.key })} className={chip(selected === label.key)} style={selected === label.key ? { background: "var(--button-fill)" } : undefined}>
                   {label.text} <i className="not-italic opacity-70">{label.count}</i>
                 </Link>
               ))}

@@ -45,8 +45,8 @@ export default async function CelebrationsPage({ searchParams }: Props) {
     if (k) params.set("kind", k);
     return `/app/members/celebrations?${params.toString()}`;
   };
-  const chip = (active: boolean) => `rounded-full px-4 py-2 text-body-sm font-semibold transition-colors ${active ? "text-white shadow-sm" : "bg-white text-neutral-700 hover:bg-neutral-100"}`;
-  const activeStyle = { background: "var(--rail-active)" };
+  const chip = (active: boolean) => `rounded-full px-4 py-2 text-body-sm font-semibold transition-colors ${active ? "text-white shadow-sm" : "bg-neutral-0 text-neutral-700 hover:bg-neutral-100"}`;
+  const activeStyle = { background: "var(--button-fill)" };
 
   return (
     <>
