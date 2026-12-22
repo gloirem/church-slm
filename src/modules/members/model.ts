@@ -62,6 +62,8 @@ export const MEMBER_PERMISSIONS = [
   "ministries.manage",
   "social.view",
   "social.approve",
+  "social.manage",
+  "social.treasury",
   "evangelism.view",
   "evangelism.manage",
   "evangelism.approve",

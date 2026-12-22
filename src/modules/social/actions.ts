@@ -6,6 +6,7 @@ import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
 import { CASE_TYPES, CATEGORIES, CRITERIA_COUNT, EXIT_REASONS, HEADINGS, MANUAL_STATUSES, MODES, PARTNER_KINDS, PRIORITIES, REGISTERS } from "./model";
+import { CASE_DETAILS, DETAIL_KEYS, REPORT_TEXTS } from "./schedule";
 
 const validId = (id: string) => UUID_SCHEMA.safeParse(id).success;
 const uuid = z.string().refine(validId, "optionInvalid");
@@ -106,6 +107,11 @@ const beneficiarySchema = z.object({
   household_size: smallInt(1, 60),
   birth_year: smallInt(1900, 2100),
   guardian: text(160),
+  sex: z.enum(["", "F", "M"], "optionInvalid").default("").transform((value) => value || null),
+  family: text(200),
+  school: text(200),
+  sponsor: text(160),
+  facility: text(200),
   notes: text(2000),
 });
 export async function saveBeneficiary(beneficiaryId: string | null, formData: FormData): Promise<ActionResult> {
@@ -131,20 +137,28 @@ const caseSchema = z.object({
   priority: option(PRIORITIES).default("P3"),
   summary: required(2000, 5),
   opened_on: date,
+  new_phone: text(40),
+  new_place: text(200),
+  reported_by: text(160),
+  ...Object.fromEntries(DETAIL_KEYS.map((key) => [key, text(200)])),
 });
+/** Only what belongs to this kind of request is kept. */
+function detailsOf(type: string, values: Record<string, unknown>): Record<string, string> {
+  return Object.fromEntries((CASE_DETAILS[type] ?? []).map((key) => [key, values[key]]).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
+}
 /** A request for help, for a known beneficiary or a new one recorded on the way. */
 export async function openCase(formData: FormData): Promise<ActionResult> {
   return write(caseSchema, formData, async (context, values) => {
     let beneficiary = values.beneficiary_id;
     if (!beneficiary) {
       if (!values.new_name || values.new_name.length < 2) return { error: { code: "23514", message: "beneficiary" } };
-      const created = await context.supabase.from("social_beneficiaries").insert({ organization_id: context.organizationId, full_name: values.new_name, category: values.new_category }).select("id").maybeSingle();
+      const created = await context.supabase.from("social_beneficiaries").insert({ organization_id: context.organizationId, full_name: values.new_name, category: values.new_category, phone: values.new_phone, place: values.new_place }).select("id").maybeSingle();
       if (created.error || !created.data) return { error: created.error ?? { code: "42501" } };
       beneficiary = created.data.id;
     }
     return context.supabase
       .from("social_cases")
-      .insert({ organization_id: context.organizationId, beneficiary_id: beneficiary, type: values.type, priority: values.priority, summary: values.summary, opened_on: values.opened_on })
+      .insert({ organization_id: context.organizationId, beneficiary_id: beneficiary, type: values.type, priority: values.priority, summary: values.summary, opened_on: values.opened_on, reported_by: values.reported_by, details: detailsOf(values.type, values as Record<string, unknown>) })
       .select("id")
       .maybeSingle();
   });
@@ -233,6 +247,7 @@ const disbursementSchema = z.object({
   mode: option(MODES),
   paid_on: date,
   receipt: text(120),
+  due_on: optionalDate,
 });
 export async function recordDisbursement(formData: FormData): Promise<ActionResult> {
   return write(disbursementSchema, formData, (context, values) =>
@@ -247,8 +262,17 @@ export async function recordDisbursement(formData: FormData): Promise<ActionResu
       p_mode: values.mode,
       p_paid_on: values.paid_on,
       p_receipt: values.receipt,
+      p_due_on: values.due_on,
     }),
   );
+}
+export async function refusePayment(aidId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(aidId)) return fail("invalid");
+  return write(cancelSchema, formData, (context, values) => context.supabase.rpc("social_refuse_payment", { p_aid: aidId, p_note: values.note }).then(done));
+}
+export async function tickStep(caseId: string, step: number, label: string, tick: boolean): Promise<ActionResult> {
+  if (!validId(caseId) || !Number.isInteger(step)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.rpc("social_tick_step", { p_case: caseId, p_step: step, p_label: label.slice(0, 200), p_done: tick }).then(done));
 }
 
 // Follow-up, registers, store -------------------------------------------------------------
@@ -265,14 +289,75 @@ export async function completeFollowup(followupId: string, formData: FormData): 
     context.supabase.from("social_followups").update({ done_on: new Date().toISOString().slice(0, 10), note: values.note }).eq("id", followupId).select("id").maybeSingle(),
   );
 }
-const registerSchema = z.object({ register: option(REGISTERS), beneficiary_id: uuid, started_on: date, review_on: optionalDate, notes: text(1000) });
+const criteriaOf = (formData: FormData) => [...new Set(formData.getAll("criterion").map(Number).filter((value) => Number.isInteger(value) && value >= 0 && value < 10))].sort((a, b) => a - b);
+const addMonths = (from: string, months: number) => {
+  const [year, month, day] = from.split("-").map(Number);
+  const last = new Date(Date.UTC(year, month - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, last))).toISOString().slice(0, 10);
+};
+const months = z.coerce.number("optionInvalid").int().min(1, "optionInvalid").max(24, "optionInvalid");
+const registerSchema = z.object({ register: option(REGISTERS), beneficiary_id: optionalUuid, new_name: text(160), started_on: date, months, notes: required(1000, 5) });
+/** Someone enters a category for a period, with at least one criterion met; the review falls at the end of the period. */
 export async function addRegisterEntry(formData: FormData): Promise<ActionResult> {
-  return write(registerSchema, formData, (context, values) => context.supabase.from("social_register_entries").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle());
+  const criteria = criteriaOf(formData);
+  if (criteria.length === 0) return fail("invalid", { criterion: "required" });
+  return write(registerSchema, formData, async (context, { months: period, new_name, ...values }) => {
+    let beneficiary = values.beneficiary_id;
+    if (!beneficiary) {
+      if (!new_name || new_name.length < 2) return { error: { code: "23514", message: "beneficiary" } };
+      const created = await context.supabase.from("social_beneficiaries").insert({ organization_id: context.organizationId, full_name: new_name }).select("id").maybeSingle();
+      if (created.error || !created.data) return { error: created.error ?? { code: "42501" } };
+      beneficiary = created.data.id;
+    }
+    return context.supabase
+      .from("social_register_entries")
+      .insert({ organization_id: context.organizationId, ...values, beneficiary_id: beneficiary, review_on: addMonths(values.started_on, period), criteria })
+      .select("id")
+      .maybeSingle();
+  });
 }
-const exitSchema = z.object({ exit_reason: option(EXIT_REASONS), ended_on: date });
-export async function endRegisterEntry(entryId: string, formData: FormData): Promise<ActionResult> {
+const reviewSchema = z.object({ outcome: option(["keep", "leave"] as const), months, exit_reason: option(EXIT_REASONS), note: text(1000) });
+export async function reviewRegisterEntry(entryId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(entryId)) return fail("invalid");
-  return write(exitSchema, formData, (context, values) => context.supabase.from("social_register_entries").update(values).eq("id", entryId).select("id").maybeSingle());
+  const criteria = criteriaOf(formData);
+  if (formData.get("outcome") === "keep" && criteria.length === 0) return fail("invalid", { criterion: "required" });
+  return write(reviewSchema, formData, (context, values) =>
+    context.supabase
+      .rpc("social_review_register", { p_entry: entryId, p_keep: values.outcome === "keep", p_months: values.months, p_criteria: criteria, p_reason: values.outcome === "leave" ? values.exit_reason : null, p_note: values.note })
+      .then(done),
+  );
+}
+export async function auditRegisters(month: string): Promise<ActionResult> {
+  if (!/^\d{4}-\d{2}$/.test(month)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.rpc("social_audit_registers", { p_organization_id: context.organizationId, p_month: `${month}-01` }).then(done));
+}
+
+// On call, report, statement --------------------------------------------------------------
+
+const oncallSchema = z.object({ name: text(160), phone: text(40) });
+/** Names the on-call person of a week; an empty name clears the week. */
+export async function saveOncall(week: string, formData: FormData): Promise<ActionResult> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return fail("invalid");
+  return write(oncallSchema, formData, (context, values) =>
+    values.name
+      ? context.supabase.from("social_oncall").upsert({ organization_id: context.organizationId, week_start: week, name: values.name, phone: values.phone }, { onConflict: "organization_id,week_start" }).select("id").maybeSingle()
+      : context.supabase.from("social_oncall").delete().eq("organization_id", context.organizationId).eq("week_start", week).then(done),
+  );
+}
+const reportSchema = z.object(Object.fromEntries(REPORT_TEXTS.map((key) => [key, text(6000)])));
+export async function saveSocialReport(year: number, formData: FormData): Promise<ActionResult> {
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) return fail("invalid");
+  return write(reportSchema, formData, (context, values) =>
+    context.supabase.from("social_reports").upsert({ organization_id: context.organizationId, year, texts: values as never }, { onConflict: "organization_id,year" }).select("id").maybeSingle(),
+  );
+}
+const statementSchema = z.object({ counted_usd: number(1_000_000_000), counted_cdf: number(1_000_000_000_000) });
+export async function signStatement(month: string, as: "treasurer" | "lead", formData: FormData): Promise<ActionResult> {
+  if (!/^\d{4}-\d{2}$/.test(month)) return fail("invalid");
+  if (as === "lead") return write(null, null, (context) => context.supabase.rpc("social_sign_statement", { p_organization_id: context.organizationId, p_month: `${month}-01`, p_as: "lead", p_usd: null, p_cdf: null }).then(done));
+  return write(statementSchema, formData, (context, values) =>
+    context.supabase.rpc("social_sign_statement", { p_organization_id: context.organizationId, p_month: `${month}-01`, p_as: "treasurer", p_usd: values.counted_usd, p_cdf: values.counted_cdf }).then(done),
+  );
 }
 const itemSchema = z.object({ name: required(120), unit: required(30) });
 export async function addStockItem(formData: FormData): Promise<ActionResult> {
@@ -286,6 +371,7 @@ const moveSchema = z.object({
   donor: text(160),
   beneficiary_id: optionalUuid,
   acknowledged: checked,
+  expires_on: optionalDate,
   note: text(300),
 });
 export async function addStockMove(formData: FormData): Promise<ActionResult> {
@@ -296,6 +382,7 @@ export async function addStockMove(formData: FormData): Promise<ActionResult> {
         organization_id: context.organizationId,
         ...values,
         donor: values.direction === "in" ? values.donor : null,
+        expires_on: values.direction === "in" ? values.expires_on : null,
         beneficiary_id: values.direction === "out" ? values.beneficiary_id : null,
         acknowledged: values.direction === "out" && values.acknowledged,
       })
@@ -320,12 +407,16 @@ export async function saveSocialBudget(year: number, formData: FormData): Promis
   });
 }
 const recurringSchema = z.object({ label: required(160), heading: option(HEADINGS), currency, amount: positive, day: z.coerce.number("optionInvalid").int().min(1, "optionInvalid").max(28, "optionInvalid") });
-export async function addRecurring(year: number, formData: FormData): Promise<ActionResult> {
-  if (!Number.isInteger(year) || year < 2020 || year > 2100) return fail("invalid");
-  const months = formData.getAll("month").map(Number).filter((month) => Number.isInteger(month) && month >= 1 && month <= 12);
-  if (months.length === 0) return fail("invalid", { month: "required" });
+/** Adds a recurring need, or corrects one. */
+export async function saveRecurring(year: number, recurringId: string | null, formData: FormData): Promise<ActionResult> {
+  if (!Number.isInteger(year) || year < 2020 || year > 2100 || (recurringId !== null && !validId(recurringId))) return fail("invalid");
+  const chosen = [...new Set(formData.getAll("month").map(Number).filter((month) => Number.isInteger(month) && month >= 1 && month <= 12))].sort((a, b) => a - b);
+  if (chosen.length === 0) return fail("invalid", { month: "required" });
+  const beneficiary_ids = [...new Set(formData.getAll("beneficiary").map(String).filter(validId))];
   return write(recurringSchema, formData, (context, values) =>
-    context.supabase.from("social_recurring").insert({ organization_id: context.organizationId, year, ...values, months: [...new Set(months)].sort((a, b) => a - b) }).select("id").maybeSingle(),
+    recurringId
+      ? context.supabase.from("social_recurring").update({ ...values, months: chosen, beneficiary_ids }).eq("id", recurringId).select("id").maybeSingle()
+      : context.supabase.from("social_recurring").insert({ organization_id: context.organizationId, year, ...values, months: chosen, beneficiary_ids }).select("id").maybeSingle(),
   );
 }
 export async function removeRecurring(recurringId: string): Promise<ActionResult> {

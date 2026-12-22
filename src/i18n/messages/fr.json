@@ -4143,7 +4143,12 @@
       "registers": "Registres",
       "store": "Magasin",
       "budget": "Budget et fonds",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "statement": "État mensuel",
+      "calendar": "Calendrier",
+      "report": "Rapport annuel",
+      "oncall": "Permanence",
+      "guide": "Procédures"
     },
     "roles": {
       "leader": "Responsable du département",
@@ -4297,8 +4302,12 @@
         "widow": "Veuves",
         "orphan": "Orphelins",
         "prisoner": "Prisonniers",
-        "chronic": "Malades chroniques",
-        "monthly": "Assistance mensuelle"
+        "chronic": "Soins de santé",
+        "monthly": "Assistance mensuelle",
+        "schooling": "Assistance scolaire",
+        "bereavement": "Deuil",
+        "christmas": "Colis de Noël",
+        "other": "Autres assistances"
       },
       "add": "Inscrire au registre",
       "addSubmit": "Inscrire",
@@ -4361,7 +4370,9 @@
       "pastor_refused": "Refusée par le pasteur",
       "paid": "Paiement exécuté",
       "countersigned": "Décaissement contresigné",
-      "aid_cancelled": "Aide annulée"
+      "aid_cancelled": "Aide annulée",
+      "step_done": "Étape faite",
+      "step_reopened": "Étape rouverte"
     },
     "kpi": {
       "fundUsd": "Fonds social (USD)",
@@ -9202,12 +9213,14 @@
       },
       "social": {
         "title": "Action sociale",
-        "purpose": "Les demandes d’aide, les visites, les décisions et les aides données.",
+        "purpose": "Tout le travail du département social : demandes, visites, décisions, paiements, registres, budget et rapport.",
         "steps": [
-          "« Nouvelle demande d’assistance ».",
-          "Faites la visite et remplissez la grille.",
-          "Enregistrez la décision et l’aide."
-        ]
+          "« Dossiers » : enregistrez une demande, puis suivez les étapes affichées dans le dossier.",
+          "« Registres » : inscrivez les personnes par catégorie et réévaluez-les à la fin de leur période.",
+          "« Budget et fonds » : voyez le budget, et payez les besoins programmés à leur date.",
+          "« Permanence », « Calendrier » et « Procédures » guident l’équipe au quotidien."
+        ],
+        "tip": "Le rôle « Responsable de l’action sociale » se donne dans Administration, Comptes."
       },
       "socialCase": {
         "title": "Dossier social",

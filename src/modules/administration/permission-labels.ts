@@ -76,6 +76,8 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
       "ministries.view": ["Superviser tous les ministères", "Oversee every ministry"],
       "ministries.manage": ["Créer des ministères et nommer leurs responsables", "Create ministries and appoint leaders"],
       "social.view": ["Lire les dossiers de l’action sociale", "Read social department cases"],
+      "social.manage": ["Diriger l’action sociale : décider les aides jusqu’au seuil, contresigner, tenir le budget et les registres", "Lead the social department: decide aid up to the threshold, countersign, keep its budget and registers"],
+      "social.treasury": ["Tenir le fonds social : payer les aides accordées", "Keep the social fund: pay the aid that was granted"],
       "social.approve": ["Approuver les aides au-delà du seuil", "Approve aid above the threshold"],
       "evangelism.view": ["Voir les campagnes d’évangélisation (chiffres)", "See evangelism campaigns (counts)"],
       "evangelism.manage": ["Organiser les campagnes et le suivi des réponses", "Plan campaigns and follow responses"],

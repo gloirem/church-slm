@@ -14,9 +14,12 @@ import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
-import { addFollowup, assessCase, cancelAid, completeFollowup, cosignAid, pastorDecision, payAid, proposeAid, qualifyCase, setCaseStatus, updateCaseSummary } from "@/modules/social/actions";
-import { CLOSED_STATUSES, CRITERIA_COUNT, headingFor, HEADINGS, MANUAL_STATUSES, MODES, PRIORITIES, socialAbilities } from "@/modules/social/model";
+import { addFollowup, assessCase, cancelAid, completeFollowup, cosignAid, pastorDecision, payAid, proposeAid, qualifyCase, setCaseStatus, tickStep, updateCaseSummary } from "@/modules/social/actions";
+import { CLOSED_STATUSES, CRITERIA_COUNT, headingFor, HEADINGS, MANUAL_STATUSES, MODES, PRIORITIES, socialAbilities, socialRoles } from "@/modules/social/model";
 import { loadCase } from "@/modules/social/queries";
+import { CaseForm, FORM_NAMES, formsFor, procedureOf } from "@/modules/social/forms";
+import { CASE_DETAILS, DETAIL_LABELS, LINKS, MANUAL, stepDue } from "@/modules/social/schedule";
+import { buttonClasses } from "@/components/ui/button";
 
 export const instant = false;
 
@@ -26,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** One request for help: the person, the visit and its grid, the decision, the money, the follow-up and the history. */
-export default async function SocialCasePage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, church, locale, t, formLabels] = await Promise.all([params, getCurrentChurch(), getCurrentLocale(), getTranslations("social"), getFormLabels()]);
+export default async function SocialCasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ id }, query, church, locale, t, formLabels] = await Promise.all([params, searchParams, getCurrentChurch(), getCurrentLocale(), getTranslations("social"), getFormLabels()]);
   if (!UUID_SCHEMA.safeParse(id).success) notFound();
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
@@ -36,7 +39,7 @@ export default async function SocialCasePage({ params }: { params: Promise<{ id:
   if (!data || !data.board) return <NoAccess />;
   const { row, beneficiary, board } = data;
   const today = todayIn(church.timeZone);
-  const can = socialAbilities(board.my_roles, board.can_approve);
+  const can = socialAbilities(socialRoles(board, (permission) => access.can(permission)), board.can_approve);
   const closed = (CLOSED_STATUSES as readonly string[]).includes(row.status);
   const day = (value: string) => formatDayAndMonth(value, locale);
   const longDay = (value: string) => formatLongDate(`${value.slice(0, 10)}T12:00:00Z`, locale, "UTC");
@@ -47,6 +50,37 @@ export default async function SocialCasePage({ params }: { params: Promise<{ id:
   const s = board.settings;
   const scale = s.bereavement_scale ?? {};
   const criteria = Array.from({ length: CRITERIA_COUNT }, (_, index) => index + 1);
+
+  const details = (row.details ?? {}) as Record<string, string>;
+  const steps = (row.steps ?? {}) as Record<string, { by?: string; on?: string }>;
+  const procedure = procedureOf(row.type);
+  const rule = (MANUAL.eligibility as Record<string, { marks: string; note: string }>)[row.type];
+  const mark = beneficiary ? [...rule.marks]["ABC".indexOf(beneficiary.category)] : "";
+  const share = latest ? MANUAL.levels.find((level) => (latest.total ?? 0) >= level.from && (latest.total ?? 0) <= level.to)?.share : undefined;
+  const quote = Number((details.quote ?? "").replace(/\s/g, "").replace(",", "."));
+  const suggested = row.type === "medical" && quote > 0 && share ? `${share} % du devis, soit ${money(Math.round((quote * share) / 100), details.quote_currency ?? "USD")}` : row.type === "bereavement" && Number(scale[details.link] ?? 0) > 0 ? `barème décès, ${money(Number(scale[details.link]), "USD")}` : null;
+  const form = Number(typeof query.form === "string" ? query.form : 0);
+  if (formsFor(row.type).includes(form)) {
+    return (
+      <CaseForm
+        data={data}
+        church={church}
+        form={form}
+        today={today}
+        back={`/app/social/${id}`}
+        labels={{
+          type: t(`types.${row.type}`),
+          priority: t(`priorities.${row.priority}`),
+          status: t(`statuses.${row.status}`),
+          category: beneficiary ? t(`categories.${beneficiary.category}`) : "",
+          level: latest ? t(`levels.${latest.level}`) : "",
+          heading: (value) => t(`headings.${value}`),
+          mode: (value) => t(`modes.${value}`),
+          criterion: (index) => t(`criteria.c${index}.label`),
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -62,6 +96,15 @@ export default async function SocialCasePage({ params }: { params: Promise<{ id:
       <div className="grid gap-6 xl:grid-cols-3 [&>*]:min-w-0">
         <Panel title={t("case.request")} className="xl:col-span-2">
           <p className="whitespace-pre-line text-body text-neutral-900">{row.summary}</p>
+          {(CASE_DETAILS[row.type] ?? []).some((key) => details[key]) && (
+            <dl className="grid gap-3 text-body-sm sm:grid-cols-2">
+              {(CASE_DETAILS[row.type] ?? []).filter((key) => details[key] && key !== "quote_currency").map((key) => (
+                <div key={key}><dt className="text-neutral-600">{DETAIL_LABELS[key]}</dt><dd className="font-semibold">{key === "link" ? (LINKS[details[key]] ?? details[key]) : key === "died_on" ? longDay(details[key]) : key === "quote" ? `${details[key]} ${details.quote_currency ?? ""}` : details[key]}</dd></div>
+              ))}
+            </dl>
+          )}
+          {row.reported_by && <p className="text-body-sm text-neutral-700">Signalée par {row.reported_by}</p>}
+          <Notice tone="info"><b>{(MANUAL.marks as Record<string, string>)[mark] ?? ""}</b> (catégorie {beneficiary?.category}). {rule.note}</Notice>
           <p className="text-caption text-neutral-600">{t("case.recordedBy", { name: row.recorded_by_name ?? "—" })}</p>
           {can.lead && !closed && (
             <div className="grid gap-4 md:grid-cols-2">
@@ -104,6 +147,34 @@ export default async function SocialCasePage({ params }: { params: Promise<{ id:
             </div>
           )}
           <p className="text-caption text-neutral-600">{t(`documents.${row.type}`)}</p>
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3 [&>*]:min-w-0">
+        <Panel title="Étapes de la procédure" description={procedure.aim} className="xl:col-span-2">
+          <ol className="flex flex-col divide-y divide-neutral-200">
+            {procedure.steps.map((step, index) => {
+              const tick = steps[String(index)];
+              const due = stepDue(row.opened_on, row.priority, step.days);
+              const overdue = !tick && !closed && due !== null && due < today;
+              return (
+                <li key={step.label} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                  <span className="min-w-0 flex-1 text-body-sm">
+                    <span className="block font-semibold text-neutral-900">{index + 1}. {step.label}</span>
+                    <span className="text-neutral-600">{step.who}{tick ? ` · fait le ${day(tick.on ?? "")} par ${tick.by ?? "—"}` : due ? ` · avant le ${day(due)}` : ""}</span>
+                  </span>
+                  {tick ? <Badge tone="success" icon="check">Fait</Badge> : overdue ? <Badge tone="danger">En retard</Badge> : null}
+                  {can.team && !closed && <ActionForm action={tickStep.bind(null, id, index, step.label, !tick)} labels={formLabels} submitLabel={tick ? "Rouvrir" : "C’est fait"} variant={tick ? "ghost" : "secondary"} connected quiet />}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="text-body-sm text-neutral-700">{procedure.care}</p>
+        </Panel>
+        <Panel title="Formulaires à imprimer" description="Déjà remplis avec ce que contient le dossier.">
+          <ul className="flex flex-col gap-2">
+            {formsFor(row.type).map((value) => <li key={value}><Link href={`/app/social/${id}?form=${value}`} className={buttonClasses("secondary", "w-full justify-start text-left")}>{value}. {FORM_NAMES[value]}</Link></li>)}
+          </ul>
         </Panel>
       </div>
 
@@ -227,6 +298,7 @@ export default async function SocialCasePage({ params }: { params: Promise<{ id:
                 {row.type === "urgent" ? ` ${t("decision.urgentLimit", { count: s.max_urgent_per_year })}` : ""}
                 {row.type === "bereavement" ? ` ${t("decision.scale", { member: money(Number(scale.member ?? 0), "USD"), spouse: money(Number(scale.spouse ?? 0), "USD"), parent: money(Number(scale.parent ?? 0), "USD") })}` : ""}
               </p>
+              {suggested && <p className="text-body-sm font-semibold text-neutral-900">Aide suggérée : {suggested}.</p>}
               {latest && <p className="text-caption text-neutral-600">{t("decision.assessorRule")}</p>}
             </ActionForm>
           </details>

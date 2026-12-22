@@ -1,0 +1,808 @@
+{
+ "procedures": {
+  "urgent": {
+   "title": "4.1 Gestion des urgences sociales",
+   "aim": "Apporter une réponse rapide, coordonnée et sûre à toute personne en détresse grave et soudaine.",
+   "care": "En cas de violence, de menace pour la vie ou de danger pour un enfant : mise en sécurité et alerte des services compétents d’abord. Le département n’agit jamais seul et informe immédiatement le pasteur.",
+   "steps": [
+    {
+     "label": "Signalement au responsable ou à la permanence",
+     "who": "Tout membre",
+     "days": 0
+    },
+    {
+     "label": "Qualification : faits, sécurité, priorité P1 à P4",
+     "who": "Responsable ou permanence",
+     "days": 0
+    },
+    {
+     "label": "Information du pasteur principal (P1 ou P2)",
+     "who": "Responsable",
+     "days": 1
+    },
+    {
+     "label": "Contact et visite par un binôme (P1 : 24 h, P2 : 72 h)",
+     "who": "Binôme de visiteurs",
+     "days": "prio"
+    },
+    {
+     "label": "Aide d’urgence de niveau 1 (vivres, abri, transport, soins)",
+     "who": "Responsable et trésorier",
+     "days": 2
+    },
+    {
+     "label": "Ouverture du dossier et évaluation complète (Formulaires 1, 2, 3)",
+     "who": "Secrétaire, visiteurs",
+     "days": 7
+    },
+    {
+     "label": "Régularisation et décision complémentaire",
+     "who": "Commission",
+     "days": 14
+    },
+    {
+     "label": "Orientation vers une procédure spécifique ou plan d’accompagnement",
+     "who": "Responsable",
+     "days": 14
+    },
+    {
+     "label": "Suivi, puis clôture du dossier",
+     "who": "Cellule concernée",
+     "days": 90
+    }
+   ]
+  },
+  "bereavement": {
+   "title": "4.2 Gestion des décès",
+   "aim": "Entourer la famille endeuillée de la présence et de la consolation de l’Église, et l’aider à organiser des funérailles dignes.",
+   "care": "Respecter les coutumes compatibles avec la foi. Toute somme remise est consignée et signée ; jamais à un intermédiaire sans mandat écrit. Veiller aux veuves et aux enfants, exposés à la spoliation.",
+   "steps": [
+    {
+     "label": "Annonce du décès ; information immédiate du pasteur",
+     "who": "Tout membre, responsable",
+     "days": 0
+    },
+    {
+     "label": "Visite de condoléances, recueil des informations (Formulaire 5)",
+     "who": "Pasteur ou délégué, cellule deuil",
+     "days": 1
+    },
+    {
+     "label": "Évaluation des besoins de la famille",
+     "who": "Cellule deuil",
+     "days": 2
+    },
+    {
+     "label": "Contribution forfaitaire selon le barème, contre accusé (Formulaire 11)",
+     "who": "Responsable et trésorier",
+     "days": 3
+    },
+    {
+     "label": "Appui logistique : veillée, culte, transport, chaises, sonorisation",
+     "who": "Cellule deuil",
+     "days": null
+    },
+    {
+     "label": "Collecte de solidarité éventuelle, remise intégrale contre reçu",
+     "who": "Trésorier social",
+     "days": null
+    },
+    {
+     "label": "Culte d’action de grâces ou d’inhumation",
+     "who": "Pasteur ou officiant",
+     "days": null
+    },
+    {
+     "label": "Suivi du deuil : J+7, J+30, J+90 et premier anniversaire",
+     "who": "Cellule deuil",
+     "days": 365
+    },
+    {
+     "label": "Veuve ou orphelins : inscription au registre et procédures 4.4, 4.5",
+     "who": "Secrétaire",
+     "days": 30
+    }
+   ]
+  },
+  "medical": {
+   "title": "4.3 Assistance médicale",
+   "aim": "Aider les membres malades à accéder aux soins et les accompagner spirituellement pendant la maladie.",
+   "care": "Aucun diagnostic ; paiement direct au prestataire ; prise en charge partielle selon le score ; diagnostic connu des seules personnes nécessaires. En urgence vitale, avance de niveau 1 puis régularisation.",
+   "steps": [
+    {
+     "label": "Dépôt de la demande avec ordonnance, devis ou pro forma (Formulaire 6)",
+     "who": "Malade ou famille",
+     "days": 0
+    },
+    {
+     "label": "Vérification auprès du prestataire et avis de la cellule santé",
+     "who": "Cellule santé",
+     "days": 2
+    },
+    {
+     "label": "Visite au malade et évaluation sociale (Formulaires 2 et 3)",
+     "who": "Binôme de visiteurs",
+     "days": 3
+    },
+    {
+     "label": "Décision : montant, taux de prise en charge, mode de paiement (Formulaire 4)",
+     "who": "Instance selon le seuil",
+     "days": "prio7"
+    },
+    {
+     "label": "Paiement direct au prestataire ; facture acquittée au dossier",
+     "who": "Trésorier social",
+     "days": null
+    },
+    {
+     "label": "Accompagnement : visites, prière, soutien à la famille",
+     "who": "Cellule santé",
+     "days": null
+    },
+    {
+     "label": "Suivi et clôture ; maladie chronique : plan révisé chaque trimestre",
+     "who": "Cellule santé",
+     "days": 90
+    }
+   ]
+  },
+  "widow": {
+   "title": "4.4 Assistance aux veuves",
+   "aim": "Honorer les veuves (1 Timothée 5.3), les entourer, protéger leurs droits et les aider à retrouver une vie stable et autonome.",
+   "care": "La famille a la première responsabilité (1 Timothée 5.4, 8). Plan sur 12 mois : spirituel, matériel, économique, juridique, santé, enfants. Les veufs dans une situation semblable sont accompagnés de la même façon.",
+   "steps": [
+    {
+     "label": "Identification et inscription au registre des veuves (Formulaire 7)",
+     "who": "Secrétaire",
+     "days": 30
+    },
+    {
+     "label": "Entretien d’accueil par une servante expérimentée",
+     "who": "Cellule veuves",
+     "days": 30
+    },
+    {
+     "label": "Sollicitation de la famille",
+     "who": "Responsable ou pasteur",
+     "days": 60
+    },
+    {
+     "label": "Évaluation sociale et plan d’accompagnement de 12 mois",
+     "who": "Cellule veuves",
+     "days": 60
+    },
+    {
+     "label": "Validation du plan et des aides par la commission (Formulaire 4)",
+     "who": "Commission",
+     "days": 75
+    },
+    {
+     "label": "Mise en œuvre et visites au moins mensuelles",
+     "who": "Cellule veuves",
+     "days": null
+    },
+    {
+     "label": "Revue du plan tous les 6 mois ; sortie à l’autonomie",
+     "who": "Commission",
+     "days": 180
+    }
+   ]
+  },
+  "orphan": {
+   "title": "4.5 Assistance aux orphelins",
+   "aim": "Assurer aux orphelins un cadre protecteur, la scolarité, la santé et la croissance spirituelle, jusqu’à leur autonomie.",
+   "care": "Jamais un adulte seul avec un enfant ; aucune photo sans accord écrit du tuteur ; toute suspicion de maltraitance signalée immédiatement au pasteur et, selon la loi, aux autorités.",
+   "steps": [
+    {
+     "label": "Identification et inscription au registre (Formulaire 7, partie B)",
+     "who": "Secrétaire",
+     "days": 30
+    },
+    {
+     "label": "Visite au domicile du tuteur : sécurité, scolarité, santé",
+     "who": "Cellule orphelins",
+     "days": 30
+    },
+    {
+     "label": "Plan de soutien annuel : scolarité, santé, nutrition, vie spirituelle",
+     "who": "Cellule orphelins",
+     "days": 45
+    },
+    {
+     "label": "Validation par la commission ; désignation d’un parrain",
+     "who": "Commission",
+     "days": 60
+    },
+    {
+     "label": "Paiement direct des frais à l’école, sur facture",
+     "who": "Trésorier social",
+     "days": null
+    },
+    {
+     "label": "Suivi trimestriel : bulletin, visite, échange avec le tuteur",
+     "who": "Cellule orphelins, parrain",
+     "days": 90
+    },
+    {
+     "label": "À 16-18 ans : préparation de l’autonomie",
+     "who": "Cellule orphelins",
+     "days": null
+    }
+   ]
+  },
+  "prisoner": {
+   "title": "4.6 Soutien aux prisonniers",
+   "aim": "Visiter, soutenir et préparer la réinsertion des détenus, et ne pas abandonner leur famille (Hébreux 13.3).",
+   "care": "Visites en binôme avec autorisation ; aucun objet interdit, argent ou message ; aucune immixtion dans la procédure ni argent à des intermédiaires ; la détention n’est jamais commentée publiquement.",
+   "steps": [
+    {
+     "label": "Signalement de la détention ; information du pasteur",
+     "who": "Responsable",
+     "days": 2
+    },
+    {
+     "label": "Contact avec la famille et évaluation de ses besoins",
+     "who": "Cellule prisons",
+     "days": 7
+    },
+    {
+     "label": "Démarches d’autorisation de visite",
+     "who": "Cellule prisons",
+     "days": null
+    },
+    {
+     "label": "Visites mensuelles : écoute, prière, Bible (Formulaire 8)",
+     "who": "Binôme",
+     "days": 30
+    },
+    {
+     "label": "Aide matérielle autorisée : vivres, hygiène, médicaments",
+     "who": "Cellule prisons, logistique",
+     "days": 90
+    },
+    {
+     "label": "Orientation juridique vers un avocat ou une ONG",
+     "who": "Responsable",
+     "days": null
+    },
+    {
+     "label": "Préparation de la sortie : accueil, emploi, cellule de maison",
+     "who": "Cellule prisons",
+     "days": null
+    }
+   ]
+  },
+  "disaster": {
+   "title": "4.7 Gestion des catastrophes",
+   "aim": "Protéger les membres et, selon les moyens, la communauté face aux catastrophes, en organisant préparation, réponse et relèvement.",
+   "care": "Les dons reçus pour une catastrophe sont utilisés exclusivement pour celle-ci. Un solde n’est réaffecté qu’avec l’accord du Conseil, donateurs informés.",
+   "steps": [
+    {
+     "label": "Demande (Formulaire 1)",
+     "who": "Personne, proche ou responsable de cellule",
+     "days": 0
+    },
+    {
+     "label": "Enregistrement et numéro de dossier",
+     "who": "Secrétaire",
+     "days": 1
+    },
+    {
+     "label": "Visite et évaluation (Formulaires 2 et 3)",
+     "who": "Binôme de visiteurs",
+     "days": 7
+    },
+    {
+     "label": "Décision (Formulaire 4)",
+     "who": "Commission ou instance selon le seuil",
+     "days": 14
+    },
+    {
+     "label": "Mise en œuvre contre accusé (Formulaire 11)",
+     "who": "Trésorier social, logistique",
+     "days": null
+    },
+    {
+     "label": "Suivi : usage de l’aide, ajustement du plan",
+     "who": "Cellule concernée",
+     "days": 90
+    },
+    {
+     "label": "Clôture ou accompagnement durable",
+     "who": "Responsable",
+     "days": null
+    }
+   ]
+  },
+  "in_kind": {
+   "title": "4.9 Distribution de dons",
+   "aim": "Distribuer les dons de manière juste, traçable et digne.",
+   "care": "Remise en binôme, avec discrétion, contre signature ou empreinte (Formulaire 11). Aucun serviteur ne se sert en premier.",
+   "steps": [
+    {
+     "label": "Demande (Formulaire 1)",
+     "who": "Personne, proche ou responsable de cellule",
+     "days": 0
+    },
+    {
+     "label": "Enregistrement et numéro de dossier",
+     "who": "Secrétaire",
+     "days": 1
+    },
+    {
+     "label": "Visite et évaluation (Formulaires 2 et 3)",
+     "who": "Binôme de visiteurs",
+     "days": 7
+    },
+    {
+     "label": "Décision (Formulaire 4)",
+     "who": "Commission ou instance selon le seuil",
+     "days": 14
+    },
+    {
+     "label": "Mise en œuvre contre accusé (Formulaire 11)",
+     "who": "Trésorier social, logistique",
+     "days": null
+    },
+    {
+     "label": "Suivi : usage de l’aide, ajustement du plan",
+     "who": "Cellule concernée",
+     "days": 90
+    },
+    {
+     "label": "Clôture ou accompagnement durable",
+     "who": "Responsable",
+     "days": null
+    }
+   ]
+  },
+  "schooling": {
+   "title": "3.1 Circuit standard · scolarité",
+   "aim": "Soutenir la scolarité des enfants orphelins ou de familles vulnérables.",
+   "care": "Paiement direct à l’école sur facture ; bulletin scolaire au dossier.",
+   "steps": [
+    {
+     "label": "Demande (Formulaire 1)",
+     "who": "Personne, proche ou responsable de cellule",
+     "days": 0
+    },
+    {
+     "label": "Enregistrement et numéro de dossier",
+     "who": "Secrétaire",
+     "days": 1
+    },
+    {
+     "label": "Visite et évaluation (Formulaires 2 et 3)",
+     "who": "Binôme de visiteurs",
+     "days": 7
+    },
+    {
+     "label": "Décision (Formulaire 4)",
+     "who": "Commission ou instance selon le seuil",
+     "days": 14
+    },
+    {
+     "label": "Mise en œuvre contre accusé (Formulaire 11)",
+     "who": "Trésorier social, logistique",
+     "days": null
+    },
+    {
+     "label": "Suivi : usage de l’aide, ajustement du plan",
+     "who": "Cellule concernée",
+     "days": 90
+    },
+    {
+     "label": "Clôture ou accompagnement durable",
+     "who": "Responsable",
+     "days": null
+    }
+   ]
+  },
+  "livelihood": {
+   "title": "3.1 Circuit standard · autonomisation",
+   "aim": "Conduire de l’assistance à l’autonomie (ch. 5.3).",
+   "care": "Projet réaliste, formation suivie, engagement écrit de suivi.",
+   "steps": [
+    {
+     "label": "Demande (Formulaire 1)",
+     "who": "Personne, proche ou responsable de cellule",
+     "days": 0
+    },
+    {
+     "label": "Enregistrement et numéro de dossier",
+     "who": "Secrétaire",
+     "days": 1
+    },
+    {
+     "label": "Visite et évaluation (Formulaires 2 et 3)",
+     "who": "Binôme de visiteurs",
+     "days": 7
+    },
+    {
+     "label": "Décision (Formulaire 4)",
+     "who": "Commission ou instance selon le seuil",
+     "days": 14
+    },
+    {
+     "label": "Mise en œuvre contre accusé (Formulaire 11)",
+     "who": "Trésorier social, logistique",
+     "days": null
+    },
+    {
+     "label": "Suivi : usage de l’aide, ajustement du plan",
+     "who": "Cellule concernée",
+     "days": 90
+    },
+    {
+     "label": "Clôture ou accompagnement durable",
+     "who": "Responsable",
+     "days": null
+    }
+   ]
+  }
+ },
+ "eligibility": {
+  "urgent": {
+   "marks": "●●◐",
+   "note": "Besoin vital avéré ; visite sous 24-72 h ; aide limitée dans le temps."
+  },
+  "bereavement": {
+   "marks": "●◐○",
+   "note": "Défunt membre ou proche direct d’un membre (conjoint, enfant, parent, frère ou sœur à charge)."
+  },
+  "medical": {
+   "marks": "●◐○",
+   "note": "Ordonnance, devis ou facture vérifiés ; paiement direct au prestataire ; participation de la famille."
+  },
+  "widow": {
+   "marks": "●◐○",
+   "note": "Veuve sans soutien suffisant ; famille d’abord sollicitée (1 Timothée 5.4-8) ; plan d’accompagnement."
+  },
+  "orphan": {
+   "marks": "●●◐",
+   "note": "Enfant de moins de 18 ans ayant perdu un ou deux parents ; tuteur identifié ; scolarité suivie."
+  },
+  "prisoner": {
+   "marks": "●◐○",
+   "note": "Détenu membre ou proche d’un membre ; visites selon le règlement de l’établissement."
+  },
+  "disaster": {
+   "marks": "●●◐",
+   "note": "Sinistre collectif reconnu ; recensement (Formulaire 9) ; dons fléchés respectés."
+  },
+  "in_kind": {
+   "marks": "●●●",
+   "note": "Liste validée ; distribution contre accusé de réception."
+  },
+  "schooling": {
+   "marks": "●◐—",
+   "note": "Enfant orphelin ou de famille vulnérable ; bulletin scolaire fourni."
+  },
+  "livelihood": {
+   "marks": "●◐—",
+   "note": "Projet réaliste, formation suivie, engagement écrit de suivi."
+  }
+ },
+ "marks": {
+  "●": "Éligible prioritaire",
+  "◐": "Éligible sous conditions",
+  "○": "Exceptionnel, sur décision du pasteur",
+  "—": "Non applicable : orientation uniquement"
+ },
+ "categories": {
+  "A": {
+   "label": "Membre engagé",
+   "body": "Membre inscrit depuis au moins 6 mois, participant à la vie de l’Église."
+  },
+  "B": {
+   "label": "Fidèle régulier ou proche",
+   "body": "Fidèle depuis moins de 6 mois, nouveau converti, ou proche à charge d’un membre."
+  },
+  "C": {
+   "label": "Personne extérieure",
+   "body": "Personne de la communauté, visiteur, personne recommandée par un partenaire."
+  }
+ },
+ "priorities": {
+  "P1": "Contact immédiat ; action dans les 24 h",
+  "P2": "Réponse sous 72 h",
+  "P3": "Réponse sous 14 jours",
+  "P4": "Plan sous 30 jours"
+ },
+ "levels": [
+  {
+   "from": 0,
+   "to": 8,
+   "label": "Faible",
+   "answer": "Écoute, conseil, prière, orientation ; aide en nature éventuelle.",
+   "share": 25
+  },
+  {
+   "from": 9,
+   "to": 15,
+   "label": "Modéré",
+   "answer": "Aide ponctuelle ciblée ; suivi à 1 mois.",
+   "share": 50
+  },
+  {
+   "from": 16,
+   "to": 21,
+   "label": "Élevé",
+   "answer": "Aide prioritaire et plan d’accompagnement de 3 à 6 mois ; suivi mensuel.",
+   "share": 75
+  },
+  {
+   "from": 22,
+   "to": 27,
+   "label": "Critique",
+   "answer": "Aide immédiate (procédure d’urgence), information du pasteur et plan d’accompagnement renforcé.",
+   "share": 90
+  }
+ ],
+ "yearly": {
+  "1": "Vote du budget social, des seuils et du barème décès par le Conseil ; planning de permanence du semestre",
+  "2": "Présentation du rapport annuel ; audit du fonds par la commission de contrôle",
+  "3": "Recensement et revue du registre des veuves et des orphelins",
+  "4": "Formation annuelle des serviteurs ; test de la chaîne d’alerte catastrophe",
+  "5": "Formation annuelle des serviteurs (suite)",
+  "6": "Revue semestrielle des plans d’accompagnement",
+  "8": "Opération rentrée scolaire des orphelins et enfants vulnérables",
+  "9": "Opération rentrée scolaire (suite)",
+  "10": "Journée de la solidarité · collecte annuelle",
+  "11": "Préparation du budget de l’année suivante",
+  "12": "Noël solidaire : visites et colis ; revue semestrielle des plans"
+ },
+ "duties": [
+  {
+   "label": "Enregistrer une demande d’assistance",
+   "codes": [
+    "E",
+    "E",
+    "E",
+    "·",
+    "E",
+    "I",
+    "·"
+   ]
+  },
+  {
+   "label": "Qualifier l’urgence et fixer la priorité",
+   "codes": [
+    "A",
+    "A",
+    "·",
+    "·",
+    "·",
+    "I",
+    "·"
+   ]
+  },
+  {
+   "label": "Visite et grille d’évaluation (recommandées, facultatives)",
+   "codes": [
+    "V",
+    "V",
+    "·",
+    "·",
+    "E",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Décider l’aide (montant, nature, poste)",
+   "codes": [
+    "A",
+    "A",
+    "·",
+    "C",
+    "·",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Décider une aide jusqu’au seuil (niveau 1)",
+   "codes": [
+    "A",
+    "A",
+    "·",
+    "I",
+    "·",
+    "I",
+    "·"
+   ]
+  },
+  {
+   "label": "Approuver une aide au-delà du seuil (niveau 2)",
+   "codes": [
+    "C",
+    "C",
+    "·",
+    "I",
+    "·",
+    "A",
+    "·"
+   ]
+  },
+  {
+   "label": "Décaisser ou remettre l’aide",
+   "codes": [
+    "I",
+    "I",
+    "·",
+    "E",
+    "·",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Donner l’accord à un décaissement sans dossier (aide ponctuelle, besoin récurrent)",
+   "codes": [
+    "A",
+    "A",
+    "·",
+    "I",
+    "·",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Audit mensuel du registre des bénéficiaires",
+   "codes": [
+    "A",
+    "E",
+    "E",
+    "·",
+    "C",
+    "I",
+    "·"
+   ]
+  },
+  {
+   "label": "Enregistrer une entrée au fonds social",
+   "codes": [
+    "I",
+    "I",
+    "·",
+    "E",
+    "·",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Valider les entrées du fonds",
+   "codes": [
+    "V",
+    "V",
+    "·",
+    "I",
+    "·",
+    "I",
+    "·"
+   ]
+  },
+  {
+   "label": "Registre des dons, magasin, distributions",
+   "codes": [
+    "V",
+    "E",
+    "E",
+    "E",
+    "E",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Suivi et clôture des dossiers",
+   "codes": [
+    "V",
+    "E",
+    "·",
+    "·",
+    "E",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Tenir les registres des bénéficiaires",
+   "codes": [
+    "V",
+    "V",
+    "E",
+    "·",
+    "·",
+    "·",
+    "·"
+   ]
+  },
+  {
+   "label": "Signer l’état mensuel du fonds",
+   "codes": [
+    "V",
+    "·",
+    "·",
+    "E",
+    "·",
+    "I",
+    "·"
+   ]
+  },
+  {
+   "label": "Équipe, seuils, barème et paramètres",
+   "codes": [
+    "E",
+    "·",
+    "·",
+    "·",
+    "·",
+    "A",
+    "A"
+   ]
+  }
+ ],
+ "criteria": {
+  "schooling": [
+   "Élève ou étudiant inscrit (attestation d’inscription ou bulletin)",
+   "Famille sans moyens suffisants pour payer les frais",
+   "Orphelin ou enfant d’une famille vulnérable",
+   "Assiduité et résultats suivis"
+  ],
+  "chronic": [
+   "Maladie attestée (ordonnance, rapport médical)",
+   "Incapacité de payer les soins",
+   "Maladie chronique avec suivi régulier",
+   "Soins chez un prestataire identifié"
+  ],
+  "bereavement": [
+   "Décès d’un membre ou d’un proche direct d’un membre",
+   "Famille endeuillée sans moyens suffisants"
+  ],
+  "monthly": [
+   "Sans revenu suffisant pour vivre",
+   "Engagement pris par l’Église (budget voté)",
+   "Personne âgée, handicapée ou famille vulnérable",
+   "Situation vérifiée par une visite"
+  ],
+  "christmas": [
+   "Veuve, orphelin, malade, détenu ou personne isolée",
+   "Déjà suivi dans une autre catégorie du registre"
+  ],
+  "widow": [
+   "Conjoint décédé (attestation)",
+   "Sans soutien suffisant de la famille",
+   "Enfants ou petits-enfants à charge"
+  ],
+  "orphan": [
+   "Moins de 18 ans",
+   "Un parent ou les deux parents décédés",
+   "Tuteur identifié",
+   "Scolarité suivie"
+  ],
+  "prisoner": [
+   "Détention confirmée",
+   "Membre ou proche d’un membre",
+   "Famille du détenu sans revenu"
+  ],
+  "other": [
+   "Situation exceptionnelle validée par le responsable",
+   "Aucune autre catégorie ne convient"
+  ]
+ },
+ "months": {
+  "schooling": 12,
+  "chronic": 3,
+  "bereavement": 3,
+  "monthly": 12,
+  "christmas": 12,
+  "widow": 12,
+  "orphan": 12,
+  "prisoner": 6,
+  "other": 3
+ }
+}

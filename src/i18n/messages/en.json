@@ -4143,7 +4143,12 @@
       "registers": "Registers",
       "store": "Store",
       "budget": "Budget and fund",
-      "settings": "Settings"
+      "settings": "Settings",
+      "statement": "Monthly statement",
+      "calendar": "Calendar",
+      "report": "Yearly report",
+      "oncall": "On call",
+      "guide": "Procedures"
     },
     "roles": {
       "leader": "Department leader",
@@ -4297,8 +4302,12 @@
         "widow": "Widows",
         "orphan": "Orphans",
         "prisoner": "Prisoners",
-        "chronic": "Chronically ill",
-        "monthly": "Monthly assistance"
+        "chronic": "Health care",
+        "monthly": "Monthly assistance",
+        "schooling": "School support",
+        "bereavement": "Bereavement",
+        "christmas": "Christmas parcels",
+        "other": "Other support"
       },
       "add": "Add to a register",
       "addSubmit": "Add",
@@ -4361,7 +4370,9 @@
       "pastor_refused": "Refused by the pastor",
       "paid": "Payment made",
       "countersigned": "Payment countersigned",
-      "aid_cancelled": "Aid cancelled"
+      "aid_cancelled": "Aid cancelled",
+      "step_done": "Step done",
+      "step_reopened": "Step reopened"
     },
     "kpi": {
       "fundUsd": "Social fund (USD)",
@@ -9202,12 +9213,14 @@
       },
       "social": {
         "title": "Social action",
-        "purpose": "Requests for help, visits, decisions and aid given.",
+        "purpose": "All the work of the social department: requests, visits, decisions, payments, registers, budget and report.",
         "steps": [
-          "“New request for help”.",
-          "Make the visit and fill in the grid.",
-          "Record the decision and the aid."
-        ]
+          "“Dossiers”: record a request, then follow the steps shown in the case.",
+          "“Registres”: enter people by category and review them at the end of their period.",
+          "“Budget et fonds”: see the budget, and pay the scheduled needs on their date.",
+          "“Permanence”, “Calendrier” and “Procédures” guide the team every day."
+        ],
+        "tip": "The role “Social Department Leader” is given in Administration, Accounts."
       },
       "socialCase": {
         "title": "Social case",

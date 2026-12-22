@@ -90,7 +90,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   events: { any: ["events.view", "events.manage", "events.approve", "events.checkin"] },
   attendance: { any: ["attendance.view", "attendance.record", "attendance.manage", "services.plan", "children.checkin", "children.care", "facilities.view", "facilities.book", "facilities.manage", "tasks.manage"] },
   ministries: { any: ["ministries.view", "ministries.manage"], department: true },
-  social: { any: ["social.view", "social.approve"], department: true },
+  social: { any: ["social.view", "social.approve", "social.manage", "social.treasury"], department: true },
   evangelism: { any: ["evangelism.view", "evangelism.manage", "evangelism.approve"], department: true },
   hr: { any: ["hr.view", "hr.manage", "hr.payroll", "hr.approve"] },
   finance: { any: ["finance.view", "finance.enter", "finance.validate", "finance.giving", "finance.request", "finance.approve", "finance.authorize", "finance.manage"] },

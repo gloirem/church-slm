@@ -3246,8 +3246,43 @@ export type Database = {
         }
         Relationships: []
       }
+      social_register_reviews: {
+        Row: { id: string; organization_id: string; entry_id: string; kept: boolean; next_review_on: string | null; exit_reason: string | null; criteria: number[]; note: string | null; reviewed_by: string | null; reviewed_by_name: string | null; created_at: string }
+        Insert: { id?: string; organization_id: string; entry_id: string; kept: boolean; next_review_on?: string | null; exit_reason?: string | null; criteria?: number[]; note?: string | null; reviewed_by?: string | null; reviewed_by_name?: string | null; created_at?: string }
+        Update: { id?: string; organization_id?: string; entry_id?: string; kept?: boolean; next_review_on?: string | null; exit_reason?: string | null; criteria?: number[]; note?: string | null; reviewed_by?: string | null; reviewed_by_name?: string | null; created_at?: string }
+        Relationships: []
+      }
+      social_register_audits: {
+        Row: { id: string; organization_id: string; month: string; entries: number; done_by: string | null; done_by_name: string | null; created_at: string }
+        Insert: { id?: string; organization_id: string; month: string; entries: number; done_by?: string | null; done_by_name?: string | null; created_at?: string }
+        Update: { id?: string; organization_id?: string; month?: string; entries?: number; done_by?: string | null; done_by_name?: string | null; created_at?: string }
+        Relationships: []
+      }
+      social_oncall: {
+        Row: { id: string; organization_id: string; week_start: string; name: string; phone: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; week_start: string; name: string; phone?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; week_start?: string; name?: string; phone?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
+      social_reports: {
+        Row: { id: string; organization_id: string; year: number; texts: Json; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; year: number; texts?: Json; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; year?: number; texts?: Json; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
+      social_statements: {
+        Row: { id: string; organization_id: string; month: string; counted_usd: number | null; counted_cdf: number | null; treasurer_by: string | null; treasurer_name: string | null; treasurer_at: string | null; lead_by: string | null; lead_name: string | null; lead_at: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; month: string; counted_usd?: number | null; counted_cdf?: number | null; treasurer_by?: string | null; treasurer_name?: string | null; treasurer_at?: string | null; lead_by?: string | null; lead_name?: string | null; lead_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; month?: string; counted_usd?: number | null; counted_cdf?: number | null; treasurer_by?: string | null; treasurer_name?: string | null; treasurer_at?: string | null; lead_by?: string | null; lead_name?: string | null; lead_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
       social_beneficiaries: {
         Row: {
+          sex: string | null
+          family: string | null
+          school: string | null
+          sponsor: string | null
+          facility: string | null
           archived_at: string | null
           birth_year: number | null
           category: string
@@ -3268,6 +3303,11 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          sex?: string | null
+          family?: string | null
+          school?: string | null
+          sponsor?: string | null
+          facility?: string | null
           archived_at?: string | null
           birth_year?: number | null
           category?: string
@@ -3288,6 +3328,11 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          sex?: string | null
+          family?: string | null
+          school?: string | null
+          sponsor?: string | null
+          facility?: string | null
           archived_at?: string | null
           birth_year?: number | null
           category?: string
@@ -3353,6 +3398,9 @@ export type Database = {
       }
       social_cases: {
         Row: {
+          reported_by: string | null
+          details: Json
+          steps: Json
           beneficiary_id: string
           closed_on: string | null
           created_at: string
@@ -3373,6 +3421,9 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          reported_by?: string | null
+          details?: Json
+          steps?: Json
           beneficiary_id: string
           closed_on?: string | null
           created_at?: string
@@ -3393,6 +3444,9 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          reported_by?: string | null
+          details?: Json
+          steps?: Json
           beneficiary_id?: string
           closed_on?: string | null
           created_at?: string
@@ -3578,6 +3632,7 @@ export type Database = {
       }
       social_recurring: {
         Row: {
+          beneficiary_ids: string[]
           amount: number
           created_at: string
           created_by: string | null
@@ -3593,6 +3648,7 @@ export type Database = {
           year: number
         }
         Insert: {
+          beneficiary_ids?: string[]
           amount: number
           created_at?: string
           created_by?: string | null
@@ -3608,6 +3664,7 @@ export type Database = {
           year: number
         }
         Update: {
+          beneficiary_ids?: string[]
           amount?: number
           created_at?: string
           created_by?: string | null
@@ -3626,6 +3683,7 @@ export type Database = {
       }
       social_aids: {
         Row: {
+          due_on: string | null
           amount: number | null
           beneficiary_id: string | null
           case_id: string | null
@@ -3661,6 +3719,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          due_on?: string | null
           amount?: number | null
           beneficiary_id?: string | null
           case_id?: string | null
@@ -3696,6 +3755,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          due_on?: string | null
           amount?: number | null
           beneficiary_id?: string | null
           case_id?: string | null
@@ -3734,6 +3794,9 @@ export type Database = {
       }
       social_register_entries: {
         Row: {
+          criteria: number[]
+          reviewed_on: string | null
+          reviewed_by_name: string | null
           beneficiary_id: string
           created_at: string
           created_by: string | null
@@ -3749,6 +3812,9 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          criteria?: number[]
+          reviewed_on?: string | null
+          reviewed_by_name?: string | null
           beneficiary_id: string
           created_at?: string
           created_by?: string | null
@@ -3764,6 +3830,9 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          criteria?: number[]
+          reviewed_on?: string | null
+          reviewed_by_name?: string | null
           beneficiary_id?: string
           created_at?: string
           created_by?: string | null
@@ -3815,6 +3884,7 @@ export type Database = {
       }
       social_stock_moves: {
         Row: {
+          expires_on: string | null
           acknowledged: boolean
           beneficiary_id: string | null
           case_id: string | null
@@ -3831,6 +3901,7 @@ export type Database = {
           recorded_by_name: string | null
         }
         Insert: {
+          expires_on?: string | null
           acknowledged?: boolean
           beneficiary_id?: string | null
           case_id?: string | null
@@ -3847,6 +3918,7 @@ export type Database = {
           recorded_by_name?: string | null
         }
         Update: {
+          expires_on?: string | null
           acknowledged?: boolean
           beneficiary_id?: string | null
           case_id?: string | null
@@ -12983,7 +13055,13 @@ export type Database = {
       social_propose_aid: { Args: { p_case: string; p_kind: string; p_heading: string; p_currency: string | null; p_amount: number | null; p_mode: string | null; p_description: string }; Returns: string }
       social_pastor_decision: { Args: { p_aid: string; p_approve: boolean; p_note: string | null }; Returns: string }
       social_pay_aid: { Args: { p_aid: string; p_paid_on: string | null; p_mode: string | null; p_receipt: string | null }; Returns: undefined }
-      social_record_disbursement: { Args: { p_organization_id: string; p_recurring: string | null; p_beneficiary: string | null; p_heading: string; p_currency: string; p_amount: number; p_description: string; p_mode: string | null; p_paid_on: string | null; p_receipt: string | null }; Returns: string }
+      social_record_disbursement: { Args: { p_organization_id: string; p_recurring: string | null; p_beneficiary: string | null; p_heading: string; p_currency: string; p_amount: number; p_description: string; p_mode: string | null; p_paid_on: string | null; p_receipt: string | null; p_due_on?: string | null }; Returns: string }
+      social_tick_step: { Args: { p_case: string; p_step: number; p_label: string; p_done: boolean }; Returns: undefined }
+      social_refuse_payment: { Args: { p_aid: string; p_note: string }; Returns: undefined }
+      social_review_register: { Args: { p_entry: string; p_keep: boolean; p_months: number | null; p_criteria: number[]; p_reason: string | null; p_note: string | null }; Returns: string | null }
+      social_audit_registers: { Args: { p_organization_id: string; p_month: string }; Returns: undefined }
+      social_statement: { Args: { p_organization_id: string; p_month: string }; Returns: Json }
+      social_sign_statement: { Args: { p_organization_id: string; p_month: string; p_as: string; p_usd: number | null; p_cdf: number | null }; Returns: undefined }
       social_cosign_aid: { Args: { p_aid: string }; Returns: string | null }
       social_cancel_aid: { Args: { p_aid: string; p_note: string }; Returns: undefined }
       social_dashboard: { Args: { p_organization_id: string; p_year: number }; Returns: Json }

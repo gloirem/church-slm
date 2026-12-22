@@ -14,10 +14,10 @@ export const HEADINGS = ["bereavement", "medical", "schooling", "other", "christ
 export type Heading = (typeof HEADINGS)[number];
 export const MODES = ["provider", "mobile_money", "cash", "bank", "in_kind"] as const;
 export const AID_STATUSES = ["awaiting_pastor", "granted", "paid", "countersigned", "refused", "cancelled"] as const;
-export const REGISTERS = ["widow", "orphan", "prisoner", "chronic", "monthly"] as const;
+export const REGISTERS = ["schooling", "chronic", "bereavement", "monthly", "christmas", "widow", "orphan", "prisoner", "other"] as const;
 export const EXIT_REASONS = ["studies_done", "improved", "no_longer_eligible", "healed", "deceased", "moved", "helped_elsewhere", "other"] as const;
 export const PARTNER_KINDS = ["health", "school", "legal", "ngo", "church", "government", "business", "other"] as const;
-export const SOCIAL_TABS = ["overview", "cases", "people", "registers", "store", "budget", "settings"] as const;
+export const SOCIAL_TABS = ["overview", "cases", "people", "registers", "budget", "statement", "store", "calendar", "report", "oncall", "guide", "settings"] as const;
 export type SocialTab = (typeof SOCIAL_TABS)[number];
 export const isSocialTab = (value: unknown): value is SocialTab => typeof value === "string" && (SOCIAL_TABS as readonly string[]).includes(value);
 
@@ -98,6 +98,11 @@ export interface SocialDashboard {
   reviews_due: number;
   beneficiaries: number;
   settings: { threshold_usd: number; threshold_cdf: number; reserve_floor_usd: number; max_urgent_per_year: number; bereavement_scale: Record<string, number>; fund_split: Record<Heading, number>; ministry_id: string; fund_account_id: string | null };
+}
+
+/** Roles in the department: from the team, and from the roles given in Administration. */
+export function socialRoles(board: Pick<SocialDashboard, "my_roles"> | null, held: (permission: "social.manage" | "social.treasury") => boolean): string[] {
+  return [...new Set([...(board?.my_roles ?? []), ...(held("social.manage") ? ["leader"] : []), ...(held("social.treasury") ? ["treasurer"] : [])])];
 }
 
 /** What each role of the team may do on screen; the database checks every action again. */

@@ -251,3 +251,52 @@ select tests.rejects('SG09 [-] store movements are not rewritten', $q$ update pu
 select tests.login('org1_admin');
 select tests.sees_nothing('SG10 [-] the administrator reads neither registers nor the store', $q$ select 1 from public.social_register_entries union all select 1 from public.social_stock_moves $q$);
 rollback;
+
+\echo
+\echo == SH. Roles, schedule, reviews, audit, steps, on-call, statement, report
+begin;
+select tests.social_ready();
+select tests.owner();
+insert into public.role_assignments (organization_id, profile_id, role_id, scope_type) values
+  (tests.org('org1'), tests.uid('b2_admin'), tests.role('social_lead'), 'organization');
+select tests.login('b2_admin');
+select tests.row_count('SH01 [+] the role alone opens the department, without a member record', $q$ select 1 from public.social_cases $q$, 1);
+select tests.affects('SH02 [+] … and leads it: a recurring need', $q$ insert into public.social_recurring (organization_id, year, label, heading, currency, amount, months, day)
+  values (tests.org('org1'), extract(year from current_date)::integer, 'Assistance du mois', 'other', 'USD', 40, array[extract(month from current_date)::smallint], 1) $q$, 1);
+select tests.rejects('SH03 [-] … but does not pay', $q$ select public.social_record_disbursement(tests.org('org1'), (select id from public.social_recurring where label = 'Assistance du mois'), null, 'other', 'USD', 40, 'Aide', 'cash', current_date, null, date_trunc('month', current_date)::date) $q$);
+select tests.login('org2_admin');
+select tests.sees_nothing('SH04 [-] another church reads nothing', $q$ select 1 from public.social_cases union all select 1 from public.social_recurring $q$);
+select tests.login('invitee');
+select tests.affects('SH05 [+] the treasurer pays the due date', $q$ select public.social_record_disbursement(tests.org('org1'), (select id from public.social_recurring where label = 'Assistance du mois'), null, 'other', 'USD', 40, 'Aide du mois', 'cash', current_date, null, date_trunc('month', current_date)::date) $q$, 1);
+select tests.rejects('SH06 [-] … once', $q$ select public.social_record_disbursement(tests.org('org1'), (select id from public.social_recurring where label = 'Assistance du mois'), null, 'other', 'USD', 40, 'Encore', 'cash', current_date, null, date_trunc('month', current_date)::date) $q$, '23505');
+select tests.rejects('SH07 [-] a date outside the schedule is refused', $q$ select public.social_record_disbursement(tests.org('org1'), (select id from public.social_recurring where label = 'Assistance du mois'), null, 'other', 'USD', 40, 'Autre', 'cash', current_date, null, current_date - 400) $q$, '23514');
+select tests.rejects('SH08 [-] the treasurer does not refuse a payment', $q$ select public.social_refuse_payment(tests.said('Aide du mois'), 'erreur') $q$);
+select tests.login('b2_admin');
+select tests.affects('SH09 [+] the leader refuses it with a reason', $q$ select public.social_refuse_payment(tests.said('Aide du mois'), 'Mauvais montant') $q$, 1);
+select tests.login('invitee');
+select tests.affects('SH10 [+] … and the date can be paid again', $q$ select public.social_record_disbursement(tests.org('org1'), (select id from public.social_recurring where label = 'Assistance du mois'), null, 'other', 'USD', 40, 'Aide corrigée', 'cash', current_date, null, date_trunc('month', current_date)::date) $q$, 1);
+select tests.login('b2_admin');
+select tests.affects('SH11 [+] countersigned', $q$ select public.social_cosign_aid(tests.said('Aide corrigée')) $q$, 1);
+select tests.row_count('SH12 [+] the monthly statement follows the journal', $q$ select 1 from (select public.social_statement(tests.org('org1'), current_date) j) s where (j #>> '{USD,closing}')::numeric = 960 and (j #>> '{USD,out,other}')::numeric = 40 $q$, 1);
+select tests.rejects('SH13 [-] the leader does not sign before the treasurer', $q$ select public.social_sign_statement(tests.org('org1'), current_date, 'lead', null, null) $q$, '23514');
+select tests.login('invitee');
+select tests.affects('SH14 [+] the treasurer signs what was counted', $q$ select public.social_sign_statement(tests.org('org1'), current_date, 'treasurer', 960, 0) $q$, 1);
+select tests.login('b2_admin');
+select tests.affects('SH15 [+] then the leader', $q$ select public.social_sign_statement(tests.org('org1'), current_date, 'lead', null, null) $q$, 1);
+select tests.affects('SH16 [+] someone enters a category for a period that ends now', $q$ insert into public.social_register_entries (organization_id, register, beneficiary_id, review_on, criteria) values (tests.org('org1'), 'schooling', tests.sben('Maman Kapinga'), current_date, '{0,1}') $q$, 1);
+select tests.rejects('SH17 [-] the audit waits for the review', $q$ select public.social_audit_registers(tests.org('org1'), current_date) $q$, '23514');
+select tests.rejects('SH18 [-] nobody is kept without a criterion', $q$ select public.social_review_register((select id from public.social_register_entries), true, 6, '{}', null, null) $q$, '23514');
+select tests.affects('SH19 [+] the review keeps the person six more months', $q$ select public.social_review_register((select id from public.social_register_entries), true, 6, '{0}', null, 'Bulletin fourni') $q$, 1);
+select tests.affects('SH20 [+] … and the month is audited', $q$ select public.social_audit_registers(tests.org('org1'), current_date) $q$, 1);
+select tests.rejects('SH21 [-] a review is not rewritten', $q$ update public.social_register_reviews set note = 'x' $q$);
+select tests.affects('SH22 [+] the on-call person of the week', $q$ insert into public.social_oncall (organization_id, week_start, name) values (tests.org('org1'), date_trunc('week', current_date)::date, 'Frère Test') $q$, 1);
+select tests.login('member1');
+select tests.affects('SH23 [+] a visitor ticks a step of the procedure', $q$ select public.social_tick_step(tests.scase('Soins urgents pour son fils'), 1, 'Vérification', true) $q$, 1);
+select tests.rejects('SH24 [-] … but does not plan the on-call weeks', $q$ insert into public.social_oncall (organization_id, week_start, name) values (tests.org('org1'), date_trunc('week', current_date)::date + 7, 'Moi') $q$);
+select tests.rejects('SH25 [-] … nor review the registers', $q$ select public.social_review_register((select id from public.social_register_entries), true, 6, '{0}', null, null) $q$);
+select tests.login('outsider');
+select tests.affects('SH26 [+] the secretary writes the report', $q$ insert into public.social_reports (organization_id, year, texts) values (tests.org('org1'), 2027, '{"mot": "Merci"}') $q$, 1);
+select tests.login('org1_admin');
+select tests.sees_nothing('SH27 [-] the administrator reads none of it', $q$ select 1 from public.social_reports union all select 1 from public.social_statements union all select 1 from public.social_register_reviews union all select 1 from public.social_oncall $q$);
+select tests.row_count('SH28 [-] … nor the statement', $q$ select 1 where public.social_statement(tests.org('org1'), current_date) is not null $q$, 0);
+rollback;

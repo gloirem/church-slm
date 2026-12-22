@@ -14,7 +14,7 @@ export async function loadSocial(access: MembersAccess, year: number, tab: Socia
   const wants = (...tabs: SocialTab[]) => tabs.includes(tab);
   const read = Boolean(board);
 
-  const [cases, beneficiaries, registers, items, moves, budget, recurring, aids, partners, followups, setupOptions] = await Promise.all([
+  const [cases, beneficiaries, items, moves, budget, recurring, aids, partners, followups, setupOptions] = await Promise.all([
     read && wants("cases", "overview")
       ? (() => {
           let query = supabase.from("social_cases").select("id, number, beneficiary_id, type, priority, status, summary, opened_on, respond_by, follow_up_on").eq("organization_id", organizationId);
@@ -24,14 +24,13 @@ export async function loadSocial(access: MembersAccess, year: number, tab: Socia
           return query.order("opened_on", { ascending: false }).limit(tab === "overview" ? 8 : 200);
         })()
       : Promise.resolve({ data: [] }),
-    read && wants("cases", "people", "registers", "store", "budget", "overview")
-      ? supabase.from("social_beneficiaries").select("id, number, full_name, category, team_member, phone, place, household_size, birth_year, guardian, notes, archived_at").eq("organization_id", organizationId).order("full_name").limit(1000)
+    read && !wants("settings", "guide", "statement", "oncall")
+      ? supabase.from("social_beneficiaries").select("id, number, full_name, category, team_member, phone, place, household_size, birth_year, guardian, sex, family, school, sponsor, facility, notes, archived_at").eq("organization_id", organizationId).order("full_name").limit(1000)
       : Promise.resolve({ data: [] }),
-    read && wants("registers") ? supabase.from("social_register_entries").select("id, register, beneficiary_id, started_on, review_on, ended_on, exit_reason, notes").eq("organization_id", organizationId).order("started_on", { ascending: false }) : Promise.resolve({ data: [] }),
     read && wants("store") ? supabase.from("social_stock_items").select("id, name, unit").eq("organization_id", organizationId).order("name") : Promise.resolve({ data: [] }),
-    read && wants("store") ? supabase.from("social_stock_moves").select("id, item_id, direction, quantity, moved_on, donor, beneficiary_id, acknowledged, note, recorded_by_name").eq("organization_id", organizationId).order("moved_on", { ascending: false }).limit(300) : Promise.resolve({ data: [] }),
-    read && wants("budget") ? supabase.from("social_budgets").select("year, total_usd, envelopes, rate, source").eq("organization_id", organizationId).eq("year", year).maybeSingle() : Promise.resolve({ data: null }),
-    read && wants("budget") ? supabase.from("social_recurring").select("id, label, heading, currency, amount, months, day").eq("organization_id", organizationId).eq("year", year).order("label") : Promise.resolve({ data: [] }),
+    read && wants("store") ? supabase.from("social_stock_moves").select("id, item_id, direction, quantity, moved_on, donor, beneficiary_id, acknowledged, expires_on, note, recorded_by_name").eq("organization_id", organizationId).order("moved_on", { ascending: false }).limit(300) : Promise.resolve({ data: [] }),
+    read && wants("budget", "overview", "report") ? supabase.from("social_budgets").select("year, total_usd, envelopes, rate, source").eq("organization_id", organizationId).eq("year", year).maybeSingle() : Promise.resolve({ data: null }),
+    read && wants("budget") ? supabase.from("social_recurring").select("id, label, heading, currency, amount, months, day, beneficiary_ids").eq("organization_id", organizationId).eq("year", year).order("label") : Promise.resolve({ data: [] }),
     read && wants("budget", "overview")
       ? supabase.from("social_aids").select("id, number, case_id, recurring_id, beneficiary_id, kind, heading, currency, amount, description, mode, status, needs_pastor, decided_by_name, pastor_by_name, pastor_note, paid_by_name, paid_on, receipt, cosigned_by_name, created_at").eq("organization_id", organizationId).order("created_at", { ascending: false }).limit(100)
       : Promise.resolve({ data: [] }),
@@ -54,7 +53,6 @@ export async function loadSocial(access: MembersAccess, year: number, tab: Socia
     beneficiaries: people,
     nameOf,
     caseNumbers,
-    registers: registers.data ?? [],
     items: items.data ?? [],
     moves: moves.data ?? [],
     budget: budget.data,
@@ -71,10 +69,10 @@ export async function loadSocial(access: MembersAccess, year: number, tab: Socia
 export async function loadCase(access: MembersAccess, caseId: string) {
   if (!access.supabase || !access.organizationId) return null;
   const { supabase, organizationId } = access;
-  const { data: row } = await supabase.from("social_cases").select("id, number, beneficiary_id, type, priority, status, summary, opened_on, respond_by, partner_id, follow_up_on, closed_on, recorded_by_name").eq("id", caseId).maybeSingle();
+  const { data: row } = await supabase.from("social_cases").select("id, number, beneficiary_id, type, priority, status, summary, opened_on, respond_by, partner_id, follow_up_on, closed_on, recorded_by_name, reported_by, details, steps").eq("id", caseId).maybeSingle();
   if (!row) return null;
   const [beneficiary, assessments, events, aids, followups, partners, history, dashboard] = await Promise.all([
-    supabase.from("social_beneficiaries").select("id, number, full_name, category, team_member, phone, place, household_size, birth_year, guardian, notes").eq("id", row.beneficiary_id).maybeSingle(),
+    supabase.from("social_beneficiaries").select("id, number, full_name, category, team_member, phone, place, household_size, birth_year, guardian, sex, family, school, sponsor, facility, notes").eq("id", row.beneficiary_id).maybeSingle(),
     supabase.from("social_assessments").select("id, scores, total, level, visited_on, visitors, notes, assessed_by_name, created_at").eq("case_id", caseId).order("created_at", { ascending: false }),
     supabase.from("social_case_events").select("id, action, note, actor_name, created_at").eq("case_id", caseId).order("created_at"),
     supabase.from("social_aids").select("id, number, kind, heading, currency, amount, description, mode, status, needs_pastor, decided_by_name, pastor_by_name, pastor_note, paid_by_name, paid_on, receipt, cosigned_by_name, created_at").eq("case_id", caseId).order("created_at", { ascending: false }),
@@ -93,5 +91,67 @@ export async function loadCase(access: MembersAccess, caseId: string) {
     partners: partners.data ?? [],
     history: history.data ?? [],
     board: (dashboard.data ?? null) as unknown as SocialDashboard | null,
+  };
+}
+
+/** The year shown when none is asked: this one, or the next when only the next has a budget. */
+export async function socialYear(access: MembersAccess, thisYear: number): Promise<number> {
+  if (!access.supabase || !access.organizationId) return thisYear;
+  const { data } = await access.supabase.from("social_budgets").select("year").eq("organization_id", access.organizationId).in("year", [thisYear, thisYear + 1]);
+  const years = (data ?? []).map((row) => row.year);
+  return !years.includes(thisYear) && years.includes(thisYear + 1) ? thisYear + 1 : thisYear;
+}
+
+/** What the schedule, registers, statement, calendar, report and on-call screens read. */
+export async function loadSocialExtra(access: MembersAccess, year: number, month: string, tab: SocialTab, ministryId: string | null) {
+  const empty = Promise.resolve({ data: [] as never[] });
+  const db = access.supabase!;
+  const org = access.organizationId!;
+  const wants = (...tabs: SocialTab[]) => tabs.includes(tab);
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const calendar = wants("overview", "calendar");
+  const recurringOf = (value: number) => db.from("social_recurring").select("id, label, heading, currency, amount, months, day, beneficiary_ids").eq("organization_id", org).eq("year", value).order("label");
+  const firstYear = calendar && tab === "calendar" ? Number(month.slice(0, 4)) : year;
+  const [recurring, nextRecurring, dueAids, registers, reviews, audits, oncall, visits, openCases, statement, signature, report, yearCases, yearVisits, yearAids, categories, team, signed] = await Promise.all([
+    wants("overview", "calendar", "budget", "report") ? recurringOf(firstYear) : empty,
+    calendar ? recurringOf(firstYear + 1) : empty,
+    wants("budget") ? db.from("social_aids").select("recurring_id, due_on, status").eq("organization_id", org).not("due_on", "is", null).gte("due_on", from).lte("due_on", to) : empty,
+    wants("registers", "overview", "calendar", "report") ? db.from("social_register_entries").select("id, register, beneficiary_id, started_on, review_on, ended_on, exit_reason, criteria, notes").eq("organization_id", org).order("review_on").limit(1000) : empty,
+    wants("registers") ? db.from("social_register_reviews").select("entry_id, kept, note, reviewed_by_name, created_at").eq("organization_id", org).order("created_at", { ascending: false }).limit(1000) : empty,
+    wants("registers", "report") ? db.from("social_register_audits").select("month, entries, done_by_name, created_at").eq("organization_id", org).order("month", { ascending: false }).limit(60) : empty,
+    wants("overview", "oncall") ? db.from("social_oncall").select("week_start, name, phone").eq("organization_id", org).order("week_start", { ascending: false }).limit(60) : empty,
+    calendar ? db.from("social_followups").select("case_id, due_on").eq("organization_id", org).is("done_on", null).limit(500) : empty,
+    calendar ? db.from("social_cases").select("id, number, type, status, beneficiary_id, respond_by, details").eq("organization_id", org).not("status", "in", "(closed,refused,referred)").limit(500) : empty,
+    wants("statement") ? db.rpc("social_statement", { p_organization_id: org, p_month: `${month}-01` }) : Promise.resolve({ data: null }),
+    wants("statement") ? db.from("social_statements").select("counted_usd, counted_cdf, treasurer_name, treasurer_at, lead_name, lead_at").eq("organization_id", org).eq("month", `${month}-01`).maybeSingle() : Promise.resolve({ data: null }),
+    wants("report") ? db.from("social_reports").select("texts").eq("organization_id", org).eq("year", year).maybeSingle() : Promise.resolve({ data: null }),
+    wants("report") ? db.from("social_cases").select("id, type, status, priority, beneficiary_id, opened_on").eq("organization_id", org).gte("opened_on", from).lte("opened_on", to).limit(1000) : empty,
+    wants("report") ? db.from("social_assessments").select("case_id, visited_on").eq("organization_id", org).gte("created_at", from).limit(1000) : empty,
+    wants("report") ? db.from("social_aids").select("case_id, created_at").eq("organization_id", org).not("case_id", "is", null).gte("created_at", from).order("created_at").limit(1000) : empty,
+    wants("report") ? db.from("social_beneficiaries").select("id, category, school").eq("organization_id", org).limit(1000) : empty,
+    wants("oncall") && ministryId ? db.from("ministry_members").select("person:persons(first_name, last_name)").eq("ministry_id", ministryId).is("left_on", null) : empty,
+    wants("report") ? db.from("social_statements").select("month").eq("organization_id", org).not("lead_at", "is", null).gte("month", from).lte("month", to) : empty,
+  ]);
+  return {
+    recurring: recurring.data ?? [],
+    nextRecurring: nextRecurring.data ?? [],
+    dueAids: dueAids.data ?? [],
+    registers: registers.data ?? [],
+    reviews: reviews.data ?? [],
+    audits: audits.data ?? [],
+    oncall: oncall.data ?? [],
+    visits: visits.data ?? [],
+    openCases: openCases.data ?? [],
+    caseNames: new Map((openCases.data ?? []).map((row) => [row.id, row.number])),
+    statement: statement.data as unknown,
+    signature: signature.data,
+    report: report.data,
+    yearCases: yearCases.data ?? [],
+    yearVisits: yearVisits.data ?? [],
+    yearAids: yearAids.data ?? [],
+    categories: categories.data ?? [],
+    team: (team.data ?? []).map((row) => { const person = row.person as unknown as { first_name: string; last_name: string } | null; return person ? `${person.last_name} ${person.first_name}` : ""; }).filter(Boolean),
+    signedMonths: (signed.data ?? []).length,
   };
 }

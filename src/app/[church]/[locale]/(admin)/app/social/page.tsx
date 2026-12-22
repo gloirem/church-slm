@@ -16,18 +16,17 @@ import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 import {
   addPartner,
-  addRecurring,
-  addRegisterEntry,
   addStockItem,
   addStockMove,
   cosignAid,
-  endRegisterEntry,
   openCase,
   payAid,
   pastorDecision,
   recordDisbursement,
+  refusePayment,
   removeRecurring,
   saveBeneficiary,
+  saveRecurring,
   saveSocialBudget,
   saveSocialSettings,
   setupSocial,
@@ -36,19 +35,20 @@ import { SocialImportForm } from "@/modules/social/import-form";
 import {
   CASE_TYPES,
   CATEGORIES,
-  EXIT_REASONS,
   HEADINGS,
   isSocialTab,
   LEVELS,
   MODES,
   PARTNER_KINDS,
   PRIORITIES,
-  REGISTERS,
   SOCIAL_TABS,
   socialAbilities,
+  socialRoles,
   type SocialTab,
 } from "@/modules/social/model";
-import { loadSocial } from "@/modules/social/queries";
+import { loadSocial, loadSocialExtra, socialYear } from "@/modules/social/queries";
+import { CaseTypeFields } from "@/modules/social/case-fields";
+import { BudgetTable, CalendarView, GuideView, OncallView, OverviewExtras, RegistersView, ReportView, ScheduleView, StatementView, type ViewProps } from "@/modules/social/views";
 
 export const instant = false;
 
@@ -79,8 +79,9 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   await connection();
   const today = todayIn(church.timeZone);
   const thisYear = Number(today.slice(0, 4));
+  const defaultYear = await socialYear(access, thisYear);
   const asked = Number(typeof query.year === "string" ? query.year : "");
-  const year = Number.isInteger(asked) && asked >= 2020 && asked <= 2100 ? asked : thisYear;
+  const year = Number.isInteger(asked) && asked >= 2020 && asked <= 2100 ? asked : defaultYear;
   const status = typeof query.status === "string" ? query.status : "open";
   const requested: SocialTab = isSocialTab(query.tab) ? query.tab : "overview";
   const data = await loadSocial(access, year, requested, { status });
@@ -90,11 +91,15 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   const board = loaded.board;
   if (!board && !canSetUp) return <NoAccess />;
   const tab: SocialTab = board ? requested : "settings";
-  const can = socialAbilities(board?.my_roles ?? [], board?.can_approve ?? false);
+  const roles = socialRoles(board, (permission) => access.can(permission));
+  const can = socialAbilities(roles, board?.can_approve ?? false);
+  const month = typeof query.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) ? query.month : tab === "budget" && year !== thisYear ? `${year}-01` : today.slice(0, 7);
+  const extra = board ? await loadSocialExtra(access, year, month, tab, board.settings.ministry_id) : null;
+  const rate = Number(loaded.budget?.rate ?? 2300);
   const number = (value: number) => formatNumber(Math.round(value), locale);
   const money = (value: number | null | undefined, cur: string) => (value === null || value === undefined ? "—" : `${formatNumber(Number(value), locale)}\u00a0${cur}`);
   const day = (value: string) => formatDayAndMonth(value, locale);
-  const href = (next: SocialTab, extra = "") => `/app/social?tab=${next}${year !== thisYear ? `&year=${year}` : ""}${extra}`;
+  const href = (next: SocialTab, extraQuery = "") => `/app/social?tab=${next}${year !== defaultYear ? `&year=${year}` : ""}${extraQuery}`;
   const beneficiaryOptions = (
     <>
       <option value="">—</option>
@@ -112,6 +117,22 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       ))}
     </nav>
   );
+
+  const view: ViewProps | null =
+    board && extra
+      ? {
+          extra,
+          board,
+          can,
+          people: loaded.beneficiaries,
+          year,
+          month,
+          today,
+          formLabels,
+          t: t as unknown as ViewProps["t"],
+          link: (next, params = {}) => `${href(next as SocialTab)}${Object.entries(params).filter(([, value]) => value).map(([key, value]) => `&${key}=${value}`).join("")}`,
+        }
+      : null;
 
   // -- Aid lines with the action each role may take -------------------------------------------
   const aidList = (aids: typeof loaded.aids) =>
@@ -158,6 +179,14 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
               <div className="flex flex-wrap items-center gap-2 text-caption text-neutral-600">
                 <span>{t("aids.paidBy", { name: aid.paid_by_name ?? "—", date: aid.paid_on ? day(aid.paid_on) : "" })}</span>
                 {can.lead && <ActionForm action={cosignAid.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.cosign")} variant="secondary" confirm={t("aids.cosignConfirm")} connected quiet />}
+                {can.lead && !aid.case_id && (
+                  <details>
+                    <summary className="cursor-pointer font-medium text-primary-700">{t("aids.refuse")}</summary>
+                    <ActionForm action={refusePayment.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.refuse")} variant="ghost" connected>
+                      <Input id={`rf_${aid.id}`} name="note" label={t("aids.reason")} maxLength={600} required />
+                    </ActionForm>
+                  </details>
+                )}
               </div>
             )}
           </li>
@@ -179,7 +208,6 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       [board.followups_due, "todo.followups"],
       [board.reviews_due, "todo.reviews"],
     ] as const;
-    const spentRows = HEADINGS.map((heading) => ({ heading, spent: board.spent[heading]?.usd ?? 0, envelope: Number(board.budget?.envelopes?.[heading] ?? 0) })).filter((row) => row.spent > 0 || row.envelope > 0);
     return (
       <>
         {yearNav}
@@ -190,8 +218,10 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           <Kpi label={t("kpi.followed")} value={number(followed)} />
           <Kpi label={t("kpi.spent", { year })} value={money(Object.values(board.spent).reduce((sum, row) => sum + (row?.usd ?? 0), 0), "USD")} note={t("kpi.income", { amount: money(board.income_usd, "USD") })} />
         </dl>
+        {!board.settings.fund_account_id && <Notice tone="info">Le budget est en place. Pour payer les aides, choisissez la caisse du fonds social dans l’onglet Paramètres.</Notice>}
         {reserveLow && <Notice tone="error">{t("reserveLow", { floor: money(board.settings.reserve_floor_usd, "USD") })}</Notice>}
-        <div className="grid gap-6 xl:grid-cols-3 [&>*]:min-w-0">
+        {view && <OverviewExtras {...view} rate={rate} />}
+        <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
           <Panel title={t("todo.title")}>
             {todo.every(([count]) => !count) ? (
               <p className="text-body-sm text-neutral-600">{t("todo.nothing")}</p>
@@ -205,9 +235,6 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                 ))}
               </ul>
             )}
-          </Panel>
-          <Panel title={t("charts.spending")} description={board.budget ? t("charts.spendingBody") : t("charts.spendingNoBudget")}>
-            {spentRows.length ? <HBars rows={spentRows.map((row) => ({ label: t(`headings.${row.heading}`), value: row.spent, of: row.envelope || undefined }))} format={(value) => money(Math.round(value), "USD")} /> : <p className="text-body-sm text-neutral-600">{t("charts.noSpending")}</p>}
           </Panel>
           <Panel title={t("charts.needs")} description={t("charts.needsBody")}>
             {LEVELS.some((level) => board.cases_by_level[level]) ? (
@@ -271,9 +298,10 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
               <Select id="nc_cat" name="new_category" label={t("fields.category")} defaultValue="B">
                 {CATEGORIES.map((category) => <option key={category} value={category}>{t(`categories.${category}`)}</option>)}
               </Select>
-              <Select id="nc_type" name="type" label={t("fields.type")} defaultValue="urgent">
-                {CASE_TYPES.map((type) => <option key={type} value={type}>{t(`types.${type}`)}</option>)}
-              </Select>
+              <Input id="nc_phone" name="new_phone" type="tel" label={t("fields.phone")} maxLength={40} />
+              <Input id="nc_place" name="new_place" label={t("fields.place")} maxLength={200} />
+              <Input id="nc_by" name="reported_by" label="Signalée par" maxLength={160} />
+              <CaseTypeFields label={t("fields.type")} today={today} types={CASE_TYPES.filter((type) => type !== "disaster").map((type) => ({ value: type, label: t(`types.${type}`) }))} />
               <Select id="nc_prio" name="priority" label={t("fields.priority")} defaultValue="P3">
                 {PRIORITIES.map((priority) => <option key={priority} value={priority}>{t(`priorities.${priority}`)}</option>)}
               </Select>
@@ -376,71 +404,17 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           <Input id={`${prefix}_hh`} name="household_size" inputMode="numeric" label={t("fields.household")} defaultValue={row?.household_size ? String(row.household_size) : ""} />
           <Input id={`${prefix}_by`} name="birth_year" inputMode="numeric" label={t("fields.birthYear")} defaultValue={row?.birth_year ? String(row.birth_year) : ""} />
           <Input id={`${prefix}_gu`} name="guardian" label={t("fields.guardian")} maxLength={160} defaultValue={row?.guardian ?? ""} className="md:col-span-2" />
+          <Select id={`${prefix}_sex`} name="sex" label="Sexe" defaultValue={row?.sex ?? ""}><option value="">—</option><option value="F">Femme</option><option value="M">Homme</option></Select>
+          <Input id={`${prefix}_fam`} name="family" label="Situation familiale" maxLength={200} defaultValue={row?.family ?? ""} />
+          <Input id={`${prefix}_sch`} name="school" label="École et classe" maxLength={200} defaultValue={row?.school ?? ""} />
+          <Input id={`${prefix}_spo`} name="sponsor" label="Parrain ou marraine" maxLength={160} defaultValue={row?.sponsor ?? ""} />
+          <Input id={`${prefix}_fac`} name="facility" label="Établissement (détenu)" maxLength={200} defaultValue={row?.facility ?? ""} />
           <label className="flex items-center gap-2 self-end pb-2 text-body-sm"><input type="checkbox" name="team_member" defaultChecked={row?.team_member ?? false} className="size-4" /> {t("people.teamMemberBox")}</label>
         </div>
         <Textarea id={`${prefix}_notes`} name="notes" label={t("fields.notes")} maxLength={2000} rows={2} defaultValue={row?.notes ?? ""} />
       </>
     );
   }
-
-  // -- Registers ---------------------------------------------------------------------------
-  const registers = () => (
-    <>
-      {can.desk && (
-        <details className="rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-          <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("registers.add")}</summary>
-          <ActionForm action={addRegisterEntry} labels={formLabels} submitLabel={t("registers.addSubmit")} connected resetOnSuccess>
-            <div className="grid gap-4 md:grid-cols-4">
-              <Select id="rg_reg" name="register" label={t("registers.register")} defaultValue="widow">
-                {REGISTERS.map((register) => <option key={register} value={register}>{t(`registers.names.${register}`)}</option>)}
-              </Select>
-              <Select id="rg_ben" name="beneficiary_id" label={t("cases.who")} defaultValue="" required>{beneficiaryOptions}</Select>
-              <Input id="rg_start" name="started_on" type="date" label={t("registers.since")} defaultValue={today} required />
-              <Input id="rg_review" name="review_on" type="date" label={t("registers.review")} />
-            </div>
-            <Textarea id="rg_notes" name="notes" label={t("fields.notes")} maxLength={1000} rows={2} />
-          </ActionForm>
-        </details>
-      )}
-      <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
-        {REGISTERS.map((register) => {
-          const rows = loaded.registers.filter((row) => row.register === register && !row.ended_on);
-          return (
-            <Panel key={register} title={`${t(`registers.names.${register}`)} (${rows.length})`}>
-              {rows.length === 0 ? (
-                <p className="text-body-sm text-neutral-600">{t("registers.empty")}</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-neutral-200">
-                  {rows.map((row) => (
-                    <li key={row.id} className="flex flex-col gap-1 py-2.5">
-                      <p className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-neutral-900">{loaded.nameOf.get(row.beneficiary_id) ?? "—"}</span>
-                        {row.review_on && <Badge tone={row.review_on <= today ? "danger" : "neutral"}>{t("registers.reviewOn", { date: day(row.review_on) })}</Badge>}
-                      </p>
-                      <p className="text-caption text-neutral-600">{t("registers.sinceDate", { date: day(row.started_on) })}{row.notes ? ` · ${row.notes}` : ""}</p>
-                      {can.desk && (
-                        <details>
-                          <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("registers.exit")}</summary>
-                          <ActionForm action={endRegisterEntry.bind(null, row.id)} labels={formLabels} submitLabel={t("registers.exitSubmit")} variant="secondary" connected>
-                            <div className="grid gap-3 md:grid-cols-2">
-                              <Select id={`ex_${row.id}`} name="exit_reason" label={t("registers.reason")} defaultValue="improved">
-                                {EXIT_REASONS.map((reason) => <option key={reason} value={reason}>{t(`exitReasons.${reason}`)}</option>)}
-                              </Select>
-                              <Input id={`ed_${row.id}`} name="ended_on" type="date" label={t("fields.date")} defaultValue={today} required />
-                            </div>
-                          </ActionForm>
-                        </details>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-          );
-        })}
-      </div>
-    </>
-  );
 
   // -- Store -------------------------------------------------------------------------------
   const store = () => {
@@ -458,6 +432,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                 <li key={item.id} className="rounded-md border border-neutral-200 p-3">
                   <p className="text-body-sm text-neutral-600">{item.name}</p>
                   <p className="font-display text-h3 font-semibold text-neutral-900 tabular-nums">{formatNumber(stock.get(item.id) ?? 0, locale)} <span className="text-body-sm font-normal text-neutral-600">{item.unit}</span></p>
+                  {(() => { const next = loaded.moves.filter((move) => move.item_id === item.id && move.direction === "in" && move.expires_on && move.expires_on >= today).map((move) => move.expires_on as string).sort()[0]; return next && (stock.get(item.id) ?? 0) > 0 ? <p className="text-caption text-neutral-600">À utiliser avant le {day(next)}</p> : null; })()}
                 </li>
               ))}
             </ul>
@@ -477,6 +452,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                     <Input id="mv_qty" name="quantity" inputMode="decimal" label={t("store.quantity")} required />
                     <Input id="mv_date" name="moved_on" type="date" label={t("fields.date")} defaultValue={today} required />
                     <Input id="mv_donor" name="donor" label={t("store.donor")} maxLength={160} />
+                    <Input id="mv_exp" name="expires_on" type="date" label="Péremption (entrée)" />
                     <Select id="mv_ben" name="beneficiary_id" label={t("store.to")} defaultValue="">{beneficiaryOptions}</Select>
                   </div>
                   <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="acknowledged" className="size-4" /> {t("store.acknowledged")}</label>
@@ -513,6 +489,33 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   // -- Budget and money ----------------------------------------------------------------------
   const budget = () => {
     const monthName = (month: number) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, month - 1, 1)));
+    const recurringFields = (prefix: string, row: (typeof loaded.recurring)[number] | null) => (
+      <>
+        <div className="grid gap-3 md:grid-cols-5">
+          <Input id={`${prefix}_label`} name="label" label={t("fields.label")} maxLength={160} defaultValue={row?.label ?? ""} required className="md:col-span-2" />
+          <Select id={`${prefix}_head`} name="heading" label={t("fields.heading")} defaultValue={row?.heading ?? "other"}>
+            {HEADINGS.map((heading) => <option key={heading} value={heading}>{t(`headings.${heading}`)}</option>)}
+          </Select>
+          <Input id={`${prefix}_amount`} name="amount" inputMode="decimal" label={t("fields.amount")} defaultValue={row ? String(row.amount) : ""} required />
+          <Select id={`${prefix}_cur`} name="currency" label={t("fields.currency")} defaultValue={row?.currency ?? "USD"}><option value="USD">USD</option><option value="CDF">CDF</option></Select>
+          <Input id={`${prefix}_day`} name="day" type="number" min={1} max={28} label={t("recurring.dayLabel")} defaultValue={String(row?.day ?? 10)} required />
+        </div>
+        <fieldset className="flex flex-wrap gap-3 text-body-sm">
+          <legend className="pb-1 font-semibold text-neutral-900">{t("recurring.months")}</legend>
+          {Array.from({ length: 12 }, (_, index) => (
+            <label key={index} className="flex items-center gap-1.5"><input type="checkbox" name="month" value={index + 1} defaultChecked={row?.months.includes(index + 1) ?? false} className="size-4" /> {monthName(index + 1)}</label>
+          ))}
+        </fieldset>
+        {loaded.beneficiaries.length > 0 && (
+          <fieldset className="flex max-h-48 flex-wrap gap-3 overflow-y-auto text-body-sm">
+            <legend className="pb-1 font-semibold text-neutral-900">Bénéficiaires</legend>
+            {loaded.beneficiaries.filter((person) => !person.archived_at).map((person) => (
+              <label key={person.id} className="flex items-center gap-1.5"><input type="checkbox" name="beneficiary" value={person.id} defaultChecked={row?.beneficiary_ids.includes(person.id) ?? false} className="size-4" /> {person.full_name}</label>
+            ))}
+          </fieldset>
+        )}
+      </>
+    );
     const yearly = (row: (typeof loaded.recurring)[number]) => Number(row.amount) * row.months.length;
     return (
       <>
@@ -521,14 +524,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           {loaded.budget ? (
             <>
               <p className="font-display text-h2 font-semibold text-neutral-900 tabular-nums">{money(Number(loaded.budget.total_usd), "USD")}</p>
-              <HBars
-                rows={HEADINGS.filter((heading) => Number((loaded.budget?.envelopes as Record<string, number> | null)?.[heading] ?? 0) > 0 || (board?.spent[heading]?.usd ?? 0) > 0).map((heading) => ({
-                  label: t(`headings.${heading}`),
-                  value: board?.spent[heading]?.usd ?? 0,
-                  of: Number((loaded.budget?.envelopes as Record<string, number> | null)?.[heading] ?? 0) || undefined,
-                }))}
-                format={(value) => money(Math.round(value), "USD")}
-              />
+              {board && extra && <BudgetTable extra={extra} board={board} t={t as unknown as ViewProps["t"]} rate={rate} />}
             </>
           ) : (
             <p className="text-body-sm text-neutral-600">{t("budget.none")}</p>
@@ -548,6 +544,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
             </details>
           )}
         </Panel>
+        {view && loaded.budget && <ScheduleView {...view} />}
         <Panel title={t("recurring.title", { year })} description={t("recurring.body")}>
           {loaded.recurring.length === 0 ? (
             <p className="text-body-sm text-neutral-600">{t("recurring.none")}</p>
@@ -559,11 +556,19 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                     <span className="block font-medium text-neutral-900">{row.label}</span>
                     <span className="text-caption text-neutral-600">{t(`headings.${row.heading}`)} · {row.months.map(monthName).join(", ")} · {t("recurring.day", { day: row.day })}</span>
                   </span>
-                  <span className="flex items-center gap-2 tabular-nums">
+                  <span className="flex flex-wrap items-center gap-2 tabular-nums">
                     {money(Number(row.amount), row.currency)}
                     <span className="text-caption text-neutral-600">({t("recurring.perYear", { amount: money(yearly(row), row.currency) })})</span>
                     {can.lead && <ActionForm action={removeRecurring.bind(null, row.id)} labels={formLabels} submitLabel={t("remove")} variant="ghost" confirm={t("recurring.removeConfirm")} connected quiet />}
                   </span>
+                  {can.lead && (
+                    <details className="basis-full">
+                      <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("people.edit")}</summary>
+                      <ActionForm action={saveRecurring.bind(null, year, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
+                        {recurringFields(`re_${row.id}`, row)}
+                      </ActionForm>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>
@@ -571,22 +576,8 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           {can.lead && (
             <details>
               <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("recurring.add")}</summary>
-              <ActionForm action={addRecurring.bind(null, year)} labels={formLabels} submitLabel={t("recurring.addSubmit")} connected resetOnSuccess>
-                <div className="grid gap-3 md:grid-cols-5">
-                  <Input id="rc_label" name="label" label={t("fields.label")} maxLength={160} required className="md:col-span-2" />
-                  <Select id="rc_head" name="heading" label={t("fields.heading")} defaultValue="other">
-                    {HEADINGS.map((heading) => <option key={heading} value={heading}>{t(`headings.${heading}`)}</option>)}
-                  </Select>
-                  <Input id="rc_amount" name="amount" inputMode="decimal" label={t("fields.amount")} required />
-                  <Select id="rc_cur" name="currency" label={t("fields.currency")} defaultValue="USD"><option value="USD">USD</option><option value="CDF">CDF</option></Select>
-                  <Input id="rc_day" name="day" type="number" min={1} max={28} label={t("recurring.dayLabel")} defaultValue="10" required />
-                </div>
-                <fieldset className="flex flex-wrap gap-3 text-body-sm">
-                  <legend className="pb-1 font-semibold text-neutral-900">{t("recurring.months")}</legend>
-                  {Array.from({ length: 12 }, (_, index) => (
-                    <label key={index} className="flex items-center gap-1.5"><input type="checkbox" name="month" value={index + 1} className="size-4" /> {monthName(index + 1)}</label>
-                  ))}
-                </fieldset>
+              <ActionForm action={saveRecurring.bind(null, year, null)} labels={formLabels} submitLabel={t("recurring.addSubmit")} connected resetOnSuccess>
+                {recurringFields("rc", null)}
               </ActionForm>
             </details>
           )}
@@ -708,7 +699,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         {s && (
           <Panel title={t("documents.title")} description={t("documents.body")}>
             <dl className="grid gap-3 text-body-sm md:grid-cols-2">
-              {CASE_TYPES.map((type) => (
+              {CASE_TYPES.filter((type) => type !== "disaster").map((type) => (
                 <div key={type}>
                   <dt className="font-semibold text-neutral-900">{t(`types.${type}`)}</dt>
                   <dd className="text-neutral-700">{t(`documents.${type}`)}</dd>
@@ -721,19 +712,32 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
     );
   };
 
-  const sections: Record<SocialTab, () => React.ReactNode> = { overview, cases, people, registers, store, budget, settings };
+  const sections: Record<SocialTab, () => React.ReactNode> = {
+    overview,
+    cases,
+    people,
+    store,
+    budget,
+    settings,
+    registers: () => view && <RegistersView {...view} register={typeof query.reg === "string" ? query.reg : ""} />,
+    statement: () => view && <StatementView {...view} />,
+    calendar: () => view && <CalendarView {...view} />,
+    report: () => view && <>{yearNav}<ReportView {...view} /></>,
+    oncall: () => view && <OncallView {...view} />,
+    guide: () => view && <GuideView {...view} />,
+  };
   const tabs = board ? SOCIAL_TABS : (["settings"] as const);
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
       {board && (
         <div className="flex flex-wrap items-center gap-2">
-          {board.my_roles.map((role) => <Badge key={role} tone="info">{t(`roles.${role}`)}</Badge>)}
+          {roles.map((role) => <Badge key={role} tone="info">{t(`roles.${role}`)}</Badge>)}
           {board.can_approve && <Badge tone="info">{t("roles.pastor")}</Badge>}
           <span className="text-caption text-neutral-600">{t("confidential")}</span>
         </div>
       )}
-      <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
+      <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1 md:flex-wrap print:hidden">
         {tabs.map((value) => (
           <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-primary-600 text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}
