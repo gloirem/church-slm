@@ -84,4 +84,25 @@ select tests.row_count('RB38 [+] the copy is empty and the deletion is in the au
 insert into public.pastoral_interviews (id, organization_id, branch_id, person_id, interview_on, counselor_name, counselor_profile_id) values ('00000000-0000-4000-b000-000000000003', tests.org('org1'), tests.branch('B1'), tests.person('Double'), current_date, 'P', tests.uid('b2_admin'));
 select tests.login('org1_admin');
 select tests.rejects('RB39 [-] an administrator neither deletes nor learns of a pastoral interview', $q$ select tests.bin_try('interview', '00000000-0000-4000-b000-000000000003') $q$);
+
+select tests.owner();
+-- Every kind: its label, its place and its tables are real.
+create function pg_temp.every_kind() returns integer language plpgsql as $$
+declare k record; x text; n integer := 0; begin
+  for k in select * from app.recycle_kinds() loop
+    execute format('select app.plain_label(to_jsonb(%s)) from public.%I r limit 1', k.label, k.tbl) into x;
+    if k.branch_column is not null then execute format('select %I from public.%I limit 0', k.branch_column, k.tbl); end if;
+    foreach x in array k.owned loop perform format('public.%I', x)::regclass; end loop;
+    foreach x in array k.detach loop execute format('select %I, id from public.%I limit 0', split_part(x, '.', 2), split_part(x, '.', 1)); end loop;
+    if k.permission not in ('social', 'interview') and not exists (select 1 from public.permissions where code = k.permission) then raise exception 'permission %', k.permission; end if;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+select tests.row_count('RB40 [+] every kind of the bin points to real tables, columns and rights', $q$ select 1 where pg_temp.every_kind() = 35 $q$, 1);
+insert into public.events (id, organization_id, slug, title, starts_at) values ('00000000-0000-4000-b000-000000000004', tests.org('org1'), 'essai-corbeille', '{"fr": "Fête", "en": "Feast"}', now());
+insert into public.role_permissions (role_id, organization_id, permission_code) select tests.role('organization_administrator'), null, 'events.manage' on conflict do nothing;
+select tests.login('org1_admin');
+select tests.row_count('RB41 [+] a title kept in two languages is named in French', $q$ select 1 where tests.bin_try('event', '00000000-0000-4000-b000-000000000004') ->> 'label' = 'Fête' $q$, 1);
+select tests.row_count('RB42 [+] … deleted and brought back', $q$ select 1 where public.recycle_restore(public.recycle_delete(tests.org('org1'), 'event', '00000000-0000-4000-b000-000000000004', null)) is not null $q$, 1);
 rollback;
