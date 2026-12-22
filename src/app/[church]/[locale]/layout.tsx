@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[church]/[local
     // Installable on phones (see /manifest.webmanifest and public/sw.js).
     manifest: "/manifest.webmanifest",
     appleWebApp: { capable: true, title: church.shortName, statusBarStyle: "default" },
-    ...(church.app ? { icons: { apple: `${church.app.icons}/apple-touch-icon.png` } } : {}),
+    ...(church.app ? { icons: { icon: `${church.app.icons}/icon-192.png`, apple: `${church.app.icons}/apple-touch-icon.png` } } : {}),
   };
 }
 
