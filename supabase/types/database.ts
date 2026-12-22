@@ -11725,6 +11725,7 @@ export type Database = {
           other_names: string | null
           person_type: string
           phone: string | null
+          photo_path: string | null
           preferred_locale: string | null
           primary_branch_id: string
           profile_id: string | null
@@ -11751,6 +11752,7 @@ export type Database = {
           other_names?: string | null
           person_type?: string
           phone?: string | null
+          photo_path?: string | null
           preferred_locale?: string | null
           primary_branch_id: string
           profile_id?: string | null
@@ -11777,6 +11779,7 @@ export type Database = {
           other_names?: string | null
           person_type?: string
           phone?: string | null
+          photo_path?: string | null
           preferred_locale?: string | null
           primary_branch_id?: string
           profile_id?: string | null
@@ -12718,6 +12721,54 @@ export type Database = {
       v75_summary: {
         Args: { p_organization_id: string }
         Returns: { collection: string; kept: number; applied: number; last_import: string }[]
+      }
+      household_directory: {
+        Args: { p_organization_id: string; p_search?: string; p_branch_id?: string; p_limit?: number; p_offset?: number }
+        Returns: { household_id: string; name: string; address: string | null; branch_id: string; branch_name: string; people: Json; total_count: number }[]
+      }
+      member_directory: {
+        Args: {
+          p_organization_id: string
+          p_search?: string
+          p_branch_id?: string
+          p_status?: string
+          p_include_archived?: boolean
+          p_joined_from?: string
+          p_joined_to?: string
+          p_gender?: string
+          p_age_min?: number
+          p_age_max?: number
+          p_field_key?: string
+          p_field_value?: string
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: {
+          member_id: string
+          person_id: string
+          member_number: string
+          status: string
+          branch_id: string
+          branch_name: string
+          first_name: string
+          last_name: string
+          other_names: string | null
+          gender: string | null
+          phone: string | null
+          email: string | null
+          joined_on: string | null
+          archived_at: string | null
+          date_of_birth: string | null
+          household_id: string | null
+          household_name: string | null
+          photo_path: string | null
+          extra: Json
+          total_count: number
+        }[]
+      }
+      v75_apply_extra: {
+        Args: { p_organization_id: string }
+        Returns: number
       }
       my_todo: {
         Args: { p_organization_id: string }

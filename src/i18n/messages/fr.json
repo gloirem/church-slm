@@ -1053,7 +1053,14 @@
     "description": "Le registre des membres de l’église : inscription, statut, transferts entre églises locales.",
     "register": "Inscrire un membre",
     "stats": {
-      "noData": "Aucune donnée"
+      "noData": "Aucune donnée",
+      "people": {
+        "members": "Membres (tous statuts)",
+        "visitors": "Visiteurs",
+        "children": "Enfants dans les familles",
+        "households": "Familles",
+        "explain": "{members} membres + {visitors} visiteurs = {total} personnes, comme les fiches de SLM App 7.5. Les {children} enfants sont rattachés à leurs familles."
+      }
     },
     "status": {
       "candidate": "Candidat",
@@ -1065,7 +1072,7 @@
     "filters": {
       "label": "Filtrer le registre",
       "search": "Rechercher",
-      "searchPlaceholder": "Nom, numéro, téléphone, e-mail",
+      "searchPlaceholder": "Nom, prénom, numéro, téléphone",
       "status": "Statut",
       "allStatuses": "Tous les statuts",
       "branch": "Église locale",
@@ -1074,7 +1081,27 @@
       "apply": "Filtrer",
       "reset": "Effacer les filtres",
       "joinedFrom": "Adhésion à partir du",
-      "joinedTo": "Adhésion jusqu’au"
+      "joinedTo": "Adhésion jusqu’au",
+      "searchHint": "Tapez 2 lettres : la liste montre les noms qui commencent par ces lettres.",
+      "gender": "Genre",
+      "allGenders": "Hommes et femmes",
+      "male": "Hommes",
+      "female": "Femmes",
+      "ageMin": "Âge à partir de",
+      "ageMax": "Âge jusqu’à",
+      "field": "Chercher dans",
+      "fieldValue": "Contient",
+      "fieldPlaceholder": "Ex. : comptable, licence, chorale…",
+      "more": "Plus de filtres",
+      "searching": "Recherche…",
+      "fields": {
+        "profession": "Profession",
+        "qualification": "Qualification",
+        "niveau_etudes": "Niveau d’études",
+        "fonction": "Fonction exercée",
+        "quartier": "Quartier",
+        "etat_civil": "Situation matrimoniale"
+      }
     },
     "list": {
       "empty": "Aucun membre inscrit",
@@ -1090,7 +1117,8 @@
       "previous": "Précédente",
       "next": "Suivante",
       "pager": "Pages du registre",
-      "preview": "Aperçu — non connecté : le registre s’affichera ici dès que la base de données sera reliée."
+      "preview": "Aperçu — non connecté : le registre s’affichera ici dès que la base de données sera reliée.",
+      "age": "{count} ans"
     },
     "fields": {
       "firstName": "Prénom",
@@ -1223,7 +1251,8 @@
       "fields": "Champs supplémentaires",
       "export": "Exporter (CSV)",
       "exportFiltered": "Exporter la sélection (CSV)",
-      "v75": "Depuis SLM App 7.5"
+      "v75": "Depuis SLM App 7.5",
+      "cards": "Cartes de membre"
     },
     "baptism": {
       "title": "Baptême",
@@ -1399,6 +1428,43 @@
         "wedding": "Joyeux anniversaire de mariage ! 💍\n\n{years, plural, one {# an} other {# ans}} d’alliance : nous rendons grâce à Dieu pour votre foyer. Que le Seigneur continue de fortifier votre amour et de bénir votre maison.\n\n{church}",
         "baptism": "Shalom {first} 🙏\n\nIl y a {years, plural, one {# an} other {# ans}}, vous passiez par les eaux du baptême. Nous rendons grâce pour votre marche avec le Seigneur.\n\n{church}"
       }
+    },
+    "cards": {
+      "title": "Cartes de membre",
+      "description": "La carte de chaque membre : photo, nom, numéro, église locale, date de validité et code QR. Une carte ou toute une feuille à imprimer.",
+      "back": "Retour aux membres",
+      "preview": "Aperçu : les cartes s’affichent quand l’application est reliée.",
+      "branch": "Église locale",
+      "allBranches": "Toutes les églises locales",
+      "status": "Membres",
+      "statuses": {
+        "active": "Actifs",
+        "inactive": "Inactifs",
+        "candidate": "Candidats"
+      },
+      "valid": "Valable jusqu’au",
+      "prepare": "Préparer les cartes",
+      "howTo": "Choisissez l’église et la date de validité, puis « Préparer les cartes ». Pour une seule carte, ouvrez la fiche du membre et cliquez sur « Carte de membre ».",
+      "none": "Aucun membre pour ce choix",
+      "noneBody": "Changez l’église locale ou le statut.",
+      "count": "{count, plural, one {# carte} other {# cartes}}",
+      "withoutPhoto": "{count, plural, one {# sans photo} other {# sans photo}} : ajoutez la photo depuis la fiche du membre",
+      "print": "Imprimer les cartes",
+      "cardTitle": "Carte de membre",
+      "number": "N°",
+      "validUntil": "Valable jusqu’au {date}"
+    },
+    "photo": {
+      "alt": "Photo du membre",
+      "has": "Photo enregistrée : elle paraît sur la carte de membre.",
+      "none": "Pas encore de photo : ajoutez-en une pour la carte de membre.",
+      "choose": "Ajouter une photo",
+      "change": "Changer la photo",
+      "saving": "Envoi…",
+      "saved": "Photo enregistrée.",
+      "failed": "La photo n’a pas été enregistrée. Réessayez.",
+      "hint": "Sur téléphone, l’appareil photo s’ouvre. La photo est réduite avant l’envoi.",
+      "card": "Carte de membre"
     }
   },
   "visitors": {
@@ -1551,7 +1617,11 @@
       "failed": "Les foyers n’ont pas pu être lus",
       "people": "{count, plural, =0 {Aucune personne} one {# personne} other {# personnes}}",
       "count": "{count, plural, =0 {Aucun foyer} one {# foyer} other {# foyers}}",
-      "preview": "Aperçu — non connecté : les foyers s’afficheront ici dès que la base de données sera reliée."
+      "preview": "Aperçu — non connecté : les foyers s’afficheront ici dès que la base de données sera reliée.",
+      "pager": "Pages des foyers",
+      "previous": "Précédente",
+      "next": "Suivante",
+      "page": "Page {page} sur {pages}"
     },
     "fields": {
       "name": "Nom du foyer",
@@ -1622,7 +1692,10 @@
       "relative": "Parent proche",
       "other": "Autre",
       "ward": "Enfant sous tutelle"
-    }
+    },
+    "searchPlaceholderPeople": "Nom de la famille ou d’une personne",
+    "branch": "Église locale",
+    "allBranches": "Toutes les églises locales"
   },
   "portal": {
     "title": "Mon espace",
@@ -8671,8 +8744,9 @@
         "title": "Membres",
         "purpose": "La liste de toutes les personnes de l’église, avec leur numéro, leur statut et leur église locale.",
         "steps": [
-          "Tapez un nom, un numéro ou un téléphone dans la recherche.",
+          "Tapez 2 lettres du nom ou du prénom : la liste se filtre toute seule.",
           "Cliquez sur un nom pour ouvrir sa fiche.",
+          "« Plus de filtres » pour chercher par genre, âge, profession, qualification ou niveau d’études.",
           "Pour une nouvelle personne, cliquez sur « Inscrire un membre »."
         ],
         "tip": "Le numéro de membre est donné automatiquement."
@@ -8691,6 +8765,7 @@
         "purpose": "Tout ce que l’église sait de cette personne : coordonnées, famille, baptême, historique.",
         "steps": [
           "« Modifier » pour corriger les coordonnées.",
+          "« Ajouter une photo » pour la carte de membre, puis « Carte de membre » pour l’imprimer.",
           "Changez le statut ou l’église locale dans les cadres prévus.",
           "« Archiver » si la personne n’est plus là ; rien n’est effacé."
         ],
@@ -9326,6 +9401,16 @@
           "« Prière, écoute et croissance » pour confier une demande à l’équipe pastorale."
         ],
         "tip": "Ce que vous confiez à l’équipe pastorale n’est jamais lu par l’administration."
+      },
+      "memberCards": {
+        "title": "Cartes de membre",
+        "purpose": "Imprimer la carte des membres : photo, nom, numéro, église et code QR.",
+        "steps": [
+          "Ajoutez d’abord les photos depuis la fiche de chaque membre (« Ajouter une photo »).",
+          "Choisissez l’église locale et la date de validité, puis « Préparer les cartes ».",
+          "Cliquez sur « Imprimer les cartes » : 10 cartes par feuille A4."
+        ],
+        "tip": "Le code QR ouvre la fiche du membre pour le secrétariat (connexion nécessaire)."
       }
     },
     "tour": {

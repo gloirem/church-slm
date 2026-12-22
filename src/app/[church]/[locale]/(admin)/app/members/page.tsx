@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input, Select } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -16,8 +15,10 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { NoAccess } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { canExport } from "@/modules/members/lifecycle-queries";
-import { directoryHref, displayName, MEMBER_STATUSES, pageCount, parseDirectoryQuery } from "@/modules/members/model";
-import { loadDirectory } from "@/modules/members/queries";
+import { DirectoryFilters } from "@/modules/members/directory-filters";
+import { DIRECTORY_FIELDS, directoryHref, displayName, MEMBER_STATUSES, pageCount, parseDirectoryQuery } from "@/modules/members/model";
+import { loadDirectory, loadPeopleTotals, photoLinks } from "@/modules/members/queries";
+import { ageOn } from "@/modules/members/age";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
 
 type Props = PageProps<"/[church]/[locale]/app/members">;
@@ -41,9 +42,25 @@ export default async function MembersPage({ searchParams }: Props) {
   if (!access.can("persons.view")) return <NoAccess />;
 
   const query = parseDirectoryQuery(params);
-  const [directory, exportable] = await Promise.all([loadDirectory(access, query), canExport(access)]);
+  const [directory, exportable, totals, fieldDefs] = await Promise.all([
+    loadDirectory(access, query),
+    canExport(access),
+    loadPeopleTotals(access),
+    access.supabase && access.organizationId
+      ? access.supabase.from("person_field_definitions").select("key, label").eq("organization_id", access.organizationId).is("archived_at", null)
+      : Promise.resolve({ data: [] as { key: string; label: unknown }[] }),
+  ]);
+  const photos = await photoLinks(access, directory.rows.map((row) => row.photoPath));
   const pages = pageCount(directory.total);
-  const filtered = Boolean(query.search || query.status || query.branchId || query.archived || query.joinedFrom || query.joinedTo);
+  const filtered = Boolean(query.search || query.status || query.branchId || query.archived || query.joinedFrom || query.joinedTo || query.gender || query.ageMin !== null || query.ageMax !== null || query.fieldValue);
+  const fieldLabel = (key: string) => {
+    const row = (fieldDefs.data ?? []).find((field) => field.key === key);
+    const label = row?.label as Record<string, string> | undefined;
+    return label?.[locale] ?? label?.fr ?? t(`filters.fields.${key}`);
+  };
+  const filterFields = DIRECTORY_FIELDS.filter((key) => (fieldDefs.data ?? []).some((field) => field.key === key)).map((key) => ({ key, label: fieldLabel(key) }));
+  const membersTotal = directory.counts ? Object.values(directory.counts).reduce((sum, value) => sum + value, 0) : null;
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <>
@@ -83,6 +100,9 @@ export default async function MembersPage({ searchParams }: Props) {
             {t("tools.v75")}
           </Link>
         )}
+        <Link href="/app/members/cards" className={buttonClasses("secondary")}>
+          {t("tools.cards")}
+        </Link>
         <Link href="/app/members/fields" className={buttonClasses("secondary")}>
           {t("tools.fields")}
         </Link>
@@ -94,7 +114,7 @@ export default async function MembersPage({ searchParams }: Props) {
         )}
       </nav>
 
-      <Card className="p-4 md:p-6">
+      <Card className="flex flex-col gap-5 p-4 md:p-6">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-5">
           {MEMBER_STATUSES.map((status) => (
             <StatTile
@@ -105,49 +125,60 @@ export default async function MembersPage({ searchParams }: Props) {
             />
           ))}
         </dl>
+        {totals && (
+          <div className="flex flex-col gap-3 border-t border-neutral-200 pt-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {(
+                [
+                  ["members", membersTotal, "/app/members"],
+                  ["visitors", totals.visitors, "/app/visitors"],
+                  ["children", totals.children, "/app/members/households"],
+                  ["households", totals.households, "/app/members/households"],
+                ] as const
+              ).map(([key, value, href]) => (
+                <Link key={key} href={href} className="rounded-2xl bg-neutral-50 px-4 py-3 hover:bg-brand-soft">
+                  <span className="block text-caption font-medium text-neutral-600">{t(`stats.people.${key}`)}</span>
+                  <span className="block font-display text-h3 font-bold text-neutral-900">{value === null ? "—" : formatNumber(value, locale)}</span>
+                </Link>
+              ))}
+            </div>
+            {membersTotal !== null && totals.visitors !== null && (
+              <p className="text-body-sm text-neutral-600">
+                {t("stats.people.explain", { members: membersTotal, visitors: totals.visitors, total: membersTotal + totals.visitors, children: totals.children ?? 0 })}
+              </p>
+            )}
+          </div>
+        )}
       </Card>
 
       <Card className="p-4 md:p-6">
-        {/* A plain GET form: the filters live in the address, so a filtered register can be bookmarked and shared. */}
-        <form method="get" role="search" aria-label={t("filters.label")} className="grid items-end gap-4 md:grid-cols-[2fr_1fr_1fr_auto]">
-          <Input id="q" name="q" type="search" label={t("filters.search")} placeholder={t("filters.searchPlaceholder")} defaultValue={query.search} maxLength={80} />
-          <Select id="status" name="status" label={t("filters.status")} defaultValue={query.status ?? ""}>
-            <option value="">{t("filters.allStatuses")}</option>
-            {MEMBER_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {statusLabels[status]}
-              </option>
-            ))}
-          </Select>
-          {access.branches.length > 1 ? (
-            <Select id="branch" name="branch" label={t("filters.branch")} defaultValue={query.branchId ?? ""}>
-              <option value="">{t("filters.allBranches")}</option>
-              {access.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </Select>
-          ) : (
-            <span className="hidden md:block" />
-          )}
-          <button type="submit" className={buttonClasses("secondary")}>
-            <Icon name="search" className="size-4" />
-            {t("filters.apply")}
-          </button>
-          <Input id="from" name="from" type="date" label={t("filters.joinedFrom")} defaultValue={query.joinedFrom ?? ""} />
-          <Input id="to" name="to" type="date" label={t("filters.joinedTo")} defaultValue={query.joinedTo ?? ""} />
-          <span className="hidden md:col-span-2 md:block" />
-          <label htmlFor="archived" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900 md:col-span-3">
-            <input id="archived" name="archived" type="checkbox" value="1" defaultChecked={query.archived} className="size-5 shrink-0 accent-(--brand-primary)" />
-            {t("filters.archived")}
-          </label>
-          {filtered && (
-            <Link href="/app/members" className="text-body-sm font-medium text-link underline underline-offset-4 md:justify-self-end">
-              {t("filters.reset")}
-            </Link>
-          )}
-        </form>
+        <DirectoryFilters
+          values={{
+            q: query.search,
+            status: query.status ?? "",
+            branch: query.branchId ?? "",
+            gender: query.gender ?? "",
+            agemin: query.ageMin === null ? "" : String(query.ageMin),
+            agemax: query.ageMax === null ? "" : String(query.ageMax),
+            field: query.fieldKey ?? "",
+            value: query.fieldValue,
+            from: query.joinedFrom ?? "",
+            to: query.joinedTo ?? "",
+            archived: query.archived,
+          }}
+          statuses={MEMBER_STATUSES.map((status) => ({ value: status, label: statusLabels[status] }))}
+          branches={access.branches}
+          fields={filterFields}
+          filtered={filtered}
+          labels={{
+            label: t("filters.label"), search: t("filters.search"), searchPlaceholder: t("filters.searchPlaceholder"), searchHint: t("filters.searchHint"),
+            status: t("filters.status"), allStatuses: t("filters.allStatuses"), branch: t("filters.branch"), allBranches: t("filters.allBranches"),
+            gender: t("filters.gender"), allGenders: t("filters.allGenders"), male: t("filters.male"), female: t("filters.female"),
+            ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), field: t("filters.field"), fieldValue: t("filters.fieldValue"), fieldPlaceholder: t("filters.fieldPlaceholder"),
+            joinedFrom: t("filters.joinedFrom"), joinedTo: t("filters.joinedTo"), archived: t("filters.archived"), apply: t("filters.apply"),
+            more: t("filters.more"), reset: t("filters.reset"), searching: t("filters.searching"),
+          }}
+        />
       </Card>
 
       {!access.connected ? (
@@ -181,6 +212,14 @@ export default async function MembersPage({ searchParams }: Props) {
             <ul className="flex flex-col divide-y divide-neutral-200">
               {directory.rows.map((row) => (
                 <li key={row.memberId} className="relative flex flex-col gap-2 px-4 py-4 hover:bg-neutral-50 md:flex-row md:items-center md:gap-6 md:px-6">
+                  <span aria-hidden className="hidden size-11 shrink-0 overflow-hidden rounded-full bg-brand-soft text-center font-display text-body font-bold leading-[2.75rem] text-brand md:block">
+                    {row.photoPath && photos[row.photoPath] ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- short-lived private link
+                      <img src={photos[row.photoPath]} alt="" className="size-full object-cover" />
+                    ) : (
+                      `${row.lastName.charAt(0)}${row.firstName.charAt(0)}`.toUpperCase()
+                    )}
+                  </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <Link
                       href={`/app/members/${row.memberId}`}
@@ -189,8 +228,21 @@ export default async function MembersPage({ searchParams }: Props) {
                       {displayName(row)}
                     </Link>
                     <p className="truncate text-body-sm text-neutral-600">
-                      {[row.memberNumber, row.branchName, row.phone].filter(Boolean).join(" · ")}
+                      {[row.memberNumber, row.branchName, row.phone, row.dateOfBirth ? t("list.age", { count: ageOn(row.dateOfBirth, today) }) : null].filter(Boolean).join(" · ")}
                     </p>
+                    {(row.householdName || row.extra?.qualification || row.extra?.niveau_etudes || row.extra?.profession) && (
+                      <p className="relative z-10 flex flex-wrap gap-x-3 gap-y-1 text-caption text-neutral-600">
+                        {row.householdName && row.householdId && (
+                          <Link href={`/app/members/households/${row.householdId}`} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+                            <Icon name="home" className="size-3.5" />
+                            {row.householdName}
+                          </Link>
+                        )}
+                        {[row.extra?.profession, row.extra?.qualification, row.extra?.niveau_etudes].filter(Boolean).map((value) => (
+                          <span key={value}>{value}</span>
+                        ))}
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 md:justify-end">
                     {row.archivedAt && <Badge icon="file">{t("list.archived")}</Badge>}

@@ -1053,7 +1053,14 @@
     "description": "The church's membership register: registration, status and transfers between local churches.",
     "register": "Register a member",
     "stats": {
-      "noData": "No data"
+      "noData": "No data",
+      "people": {
+        "members": "Members (all statuses)",
+        "visitors": "Visitors",
+        "children": "Children in families",
+        "households": "Families",
+        "explain": "{members} members + {visitors} visitors = {total} people, as SLM App 7.5's records. The {children} children belong to their families."
+      }
     },
     "status": {
       "candidate": "Candidate",
@@ -1065,7 +1072,7 @@
     "filters": {
       "label": "Filter the register",
       "search": "Search",
-      "searchPlaceholder": "Name, number, phone, email",
+      "searchPlaceholder": "Name, first name, number, phone",
       "status": "Status",
       "allStatuses": "All statuses",
       "branch": "Local church",
@@ -1074,7 +1081,27 @@
       "apply": "Filter",
       "reset": "Clear filters",
       "joinedFrom": "Joined from",
-      "joinedTo": "Joined until"
+      "joinedTo": "Joined until",
+      "searchHint": "Type 2 letters: the list shows the names starting with them.",
+      "gender": "Gender",
+      "allGenders": "Men and women",
+      "male": "Men",
+      "female": "Women",
+      "ageMin": "Age from",
+      "ageMax": "Age up to",
+      "field": "Look in",
+      "fieldValue": "Contains",
+      "fieldPlaceholder": "E.g. accountant, degree, choir…",
+      "more": "More filters",
+      "searching": "Searching…",
+      "fields": {
+        "profession": "Profession",
+        "qualification": "Qualification",
+        "niveau_etudes": "Level of studies",
+        "fonction": "Role held",
+        "quartier": "Neighbourhood",
+        "etat_civil": "Marital status"
+      }
     },
     "list": {
       "empty": "No member registered yet",
@@ -1090,7 +1117,8 @@
       "previous": "Previous",
       "next": "Next",
       "pager": "Register pages",
-      "preview": "Preview — not connected: the register will show here once the database is linked."
+      "preview": "Preview — not connected: the register will show here once the database is linked.",
+      "age": "{count} years old"
     },
     "fields": {
       "firstName": "First name",
@@ -1223,7 +1251,8 @@
       "fields": "Extra fields",
       "export": "Export (CSV)",
       "exportFiltered": "Export the selection (CSV)",
-      "v75": "From SLM App 7.5"
+      "v75": "From SLM App 7.5",
+      "cards": "Membership cards"
     },
     "baptism": {
       "title": "Baptism",
@@ -1399,6 +1428,43 @@
         "wedding": "Happy wedding anniversary! 💍\n\n{years, plural, one {# year} other {# years}} of covenant: we thank God for your home. May the Lord keep strengthening your love and blessing your house.\n\n{church}",
         "baptism": "Shalom {first} 🙏\n\n{years, plural, one {# year} other {# years}} ago you went through the waters of baptism. We give thanks for your walk with the Lord.\n\n{church}"
       }
+    },
+    "cards": {
+      "title": "Membership cards",
+      "description": "Each member’s card: photo, name, number, local church, validity date and QR code. One card or a whole sheet to print.",
+      "back": "Back to members",
+      "preview": "Preview: cards show once the app is connected.",
+      "branch": "Local church",
+      "allBranches": "All local churches",
+      "status": "Members",
+      "statuses": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "candidate": "Candidates"
+      },
+      "valid": "Valid until",
+      "prepare": "Prepare the cards",
+      "howTo": "Choose the church and the validity date, then “Prepare the cards”. For one card, open the member’s record and click “Membership card”.",
+      "none": "No member for this choice",
+      "noneBody": "Change the local church or status.",
+      "count": "{count, plural, one {# card} other {# cards}}",
+      "withoutPhoto": "{count, plural, one {# without photo} other {# without photo}}: add the photo from the member’s record",
+      "print": "Print the cards",
+      "cardTitle": "Membership card",
+      "number": "No.",
+      "validUntil": "Valid until {date}"
+    },
+    "photo": {
+      "alt": "Member’s photo",
+      "has": "Photo saved: it appears on the membership card.",
+      "none": "No photo yet: add one for the membership card.",
+      "choose": "Add a photo",
+      "change": "Change the photo",
+      "saving": "Sending…",
+      "saved": "Photo saved.",
+      "failed": "The photo was not saved. Try again.",
+      "hint": "On a phone, the camera opens. The photo is shrunk before sending.",
+      "card": "Membership card"
     }
   },
   "visitors": {
@@ -1551,7 +1617,11 @@
       "failed": "The households could not be read",
       "people": "{count, plural, =0 {No one} one {# person} other {# people}}",
       "count": "{count, plural, =0 {No households} one {# household} other {# households}}",
-      "preview": "Preview — not connected: households will show here once the database is linked."
+      "preview": "Preview — not connected: households will show here once the database is linked.",
+      "pager": "Household pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
     },
     "fields": {
       "name": "Household name",
@@ -1622,7 +1692,10 @@
       "relative": "Close relative",
       "other": "Other",
       "ward": "Child in their care"
-    }
+    },
+    "searchPlaceholderPeople": "Family name or a person’s name",
+    "branch": "Local church",
+    "allBranches": "All local churches"
   },
   "portal": {
     "title": "My space",
@@ -8671,8 +8744,9 @@
         "title": "Members",
         "purpose": "The list of everyone in the church, with their number, status and local church.",
         "steps": [
-          "Type a name, number or phone in the search.",
+          "Type 2 letters of the name or first name: the list filters itself.",
           "Click a name to open their record.",
+          "“More filters” to search by gender, age, profession, qualification or studies.",
           "For a new person, click “Register a member”."
         ],
         "tip": "The member number is given automatically."
@@ -8691,6 +8765,7 @@
         "purpose": "Everything the church knows about this person: contacts, family, baptism, history.",
         "steps": [
           "“Edit” to correct contact details.",
+          "“Add a photo” for the membership card, then “Membership card” to print it.",
           "Change the status or local church in their boxes.",
           "“Archive” if the person has left; nothing is erased."
         ],
@@ -9326,6 +9401,16 @@
           "“Prayer, listening and growth” to share a request with the pastoral team."
         ],
         "tip": "What you share with the pastoral team is never read by the administration."
+      },
+      "memberCards": {
+        "title": "Membership cards",
+        "purpose": "Print members’ cards: photo, name, number, church and QR code.",
+        "steps": [
+          "First add photos from each member’s record (“Add a photo”).",
+          "Choose the local church and validity date, then “Prepare the cards”.",
+          "Click “Print the cards”: 10 cards per A4 sheet."
+        ],
+        "tip": "The QR code opens the member’s record for the church office (sign-in needed)."
       }
     },
     "tour": {

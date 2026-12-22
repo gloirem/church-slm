@@ -871,3 +871,11 @@ html:has(#mobile-menu) {
 .f75 .b75.sm{padding:4px 10px;font-size:12.5px}
 @media(max-width:700px){.f75 .fiche{padding:20px 16px}.f75 .finfo{grid-template-columns:110px 1fr}.f75 .fhead img{width:44px;height:44px}.f75 .fconf{display:none}}
 @media print{.f75 .fibar{display:none}.f75 .fiscroll{padding:0;background:none}.f75 .fiche{box-shadow:none;max-width:none;padding:0}.f75 textarea{border:0;resize:none;overflow:visible}.f75 input{border:0}}
+
+/* Membership cards: credit-card size (85.6 × 54 mm), two per row on A4. */
+.member-card { aspect-ratio: 85.6 / 54; width: 100%; max-width: 26rem; }
+@media print {
+  .member-card { width: 85.6mm; max-width: none; height: 54mm; break-inside: avoid; page-break-inside: avoid; border-color: #cbd5e1; }
+  .member-cards { display: grid; grid-template-columns: repeat(2, 85.6mm); justify-content: center; }
+  .member-card header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

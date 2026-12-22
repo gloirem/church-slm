@@ -110,6 +110,12 @@ export interface MemberListItem {
   email: string | null;
   joinedOn: string | null;
   archivedAt: string | null;
+  /** As in 7.5: age, family and a few extra fields shown on the line. */
+  dateOfBirth?: string | null;
+  householdId?: string | null;
+  householdName?: string | null;
+  photoPath?: string | null;
+  extra?: Record<string, string>;
 }
 
 export interface BranchOption {
@@ -131,8 +137,17 @@ export interface DirectoryQuery {
   /** Date of adhesion, from / to (YYYY-MM-DD). */
   joinedFrom: string | null;
   joinedTo: string | null;
+  /** As in 7.5: gender, age range, and one extra field (profession, qualification, studies…) containing a text. */
+  gender: "male" | "female" | null;
+  ageMin: number | null;
+  ageMax: number | null;
+  fieldKey: string | null;
+  fieldValue: string;
   page: number;
 }
+
+/** Extra fields the list can be filtered on (keys of the church's extra fields). */
+export const DIRECTORY_FIELDS = ["profession", "qualification", "niveau_etudes", "fonction", "quartier", "etat_civil"] as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
@@ -149,6 +164,12 @@ export function parseDirectoryQuery(params: Record<string, string | string[] | u
   const status = first(params.status);
   const branch = first(params.branch);
   const page = Number.parseInt(first(params.page), 10);
+  const age = (value: string) => {
+    const n = Number.parseInt(value, 10);
+    return Number.isInteger(n) && n >= 0 && n <= 120 ? n : null;
+  };
+  const gender = first(params.gender);
+  const fieldKey = first(params.field);
   return {
     search: first(params.q).trim().slice(0, 80),
     status: isMemberStatus(status) ? status : null,
@@ -156,6 +177,11 @@ export function parseDirectoryQuery(params: Record<string, string | string[] | u
     archived: first(params.archived) === "1",
     joinedFrom: isoDate(first(params.from)),
     joinedTo: isoDate(first(params.to)),
+    gender: gender === "male" || gender === "female" ? gender : null,
+    ageMin: age(first(params.agemin)),
+    ageMax: age(first(params.agemax)),
+    fieldKey: (DIRECTORY_FIELDS as readonly string[]).includes(fieldKey) ? fieldKey : null,
+    fieldValue: first(params.value).trim().slice(0, 60),
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 10_000) : 1,
   };
 }
@@ -169,6 +195,13 @@ export function directoryHref(query: DirectoryQuery, page: number, base = "/app/
   if (query.archived) params.set("archived", "1");
   if (query.joinedFrom) params.set("from", query.joinedFrom);
   if (query.joinedTo) params.set("to", query.joinedTo);
+  if (query.gender) params.set("gender", query.gender);
+  if (query.ageMin !== null) params.set("agemin", String(query.ageMin));
+  if (query.ageMax !== null) params.set("agemax", String(query.ageMax));
+  if (query.fieldKey && query.fieldValue) {
+    params.set("field", query.fieldKey);
+    params.set("value", query.fieldValue);
+  }
   if (page > 1) params.set("page", String(page));
   const text = params.toString();
   return text ? `${base}?${text}` : base;
@@ -177,7 +210,7 @@ export function directoryHref(query: DirectoryQuery, page: number, base = "/app/
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
 /** Screens of the members module besides the register and the records. */
-export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "celebrations"] as const;
+export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "celebrations", "cards"] as const;
 
 /** Route below `/app/members`: the list, `new`, one member (`<uuid>` and `<uuid>/edit`), or `households/…`. */
 export function isMembersRoute(parts: readonly string[]): boolean {

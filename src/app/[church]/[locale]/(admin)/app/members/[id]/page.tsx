@@ -20,8 +20,9 @@ import { addRelationship, archiveRelationship } from "@/modules/members/family-a
 import { loadFamily } from "@/modules/members/family-queries";
 import { restoreMember, saveBaptism, saveCustomFields } from "@/modules/members/lifecycle-actions";
 import { loadBaptism, loadFieldDefinitions } from "@/modules/members/lifecycle-queries";
-import { loadMember } from "@/modules/members/queries";
+import { photoLinks, loadMember } from "@/modules/members/queries";
 import { InvitePanel } from "@/modules/portal/invite-panel";
+import { PhotoUpload } from "@/modules/members/photo-upload";
 import { loadPortalAccess } from "@/modules/portal/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
 
@@ -55,12 +56,14 @@ export default async function MemberPage({ params }: Props) {
   const record = await loadMember(access, id);
   if (!record) notFound();
   const { member, person, history } = record;
-  const [family, online, baptism, extraFields] = await Promise.all([
+  const [family, online, baptism, extraFields, photos] = await Promise.all([
     loadFamily(access, person.id, person.household_id),
     loadPortalAccess(access, person.id),
     loadBaptism(access, person.id),
     loadFieldDefinitions(access, locale),
+    photoLinks(access, [person.photo_path]),
   ]);
+  const photoUrl = person.photo_path ? photos[person.photo_path] : undefined;
   const extraValues = (person.custom_fields && typeof person.custom_fields === "object" && !Array.isArray(person.custom_fields)
     ? person.custom_fields
     : {}) as Record<string, unknown>;
@@ -120,8 +123,33 @@ export default async function MemberPage({ params }: Props) {
           </>
         }
       />
-      <div>
-        <MemberStatusChip status={status} label={statusLabels[status]} />
+      <div className="flex flex-wrap items-center gap-5 rounded-[24px] border border-neutral-200 bg-neutral-0 p-4 md:p-5">
+        <span className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-soft font-display text-h2 font-bold text-brand">
+          {photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- short-lived private link
+            <img src={photoUrl} alt={t("photo.alt")} className="size-full object-cover" />
+          ) : (
+            `${person.last_name.charAt(0)}${person.first_name.charAt(0)}`.toUpperCase()
+          )}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div><MemberStatusChip status={status} label={statusLabels[status]} /></div>
+          <p className="text-body-sm text-neutral-600">{photoUrl ? t("photo.has") : t("photo.none")}</p>
+        </div>
+        <div className="flex flex-wrap items-start gap-3">
+          {canEdit && (
+            <PhotoUpload
+              personId={person.id}
+              hasPhoto={Boolean(person.photo_path)}
+              errors={{ ...formLabels.errors, ...formLabels.fields }}
+              labels={{ choose: t("photo.choose"), change: t("photo.change"), saving: t("photo.saving"), saved: t("photo.saved"), failed: t("photo.failed"), hint: t("photo.hint") }}
+            />
+          )}
+          <Link href={`/app/members/cards?ids=${member.id}`} className={buttonClasses("secondary")}>
+            <Icon name="file" className="size-4" />
+            {t("photo.card")}
+          </Link>
+        </div>
       </div>
       {member.archived_at && <Notice tone="pending">{t("profile.archivedNotice")}</Notice>}
 

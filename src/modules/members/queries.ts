@@ -23,7 +23,7 @@ const EMPTY: Directory = { rows: [], total: 0, counts: null, failed: false };
 export async function loadDirectory(access: MembersAccess, query: DirectoryQuery): Promise<Directory> {
   if (!access.supabase || !access.organizationId) return EMPTY;
   const [list, counts] = await Promise.all([
-    access.supabase.rpc("search_members", {
+    access.supabase.rpc("member_directory", {
       p_organization_id: access.organizationId,
       p_search: query.search || undefined,
       p_branch_id: query.branchId ?? undefined,
@@ -31,6 +31,11 @@ export async function loadDirectory(access: MembersAccess, query: DirectoryQuery
       p_include_archived: query.archived,
       p_joined_from: query.joinedFrom ?? undefined,
       p_joined_to: query.joinedTo ?? undefined,
+      p_gender: query.gender ?? undefined,
+      p_age_min: query.ageMin ?? undefined,
+      p_age_max: query.ageMax ?? undefined,
+      p_field_key: query.fieldKey && query.fieldValue ? query.fieldKey : undefined,
+      p_field_value: query.fieldKey && query.fieldValue ? query.fieldValue : undefined,
       p_limit: PAGE_SIZE,
       p_offset: (query.page - 1) * PAGE_SIZE,
     }),
@@ -61,6 +66,11 @@ export async function loadDirectory(access: MembersAccess, query: DirectoryQuery
       email: row.email,
       joinedOn: row.joined_on,
       archivedAt: row.archived_at,
+      dateOfBirth: row.date_of_birth,
+      householdId: row.household_id,
+      householdName: row.household_name,
+      photoPath: row.photo_path,
+      extra: (row.extra ?? {}) as Record<string, string>,
     })),
     total: Number(list.data?.[0]?.total_count ?? 0),
     counts: counts.error ? null : tally,
@@ -92,3 +102,29 @@ export async function loadMember(access: MembersAccess, memberId: string) {
 }
 
 export type MemberRecord = NonNullable<Awaited<ReturnType<typeof loadMember>>>;
+
+
+/**
+ * Everyone in the register, as SLM App 7.5 counted them: members by status,
+ * visitors, children kept in families, and families. Row-level security
+ * decides what each count covers.
+ */
+export async function loadPeopleTotals(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return null;
+  const org = access.organizationId;
+  const count = (query: PromiseLike<{ count: number | null; error: unknown }>) => Promise.resolve(query).then((result) => (result.error ? null : (result.count ?? 0)));
+  const [visitors, children, households] = await Promise.all([
+    count(access.supabase.from("persons").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("person_type", "visitor").is("archived_at", null)),
+    count(access.supabase.from("persons").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("person_type", "contact").eq("household_role", "child").is("archived_at", null)),
+    count(access.supabase.from("households").select("id", { count: "exact", head: true }).eq("organization_id", org)),
+  ]);
+  return { visitors, children, households };
+}
+
+/** Short-lived links to the members' photos on this page (the database decides who may see them). */
+export async function photoLinks(access: MembersAccess, paths: (string | null | undefined)[]): Promise<Record<string, string>> {
+  const wanted = [...new Set(paths.filter((path): path is string => Boolean(path)))];
+  if (!access.supabase || wanted.length === 0) return {};
+  const { data } = await access.supabase.storage.from("member-photos").createSignedUrls(wanted, 600);
+  return Object.fromEntries((data ?? []).filter((row) => row.signedUrl && row.path).map((row) => [row.path as string, row.signedUrl as string]));
+}

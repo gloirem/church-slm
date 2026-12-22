@@ -59,8 +59,8 @@ describe("member directory helpers", () => {
   });
 
   it("reads filters from the address and ignores anything unknown", () => {
-    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, page: 3 });
-    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, page: 1 });
+    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fieldKey: null, fieldValue: "", page: 3 });
+    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fieldKey: null, fieldValue: "", page: 1 });
   });
 
   it("keeps the filters when paging", () => {
