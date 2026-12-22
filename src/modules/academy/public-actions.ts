@@ -34,7 +34,7 @@ export async function submitApplication(values: unknown): Promise<ApplyResult> {
       p_first_name: v.first_name,
       p_last_name: v.last_name,
       p_phone: v.phone || null,
-      p_email: v.email,
+      p_email: v.email || null,
       p_city: v.city || null,
       p_programme: kind === "programme" ? id : null,
       p_course: kind === "course" ? id : null,

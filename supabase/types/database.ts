@@ -6226,6 +6226,7 @@ export type Database = {
           id: string
           invite_email: string | null
           invite_expires_at: string | null
+          invite_phone: string | null
           invite_token_hash: string | null
           last_name: string
           note: string | null
@@ -6249,6 +6250,7 @@ export type Database = {
           id?: string
           invite_email?: string | null
           invite_expires_at?: string | null
+          invite_phone?: string | null
           invite_token_hash?: string | null
           last_name: string
           note?: string | null
@@ -6272,6 +6274,7 @@ export type Database = {
           id?: string
           invite_email?: string | null
           invite_expires_at?: string | null
+          invite_phone?: string | null
           invite_token_hash?: string | null
           last_name?: string
           note?: string | null
@@ -6296,7 +6299,7 @@ export type Database = {
           decided_at: string | null
           decided_by_name: string | null
           decision_note: string | null
-          email: string
+          email: string | null
           first_name: string
           id: string
           last_name: string
@@ -6318,7 +6321,7 @@ export type Database = {
           decided_at?: string | null
           decided_by_name?: string | null
           decision_note?: string | null
-          email: string
+          email: string | null
           first_name: string
           id?: string
           last_name: string
@@ -6340,7 +6343,7 @@ export type Database = {
           decided_at?: string | null
           decided_by_name?: string | null
           decision_note?: string | null
-          email?: string
+          email?: string | null
           first_name?: string
           id?: string
           last_name?: string
@@ -13134,8 +13137,10 @@ export type Database = {
       academy_accept_invitation: { Args: { p_token: string }; Returns: string | null }
       academy_set_instructor_status: { Args: { p_instructor: string; p_status: string }; Returns: undefined }
       academy_public_catalogue: { Args: { p_slug: string }; Returns: Json }
-      submit_academy_application: { Args: { p_slug: string; p_first_name: string; p_last_name: string; p_phone: string | null; p_email: string; p_city: string | null; p_programme: string | null; p_course: string | null; p_motivation: string | null; p_background: string | null; p_trap?: string | null }; Returns: undefined }
-      academy_decide_application: { Args: { p_application: string; p_decision: string; p_branch: string; p_note: string | null }; Returns: string | null }
+      submit_academy_application: { Args: { p_slug: string; p_first_name: string; p_last_name: string; p_phone: string | null; p_email: string | null; p_city: string | null; p_programme: string | null; p_course: string | null; p_motivation: string | null; p_background: string | null; p_trap?: string | null }; Returns: undefined }
+      academy_application_matches: { Args: { p_organization_id: string }; Returns: { application_id: string; person_id: string; name: string; branch_id: string; has_login: boolean; same_phone: boolean; sure: boolean }[] }
+      academy_student_link: { Args: { p_student: string; p_phone: string | null; p_token_hash: string }; Returns: string }
+      academy_decide_application: { Args: { p_application: string; p_decision: string; p_branch: string; p_note: string | null; p_person?: string | null }; Returns: string | null }
       academy_verify_certificate: { Args: { p_slug: string; p_code: string }; Returns: Json }
       academy_request_enrolment: { Args: { p_class: string }; Returns: string }
       academy_enrol: { Args: { p_student: string; p_class: string; p_programme_enrolment: string | null; p_override: string | null }; Returns: string }

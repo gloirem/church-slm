@@ -2,9 +2,9 @@
  * When a church has its own website elsewhere, the public pages of this
  * platform send visitors there. What stays here: sign-in and account pages,
  * the member space (/me), the workspace (/app), and the working public pages
- * people reach from a message or a QR code (tickets, unsubscribe, forms).
+ * people reach from a message or a QR code (tickets, unsubscribe, forms, certificate check).
  */
-const STAYS = ["/start", "/sign-in", "/forgot-password", "/reset-password", "/auth", "/invitation", "/me", "/app", "/tickets", "/unsubscribe", "/respond", "/not-found"];
+const STAYS = ["/start", "/sign-in", "/forgot-password", "/reset-password", "/auth", "/invitation", "/me", "/app", "/tickets", "/unsubscribe", "/respond", "/academy/verify", "/not-found"];
 
 export type ExternalSiteRoute = { kind: "stay" } | { kind: "sign-in" } | { kind: "external"; url: string };
 

@@ -56,8 +56,13 @@ export async function loadAcademy(access: MembersAccess, tab: AcademyTab, option
       want("students", "instructors") && options.personQuery.trim().length >= 2 ? supabase.rpc("academy_find_people", { p_organization_id: organizationId, p_query: options.personQuery.trim().slice(0, 60) }) : empty,
       want("overview") ? supabase.from("academy_announcements").select("id, class_id, title, body, by_name, created_at").eq("organization_id", organizationId).is("class_id", null).order("created_at", { ascending: false }).limit(10) : empty,
     ]);
+  const matches = want("applications") && (applications.data ?? []).some((row) => row.status === "submitted") ? ((await supabase.rpc("academy_application_matches", { p_organization_id: organizationId })).data ?? []) : [];
+  const accepted = want("applications") ? [...new Set((applications.data ?? []).map((row) => row.student_id).filter((id): id is string => Boolean(id)))] : [];
+  const acceptedStudents = accepted.length ? ((await supabase.from("academy_students").select("id, external, phone, profile_id, branch_id").in("id", accepted)).data ?? []) : [];
   const studentRows = students.data ?? [];
   return {
+    matches,
+    acceptedStudents,
     ...base,
     dashboard: (dashboard.data ?? null) as unknown as AcademyDashboard | null,
     links: links.data ?? [],
@@ -211,9 +216,18 @@ export async function loadMyAcademy(access: MembersAccess) {
   ]);
   const classIds = [...new Set([...(enrolments.data ?? []).map((row) => row.class_id), ...(taught.data ?? []).map((row) => row.class_id)])];
   const classes = classIds.length ? ((await supabase.from("academy_classes").select("id, course_id, branch_id, title, pace, delivery, starts_on, ends_on, place, meeting_url, status").in("id", classIds)).data ?? []) : [];
+  const myCourseIds = [...new Set((enrolments.data ?? []).filter((row) => ["enrolled", "completed", "failed"].includes(row.status)).map((row) => row.course_id))];
+  const [lessons, progress] = myCourseIds.length
+    ? await Promise.all([
+        supabase.from("academy_lessons").select("id, course_id").in("course_id", myCourseIds).eq("published", true).limit(2000),
+        supabase.from("academy_lesson_progress").select("enrolment_id, lesson_id").in("enrolment_id", (enrolments.data ?? []).map((row) => row.id)).limit(5000),
+      ])
+    : [{ data: [] }, { data: [] }];
   return {
     ...base,
     student: mine,
+    lessons: lessons.data ?? [],
+    progress: progress.data ?? [],
     instructor: teacher,
     enrolments: enrolments.data ?? [],
     programmeEnrolments: programmeEnrolments.data ?? [],
@@ -227,6 +241,13 @@ export async function loadMyAcademy(access: MembersAccess) {
     classes,
     hasMemberRecord: Boolean(person),
   };
+}
+
+/** The signed-in person's own student record, for the links that lead to the student space. */
+export async function isStudentHere(access: MembersAccess): Promise<boolean> {
+  if (!access.supabase || !access.organizationId || !access.userId) return false;
+  const { data } = await access.supabase.from("academy_students").select("id").eq("organization_id", access.organizationId).eq("profile_id", access.userId).neq("status", "withdrawn").limit(1).maybeSingle();
+  return Boolean(data);
 }
 
 /** A student inside one of their courses: content, sessions, assessments, own results. */
@@ -252,12 +273,13 @@ export async function loadLearning(access: MembersAccess, enrolmentId: string) {
   ]);
   const instructorIds = (assigned.data ?? []).map((row) => row.instructor_id);
   const instructors = instructorIds.length ? ((await supabase.from("academy_instructors").select("id, first_name, last_name").in("id", instructorIds)).data ?? []) : [];
+  const moduleOrder = new Map((modules.data ?? []).map((row, index) => [row.id, index]));
   return {
     enrolment,
     klass: klass.data ?? null,
     course: course.data ?? null,
     modules: modules.data ?? [],
-    lessons: lessons.data ?? [],
+    lessons: (lessons.data ?? []).slice().sort((a, b) => (moduleOrder.get(a.module_id) ?? 0) - (moduleOrder.get(b.module_id) ?? 0) || a.sort_order - b.sort_order),
     resources: resources.data ?? [],
     done: new Set((progress.data ?? []).map((row) => row.lesson_id)),
     sessions: sessions.data ?? [],

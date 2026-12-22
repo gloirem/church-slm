@@ -10,8 +10,10 @@ import { Link } from "@/i18n/navigation";
 import { formatDayAndMonth, formatMoney, type CurrencyCode } from "@/lib/format";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { joinAcademy, requestEnrolment } from "@/modules/academy/actions";
+import { requestEnrolment } from "@/modules/academy/actions";
+import { percentOf } from "@/modules/academy/model";
 import { loadMyAcademy } from "@/modules/academy/queries";
+import { ProgressBar, StudentBand } from "@/modules/academy/student-ui";
 import { TONE } from "@/modules/academy/views-admin";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
@@ -44,54 +46,82 @@ export default async function MyAcademyPage() {
   const mine = new Set(data.enrolments.filter((row) => !["withdrawn", "declined"].includes(row.status)).map((row) => row.class_id));
   const myClassIds = new Set(data.enrolments.map((row) => row.class_id));
   const news = data.announcements.filter((row) => row.class_id === null || myClassIds.has(row.class_id)).slice(0, 6);
+  const external = Boolean(s && s.external && !data.hasMemberRecord);
+  const learning = data.enrolments
+    .filter((row) => ["enrolled", "completed", "failed"].includes(row.status))
+    .map((row) => {
+      const lessons = data.lessons.filter((lesson) => lesson.course_id === row.course_id);
+      const ids = new Set(lessons.map((lesson) => lesson.id));
+      const done = data.progress.filter((entry) => entry.enrolment_id === row.id && ids.has(entry.lesson_id)).length;
+      return { ...row, total: lessons.length, done, percent: percentOf(done, lessons.length) };
+    });
+  const waiting = data.enrolments.filter((row) => row.status === "requested");
+  const courseOf = new Map(data.courses.map((row) => [row.id, row]));
+  const open = s && s.status !== "active" ? [] : data.openClasses.filter((row) => !mine.has(row.id));
   const due = data.balance ? Object.entries(data.balance).filter(([, b]) => b.due > 0) : [];
   return (
     <>
-      <PageHeader title={t("title")} description={s ? t("number", { number: s.student_number }) : t("description")} actions={back} />
+      <StudentBand back={external ? undefined : { href: MEMBER_HOME, label: t("back") }} kicker={s ? t("number", { number: s.student_number }) : undefined} title={s ? t("hello", { name: s.first_name }) : t("title")}>
+        <p className="max-w-prose text-body text-white/90">{learning.length > 0 ? t("helloBody") : t("description")}</p>
+      </StudentBand>
       {data.instructor?.status === "approved" && (
         <Notice tone="info"><Link href="/me/teach" className="font-medium text-primary-700 hover:underline">{t("teachLink")}</Link></Notice>
       )}
-      {!s ? (
-        <Panel title={t("joinTitle")} description={data.hasMemberRecord ? t("joinBody") : t("noRecordBody")}>
-          {data.hasMemberRecord && <ActionForm action={joinAcademy} labels={formLabels} submitLabel={t("join")} variant="primary" connected />}
-          <p className="text-body-sm"><Link href="/academy" className="font-medium text-primary-700">{t("catalogue")}</Link></p>
+      {s && s.status !== "active" && <Notice tone="pending">{t("inactive", { status: a(`studentStatus.${s.status}`) })}</Notice>}
+      {!s && !data.hasMemberRecord && <Notice tone="info">{t("noRecordBody")}</Notice>}
+      {learning.length > 0 && (
+        <Panel title={t("courses")}>
+          <ul className="flex flex-col gap-4">
+            {learning.map((row) => (
+              <li key={row.id} className="flex flex-col gap-3 rounded-lg border border-neutral-200 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <span className="min-w-0">
+                    <Link href={`/me/academy/${row.id}`} className="text-body font-semibold text-neutral-900 hover:text-link">{courseName.get(row.course_id) ?? "—"}</Link>
+                    <span className="block text-caption text-neutral-600">{[className.get(row.class_id)?.title, row.final_grade ? t("grade", { grade: row.final_grade }) : null].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <Badge tone={TONE[row.status]}>{a(`enrolmentStatus.${row.status}`)}</Badge>
+                </div>
+                {row.total > 0 && (
+                  <div className="flex items-center gap-3">
+                    <ProgressBar percent={row.percent} label={courseName.get(row.course_id) ?? ""} />
+                    <span className="shrink-0 text-caption text-neutral-600">{t("lessonsOf", { done: row.done, total: row.total })}</span>
+                  </div>
+                )}
+                <Link href={`/me/academy/${row.id}`} className={buttonClasses(row.status === "enrolled" ? "primary" : "secondary", "w-full sm:w-fit")}>
+                  {row.status !== "enrolled" ? t("reopen") : row.done === 0 ? t("begin") : row.done >= row.total ? t("toAssess") : t("continue")}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Panel>
-      ) : (
-        <>
-          {s.status !== "active" && <Notice tone="pending">{t("inactive", { status: a(`studentStatus.${s.status}`) })}</Notice>}
-          <Panel title={t("courses")}>
-            <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
-              {data.enrolments.map((row) => {
-                const klass = className.get(row.class_id);
-                const open = ["enrolled", "completed", "failed"].includes(row.status);
-                return (
-                  <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                    <span className="min-w-0">
-                      {open ? <Link href={`/me/academy/${row.id}`} className="font-medium text-primary-700">{courseName.get(row.course_id) ?? "—"}</Link> : <span className="font-medium">{courseName.get(row.course_id) ?? "—"}</span>}
-                      <span className="block text-caption text-neutral-600">{[klass?.title, klass ? a(`deliveries.${klass.delivery}`) : null, row.final_grade ? t("grade", { grade: row.final_grade }) : null].filter(Boolean).join(" · ")}</span>
-                    </span>
-                    <Badge tone={TONE[row.status]}>{a(`enrolmentStatus.${row.status}`)}</Badge>
-                  </li>
-                );
-              })}
-              {data.enrolments.length === 0 && <li className="py-3 text-neutral-600">{t("noCourses")}</li>}
+      )}
+      {waiting.length > 0 && (
+        <Panel title={t("waiting")} description={t("waitingBody")}>
+          <ul className="flex flex-col divide-y divide-neutral-200 text-body">
+            {waiting.map((row) => <li key={row.id} className="py-2 font-medium text-neutral-900">{courseName.get(row.course_id) ?? "—"}</li>)}
+          </ul>
+        </Panel>
+      )}
+      {(s || data.hasMemberRecord) && (open.length > 0 || learning.length + waiting.length === 0) && (
+        <Panel title={t("openClasses")} description={open.length > 0 ? t("openClassesBody") : t("noOpenClasses")}>
+          {open.length > 0 && (
+            <ul className="flex flex-col gap-4">
+              {open.map((row) => (
+                <li key={row.id} className="flex flex-col gap-3 rounded-lg border border-neutral-200 p-4">
+                  <span>
+                    <span className="block text-body font-semibold text-neutral-900">{courseName.get(row.course_id) ?? row.title}</span>
+                    <span className="block text-caption text-neutral-600">{[a(`paces.${row.pace}`), a(`deliveries.${row.delivery}`), row.place, row.starts_on ? t("starts", { date: day(row.starts_on) }) : null].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  {courseOf.get(row.course_id)?.description && <p className="text-body-sm text-neutral-700">{courseOf.get(row.course_id)?.description}</p>}
+                  <ActionForm action={requestEnrolment.bind(null, row.id, Boolean(s))} labels={formLabels} submitLabel={t("request")} connected />
+                </li>
+              ))}
             </ul>
-          </Panel>
-          {s.status === "active" && data.openClasses.some((row) => !mine.has(row.id)) && (
-            <Panel title={t("openClasses")} description={t("openClassesBody")}>
-              <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
-                {data.openClasses.filter((row) => !mine.has(row.id)).map((row) => (
-                  <li key={row.id} className="flex flex-col gap-2 py-3">
-                    <span>
-                      <span className="font-medium">{courseName.get(row.course_id) ?? row.title}</span>
-                      <span className="block text-caption text-neutral-600">{[row.title, a(`paces.${row.pace}`), a(`deliveries.${row.delivery}`), row.place, row.starts_on ? t("starts", { date: day(row.starts_on) }) : null].filter(Boolean).join(" · ")}</span>
-                    </span>
-                    <ActionForm action={requestEnrolment.bind(null, row.id)} labels={formLabels} submitLabel={t("request")} variant="secondary" connected />
-                  </li>
-                ))}
-              </ul>
-            </Panel>
           )}
+        </Panel>
+      )}
+      {s && (
+        <>
           {data.programmeEnrolments.length > 0 && (
             <Panel title={t("programmes")}>
               <ul className="flex flex-col gap-2 text-body-sm">
@@ -104,7 +134,7 @@ export default async function MyAcademyPage() {
               </ul>
             </Panel>
           )}
-          <Panel title={t("certificates")}>
+          {(data.certificates.length > 0 || learning.length > 0) && <Panel title={t("certificates")}>
             <ul className="flex flex-col gap-2 text-body-sm">
               {data.certificates.map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center justify-between gap-2">
@@ -114,8 +144,8 @@ export default async function MyAcademyPage() {
               ))}
               {data.certificates.length === 0 && <li className="text-neutral-600">{t("noCertificates")}</li>}
             </ul>
-          </Panel>
-          <Panel title={t("fees")} description={t("feesBody")}>
+          </Panel>}
+          {(due.length > 0 || data.charges.length > 0 || data.payments.length > 0) && <Panel title={t("fees")} description={t("feesBody")}>
             {due.length === 0 ? <p className="text-body-sm text-neutral-600">{t("nothingDue")}</p> : (
               <ul className="flex flex-col gap-1 text-body-sm">
                 {due.map(([currency, b]) => <li key={currency} className="font-semibold">{t("due", { amount: money(b.due, currency) })}</li>)}
@@ -136,7 +166,7 @@ export default async function MyAcademyPage() {
                 ))}
               </ul>
             )}
-          </Panel>
+          </Panel>}
         </>
       )}
       {news.length > 0 && (

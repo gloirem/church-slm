@@ -193,7 +193,7 @@ function LessonFields({ t, modules, lesson }: { t: T; modules: Data["modules"]; 
         <Input id={`ls_d_${id}`} name="duration_minutes" type="number" min={1} max={600} label={t("course.minutes")} defaultValue={lesson?.duration_minutes ? String(lesson.duration_minutes) : ""} />
         <Input id={`ls_o_${id}`} name="sort_order" type="number" min={1} max={999} label={t("fields.order")} defaultValue={String(lesson?.sort_order ?? 10)} required />
       </div>
-      <Textarea id={`ls_b_${id}`} name="body" label={t("course.body")} defaultValue={lesson?.body ?? ""} maxLength={20000} rows={6} />
+      <Textarea id={`ls_b_${id}`} name="body" label={t("course.body")} defaultValue={lesson?.body ?? ""} maxLength={20000} rows={10} helper={t("course.bodyHelp")} />
       <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="published" defaultChecked={lesson?.published ?? false} className="size-4" /> {t("course.publish")}</label>
     </>
   );

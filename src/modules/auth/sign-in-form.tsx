@@ -45,7 +45,9 @@ export function SignInForm({ labels, next, profiles, profilesLabel, profilesPlac
     setSubmitError(null);
     try {
       // Redirects to the workspace on success; otherwise returns an error key.
-      const result = await signIn(locale, values, next, profile ?? undefined);
+      // `?next=` comes from a page that needed a sign-in; the server accepts known paths only.
+      const wanted = next ?? (profile ? undefined : (new URLSearchParams(window.location.search).get("next") ?? undefined));
+      const result = await signIn(locale, values, wanted, profile ?? undefined);
       if (result) setSubmitError(result.error);
     } catch {
       setSubmitError("network");

@@ -141,3 +141,43 @@ export function gradeFor(bands: { min: number; label: string }[], score: number 
   if (score === null) return null;
   return [...bands].sort((a, b) => b.min - a.min).find((band) => score >= band.min)?.label ?? null;
 }
+
+export type LessonBlock =
+  | { kind: "heading" | "paragraph"; text: string }
+  | { kind: "verse"; text: string; ref: string | null }
+  | { kind: "list" | "reflect" | "remember"; items: string[] };
+
+/**
+ * The few signs a teacher may type in a lesson, one per line:
+ * "# title", "> verse | reference", "- item", "? question to think about",
+ * "! to remember", and **bold** inside a line. Any other line is a paragraph.
+ */
+export function parseLesson(text: string): LessonBlock[] {
+  const blocks: LessonBlock[] = [];
+  const item = (kind: "list" | "reflect" | "remember", value: string) => {
+    const last = blocks.at(-1);
+    if (last && last.kind === kind) last.items.push(value);
+    else blocks.push({ kind, items: [value] });
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const [, sign, rest] = /^(#{1,3}|>|[-•]|\?|!)\s+(.*)$/.exec(line) ?? [null, "", line];
+    if (sign.startsWith("#")) blocks.push({ kind: "heading", text: rest });
+    else if (sign === ">") {
+      const cut = rest.lastIndexOf("|");
+      blocks.push({ kind: "verse", text: (cut < 0 ? rest : rest.slice(0, cut)).trim(), ref: cut < 0 ? null : rest.slice(cut + 1).trim() || null });
+    } else if (sign === "?") item("reflect", rest);
+    else if (sign === "!") item("remember", rest);
+    else if (sign) item("list", rest);
+    else blocks.push({ kind: "paragraph", text: rest });
+  }
+  return blocks;
+}
+
+/** Where a student goes next in a course: the first lesson not finished yet, or null once all are. */
+export function nextLesson<T extends { id: string }>(lessons: T[], done: ReadonlySet<string>): T | null {
+  return lessons.find((lesson) => !done.has(lesson.id)) ?? null;
+}
+
+export const percentOf = (done: number, total: number) => (total > 0 ? Math.round((done / total) * 100) : 0);

@@ -9,6 +9,8 @@ import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext, type Failure } from "@/modules/members/context";
 import { emailInvitation } from "@/modules/comms/invitation-email";
+import { loginPhone } from "@/modules/auth/phone";
+import { inviteToPortal } from "@/modules/portal/actions";
 import { hashInvitationToken, newInvitationToken } from "@/modules/portal/tokens";
 import { requestOrigin } from "@/modules/website/site-files";
 import {
@@ -378,10 +380,6 @@ export async function saveStudent(studentId: string, formData: FormData): Promis
   if (!validId(studentId)) return fail("invalid");
   return write(studentEditSchema, formData, (context, values) => context.supabase.from("academy_students").update(values).eq("id", studentId).select("id").maybeSingle());
 }
-export async function joinAcademy(): Promise<ActionResult> {
-  return write(null, null, (context) => context.supabase.rpc("academy_join", { p_organization_id: context.organizationId }));
-}
-
 export type InviteResult = { ok: true; link: string; email: string; emailed: boolean | null } | Failure;
 const inviteSchema = z.object({ email: z.email("emailInvalid").max(200, "tooLong") });
 /** Creates a secret Academy link (only its hash is kept) and returns it once, for the staff member to pass on. */
@@ -407,11 +405,44 @@ export async function inviteToAcademy(kind: "student" | "instructor", id: string
   return { ok: true, link, email: address, emailed };
 }
 
-const applicationSchema = z.object({ decision: option(["accepted", "declined"] as const), branch_id: uuid, note: text(1000) });
+export type AccessLinkResult = { ok: true; link: string; phone: string | null; kind: "invitation" | "password" } | Failure;
+/**
+ * The access of a student, to send by WhatsApp. Somebody who is not a member:
+ * an invitation the first time, a new password afterwards. A member receives
+ * the ordinary invitation to their own space, which holds their courses too.
+ */
+export async function studentAccessLink(studentId: string, locale: string, formData: FormData): Promise<AccessLinkResult> {
+  if (!validId(studentId)) return fail("invalid");
+  const phone = loginPhone(String(formData.get("phone") ?? ""));
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const host = (await headers()).get("host");
+  const church = churchForHost(host);
+  if (!church) return fail("failed");
+  const { data: student } = await context.supabase.from("academy_students").select("id, external, person_id, profile_id").eq("id", studentId).maybeSingle();
+  if (!student) return fail("notAllowed");
+  if (!phone && !student.profile_id) return fail("invalid", { phone: "phoneInvalid" });
+  if (student.person_id) {
+    const invited = new FormData();
+    invited.set("email", phone ?? "");
+    const outcome = await inviteToPortal(student.person_id, locale, invited);
+    return outcome.ok ? { ok: true, link: outcome.link, phone, kind: "invitation" } : outcome;
+  }
+  const token = newInvitationToken();
+  const { data, error } = await context.supabase.rpc("academy_student_link", { p_student: studentId, p_phone: phone, p_token_hash: hashInvitationToken(token) });
+  if (error?.code === "23505") return fail("invalid", { phone: "phoneTaken" });
+  if (error) return failure(error);
+  const kind = data === "password" ? "password" : "invitation";
+  const path = localizePath(locale === "en" ? "en" : "fr", kind === "password" ? `/reset-password/${token}` : `/invitation/${token}`);
+  refresh();
+  return { ok: true, link: `${requestOrigin(church, host)}${path}`, phone, kind };
+}
+
+const applicationSchema = z.object({ decision: option(["accepted", "declined"] as const), branch_id: uuid, person_id: optionalUuid, note: text(1000) });
 export async function decideApplication(applicationId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(applicationId)) return fail("invalid");
   return write(applicationSchema, formData, (context, values) =>
-    context.supabase.rpc("academy_decide_application", { p_application: applicationId, p_decision: values.decision, p_branch: values.branch_id, p_note: values.note }).then((result) => (result.error ? result : { error: null, data: result.data ?? "ok" })),
+    context.supabase.rpc("academy_decide_application", { p_application: applicationId, p_decision: values.decision, p_branch: values.branch_id, p_note: values.note, p_person: values.person_id }).then((result) => (result.error ? result : { error: null, data: result.data ?? "ok" })),
   );
 }
 
@@ -498,9 +529,16 @@ export async function enrolProgramme(studentId: string, formData: FormData): Pro
   if (!validId(studentId)) return fail("invalid");
   return write(programmeEnrolSchema, formData, (context, values) => context.supabase.rpc("academy_enrol_programme", { p_student: studentId, p_programme: values.programme_id }));
 }
-export async function requestEnrolment(classId: string): Promise<ActionResult> {
+/** A member's first request also opens their student record. */
+export async function requestEnrolment(classId: string, isStudent: boolean): Promise<ActionResult> {
   if (!validId(classId)) return fail("invalid");
-  return write(null, null, (context) => context.supabase.rpc("academy_request_enrolment", { p_class: classId }));
+  return write(null, null, async (context) => {
+    if (!isStudent) {
+      const joined = await context.supabase.rpc("academy_join", { p_organization_id: context.organizationId });
+      if (joined.error) return joined;
+    }
+    return context.supabase.rpc("academy_request_enrolment", { p_class: classId });
+  });
 }
 const sessionSchema = z.object({
   kind: option(SESSION_KINDS),

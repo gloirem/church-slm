@@ -3,18 +3,17 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { markLesson } from "@/modules/academy/actions";
 import { OpenAcademyFile, TakeAssessment, type TakeLabels } from "@/modules/academy/client";
-import { embedUrl } from "@/modules/academy/model";
+import { LessonText } from "@/modules/academy/lesson-text";
+import { nextLesson, percentOf } from "@/modules/academy/model";
 import { loadLearning } from "@/modules/academy/queries";
+import { ProgressBar, StudentBand } from "@/modules/academy/student-ui";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
-import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
-import { ActionForm } from "@/modules/cms/action-form";
+import { NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 
 export const instant = false;
@@ -24,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Inside one course: lessons in order, files, sessions, assessments and the student's own results. */
+/** Inside one course: where to continue, the lessons in order, sessions, assessments and the student's own results. */
 export default async function LearnPage({ params }: { params: Promise<{ enrolmentId: string }> }) {
-  const [{ enrolmentId }, church, locale, t, a, formLabels] = await Promise.all([params, getCurrentChurch(), getCurrentLocale(), getTranslations("academy.learn"), getTranslations("academy"), getFormLabels()]);
+  const [{ enrolmentId }, church, locale, t, a] = await Promise.all([params, getCurrentChurch(), getCurrentLocale(), getTranslations("academy.learn"), getTranslations("academy")]);
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{a("preview")}</Notice>;
   await connection();
@@ -43,57 +42,56 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
     errors: { failed: t("take.failed"), notAllowed: t("take.errors.notAllowed"), rule: t("take.errors.rule"), invalid: t("take.errors.invalid") },
   };
   const r = data.result;
+  const lessonNumber = new Map(data.lessons.map((row, index) => [row.id, index + 1]));
+  const lessonsDone = data.lessons.filter((row) => data.done.has(row.id)).length;
+  const percent = percentOf(lessonsDone, data.lessons.length);
+  const next = nextLesson(data.lessons, data.done);
   return (
     <>
-      <PageHeader title={data.course.title} description={[data.klass?.title ?? data.course.code, data.instructors.join(", ")].filter(Boolean).join(" · ")} actions={<Link href="/me/academy" className={buttonClasses("secondary")}>{t("back")}</Link>} />
+      <StudentBand back={{ href: "/me/academy", label: t("back") }} kicker={[data.klass?.title, data.instructors.join(", ")].filter(Boolean).join(" · ")} title={data.course.title}>
+        {data.lessons.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <ProgressBar percent={percent} label={t("progress")} light />
+            <p className="text-body-sm text-white/90">{t("lessonsDone", { done: lessonsDone, total: data.lessons.length })}</p>
+          </div>
+        )}
+        {next && active && (
+          <Link href={`/me/academy/${e.id}/${next.id}`} className={buttonClasses("inverse", "w-full sm:w-fit")}>
+            {lessonsDone > 0 ? t("continue", { title: next.title }) : t("begin")}
+          </Link>
+        )}
+      </StudentBand>
       {!active && <Notice tone={e.status === "completed" ? "success" : "info"}>{t("closed", { status: a(`enrolmentStatus.${e.status}`) })}</Notice>}
-      {r && (
-        <Panel title={t("progress")}>
-          <dl className="grid grid-cols-2 gap-3 text-body-sm sm:grid-cols-4">
-            <div><dt className="text-caption text-neutral-600">{t("lessons")}</dt><dd className="text-h4 font-semibold">{r.lesson_percent ?? "—"}{r.lesson_percent !== null ? "\u00a0%" : ""}</dd></div>
-            <div><dt className="text-caption text-neutral-600">{t("attendance")}</dt><dd className="text-h4 font-semibold">{r.attendance_percent ?? "—"}{r.attendance_percent !== null ? "\u00a0%" : ""}</dd></div>
-            <div><dt className="text-caption text-neutral-600">{t("score")}</dt><dd className="text-h4 font-semibold">{r.score === null ? "—" : formatNumber(r.score, locale)}</dd></div>
-            <div><dt className="text-caption text-neutral-600">{t("grade")}</dt><dd className="text-h4 font-semibold">{e.final_grade ?? r.grade ?? "—"}</dd></div>
-          </dl>
-          <p className="text-caption text-neutral-600">{r.eligible ? t("eligible") : t("notYet", { count: r.missing_assessments.length })}</p>
-        </Panel>
-      )}
       {data.course.objectives && (
-        <Panel title={t("objectives")}><p className="whitespace-pre-line text-body-sm text-neutral-800">{data.course.objectives}</p></Panel>
+        <Panel title={t("objectives")}><LessonText text={data.course.objectives} reflect={t("reflect")} remember={t("remember")} /></Panel>
       )}
       <Panel title={t("content")}>
         {data.modules.map((module) => {
           const lessons = data.lessons.filter((row) => row.module_id === module.id);
           if (lessons.length === 0) return null;
           return (
-            <section key={module.id} className="flex flex-col gap-2">
+            <section key={module.id} className="flex flex-col gap-1">
               <h3 className="text-body font-semibold text-neutral-900">{module.title}</h3>
-              {lessons.map((lesson) => {
-                const done = data.done.has(lesson.id);
-                const video = lesson.video_url ? embedUrl(lesson.video_url) : null;
-                const files = data.resources.filter((row) => row.lesson_id === lesson.id);
-                return (
-                  <details key={lesson.id} className="rounded-md border border-neutral-200 p-3">
-                    <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-body-sm">
-                      <span className="font-medium">{lesson.title}{lesson.duration_minutes ? <span className="text-caption text-neutral-600"> · {t("minutes", { count: lesson.duration_minutes })}</span> : null}</span>
-                      {done && <Badge tone="success">{t("done")}</Badge>}
-                    </summary>
-                    <div className="mt-3 flex flex-col gap-3">
-                      {video && (
-                        <div className="aspect-video w-full overflow-hidden rounded-md bg-ink">
-                          <iframe src={video} title={lesson.title} className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-                        </div>
-                      )}
-                      {lesson.video_url && !video && <a href={lesson.video_url} target="_blank" rel="noopener noreferrer" className="text-body-sm text-primary-700">{t("watch")}</a>}
-                      {lesson.body && <p className="whitespace-pre-line text-body-sm text-neutral-800">{lesson.body}</p>}
-                      {files.map((file) => <OpenAcademyFile key={file.id} kind="resource" id={file.id} label={`${file.title} (${a(`resourceKinds.${file.kind}`)})`} failedLabel={a("openFailed")} />)}
-                      {active && (
-                        <ActionForm action={markLesson.bind(null, e.id, lesson.id, !done)} labels={formLabels} submitLabel={done ? t("undo") : t("markDone")} variant={done ? "ghost" : "secondary"} connected />
-                      )}
-                    </div>
-                  </details>
-                );
-              })}
+              <ol className="flex flex-col divide-y divide-neutral-200">
+                {lessons.map((lesson) => {
+                  const done = data.done.has(lesson.id);
+                  return (
+                    <li key={lesson.id}>
+                      <Link href={`/me/academy/${e.id}/${lesson.id}`} className="flex min-h-14 items-center gap-3 py-2 text-body text-neutral-900 hover:text-link">
+                        <span aria-hidden="true" className={`flex size-8 shrink-0 items-center justify-center rounded-full text-body-sm font-semibold ${done ? "bg-success text-white" : lesson.id === next?.id ? "bg-brand text-white" : "bg-neutral-100 text-neutral-700"}`}>
+                          {done ? "✓" : lessonNumber.get(lesson.id)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          {lesson.title}
+                          {(done || lesson.duration_minutes || lesson.kind !== "text") && (
+                            <span className="block text-caption text-neutral-600">{[done ? t("done") : null, lesson.kind !== "text" ? a(`lessonKinds.${lesson.kind}`) : null, lesson.duration_minutes ? t("minutes", { count: lesson.duration_minutes }) : null].filter(Boolean).join(" · ")}</span>
+                          )}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
             </section>
           );
         })}
@@ -125,6 +123,7 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
           </ul>
         </Panel>
       )}
+      <div id="evaluations" className="scroll-mt-20">
       <Panel title={t("assessments")}>
         {data.assessments.map((row) => {
           const mine = data.submissions.filter((s) => s.assessment_id === row.id);
@@ -151,6 +150,17 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
         })}
         {data.assessments.length === 0 && <p className="text-body-sm text-neutral-600">{t("noAssessments")}</p>}
       </Panel>
+      </div>
+      {r && (
+        <Panel title={t("results")} description={r.eligible ? t("eligible") : t("notYet", { count: r.missing_assessments.length })}>
+          <dl className="grid grid-cols-2 gap-3 text-body-sm sm:grid-cols-4">
+            <div><dt className="text-caption text-neutral-600">{t("lessons")}</dt><dd className="text-h4 font-semibold">{r.lesson_percent ?? "—"}{r.lesson_percent !== null ? "\u00a0%" : ""}</dd></div>
+            {r.sessions > 0 && <div><dt className="text-caption text-neutral-600">{t("attendance")}</dt><dd className="text-h4 font-semibold">{r.attendance_percent ?? "—"}{r.attendance_percent !== null ? "\u00a0%" : ""}</dd></div>}
+            <div><dt className="text-caption text-neutral-600">{t("score")}</dt><dd className="text-h4 font-semibold">{r.score === null || !data.submissions.some((row) => row.status === "graded") ? "—" : `${formatNumber(r.score, locale)}\u00a0%`}</dd></div>
+            <div><dt className="text-caption text-neutral-600">{t("needed")}</dt><dd className="text-h4 font-semibold">{r.pass_mark}{"\u00a0%"}</dd></div>
+          </dl>
+        </Panel>
+      )}
       {data.announcements.length > 0 && (
         <Panel title={t("news")}>
           <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">

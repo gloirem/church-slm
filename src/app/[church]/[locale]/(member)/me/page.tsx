@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,6 +11,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
+import { localizePath } from "@/lib/routing";
+import { isStudentHere } from "@/modules/academy/queries";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
@@ -26,7 +29,7 @@ import {
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
 import { answerAssignment, setTaskStatus } from "@/modules/operations/actions";
 import { oneOf, SERVICE_ROLES } from "@/modules/operations/model";
-import { STAFF_HOME } from "@/modules/portal/model";
+import { STAFF_HOME, STUDENT_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 import { unreadCount } from "@/modules/comms/queries";
 import { memberEventCount } from "@/modules/events/queries";
@@ -98,6 +101,7 @@ export default async function MyPage() {
     </Panel>
   ) : null;
   if (portal.state === "noRecord") {
+    if (!portal.staff && isModuleEnabled(church, "academy") && (await isStudentHere(homeAccess))) redirect(localizePath(locale, STUDENT_HOME));
     return (
       <>
         <PageHeader title={t("title")} />

@@ -33,6 +33,7 @@ import {
   deleteAnnouncement,
 } from "./actions";
 import { AcademyInvite, FileUpload, OpenAcademyFile } from "./client";
+import { StudentAccess } from "./student-access";
 import { CATALOGUE_STATUSES, CLASS_STATUSES, CURRENCIES, DELIVERIES, FEE_KINDS, PACES } from "./model";
 import type { loadAcademy } from "./queries";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
@@ -65,6 +66,17 @@ export async function inviteLabels() {
     email: t("invite.email"), send: t("invite.send"), renew: t("invite.renew"), pending: t.raw("invite.pending") as string, linkTitle: t("invite.linkTitle"), linkBody: t.raw("invite.linkBody") as string,
     copy: t("invite.copy"), copied: t("invite.copied"), byEmail: t("invite.byEmail"), emailed: t.raw("invite.emailed") as string, emailFailed: t("invite.emailFailed"),
     errors: { failed: t("invite.errors.failed"), emailInvalid: t("invite.errors.emailInvalid"), notAllowed: t("invite.errors.notAllowed"), invalid: t("invite.errors.invalid"), rule: t("invite.errors.rule") },
+  };
+}
+
+/** Labels of the "Lien d'accès" button. */
+export async function accessLabels() {
+  const t = await getTranslations("academy.accessLink");
+  const g = await getTranslations("administration.accounts.login");
+  return {
+    phone: t("phone"), create: t("create"), renew: t("renew"), ready: t("ready"), message: t("message"), passwordMessage: t("passwordMessage"),
+    share: { field: g("field"), copy: g("copy"), copied: g("copied"), whatsapp: g("whatsapp") },
+    errors: { failed: t("errors.failed"), notAllowed: t("errors.notAllowed"), phoneInvalid: t("errors.phoneInvalid"), phoneTaken: t("errors.phoneTaken"), rule: t("errors.rule"), duplicate: t("errors.phoneTaken") },
   };
 }
 
@@ -429,6 +441,9 @@ export async function ApplicationsView({ access, data, locale, formLabels }: Aca
   const courseLabel = new Map(data.courses.map((row) => [row.id, `${row.code} · ${row.title}`]));
   const programmeLabel = new Map(data.programmes.map((row) => [row.id, `${row.code} · ${row.title}`]));
   const waiting = data.applications.filter((row) => row.status === "submitted");
+  const matchesOf = (id: string) => data.matches.filter((row) => row.application_id === id);
+  const studentOf = new Map(data.acceptedStudents.map((row) => [row.id, row]));
+  const link = await accessLabels();
   return (
     <>
       {!data.settings?.applications_open && <Notice tone="info">{t("applications.closed")}</Notice>}
@@ -446,7 +461,7 @@ export async function ApplicationsView({ access, data, locale, formLabels }: Aca
                 {row.church_background && <p className="text-caption text-neutral-600">{t("applications.background")} {row.church_background}</p>}
                 {manageBranches.length > 0 && (
                   <ActionForm action={decideApplication.bind(null, row.id)} labels={formLabels} submitLabel={t("applications.record")} variant="secondary" connected>
-                    <div className="grid gap-3 md:grid-cols-3">
+                    <div className="grid gap-3 md:grid-cols-2">
                       <Select id={`ad_${row.id}`} name="decision" label={t("applications.decision")} defaultValue="accepted">
                         <option value="accepted">{t("applications.accept")}</option>
                         <option value="declined">{t("applications.decline")}</option>
@@ -454,6 +469,12 @@ export async function ApplicationsView({ access, data, locale, formLabels }: Aca
                       <Select id={`ab_${row.id}`} name="branch_id" label={t("fields.branch")} defaultValue={manageBranches[0]?.id}>
                         {manageBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
                       </Select>
+                      {matchesOf(row.id).length > 0 && (
+                        <Select id={`ap_${row.id}`} name="person_id" label={t("applications.who")} defaultValue={matchesOf(row.id).find((match) => match.sure)?.person_id ?? ""}>
+                          <option value="">{t("applications.notMember")}</option>
+                          {matchesOf(row.id).map((match) => <option key={match.person_id} value={match.person_id}>{match.same_phone ? t("applications.memberSamePhone", { name: match.name }) : t("applications.member", { name: match.name })}</option>)}
+                        </Select>
+                      )}
                       <Input id={`an_${row.id}`} name="note" label={t("fields.note")} maxLength={1000} />
                     </div>
                   </ActionForm>
@@ -467,12 +488,19 @@ export async function ApplicationsView({ access, data, locale, formLabels }: Aca
       <Panel title={t("applications.decided")}>
         <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
           {data.applications.filter((row) => row.status !== "submitted").slice(0, 50).map((row) => (
-            <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <li key={row.id} className="flex flex-col gap-2 py-3">
+             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
                 {row.student_id ? <Link href={`/app/academy/students/${row.student_id}`} className="font-medium text-primary-700">{row.first_name} {row.last_name}</Link> : <span className="font-medium">{row.first_name} {row.last_name}</span>}
                 <span className="block text-caption text-neutral-600">{[row.decided_by_name, row.decision_note].filter(Boolean).join(" · ")}</span>
               </span>
               <Badge tone={TONE[row.status]}>{t(`applicationStatus.${row.status}`)}</Badge>
+             </div>
+             {(() => {
+               const student = row.student_id ? studentOf.get(row.student_id) : undefined;
+               if (!student || row.status !== "accepted" || !manageBranches.some((branch) => branch.id === student.branch_id)) return null;
+               return student.profile_id ? <p className="text-caption text-success-ink">{t("applications.hasAccess")}</p> : <StudentAccess studentId={student.id} uid={row.id} phone={student.phone ?? row.phone} hasLogin={false} labels={link} />;
+             })()}
             </li>
           ))}
         </ul>

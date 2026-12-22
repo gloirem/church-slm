@@ -10,6 +10,7 @@ export const INVITATION_DAYS = 7;
 
 export const MEMBER_HOME = "/me";
 export const STAFF_HOME = "/app";
+export const STUDENT_HOME = "/me/academy";
 
 /** True for the member's own space (`/me` and everything below it). */
 export function isMemberPath(path: string): boolean {
@@ -21,7 +22,7 @@ export function landingPath(permissionCount: number): string {
   return permissionCount > 0 ? STAFF_HOME : MEMBER_HOME;
 }
 
-const NEXT_PATHS: readonly string[] = [MEMBER_HOME, `${MEMBER_HOME}/edit`, `${MEMBER_HOME}/reading`, `${MEMBER_HOME}/formation`, `${MEMBER_HOME}/care`, `${MEMBER_HOME}/giving`, STAFF_HOME, "/reset-password"];
+const NEXT_PATHS: readonly string[] = [MEMBER_HOME, `${MEMBER_HOME}/edit`, `${MEMBER_HOME}/reading`, `${MEMBER_HOME}/formation`, `${MEMBER_HOME}/care`, `${MEMBER_HOME}/giving`, STUDENT_HOME, `${MEMBER_HOME}/teach`, STAFF_HOME, "/reset-password"];
 
 /** Code of an attendance session, as shown in its QR code. */
 export const isCheckInCode = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{32}$/.test(value);

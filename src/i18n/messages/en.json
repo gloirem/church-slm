@@ -362,7 +362,8 @@
       "team_member": "Team member",
       "member": "Member",
       "note": "The profile only opens your starting page. What you see depends on the roles the church gave you.",
-      "placeholder": "Choose your profile"
+      "placeholder": "Choose your profile",
+      "student": "Student"
     },
     "login": "Phone number or e-mail address"
   },
@@ -2084,9 +2085,9 @@
       "open": "Open"
     },
     "academy": {
-      "title": "My Academy",
-      "teaser": "Academy courses, programmes, assignments and certificates.",
-      "open": "Open"
+      "title": "My student space",
+      "teaser": "Follow your courses, lessons and results.",
+      "open": "Open my courses"
     },
     "inbox": {
       "title": "My messages",
@@ -6033,24 +6034,29 @@
       "enrolProgramme": "Enrol in the programme",
       "details": "Contact details",
       "access": "Academy access",
-      "accessExternal": "An external student can open the Academy only, never church data.",
-      "accessMember": "A member signs in with their church account.",
+      "accessExternal": "A link to send on WhatsApp. The person chooses a password, then signs in with their number.",
+      "accessMember": "The link opens the member space, which also holds the courses.",
       "hasLogin": "This file is linked to an account.",
       "noLogin": "No account yet",
       "memberLogin": "The member opens “My Academy” with their church account."
     },
     "applications": {
-      "waiting": "Applications waiting ({count})",
-      "body": "Sent from the public page. Accepting creates the student file (or reuses the one with the same address) and enrols them in the chosen programme.",
-      "none": "No applications waiting.",
-      "closed": "Online applications are closed (see Settings).",
+      "waiting": "Registrations waiting ({count})",
+      "body": "Sent from the website. Accepting creates the student file and opens the course asked for.",
+      "none": "No registration waiting.",
+      "closed": "Online registration is closed (see Settings).",
       "background": "Church or background",
       "decision": "Decision",
       "accept": "Accept",
       "decline": "Decline",
       "record": "Save",
-      "after": "Once accepted, invite the student from their file to give them access.",
-      "decided": "Recently decided"
+      "after": "Once accepted, the person appears below: create their access link and send it on WhatsApp.",
+      "decided": "Recently decided",
+      "who": "This person is",
+      "notMember": "New, not in the register",
+      "member": "{name} (same name)",
+      "memberSamePhone": "{name} (same number)",
+      "hasAccess": "Already has access."
     },
     "instructors": {
       "title": "Instructors ({count})",
@@ -6198,7 +6204,8 @@
       "timeLimit": "Time limit (minutes)",
       "instructions": "Instructions",
       "fileAllowed": "File to hand in",
-      "requiredAssessment": "Required to pass"
+      "requiredAssessment": "Required to pass",
+      "bodyHelp": "Useful signs at the start of a line: \"# \" title, \"> text | reference\" verse, \"- \" list, \"? \" question to think about, \"! \" to remember. **bold** inside a sentence."
     },
     "finance": {
       "fees": "Fee schedule",
@@ -6314,26 +6321,21 @@
       "emailFailed": "The e-mail could not be sent (e-mail may not be switched on yet): pass the link on yourself."
     },
     "me": {
-      "title": "My Academy",
-      "description": "Courses, programmes and certificates.",
+      "title": "My student space",
+      "description": "Your courses, lessons, results and certificates.",
       "number": "Student number {number}",
       "back": "Back",
       "notOffered": "The Academy is not part of your church's plan.",
       "failed": "Could not load your Academy area.",
       "teachLink": "You are an instructor: open my classes",
-      "joinTitle": "Join the Academy",
-      "joinBody": "Create your student file to ask to take courses.",
-      "noRecordBody": "Your account is not linked to any file. If you received an Academy invitation link, open it; otherwise see the public catalogue.",
-      "join": "Create my student file",
-      "catalogue": "See the catalogue and apply",
+      "noRecordBody": "Your account is not linked to a student. Open the access link you received on WhatsApp, or ask the church office for it.",
       "inactive": "Your file is “{status}”: you cannot ask for new courses.",
       "courses": "My courses",
       "grade": "grade {grade}",
-      "noCourses": "No courses yet.",
-      "openClasses": "Open classes",
-      "openClassesBody": "Your request is reviewed by the Academy.",
+      "openClasses": "Open courses",
+      "openClassesBody": "Ask to take a course: the Academy accepts your request, then the course opens here.",
       "starts": "starts {date}",
-      "request": "Ask to enrol",
+      "request": "Sign me up for this course",
       "programmes": "My programmes",
       "certificates": "My certificates",
       "noCertificates": "No certificates.",
@@ -6342,21 +6344,30 @@
       "nothingDue": "Nothing to pay.",
       "due": "Still to pay: {amount}",
       "news": "Announcements",
-      "allAcademy": "Whole Academy"
+      "allAcademy": "Whole Academy",
+      "hello": "Hello {name}",
+      "helloBody": "Pick up where you left off.",
+      "lessonsOf": "{done} of {total}",
+      "begin": "Start",
+      "continue": "Continue",
+      "reopen": "See the course again",
+      "toAssess": "Go to the assessments",
+      "waiting": "Requests waiting",
+      "waitingBody": "The Academy is looking at your request. The course opens here once it is accepted.",
+      "noOpenClasses": "No other course is open at the moment."
     },
     "learn": {
       "title": "My course",
-      "back": "My Academy",
+      "back": "My courses",
       "closed": "This course is over for you: {status}.",
       "progress": "My progress",
       "lessons": "Lessons",
       "attendance": "Attendance",
-      "score": "Score",
-      "grade": "Grade",
+      "score": "My mark",
       "eligible": "All the conditions to pass are met.",
       "notYet": "{count, plural, =0 {Conditions to pass not met yet.} one {# required assessment missing.} other {# required assessments missing.}}",
       "objectives": "Course objectives",
-      "content": "Content",
+      "content": "The lessons",
       "minutes": "{count} min",
       "done": "Done",
       "watch": "Watch the video",
@@ -6394,7 +6405,24 @@
           "rule": "No longer possible (time up or already handed in).",
           "invalid": "Invalid answer."
         }
-      }
+      },
+      "lesson": "Lesson",
+      "position": "Lesson {n} of {total}",
+      "lessonsDone": "{done} lessons finished out of {total}",
+      "begin": "Start the first lesson",
+      "continue": "Continue: {title}",
+      "finishNext": "Finished, next lesson",
+      "next": "Next lesson",
+      "previous": "Previous",
+      "skip": "Skip",
+      "toAssessments": "Go to the assessments",
+      "toCourse": "Back to the course",
+      "notSaved": "The lesson was not saved. Check your connection and try again.",
+      "reflect": "To think about",
+      "remember": "To remember",
+      "empty": "This lesson’s content will be added soon.",
+      "results": "My results",
+      "needed": "Mark needed"
     },
     "certificate": {
       "title": "Certificate",
@@ -6511,7 +6539,7 @@
       "overview": "Overview",
       "catalogue": "Catalogue",
       "students": "Students",
-      "applications": "Applications",
+      "applications": "Registrations",
       "instructors": "Instructors",
       "classes": "Classes",
       "finance": "Fees",
@@ -6635,6 +6663,22 @@
     "roles": {
       "lead": "Lead instructor",
       "assistant": "Assistant"
+    },
+    "accessLink": {
+      "phone": "Student’s WhatsApp number",
+      "create": "Create the access link",
+      "renew": "Forgotten password: new link",
+      "ready": "Link ready. Send it now: it will not be shown again.",
+      "message": "Hello, your registration is accepted. Open this link to choose your password and start your course:",
+      "passwordMessage": "Hello, here is the link to choose a new password:",
+      "byEmail": "Invite by e-mail instead",
+      "errors": {
+        "failed": "The link could not be created. Try again.",
+        "notAllowed": "You do not have this right. Ask the church office to give access from the member’s record.",
+        "phoneInvalid": "This number is not valid.",
+        "phoneTaken": "This number already opens an account. The person can sign in with it, or give another number.",
+        "rule": "Access cannot be created for this file."
+      }
     }
   },
   "comms": {

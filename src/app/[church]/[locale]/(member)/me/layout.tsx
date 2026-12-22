@@ -57,7 +57,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
             ) : (
               <ChurchLogo logo={logo} shortName={church.shortName} />
             )}
-            <p className="flex min-w-0 flex-col">
+            <p className="hidden min-w-0 flex-col sm:flex">
               <span className="text-caption font-medium text-neutral-600">{t("space")}</span>
               <span className="truncate text-body-sm font-semibold">{church.name}</span>
             </p>

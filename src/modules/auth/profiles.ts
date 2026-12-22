@@ -12,6 +12,7 @@ export const SIGN_IN_PROFILES = [
   { key: "secretary", home: "/app/members" },
   { key: "admin", home: "/app/admin" },
   { key: "team_member", home: "/app" },
+  { key: "student", home: "/me/academy" },
   { key: "member", home: "/me" },
 ] as const;
 

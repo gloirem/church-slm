@@ -16,6 +16,6 @@ describe("sign-in profiles", () => {
     expect(isSignInProfile("//evil.example")).toBe(false);
   });
   it("only opens pages of the application", () => {
-    for (const profile of SIGN_IN_PROFILES) expect(profile.home.startsWith("/app") || profile.home === "/me").toBe(true);
+    for (const profile of SIGN_IN_PROFILES) expect(profile.home.startsWith("/app") || profile.home === "/me" || profile.home === "/me/academy").toBe(true);
   });
 });

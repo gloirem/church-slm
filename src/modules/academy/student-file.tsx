@@ -10,7 +10,8 @@ import { addCharge, cancelCharge, enrolProgramme, enrolStudent, issueCertificate
 import { AcademyInvite } from "./client";
 import { CURRENCIES, PAYMENT_METHODS, STUDENT_STATUSES } from "./model";
 import type { loadStudent } from "./queries";
-import { inviteLabels, TONE } from "./views-admin";
+import { StudentAccess } from "./student-access";
+import { accessLabels, inviteLabels, TONE } from "./views-admin";
 
 type Data = NonNullable<Awaited<ReturnType<typeof loadStudent>>>;
 type Labels = Parameters<typeof ActionForm>[0]["labels"];
@@ -26,7 +27,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
   const programmeName = new Map(data.programmes.map((row) => [row.id, row.title]));
   const certified = new Set(data.certificates.filter((row) => row.status === "valid").map((row) => row.title));
   const inClass = new Set(data.enrolments.filter((row) => !["withdrawn", "declined"].includes(row.status)).map((row) => row.class_id));
-  const invite = await inviteLabels();
+  const [invite, link] = await Promise.all([inviteLabels(), accessLabels()]);
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 text-body-sm text-neutral-700">
@@ -223,9 +224,14 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
             </ActionForm>
           </Panel>
           <Panel title={t("students.access")} description={s.external ? t("students.accessExternal") : t("students.accessMember")}>
-            {s.profile_id ? <p className="text-body-sm text-success-ink">{t("students.hasLogin")}</p> : s.external ? (
-              <AcademyInvite kind="student" id={s.id} defaultEmail={s.email ?? ""} pendingEmail={s.invite_email} labels={invite} />
-            ) : <p className="text-body-sm text-neutral-600">{t("students.memberLogin")}</p>}
+            {s.profile_id && <p className="text-body-sm text-success-ink">{t("students.hasLogin")}</p>}
+            {(s.external || !s.profile_id) && <StudentAccess studentId={s.id} uid={s.id} phone={s.phone} hasLogin={Boolean(s.profile_id)} labels={link} />}
+            {s.external && !s.profile_id && (
+              <details>
+                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("accessLink.byEmail")}</summary>
+                <AcademyInvite kind="student" id={s.id} defaultEmail={s.email ?? ""} pendingEmail={s.invite_phone ? null : s.invite_email} labels={invite} />
+              </details>
+            )}
           </Panel>
         </div>
       )}

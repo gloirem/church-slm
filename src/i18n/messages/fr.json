@@ -362,7 +362,8 @@
       "team_member": "Membre d’équipe",
       "member": "Membre",
       "note": "Le profil ouvre seulement votre page de départ. Ce que vous voyez dépend des rôles que l’église vous a donnés.",
-      "placeholder": "Choisissez votre profil"
+      "placeholder": "Choisissez votre profil",
+      "student": "Étudiant"
     },
     "login": "Téléphone ou adresse e-mail"
   },
@@ -2084,9 +2085,9 @@
       "open": "Ouvrir"
     },
     "academy": {
-      "title": "Mon Académie",
-      "teaser": "Cours, programmes, travaux et certificats de l’Académie.",
-      "open": "Ouvrir"
+      "title": "Mon espace étudiant",
+      "teaser": "Suivez vos cours, vos leçons et vos résultats.",
+      "open": "Ouvrir mes cours"
     },
     "inbox": {
       "title": "Mes messages",
@@ -6033,24 +6034,29 @@
       "enrolProgramme": "Inscrire au programme",
       "details": "Coordonnées",
       "access": "Accès à l’Académie",
-      "accessExternal": "Un étudiant externe n’a accès qu’à l’Académie, jamais aux données de l’église.",
-      "accessMember": "Un membre se connecte avec son compte de l’église.",
+      "accessExternal": "Un lien à envoyer par WhatsApp. La personne choisit son mot de passe, puis se connecte avec son numéro.",
+      "accessMember": "Le lien ouvre l’espace membre, où se trouvent aussi les cours.",
       "hasLogin": "Ce dossier est relié à un compte.",
       "noLogin": "Pas encore de compte",
       "memberLogin": "Le membre ouvre « Mon Académie » avec son compte de l’église."
     },
     "applications": {
-      "waiting": "Candidatures en attente ({count})",
-      "body": "Envoyées depuis la page publique. Accepter crée le dossier étudiant (ou reprend celui de la même adresse) et l’inscrit au programme choisi.",
-      "none": "Aucune candidature en attente.",
-      "closed": "Les candidatures en ligne sont fermées (voir Réglages).",
+      "waiting": "Inscriptions en attente ({count})",
+      "body": "Envoyées depuis le site. Accepter crée le dossier étudiant et ouvre le cours demandé.",
+      "none": "Aucune inscription en attente.",
+      "closed": "Les inscriptions en ligne sont fermées (voir Réglages).",
       "background": "Église ou parcours",
       "decision": "Décision",
       "accept": "Accepter",
       "decline": "Refuser",
       "record": "Enregistrer",
-      "after": "Après acceptation, invitez l’étudiant depuis son dossier pour lui donner un accès.",
-      "decided": "Décidées récemment"
+      "after": "Une fois acceptée, la personne apparaît ci-dessous : créez son lien d’accès et envoyez-le par WhatsApp.",
+      "decided": "Décidées récemment",
+      "who": "Cette personne est",
+      "notMember": "Nouvelle, pas dans le registre",
+      "member": "{name} (même nom)",
+      "memberSamePhone": "{name} (même numéro)",
+      "hasAccess": "A déjà un accès."
     },
     "instructors": {
       "title": "Formateurs ({count})",
@@ -6198,7 +6204,8 @@
       "timeLimit": "Temps limite (minutes)",
       "instructions": "Consignes",
       "fileAllowed": "Fichier à remettre",
-      "requiredAssessment": "Obligatoire pour réussir"
+      "requiredAssessment": "Obligatoire pour réussir",
+      "bodyHelp": "Signes utiles en début de ligne : « # » titre, « > texte | référence » verset, « - » liste, « ? » question à méditer, « ! » à retenir. **gras** au milieu d’une phrase."
     },
     "finance": {
       "fees": "Barème des frais",
@@ -6314,26 +6321,21 @@
       "emailFailed": "L’e-mail n’a pas pu partir (l’e-mail n’est peut-être pas encore activé) : transmettez le lien vous-même."
     },
     "me": {
-      "title": "Mon Académie",
-      "description": "Cours, programmes et certificats.",
+      "title": "Mon espace étudiant",
+      "description": "Vos cours, vos leçons, vos résultats et vos certificats.",
       "number": "Numéro d’étudiant {number}",
       "back": "Retour",
       "notOffered": "L’Académie ne fait pas partie de la formule de votre église.",
       "failed": "Impossible de charger votre espace Académie.",
       "teachLink": "Vous êtes formateur : ouvrir mes classes",
-      "joinTitle": "Rejoindre l’Académie",
-      "joinBody": "Créez votre dossier étudiant pour demander à suivre des cours.",
-      "noRecordBody": "Votre compte n’est relié à aucun dossier. Si vous avez reçu un lien d’invitation de l’Académie, ouvrez-le ; sinon, consultez le catalogue public.",
-      "join": "Créer mon dossier étudiant",
-      "catalogue": "Voir le catalogue et candidater",
+      "noRecordBody": "Votre compte n’est relié à aucun étudiant. Ouvrez le lien d’accès reçu par WhatsApp, ou demandez-le au secrétariat.",
       "inactive": "Votre dossier est « {status} » : vous ne pouvez pas demander de nouveaux cours.",
       "courses": "Mes cours",
       "grade": "mention {grade}",
-      "noCourses": "Aucun cours pour l’instant.",
-      "openClasses": "Classes ouvertes",
-      "openClassesBody": "Votre demande est examinée par l’Académie.",
+      "openClasses": "Cours ouverts",
+      "openClassesBody": "Demandez à suivre un cours : l’Académie accepte votre inscription, puis le cours s’ouvre ici.",
       "starts": "début le {date}",
-      "request": "Demander à m’inscrire",
+      "request": "M’inscrire à ce cours",
       "programmes": "Mes programmes",
       "certificates": "Mes certificats",
       "noCertificates": "Aucun certificat.",
@@ -6342,21 +6344,30 @@
       "nothingDue": "Rien à payer.",
       "due": "Reste à payer : {amount}",
       "news": "Annonces",
-      "allAcademy": "Toute l’Académie"
+      "allAcademy": "Toute l’Académie",
+      "hello": "Bonjour {name}",
+      "helloBody": "Reprenez là où vous vous étiez arrêté.",
+      "lessonsOf": "{done} sur {total}",
+      "begin": "Commencer",
+      "continue": "Continuer",
+      "reopen": "Revoir le cours",
+      "toAssess": "Passer aux évaluations",
+      "waiting": "Inscriptions en attente",
+      "waitingBody": "L’Académie examine votre demande. Le cours s’ouvre ici dès qu’elle est acceptée.",
+      "noOpenClasses": "Aucun autre cours n’est ouvert pour le moment."
     },
     "learn": {
       "title": "Mon cours",
-      "back": "Mon Académie",
+      "back": "Mes cours",
       "closed": "Ce cours est terminé pour vous : {status}.",
       "progress": "Ma progression",
       "lessons": "Leçons",
       "attendance": "Assiduité",
-      "score": "Note",
-      "grade": "Mention",
+      "score": "Ma note",
       "eligible": "Toutes les conditions de réussite sont remplies.",
       "notYet": "{count, plural, =0 {Conditions de réussite pas encore remplies.} one {Il manque # évaluation obligatoire.} other {Il manque # évaluations obligatoires.}}",
       "objectives": "Objectifs du cours",
-      "content": "Contenu",
+      "content": "Les leçons",
       "minutes": "{count} min",
       "done": "Terminée",
       "watch": "Regarder la vidéo",
@@ -6394,7 +6405,24 @@
           "rule": "Ce n’est plus possible (temps écoulé ou déjà remis).",
           "invalid": "Réponse invalide."
         }
-      }
+      },
+      "lesson": "Leçon",
+      "position": "Leçon {n} sur {total}",
+      "lessonsDone": "{done} leçons terminées sur {total}",
+      "begin": "Commencer la première leçon",
+      "continue": "Continuer : {title}",
+      "finishNext": "J’ai terminé, leçon suivante",
+      "next": "Leçon suivante",
+      "previous": "Précédente",
+      "skip": "Passer",
+      "toAssessments": "Aller aux évaluations",
+      "toCourse": "Retour au cours",
+      "notSaved": "La leçon n’a pas été enregistrée. Vérifiez votre connexion et réessayez.",
+      "reflect": "Pour réfléchir",
+      "remember": "À retenir",
+      "empty": "Le contenu de cette leçon sera bientôt ajouté.",
+      "results": "Mes résultats",
+      "needed": "Note demandée"
     },
     "certificate": {
       "title": "Certificat",
@@ -6511,7 +6539,7 @@
       "overview": "Vue d’ensemble",
       "catalogue": "Catalogue",
       "students": "Étudiants",
-      "applications": "Candidatures",
+      "applications": "Inscriptions",
       "instructors": "Formateurs",
       "classes": "Classes",
       "finance": "Frais",
@@ -6635,6 +6663,22 @@
     "roles": {
       "lead": "Formateur principal",
       "assistant": "Assistant"
+    },
+    "accessLink": {
+      "phone": "Numéro WhatsApp de l’étudiant",
+      "create": "Créer le lien d’accès",
+      "renew": "Mot de passe oublié : nouveau lien",
+      "ready": "Lien prêt. Envoyez-le maintenant : il ne sera plus affiché.",
+      "message": "Bonjour, votre inscription est acceptée. Ouvrez ce lien pour choisir votre mot de passe et commencer votre cours :",
+      "passwordMessage": "Bonjour, voici le lien pour choisir un nouveau mot de passe :",
+      "byEmail": "Inviter plutôt par e-mail",
+      "errors": {
+        "failed": "Le lien n’a pas pu être créé. Réessayez.",
+        "notAllowed": "Vous n’avez pas ce droit. Demandez au secrétariat de donner l’accès depuis la fiche du membre.",
+        "phoneInvalid": "Ce numéro n’est pas valide.",
+        "phoneTaken": "Ce numéro ouvre déjà un compte. La personne peut se connecter avec, ou donnez un autre numéro.",
+        "rule": "Ce dossier ne permet pas de créer un accès."
+      }
     }
   },
   "comms": {
