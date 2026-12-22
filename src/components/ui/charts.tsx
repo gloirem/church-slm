@@ -359,6 +359,36 @@ export function Sparkline({ values, color = 0, label }: { values: number[]; colo
   );
 }
 
+/** Amount and currency apart ("304 511" big, "USD" small), so a figure never breaks inside a word. */
+export function splitAmount(value: string): { amount: string; currency: string | null; before: boolean } {
+  const after = value.match(/^(.*\d)[\s\u00a0\u202f]+([A-Z]{3})$/);
+  if (after) return { amount: after[1], currency: after[2], before: false };
+  const before = value.match(/^([A-Z]{3})[\s\u00a0\u202f]+(.*\d)$/);
+  if (before) return { amount: before[2], currency: before[1], before: true };
+  return { amount: value, currency: null, before: false };
+}
+
+function KpiValue({ value }: { value: string | null }) {
+  if (value === null) {
+    return (
+      <dd className="font-display text-display-sm font-bold text-neutral-500">
+        <span className="font-normal">—</span>
+      </dd>
+    );
+  }
+  const { amount, currency, before } = splitAmount(value);
+  const plain = currency === null && /[A-Za-z]/.test(value);
+  const size = plain ? "text-h2 break-words" : amount.length > 9 ? "text-h2 whitespace-nowrap" : "text-display-sm whitespace-nowrap";
+  const unit = currency && <span className="text-body font-semibold tracking-normal text-neutral-500">{currency}</span>;
+  return (
+    <dd className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 font-display font-bold tracking-tight text-neutral-900 tabular-nums ${size}`}>
+      {before && unit}
+      <span>{amount}</span>
+      {!before && unit}
+    </dd>
+  );
+}
+
 /** A key figure in a soft coloured tile, with an optional status line and trend. */
 export function Kpi({ label, value, note, tone = "neutral", trend, icon }: { label: string; value: string | null; note?: string; tone?: "neutral" | "good" | "warn" | "bad"; trend?: number[]; icon?: IconName }) {
   const tones = { neutral: "bg-white/70 text-neutral-700", good: "bg-white/80 text-success-ink", warn: "bg-white/80 text-warning-ink", bad: "bg-white/80 text-danger-ink" };
@@ -371,7 +401,7 @@ export function Kpi({ label, value, note, tone = "neutral", trend, icon }: { lab
         </span>
       )}
       <dt className={`text-body-sm font-medium text-neutral-700 ${icon ? "pr-12" : ""}`}>{label}</dt>
-      <dd className={`font-display font-bold tracking-tight break-words text-neutral-900 tabular-nums ${/[A-Za-z]/.test(value ?? "") || (value ?? "").length > 7 ? "text-h2" : "text-display-sm"}`}>{value ?? <span className="font-normal text-neutral-500">—</span>}</dd>
+      <KpiValue value={value} />
       {trend && trend.length > 1 && (
         <dd className="-mx-1">
           <Sparkline values={trend} label={label} />

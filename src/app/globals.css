@@ -931,3 +931,9 @@ html:has(#mobile-menu) {
 [data-tiles="palette"] .kpi:nth-child(5n + 4) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-4) 7%, #ffffff), color-mix(in srgb, var(--chart-4) 19%, #ffffff)); }
 [data-tiles="palette"] .kpi:nth-child(5n + 5) { background: linear-gradient(140deg, color-mix(in srgb, var(--chart-5) 7%, #ffffff), color-mix(in srgb, var(--chart-5) 19%, #ffffff)); }
 [data-tiles="palette"] .kpi-icon { color: var(--brand-primary); }
+
+/* The top bar stays solid: the strip around it repeats the page background
+   (fixed, so it lines up), and the bar itself is opaque. Page titles and
+   tables no longer show through it when the page scrolls. */
+.staff > .staff-column, .staff .staff-topbar { background: inherit; background-attachment: fixed; }
+.staff .staff-topbar > .floating { background: #ffffff; }

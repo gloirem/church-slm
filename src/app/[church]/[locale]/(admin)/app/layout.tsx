@@ -142,7 +142,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
 
   // Rendered twice: in the desktop sidebar and in the tablet drawer.
   const sidebar = (
-    <div className="rail flex min-h-full flex-col gap-5 rounded-[26px] px-3 py-5">
+    <div className="rail flex min-h-full shrink-0 flex-col gap-5 rounded-[26px] px-3 py-5">
       <div className="flex items-center gap-3 px-2">
         {staffLogo ? (
           <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_6px_16px_-8px_rgb(16_24_40/0.35)] ring-1 ring-neutral-100">
@@ -194,8 +194,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
         <div className="floating sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-[26px]">{sidebar}</div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 px-3 pt-3 lg:px-6 print:hidden">
+      <div className="staff-column flex min-w-0 flex-1 flex-col">
+        {/* staff-topbar: the strip around the bar wears the page background, so nothing scrolls into view behind it. */}
+        <header className="staff-topbar sticky top-0 z-20 px-3 pt-3 pb-2 lg:px-6 print:hidden">
           <div className="floating flex min-h-16 items-center justify-between gap-3 rounded-[20px] px-4 lg:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <AdminDrawer openLabel={t("openMenu")} closeLabel={t("closeMenu")}>
