@@ -14,7 +14,6 @@ import { formatLongDate, formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { Checkbox, getFormLabels, Panel } from "@/modules/cms/ui";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { completeDay, joinPlan, savePreferences, saveReflection, setSharing } from "@/modules/reading/actions";
 import { completionPercent, dayDate, dayStatus, isPlanKind, messageFor, todayIn, type DayStatus } from "@/modules/reading/model";
 import { loadMyReading } from "@/modules/reading/queries";
@@ -37,11 +36,6 @@ export default async function MyReadingPage() {
   const today = todayIn(church.timeZone);
   const mine = await loadMyReading(church.slug, today, church.timeZone);
   if (mine.state === "preview" || mine.state === "signedOut") return null;
-  const back = (
-    <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>
-      {t("back")}
-    </Link>
-  );
   const formation = (
     <Link href="/me/formation" className={buttonClasses("secondary")}>
       {t("formationLink")}
@@ -74,7 +68,7 @@ export default async function MyReadingPage() {
   if (mine.state === "noRecord") {
     return (
       <>
-        <PageHeader title={t("title")} actions={back} />
+        <PageHeader title={t("title")} />
         <EmptyState title={t("noRecord")} />
       </>
     );
@@ -82,7 +76,7 @@ export default async function MyReadingPage() {
   if (mine.state === "choose") {
     return (
       <>
-        <PageHeader title={t("title")} description={t("chooseBody")} actions={back} />
+        <PageHeader title={t("title")} description={t("chooseBody")} />
         {bibleApp}
         {mine.plans.length === 0 ? (
           <EmptyState title={t("noPlan")} description={t("noPlanBody", { church: church.name })} />
@@ -161,7 +155,7 @@ export default async function MyReadingPage() {
 
   return (
     <>
-      <PageHeader eyebrow={t("title")} title={plan.title} actions={back} />
+      <PageHeader eyebrow={t("title")} title={plan.title} />
       {mine.ownPace && bibleApp}
       <Panel>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5">

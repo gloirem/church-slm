@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -20,7 +18,6 @@ import { getFormLabels, Panel } from "@/modules/cms/ui";
 import { MyAppointments } from "@/modules/interviews/my-appointments";
 import { getMembersAccess } from "@/modules/members/access";
 import { oneOf } from "@/modules/operations/model";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 import { todayIn } from "@/modules/reading/model";
 
@@ -36,15 +33,10 @@ export default async function MyCarePage() {
   const [church, locale, t, c, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("portal.care"), getTranslations("care"), getFormLabels()]);
   const portal = await loadPortal(church.slug);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
-  const back = (
-    <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>
-      {t("back")}
-    </Link>
-  );
   if (portal.state !== "ready" || !isModuleEnabled(church, "pastoralCare")) {
     return (
       <>
-        <PageHeader title={t("title")} actions={back} />
+        <PageHeader title={t("title")} />
         <EmptyState title={t(portal.state === "ready" ? "notOffered" : "noRecord")} />
       </>
     );
@@ -56,7 +48,7 @@ export default async function MyCarePage() {
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description", { church: church.name })} actions={back} />
+      <PageHeader title={t("title")} description={t("description", { church: church.name })} />
 
       <MyAppointments access={access} church={church} locale={locale} formLabels={formLabels} />
 

@@ -6,12 +6,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Textarea } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { checkInStep, joinProgramme, leaveProgramme } from "@/modules/reading/actions";
 import { DEVOTIONAL_KINDS, FORMATION_KINDS, oneOfKind, todayIn } from "@/modules/reading/model";
 import { loadMyFormation } from "@/modules/reading/queries";
@@ -30,15 +28,10 @@ export default async function MyFormationPage() {
   const today = todayIn(church.timeZone);
   const mine = await loadMyFormation(church.slug, locale);
   if (mine.state === "preview" || mine.state === "signedOut") return null;
-  const back = (
-    <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>
-      {t("back")}
-    </Link>
-  );
   if (mine.state === "noRecord") {
     return (
       <>
-        <PageHeader title={t("title")} actions={back} />
+        <PageHeader title={t("title")} />
         <EmptyState title={t("noRecord")} />
       </>
     );
@@ -47,7 +40,7 @@ export default async function MyFormationPage() {
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("body")} actions={back} />
+      <PageHeader title={t("title")} description={t("body")} />
 
       <Panel title={t("devotionals.title")}>
         {devotionals.length === 0 ? (

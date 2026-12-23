@@ -3,13 +3,11 @@ import { headers } from "next/headers";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import QRCode from "qrcode";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { Link } from "@/i18n/navigation";
 import { localizePath } from "@/lib/routing";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -20,7 +18,6 @@ import { eventTitle } from "@/modules/events/model";
 import { loadMemberEvents } from "@/modules/events/queries";
 import { money, PLAN_TONE, when } from "@/modules/events/views";
 import { getMembersAccess } from "@/modules/members/access";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { requestOrigin } from "@/modules/website/site-files";
 
 export const instant = false;
@@ -33,13 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A member's events: what they may register for, their tickets, and their team places. */
 export default async function MyEventsPage() {
   const [church, locale, t, e, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("events.me"), getTranslations("events"), getFormLabels()]);
-  const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
-  if (!isModuleEnabled(church, "events")) return (<><PageHeader title={t("title")} actions={back} /><EmptyState title={t("notOffered")} /></>);
+  if (!isModuleEnabled(church, "events")) return (<><PageHeader title={t("title")} /><EmptyState title={t("notOffered")} /></>);
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{e("preview")}</Notice>;
   await connection();
   const data = await loadMemberEvents(access);
-  if (!data) return (<><PageHeader title={t("title")} actions={back} /><Notice tone="error">{t("failed")}</Notice></>);
+  if (!data) return (<><PageHeader title={t("title")} /><Notice tone="error">{t("failed")}</Notice></>);
   const origin = requestOrigin(church, (await headers()).get("host"));
   const mine = data.events.filter((row) => row.mine);
   const open = data.events.filter((row) => !row.mine && row.open);
@@ -47,7 +43,7 @@ export default async function MyEventsPage() {
     [row.mine!.ticket, await QRCode.toString(`${origin}${localizePath(locale, `/tickets/${row.mine!.ticket}`)}`, { type: "svg", margin: 1, width: 160 })] as const)));
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} actions={back} />
+      <PageHeader title={t("title")} description={t("description")} />
       {!data.isMember && <Notice tone="info">{t("notMember")}</Notice>}
       <Panel title={t("tickets")}>
         {mine.length === 0 ? <p className="text-body-sm text-neutral-600">{t("noTickets")}</p> : (

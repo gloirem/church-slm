@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { Link } from "@/i18n/navigation";
 import { formatShortDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
@@ -15,7 +13,6 @@ import { submitMyRequest, withdrawMyRequest } from "@/modules/governance/actions
 import { DP_KINDS, DP_OPEN, DP_TONE } from "@/modules/governance/model";
 import { loadMyRequests } from "@/modules/governance/queries";
 import { getMembersAccess } from "@/modules/members/access";
-import { MEMBER_HOME } from "@/modules/portal/model";
 
 export const instant = false;
 
@@ -27,16 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A member's rights over their own data: ask for a copy, a correction, a deletion…, and follow the answer. */
 export default async function MyDataPage() {
   const [church, locale, t, g, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("governance.me"), getTranslations("governance"), getFormLabels()]);
-  const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{g("preview")}</Notice>;
   await connection();
   const data = await loadMyRequests(access);
   const day = (value: string) => formatShortDate(value, locale, "UTC");
-  if (!data) return (<><PageHeader title={t("title")} actions={back} /><Notice tone="error">{t("failed")}</Notice></>);
+  if (!data) return (<><PageHeader title={t("title")} /><Notice tone="error">{t("failed")}</Notice></>);
   return (
     <>
-      <PageHeader title={t("title")} description={t("description", { church: church.name })} actions={back} />
+      <PageHeader title={t("title")} description={t("description", { church: church.name })} />
       <Panel title={t("rightsTitle")}>
         <ul className="flex list-disc flex-col gap-1 pl-5 text-body text-neutral-900">
           {DP_KINDS.filter((kind) => kind !== "other").map((kind) => (

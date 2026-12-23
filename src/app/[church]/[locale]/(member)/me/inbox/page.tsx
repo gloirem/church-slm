@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,7 +13,6 @@ import { when } from "@/modules/comms/views";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
-import { MEMBER_HOME } from "@/modules/portal/model";
 
 export const instant = false;
 
@@ -30,13 +28,12 @@ export default async function InboxPage() {
   if (!access.connected) return <Notice tone="info">{c("preview")}</Notice>;
   await connection();
   const data = await loadInbox(access);
-  const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
-  if (!data) return (<><PageHeader title={t("title")} actions={back} /><Notice tone="error">{t("failed")}</Notice></>);
+  if (!data) return (<><PageHeader title={t("title")} /><Notice tone="error">{t("failed")}</Notice></>);
   const unread = data.notifications.filter((row) => !row.read_at).length;
   const granted = new Set(data.preferences.filter((row) => row.granted && row.channel === "email").map((row) => row.topic));
   return (
     <>
-      <PageHeader title={t("title")} description={unread ? t("unread", { count: unread }) : t("allRead")} actions={back} />
+      <PageHeader title={t("title")} description={unread ? t("unread", { count: unread }) : t("allRead")} />
       {unread > 0 && <ActionForm action={markRead.bind(null, null)} labels={formLabels} submitLabel={t("markAll")} variant="secondary" connected />}
       {data.notifications.length === 0 ? <EmptyState title={t("empty")} /> : (
         <ul className="flex flex-col gap-3">

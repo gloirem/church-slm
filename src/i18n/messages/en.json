@@ -2112,6 +2112,39 @@
       "teaser": "The meetings you are invited to and their minutes.",
       "open": "My meetings",
       "waiting": "{count, plural, one {# meeting or action waiting} other {# meetings or actions waiting}}"
+    },
+    "app": {
+      "menu": "App menu",
+      "back": "Back",
+      "unread": "{count, plural, =0 {No unread message} one {# unread message} other {# unread messages}}",
+      "tabs": {
+        "home": "Home",
+        "bible": "Bible",
+        "events": "Events",
+        "inbox": "Messages",
+        "profile": "Me"
+      },
+      "hello": {
+        "day": "Hello {name}",
+        "evening": "Good evening {name}"
+      },
+      "helloPlain": {
+        "day": "Hello",
+        "evening": "Good evening"
+      },
+      "startReading": "Start reading the Bible with the church",
+      "readings": "{done} of {total}",
+      "readNow": "Read now",
+      "services": "Church services",
+      "tiles": {
+        "care": "Prayer and listening",
+        "formation": "Growing",
+        "academy": "Courses",
+        "giving": "My giving",
+        "meetings": "Meetings"
+      },
+      "coming": "Coming up",
+      "seeAll": "See all"
     }
   },
   "attendance": {
@@ -9611,10 +9644,10 @@
         "title": "My space",
         "purpose": "Your personal space at church: your record, readings, services, giving and messages.",
         "steps": [
-          "Use the menu to move between parts.",
-          "“My contact details” to correct your phone or address.",
-          "“Prayer, listening and growth” to share a request with the pastoral team.",
-          "On a phone, tap “Install” to put the app on the home screen."
+          "At the bottom of the screen: Home, Bible, Events, Messages and Me.",
+          "“Me”: your record, your contact details, the language and signing out.",
+          "“Prayer and listening”, on the home screen, to share a request with the pastoral team.",
+          "On a phone, tap “Install” to put the app on your home screen."
         ],
         "tip": "What you share with the pastoral team is never read by the administration."
       },

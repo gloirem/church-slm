@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { Link } from "@/i18n/navigation";
 import { formatShortDate, formatTime } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
@@ -15,7 +13,6 @@ import { answerMeeting, updateMeetingAction } from "@/modules/governance/actions
 import { MEETING_TONE } from "@/modules/governance/model";
 import { loadMyMeetings } from "@/modules/governance/queries";
 import { getMembersAccess } from "@/modules/members/access";
-import { MEMBER_HOME } from "@/modules/portal/model";
 
 export const instant = false;
 
@@ -27,17 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Meetings a person is invited to: agenda, answer, approved minutes and resolutions, and the actions given to them. */
 export default async function MyMeetingsPage() {
   const [church, locale, t, g, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("governance.myMeetings"), getTranslations("governance"), getFormLabels()]);
-  const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{g("preview")}</Notice>;
   await connection();
   const data = await loadMyMeetings(access);
-  if (!data) return (<><PageHeader title={t("title")} actions={back} /><Notice tone="error">{t("failed")}</Notice></>);
+  if (!data) return (<><PageHeader title={t("title")} /><Notice tone="error">{t("failed")}</Notice></>);
   const stamp = (value: string) => `${formatShortDate(value, locale, church.timeZone)} ${formatTime(value, locale, church.timeZone)}`;
   const open = data.actions.filter((a) => a.status === "open");
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} actions={back} />
+      <PageHeader title={t("title")} description={t("description")} />
       {open.length > 0 && (
         <Panel title={t("actionsTitle")} description={t("actionsBody")}>
           <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">

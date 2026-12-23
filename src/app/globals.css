@@ -1196,6 +1196,54 @@ html:has(#mobile-menu) {
 }
 @media print { .student-column { width: 100%; padding: 0; } }
 
+/* ---- Member app (23 Dec 2026): its own tab bar and light pages, unlike the workspace ---- */
+.member-app { --night: color-mix(in oklab, var(--brand-primary, #7a1730) 13%, #15100e); --umber: color-mix(in oklab, var(--brand-primary, #7a1730) 34%, #37271f); background: #f5f4f3; font-family: var(--font-manrope), system-ui, "Segoe UI", sans-serif; }
+.member-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.5rem; padding: env(safe-area-inset-top) 1rem 0; background: var(--night); color: #fff; }
+.member-top .rounded-full.border { background: rgb(255 255 255 / 0.12); border-color: transparent; color: #fff; }
+.member-main { flex: 1; display: grid; align-content: start; row-gap: 1.25rem; grid-template-columns: [full-start] minmax(1rem, 1fr) [page-start] minmax(0, 44rem) [page-end] minmax(1rem, 1fr) [full-end]; padding-block: 1.5rem calc(6.5rem + env(safe-area-inset-bottom)); }
+.member-main > * { grid-column: page; min-width: 0; }
+.member-main > .member-hero { grid-column: full; }
+.member-main:has(> .member-hero:first-child) { padding-top: 0; }
+.member-hero { display: grid; grid-template-columns: inherit; color: #fff; padding-block: 1.25rem 5rem; background: radial-gradient(120% 160% at 90% 0, var(--umber), var(--night) 70%); border-radius: 0 0 1.75rem 1.75rem; }
+.member-hero > * { grid-column: page; }
+.member-hero h1 { font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.04em; color: #fff; overflow-wrap: anywhere; }
+.member-hero p { margin-top: 0.375rem; color: rgb(255 255 255 / 0.78); font-weight: 500; }
+.member-hero:not(:has(~ .member-today)), .member-hero--profile { padding-bottom: 2rem; }
+.member-hero--profile { row-gap: 1rem; }
+.member-avatar { display: flex; align-items: center; justify-content: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--button-fill, var(--brand-primary)); font-size: 1.5rem; font-weight: 800; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18); }
+.member-today { position: relative; margin-top: -4.75rem; display: flex; flex-direction: column; gap: 0.875rem; padding: 1.25rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 14px 34px -18px rgb(30 15 10 / 0.45); }
+.member-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 0.5rem; padding-block: 0.5rem; }
+.member-tiles:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.member-tiles a { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; color: var(--color-neutral-900); }
+.member-tiles__icon { --hue: 15; position: relative; display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: 1.25rem; background: oklch(0.93 0.045 var(--hue)); color: oklch(0.42 0.13 var(--hue)); transition: transform 0.12s; }
+.member-tiles a:active .member-tiles__icon { transform: scale(0.94); }
+.member-tiles__icon[data-tile="formation"] { --hue: 150; } .member-tiles__icon[data-tile="academy"] { --hue: 262; } .member-tiles__icon[data-tile="giving"] { --hue: 75; } .member-tiles__icon[data-tile="meetings"] { --hue: 210; }
+.member-tiles__icon b, .member-tabs__icon b { position: absolute; top: -0.25rem; right: -0.375rem; min-width: 1.25rem; padding-inline: 0.3125rem; border-radius: 1rem; background: #c4162f; color: #fff; font-size: 0.75rem; line-height: 1.25rem; font-weight: 700; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.member-rows { overflow: hidden; border-radius: 1.125rem; background: #fff; border: 1px solid var(--color-neutral-200); }
+.member-rows > li + li { border-top: 1px solid var(--color-neutral-200); }
+.member-row { display: flex; align-items: center; gap: 0.875rem; min-height: 3.5rem; padding: 0.625rem 1rem; font-weight: 600; cursor: pointer; }
+a.member-row:active, button.member-row:active { background: var(--color-neutral-100); }
+.member-date { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 0.875rem; background: var(--brand-primary-soft, #fbeff1); color: var(--brand-ink, #7a1730); font-size: 0.75rem; line-height: 1.1; }
+.member-date b { font-size: 1.25rem; font-weight: 800; }
+.member-tabs { position: fixed; z-index: 30; inset: auto 0 0; background: rgb(255 255 255 / 0.96); border-top: 1px solid var(--color-neutral-200); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(14px); font-family: var(--font-manrope), system-ui, sans-serif; }
+.member-tabs ul { display: flex; max-width: 34rem; margin-inline: auto; }
+.member-tabs li { flex: 1; min-width: 0; }
+.member-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; min-height: 4.25rem; font-size: 0.75rem; font-weight: 600; color: var(--color-neutral-600); -webkit-tap-highlight-color: transparent; }
+.member-tabs__icon { position: relative; display: flex; align-items: center; justify-content: center; width: 3.75rem; height: 2rem; border-radius: 1rem; transition: background 0.18s, color 0.18s; }
+.member-tabs__icon b { top: -0.125rem; right: 0.625rem; }
+.member-tabs a[aria-current] { color: var(--brand-ink, #7a1730); font-weight: 800; }
+.member-tabs a[aria-current] .member-tabs__icon { background: var(--brand-primary, #7a1730); color: #fff; }
+.member-tabs a:focus-visible { outline: 3px solid var(--focus-ring, currentColor); outline-offset: -4px; border-radius: 1rem; }
+.student-space:has(.member-tabs) main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 40rem) { .member-tiles, .member-tiles:has(> :nth-child(5)) { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); } }
+@media (min-width: 64rem) {
+  .member-tabs { inset: 0 auto 0 0; width: 6.5rem; border-top: 0; border-right: 1px solid var(--color-neutral-200); display: flex; align-items: center; }
+  .member-tabs ul { flex-direction: column; gap: 0.5rem; width: 100%; }
+  .member-app, .student-space:has(.member-tabs) { padding-left: 6.5rem; }
+  .member-main { padding-bottom: 3rem; } .student-space:has(.member-tabs) main { padding-bottom: 0; }
+}
+@media print { .member-app { padding-left: 0; } .member-main { display: block; padding: 0; } }
+
 /* Printing: ink on white, whatever the look. */
 @media print {
   [data-look] {

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,7 +12,6 @@ import { loadMyAcademy } from "@/modules/academy/queries";
 import { TONE } from "@/modules/academy/views-admin";
 import { Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
-import { MEMBER_HOME } from "@/modules/portal/model";
 
 export const instant = false;
 
@@ -28,18 +26,17 @@ export default async function TeachPage() {
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{a("preview")}</Notice>;
   await connection();
-  const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
   const data = await loadMyAcademy(access);
   const teacher = data?.instructor;
   if (!data || !teacher || teacher.status !== "approved") {
-    return (<><PageHeader title={t("title")} actions={back} /><EmptyState title={teacher ? t("notApproved") : t("notInstructor")} /></>);
+    return (<><PageHeader title={t("title")} /><EmptyState title={teacher ? t("notApproved") : t("notInstructor")} /></>);
   }
   const courseName = new Map(data.courses.map((row) => [row.id, `${row.code} · ${row.title}`]));
   const role = new Map(data.taught.map((row) => [row.class_id, row]));
   const classes = data.classes.filter((row) => role.has(row.id));
   return (
     <>
-      <PageHeader title={t("title")} description={t("description", { name: `${teacher.first_name} ${teacher.last_name}` })} actions={back} />
+      <PageHeader title={t("title")} description={t("description", { name: `${teacher.first_name} ${teacher.last_name}` })} />
       <Panel title={t("classes")}>
         <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
           {classes.map((row) => {

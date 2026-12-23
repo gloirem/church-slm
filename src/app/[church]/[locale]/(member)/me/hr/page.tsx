@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { Link } from "@/i18n/navigation";
 import { formatDayAndMonth, formatLongDate, formatNumber } from "@/lib/format";
 import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -17,7 +15,6 @@ import { OBJECTIVE_STATUSES, workingDays, type PayslipLine } from "@/modules/hr/
 import { OpenFile } from "@/modules/hr/open-file";
 import { loadMyHr } from "@/modules/hr/queries";
 import { getMembersAccess } from "@/modules/members/access";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 import { todayIn } from "@/modules/reading/model";
 
@@ -35,15 +32,14 @@ export default async function MyHrPage() {
   const [church, locale, t, h, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("hr.me"), getTranslations("hr"), getFormLabels()]);
   const portal = await loadPortal(church.slug);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
-  const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
   if (!isModuleEnabled(church, "hr")) {
-    return (<><PageHeader title={t("title")} actions={back} /><EmptyState title={t("notOffered")} /></>);
+    return (<><PageHeader title={t("title")} /><EmptyState title={t("notOffered")} /></>);
   }
   const access = await getMembersAccess(church.slug);
   await connection();
   const mine = await loadMyHr(access);
   if (!mine?.me) {
-    return (<><PageHeader title={t("title")} actions={back} /><EmptyState title={t("noFile")} description={t("noFileBody")} /></>);
+    return (<><PageHeader title={t("title")} /><EmptyState title={t("noFile")} description={t("noFileBody")} /></>);
   }
   const { me } = mine;
   const today = todayIn(church.timeZone);
@@ -57,7 +53,7 @@ export default async function MyHrPage() {
 
   return (
     <>
-      <PageHeader title={t("title")} description={[me.employee_number, me.position_id ? mine.positionTitle.get(me.position_id) : null].filter(Boolean).join(" · ")} actions={back} />
+      <PageHeader title={t("title")} description={[me.employee_number, me.position_id ? mine.positionTitle.get(me.position_id) : null].filter(Boolean).join(" · ")} />
 
       <Panel title={t("today", { date: formatLongDate(today, locale, "UTC") })}>
         {todayRow ? (

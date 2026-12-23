@@ -2112,6 +2112,39 @@
       "teaser": "Les réunions auxquelles vous êtes invité(e) et leurs procès-verbaux.",
       "open": "Mes réunions",
       "waiting": "{count, plural, one {# réunion ou action en attente} other {# réunions ou actions en attente}}"
+    },
+    "app": {
+      "menu": "Menu de l’application",
+      "back": "Retour",
+      "unread": "{count, plural, =0 {Aucun message non lu} one {# message non lu} other {# messages non lus}}",
+      "tabs": {
+        "home": "Accueil",
+        "bible": "Bible",
+        "events": "Agenda",
+        "inbox": "Messages",
+        "profile": "Moi"
+      },
+      "hello": {
+        "day": "Bonjour {name}",
+        "evening": "Bonsoir {name}"
+      },
+      "helloPlain": {
+        "day": "Bonjour",
+        "evening": "Bonsoir"
+      },
+      "startReading": "Commencez à lire la Bible avec l’église",
+      "readings": "{done} sur {total}",
+      "readNow": "Lire maintenant",
+      "services": "Services de l’église",
+      "tiles": {
+        "care": "Prière et écoute",
+        "formation": "Grandir",
+        "academy": "Cours",
+        "giving": "Mes dons",
+        "meetings": "Réunions"
+      },
+      "coming": "À venir",
+      "seeAll": "Tout voir"
     }
   },
   "attendance": {
@@ -9611,9 +9644,9 @@
         "title": "Mon espace",
         "purpose": "Votre espace personnel à l’église : votre fiche, vos lectures, vos services, vos dons et vos messages.",
         "steps": [
-          "Utilisez le menu pour aller d’une partie à l’autre.",
-          "« Mes coordonnées » pour corriger votre téléphone ou votre adresse.",
-          "« Prière, écoute et croissance » pour confier une demande à l’équipe pastorale.",
+          "En bas de l’écran : Accueil, Bible, Agenda, Messages et Moi.",
+          "« Moi » : votre fiche, vos coordonnées, la langue et la déconnexion.",
+          "« Prière et écoute », sur l’accueil, pour confier une demande à l’équipe pastorale.",
           "Sur un téléphone, touchez « Installer » pour mettre l’application sur l’écran d’accueil."
         ],
         "tip": "Ce que vous confiez à l’équipe pastorale n’est jamais lu par l’administration."

@@ -12,7 +12,6 @@ import { Panel } from "@/modules/cms/ui";
 import { PrintButton } from "@/modules/finance/print-button";
 import { loadMyGiving } from "@/modules/finance/queries";
 import { ReceiptView } from "@/modules/finance/receipt-view";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { todayIn } from "@/modules/reading/model";
 
 export const instant = false;
@@ -32,12 +31,7 @@ export default async function MyGivingPage({ searchParams }: { searchParams: Pro
   const receiptId = typeof query.receipt === "string" && UUID_SCHEMA.safeParse(query.receipt).success ? query.receipt : null;
   const mine = await loadMyGiving(church.slug, year, receiptId);
   if (mine.state === "preview" || mine.state === "signedOut") return null;
-  const back = (
-    <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>
-      {t("back")}
-    </Link>
-  );
-  if (mine.state === "noRecord" || !mine.statement) return <EmptyState title={t("title")} description={t("noRecord")} action={back} />;
+  if (mine.state === "noRecord" || !mine.statement) return <EmptyState title={t("title")} description={t("noRecord")} />;
   if (receiptId && mine.receipt) {
     return (
       <>
@@ -55,7 +49,7 @@ export default async function MyGivingPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("body")} actions={back} />
+      <PageHeader title={t("title")} description={t("body")} />
       <nav aria-label={t("yearLabel")} className="flex flex-wrap gap-2 print:hidden">
         {[thisYear - 1, thisYear].map((value) => (
           <Link key={value} href={`/me/giving?year=${value}`} aria-current={value === year ? "page" : undefined} className={buttonClasses(value === year ? "primary" : "secondary", "min-h-9 px-3 py-1 text-body-sm")}>

@@ -1,40 +1,35 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Icon } from "@/components/ui/icon";
-import { Notice } from "@/components/ui/notice";
 import { InstallApp } from "@/components/pwa/install-app";
 import { getInstallLabels } from "@/components/pwa/install-labels";
-import { PageHeader } from "@/components/ui/page-header";
+import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { localizePath } from "@/lib/routing";
-import { isStudentHere } from "@/modules/academy/queries";
-import { isModuleEnabled } from "@/lib/tenant/modules";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { isModuleEnabled } from "@/lib/tenant/modules";
+import { isStudentHere } from "@/modules/academy/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
+import { eventTitle } from "@/modules/events/model";
+import { loadMemberEvents } from "@/modules/events/queries";
+import { when } from "@/modules/events/views";
+import { loadMyMeetings } from "@/modules/governance/queries";
+import { getMembersAccess } from "@/modules/members/access";
 import { applyForMembership, withdrawApplication } from "@/modules/members/lifecycle-actions";
-import {
-  displayName,
-  HOUSEHOLD_ROLES,
-  INVERSE_KIND,
-  isMemberStatus,
-  RELATIONSHIP_KINDS,
-  type RelationshipKind,
-} from "@/modules/members/model";
-import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
+import { isMemberStatus } from "@/modules/members/model";
 import { answerAssignment, setTaskStatus } from "@/modules/operations/actions";
 import { oneOf, SERVICE_ROLES } from "@/modules/operations/model";
 import { STAFF_HOME, STUDENT_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
-import { unreadCount } from "@/modules/comms/queries";
-import { memberEventCount } from "@/modules/events/queries";
-import { loadMyMeetings } from "@/modules/governance/queries";
-import { getMembersAccess } from "@/modules/members/access";
+import { completionPercent, todayIn } from "@/modules/reading/model";
+import { loadMyReading } from "@/modules/reading/queries";
 
 /** Rendered on request, under the reader's own session. */
 export const instant = false;
@@ -44,131 +39,113 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const FACT = "flex flex-col gap-0.5";
-const TERM = "text-body-sm text-neutral-600";
-const VALUE = "text-body font-medium text-neutral-900";
-const MISSING = "text-body text-neutral-600";
-
-/** "My space": what the church has on record about the signed-in person, and nothing about anybody else. */
-export default async function MyPage() {
-  const [church, locale, t, m, h, statusLabels, formLabels] = await Promise.all([
+/** Home of the member app: today's reading, the services of the church, and what is waiting for an answer. */
+export default async function MemberHomePage() {
+  const [church, locale, t, a, o, formLabels, install] = await Promise.all([
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("portal"),
-    getTranslations("members"),
-    getTranslations("households"),
-    getMemberStatusLabels(),
+    getTranslations("portal.app"),
+    getTranslations("operations"),
     getFormLabels(),
+    getInstallLabels(),
   ]);
-  const o = await getTranslations("operations");
-  const portal = await loadPortal(church.slug);
+  await connection();
+  const access = await getMembersAccess(church.slug);
+  const [portal, reading, events, meetings] = await Promise.all([
+    loadPortal(church.slug),
+    loadMyReading(church.slug, todayIn(church.timeZone), church.timeZone),
+    isModuleEnabled(church, "events") ? loadMemberEvents(access) : Promise.resolve(null),
+    loadMyMeetings(access),
+  ]);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
-
-  const staffLink = (
-    <Link href={STAFF_HOME} className={buttonClasses("secondary")}>
-      {t("staffLink")}
-    </Link>
-  );
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
-  const homeAccess = await getMembersAccess(church.slug);
-  const [unread, eventCounts, myMeetings] = await Promise.all([unreadCount(homeAccess), isModuleEnabled(church, "events") ? memberEventCount(homeAccess) : Promise.resolve({ open: 0, mine: 0 }), loadMyMeetings(homeAccess)]);
-  const meetingCount = myMeetings ? myMeetings.meetings.filter((m) => m.status === "planned").length + myMeetings.actions.filter((a) => a.status === "open").length : 0;
-  const inboxPanel = (
-    <Panel title={t("inbox.title")} description={unread ? t("inbox.unread", { count: unread }) : t("inbox.teaser")}>
-      <div>
-        <Link href="/me/inbox" className={buttonClasses(unread ? "primary" : "secondary")}>
-          {t("inbox.open")}
-        </Link>
-      </div>
-    </Panel>
-  );
-  const eventsPanel = isModuleEnabled(church, "events") ? (
-    <Panel title={t("events.title")} description={eventCounts.mine ? t("events.mine", { count: eventCounts.mine }) : eventCounts.open ? t("events.open", { count: eventCounts.open }) : t("events.teaser")}>
-      <div>
-        <Link href="/me/events" className={buttonClasses(eventCounts.open ? "primary" : "secondary")}>
-          {t("events.action")}
-        </Link>
-      </div>
-    </Panel>
-  ) : null;
-  const academyPanel = isModuleEnabled(church, "academy") ? (
-    <Panel title={t("academy.title")} description={t("academy.teaser")}>
-      <div>
-        <Link href="/me/academy" className={buttonClasses("secondary")}>
-          {t("academy.open")}
-        </Link>
-      </div>
-    </Panel>
-  ) : null;
-  if (portal.state === "noRecord") {
-    if (!portal.staff && isModuleEnabled(church, "academy") && (await isStudentHere(homeAccess))) redirect(localizePath(locale, STUDENT_HOME));
-    return (
-      <>
-        <PageHeader title={t("title")} />
-        <EmptyState
-          title={t("noRecord.title")}
-          description={portal.staff ? t("noRecord.staff") : t("noRecord.body", { church: church.name })}
-          action={portal.staff ? staffLink : undefined}
-        />
-        {inboxPanel}
-        {eventsPanel}
-        {academyPanel}
-      </>
-    );
-  }
+  if (portal.state === "noRecord" && !portal.staff && isModuleEnabled(church, "academy") && (await isStudentHere(access))) redirect(localizePath(locale, STUDENT_HOME));
 
-  const { person, member, household, links, baptism, application, attendance, assignments, tasks } = portal;
-  const date = (value: string | null) => (value ? formatLongDate(value, locale, "UTC") : null);
-  const status = member && isMemberStatus(member.status) ? member.status : null;
-  const roleLabel = (role: string | null) =>
-    role && (HOUSEHOLD_ROLES as readonly string[]).includes(role) ? h(`roles.${role as (typeof HOUSEHOLD_ROLES)[number]}`) : null;
-  const kindLabel = (kind: string, recordedOnMe: boolean) => {
-    const known = (RELATIONSHIP_KINDS as readonly string[]).includes(kind) ? (kind as RelationshipKind) : "other";
-    return h(`kinds.${recordedOnMe ? known : INVERSE_KIND[known]}`);
-  };
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: church.timeZone }).format(new Date()));
+  const firstName = portal.state === "ready" ? portal.person.first_name : null;
+  const hello = hour >= 18 || hour < 4 ? "evening" : "day";
+  const now = new Date();
+  const next = (events?.events ?? [])
+    .filter((row) => new Date(row.starts_at) > now && (row.open || (row.mine && ["registered", "waitlisted"].includes(row.mine.status))))
+    .sort((x, y) => x.starts_at.localeCompare(y.starts_at))
+    .slice(0, 2);
+  const waitingMeetings = meetings ? meetings.meetings.filter((row) => row.status === "planned").length + meetings.actions.filter((row) => row.status === "open").length : 0;
 
-  const facts: [string, string | null][] = [
-    [m("profile.number"), member?.member_number ?? null],
-    [m("profile.branch"), portal.branchName],
-    [m("profile.joined"), date(member?.joined_on ?? null)],
-    [m("baptism.date"), date(baptism?.baptized_on ?? null)],
-    [m("profile.born"), date(person.date_of_birth)],
-    [m("profile.gender"), person.gender === "female" || person.gender === "male" ? m(`fields.${person.gender}`) : null],
+  const tiles: { key: string; href: string; icon: IconName; count?: number }[] = [
+    ...(isModuleEnabled(church, "pastoralCare") ? [{ key: "care", href: "/me/care", icon: "heart" as const }] : []),
+    { key: "formation", href: "/me/formation", icon: "drop" },
+    ...(isModuleEnabled(church, "academy") ? [{ key: "academy", href: STUDENT_HOME, icon: "cap" as const }] : []),
+    { key: "giving", href: "/me/giving", icon: "gift" },
+    ...(meetings && meetings.meetings.length > 0 ? [{ key: "meetings", href: "/me/meetings", icon: "users" as const, count: waitingMeetings }] : []),
   ];
-  const contact: [string, string | null][] = [
-    [m("profile.phone"), person.phone],
-    [m("profile.email"), person.email],
-    [m("profile.address"), person.address],
-    [
-      m("profile.language"),
-      person.preferred_locale === "fr" || person.preferred_locale === "en" ? m(`fields.${person.preferred_locale}`) : null,
-    ],
-  ];
+
+  const todays = reading.state === "reading" ? (reading.days.find((day) => day.day_number === reading.todayDay) ?? null) : null;
+  const percent = reading.state === "reading" ? completionPercent(reading.done.length, reading.days.length) : 0;
+  const readToday = reading.state === "reading" && todays !== null && reading.done.includes(todays.day_number);
+  const inApp = reading.state === "reading" && reading.ownPace && Boolean(church.bibleApp);
 
   return (
     <>
-      <PageHeader
-        eyebrow={t("title")}
-        title={displayName({ firstName: person.first_name, lastName: person.last_name, otherNames: person.other_names })}
-        actions={portal.staff ? staffLink : undefined}
-      />
-      <InstallApp labels={await getInstallLabels()} />
-      <div>
-        {status ? (
-          <MemberStatusChip status={status} label={statusLabels[status]} />
-        ) : (
-          <Badge tone="neutral" icon="info">
-            {t("notMember")}
-          </Badge>
-        )}
-      </div>
+      <section className="member-hero">
+        <div className="min-w-0">
+          <h1>{firstName ? a(`hello.${hello}`, { name: firstName }) : a(`helloPlain.${hello}`)}</h1>
+          <p>{portal.state === "ready" ? [portal.member?.member_number, portal.branchName].filter(Boolean).join(" · ") : church.name}</p>
+        </div>
+      </section>
 
-      {status !== "active" && (
+      {(reading.state === "reading" || reading.state === "choose") && (
+        <section className="member-today" aria-labelledby="today">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="today" className="text-body-sm font-semibold text-neutral-600">{t("reading.today")}</h2>
+            {readToday && <Badge tone="success" icon="check">{t("reading.done")}</Badge>}
+          </div>
+          <p className="text-[1.625rem] leading-tight font-extrabold tracking-[-0.03em] text-neutral-900">{todays ? todays.reference : reading.state === "choose" ? a("startReading") : reading.plan.title}</p>
+          {reading.state === "reading" && (
+            <div className="flex items-center gap-3">
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={reading.plan.title} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
+              </div>
+              <span className="text-body-sm font-semibold text-neutral-700">{a("readings", { done: reading.done.length, total: reading.days.length })}</span>
+            </div>
+          )}
+          {inApp ? (
+            // A plain link: opening it makes a one-time pass, so it must never be fetched ahead.
+            <a href={`/${locale}/me/reading/app`} target="_blank" rel="noopener" className={buttonClasses("primary", "w-full")}>{a("readNow")}</a>
+          ) : (
+            <Link href="/me/reading" className={buttonClasses("primary", "w-full")}>{reading.state === "choose" ? t("reading.open") : a("readNow")}</Link>
+          )}
+        </section>
+      )}
+
+      {portal.state === "noRecord" && (
+        <EmptyState title={t("noRecord.title")} description={portal.staff ? t("noRecord.staff") : t("noRecord.body", { church: church.name })} />
+      )}
+
+      <nav aria-label={a("services")}>
+        <ul className="member-tiles">
+          {tiles.map((tile) => (
+            <li key={tile.key}>
+              <Link href={tile.href}>
+                <span className="member-tiles__icon" data-tile={tile.key}>
+                  <Icon name={tile.icon} className="size-7" />
+                  {tile.count ? <b>{tile.count}</b> : null}
+                </span>
+                {a(`tiles.${tile.key as "care" | "formation" | "academy" | "giving" | "meetings"}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <InstallApp labels={install} />
+
+      {portal.state === "ready" && !(portal.member && isMemberStatus(portal.member.status) && portal.member.status === "active") && (
         <Panel title={t("application.title")}>
-          {application ? (
+          {portal.application ? (
             <>
-              <Notice tone="pending">{t("application.pending", { date: formatLongDate(application.applied_on, locale, "UTC") })}</Notice>
-              <ActionForm action={withdrawApplication.bind(null, application.id)} labels={formLabels} submitLabel={t("application.withdraw")} variant="secondary" confirm={t("application.withdrawConfirm")} connected quiet />
+              <Notice tone="pending">{t("application.pending", { date: formatLongDate(portal.application.applied_on, locale, "UTC") })}</Notice>
+              <ActionForm action={withdrawApplication.bind(null, portal.application.id)} labels={formLabels} submitLabel={t("application.withdraw")} variant="secondary" confirm={t("application.withdrawConfirm")} connected quiet />
             </>
           ) : (
             <>
@@ -179,38 +156,11 @@ export default async function MyPage() {
         </Panel>
       )}
 
-      <Panel title={t("record.title")} description={t("record.body")}>
-        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-          {facts.map(([term, value]) => (
-            <div key={term} className={FACT}>
-              <dt className={TERM}>{term}</dt>
-              <dd className={value ? VALUE : MISSING}>{value ?? m("profile.notGiven")}</dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
 
-      <Panel title={t("contact.title")} description={t("contact.body")}>
-        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-          {contact.map(([term, value]) => (
-            <div key={term} className={FACT}>
-              <dt className={TERM}>{term}</dt>
-              <dd className={value ? `${VALUE} break-words` : MISSING}>{value ?? m("profile.notGiven")}</dd>
-            </div>
-          ))}
-        </dl>
-        <div>
-          <Link href="/me/edit" className={buttonClasses("primary")}>
-            <Icon name="edit" className="size-4" />
-            {t("contact.edit")}
-          </Link>
-        </div>
-      </Panel>
-
-      {assignments.length > 0 && (
+      {portal.state === "ready" && portal.assignments.length > 0 && (
         <Panel title={t("service.title")} description={t("service.body")}>
           <ul className="flex flex-col divide-y divide-neutral-200">
-            {assignments.map((row) => (
+            {portal.assignments.map((row) => (
               <li key={row.assignment_id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-col gap-1">
                   <p className="text-body font-medium text-neutral-900">
@@ -237,10 +187,10 @@ export default async function MyPage() {
         </Panel>
       )}
 
-      {tasks.length > 0 && (
+      {portal.state === "ready" && portal.tasks.length > 0 && (
         <Panel title={t("tasks.title")}>
           <ul className="flex flex-col divide-y divide-neutral-200">
-            {tasks.map((task) => (
+            {portal.tasks.map((task) => (
               <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <p className="min-w-0 flex-1 text-body text-neutral-900">
                   <span className="font-medium">{task.title}</span>
@@ -253,147 +203,43 @@ export default async function MyPage() {
         </Panel>
       )}
 
-      {isModuleEnabled(church, "pastoralCare") && (
-        <Panel title={t("care.title")} description={t("care.teaser")}>
-          <div>
-            <Link href="/me/care" className={buttonClasses("primary")}>
-              {t("care.open")}
-            </Link>
+      {next.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby="coming">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="coming" className="text-h3 font-extrabold tracking-tight text-neutral-900">{a("coming")}</h2>
+            <Link href="/me/events" className="flex min-h-11 items-center text-body-sm font-semibold text-link">{a("seeAll")}</Link>
           </div>
-        </Panel>
-      )}
-
-      {inboxPanel}
-
-      {eventsPanel}
-
-      {academyPanel}
-
-      {isModuleEnabled(church, "hr") && (
-        <Panel title={t("hr.title")} description={t("hr.teaser")}>
-          <div>
-            <Link href="/me/hr" className={buttonClasses("secondary")}>
-              {t("hr.open")}
-            </Link>
-          </div>
-        </Panel>
-      )}
-
-      {myMeetings && myMeetings.meetings.length > 0 && (
-        <Panel title={t("meetings.title")} description={meetingCount ? t("meetings.waiting", { count: meetingCount }) : t("meetings.teaser")}>
-          <div>
-            <Link href="/me/meetings" className={buttonClasses(meetingCount ? "primary" : "secondary")}>
-              {t("meetings.open")}
-            </Link>
-          </div>
-        </Panel>
-      )}
-
-      <Panel title={t("data.title")} description={t("data.teaser")}>
-        <div>
-          <Link href="/me/data" className={buttonClasses("secondary")}>
-            {t("data.open")}
-          </Link>
-        </div>
-      </Panel>
-
-      <Panel title={t("reading.title")} description={t("reading.teaser")}>
-        <div>
-          <Link href="/me/reading" className={buttonClasses("primary")}>
-            {t("reading.open")}
-          </Link>
-        </div>
-      </Panel>
-      <Panel title={t("formation.title")} description={t("formation.teaser")}>
-        <div>
-          <Link href="/me/formation" className={buttonClasses("secondary")}>
-            {t("formation.open")}
-          </Link>
-        </div>
-      </Panel>
-      <Panel title={t("giving.title")} description={t("giving.teaser")}>
-        <div>
-          <Link href="/me/giving" className={buttonClasses("secondary")}>
-            {t("giving.open")}
-          </Link>
-        </div>
-      </Panel>
-
-      <Panel title={t("attendance.title")} description={t("attendance.body")}>
-        {attendance.length === 0 ? (
-          <p className="text-body-sm text-neutral-600">{t("attendance.none")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200">
-            {attendance.slice(0, 10).map((row, index) => (
-              <li key={`${row.held_on}-${index}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
-                <p className="text-body font-medium text-neutral-900">{row.title}</p>
-                <p className="text-body-sm text-neutral-600">{formatLongDate(row.held_on, locale, "UTC")}</p>
+          <ul className="member-rows">
+            {next.map((row) => (
+              <li key={row.plan_id}>
+                <Link href="/me/events" className="member-row">
+                  <span className="member-date" aria-hidden="true">
+                    <b>{new Intl.DateTimeFormat(locale, { day: "numeric", timeZone: church.timeZone }).format(new Date(row.starts_at))}</b>
+                    {new Intl.DateTimeFormat(locale, { month: "short", timeZone: church.timeZone }).format(new Date(row.starts_at))}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{eventTitle(row.title, locale)}</span>
+                    <span className="block text-body-sm text-neutral-600">{[when(row.starts_at, locale, church.timeZone), row.venue].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <Icon name="chevron" className="size-4 text-neutral-500" />
+                </Link>
               </li>
             ))}
           </ul>
-        )}
-      </Panel>
+        </section>
+      )}
 
-      <Panel title={t("household.title")}>
-        {household ? (
-          <>
-            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-              <div className={FACT}>
-                <dt className={TERM}>{h("family.household")}</dt>
-                <dd className={VALUE}>{household.name}</dd>
-              </div>
-              <div className={FACT}>
-                <dt className={TERM}>{m("profile.address")}</dt>
-                <dd className={household.address ? VALUE : MISSING}>{household.address ?? m("profile.notGiven")}</dd>
-              </div>
-            </dl>
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {household.people.map((mate) => (
-                <li key={mate.personId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-                  <p className="text-body font-medium text-neutral-900">
-                    {displayName(mate)}
-                    {mate.isMe && <span className="font-normal text-neutral-600"> · {t("household.me")}</span>}
-                  </p>
-                  {roleLabel(mate.role) && <p className="text-body-sm text-neutral-600">{roleLabel(mate.role)}</p>}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="text-body-sm text-neutral-600">{t("household.none")}</p>
-        )}
-      </Panel>
-
-      <Panel title={t("family.title")} description={t("family.body")}>
-        {links.length === 0 ? (
-          <p className="text-body-sm text-neutral-600">{h("family.none")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200">
-            {links.map((link) => (
-              <li key={link.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-                <div className="flex min-w-0 flex-col gap-1 sm:flex-1">
-                  <p className="text-body font-medium text-neutral-900">
-                    {link.name ?? h("family.unknown")} · {kindLabel(link.kind, link.recordedOnMe)}
-                  </p>
-                  {link.phone && <p className="text-body-sm text-neutral-600">{link.phone}</p>}
-                </div>
-                {link.emergency && (
-                  <Badge tone="warning" icon="phone">
-                    {link.recordedOnMe ? h("family.emergency") : t("family.youAreEmergency")}
-                  </Badge>
-                )}
-                {link.guardian && (
-                  <Badge tone="info" icon="check">
-                    {link.recordedOnMe ? h("family.guardian") : t("family.youAreGuardian")}
-                  </Badge>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      <Notice tone="info">{t("correction", { church: church.name })}</Notice>
+      {portal.staff && (
+        <ul className="member-rows">
+          <li>
+            <Link href={STAFF_HOME} className="member-row">
+              <Icon name="chart" className="size-5 text-brand" />
+              <span className="flex-1">{t("staffLink")}</span>
+              <Icon name="chevron" className="size-4 text-neutral-500" />
+            </Link>
+          </li>
+        </ul>
+      )}
     </>
   );
 }

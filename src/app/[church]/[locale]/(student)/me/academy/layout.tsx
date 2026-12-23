@@ -15,6 +15,7 @@ import { signOut } from "@/modules/auth/actions";
 import { appearanceStyle, fullLook } from "@/modules/appearance/model";
 import { getAppearance } from "@/modules/appearance/queries";
 import { STUDENT_HOME } from "@/modules/portal/model";
+import { MemberTabBar } from "@/modules/portal/member-tab-bar";
 import { getProfile } from "@/modules/website/repository";
 import { isSupabaseConfigured } from "@/services/supabase/config";
 import { getSessionUserId } from "@/services/supabase/server";
@@ -87,6 +88,11 @@ export default async function StudentLayout({ children }: { children: ReactNode 
           {connected ? <SessionGate>{children}</SessionGate> : children}
         </Suspense>
       </main>
+      {connected && (
+        <Suspense fallback={null}>
+          <MemberTabBar membersOnly />
+        </Suspense>
+      )}
     </div>
   );
 }

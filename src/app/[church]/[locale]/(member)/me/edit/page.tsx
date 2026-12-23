@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { buttonClasses } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
-import { Link } from "@/i18n/navigation";
 import { getCurrentChurch } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
 import { updateMyContact } from "@/modules/portal/actions";
-import { MEMBER_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 
 /** Rendered on request, under the reader's own session. */
@@ -40,14 +37,9 @@ export default async function EditMyContactPage() {
         eyebrow={t("title")}
         title={t("edit.title")}
         description={t("edit.description")}
-        actions={
-          <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>
-            {t("edit.back")}
-          </Link>
-        }
       />
       <Panel>
-        <ActionForm action={updateMyContact} labels={formLabels} submitLabel={t("edit.submit")} connected warnOnLeave redirectTo={MEMBER_HOME}>
+        <ActionForm action={updateMyContact} labels={formLabels} submitLabel={t("edit.submit")} connected warnOnLeave redirectTo="/me/profile">
           <Input id="phone" name="phone" type="tel" inputMode="tel" label={m("fields.phone")} helper={m("fields.phoneHelper")} optionalLabel={optional} defaultValue={person.phone ?? ""} maxLength={32} autoComplete="tel" />
           <Input id="email" name="email" type="email" label={m("fields.email")} helper={t("edit.emailHelper")} optionalLabel={optional} defaultValue={person.email ?? ""} maxLength={254} autoComplete="email" />
           <Textarea id="address" name="address" rows={2} label={m("fields.address")} optionalLabel={optional} defaultValue={person.address ?? ""} maxLength={300} />
