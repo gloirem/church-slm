@@ -252,6 +252,22 @@ export const PROVIDERS = ["mpesa", "airtel_money", "orange_money", "afrimoney", 
 export type Provider = (typeof PROVIDERS)[number];
 export const isProvider = (value: unknown): value is Provider => typeof value === "string" && (PROVIDERS as readonly string[]).includes(value);
 
+/** The mobile money operators a church can receive gifts on. Their names are the same in every language. */
+export const OPERATORS = ["mpesa", "airtel_money", "orange_money", "afrimoney"] as const;
+export type Operator = (typeof OPERATORS)[number];
+export const OPERATOR_NAMES: Record<Operator, string> = { mpesa: "M-Pesa", airtel_money: "Airtel Money", orange_money: "Orange Money", afrimoney: "Afrimoney" };
+export const isOperator = (value: unknown): value is Operator => typeof value === "string" && (OPERATORS as readonly string[]).includes(value);
+/** "+243810000001" as people read it: "+243 810 000 001". */
+export const spacedPhone = (phone: string) => (/^\+243\d{9}$/.test(phone) ? phone.replace(/^(\+243)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4") : phone);
+/** A transaction reference as the operator's message shows it, without spaces. */
+export const cleanReference = (value: string) => value.replace(/\s/g, "").toUpperCase();
+export const isReference = (value: string) => /^[A-Z0-9./_-]{4,40}$/.test(value);
+
+export interface GiftDesk {
+  numbers: { provider: Operator; phone: string; holder: string }[];
+  declared: { id: string; entry_date: string; category: string; currency: "USD" | "CDF"; amount: number; provider: Operator; reference: string; status: "pending" | "rejected"; reason: string | null }[];
+}
+
 /** Checks the payment fields of an entry form. Returns the values to store, or the field errors. */
 export function readPayment(form: Record<string, string | undefined>): { ok: true; value: { payment_method: PaymentMethod | null; payment_provider: Provider | null; payment_reference: string | null } } | { ok: false; errors: Record<string, string> } {
   const method = form.payment_method || null;

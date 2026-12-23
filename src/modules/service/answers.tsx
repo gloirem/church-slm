@@ -1,12 +1,14 @@
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import { OPERATOR_NAMES } from "@/modules/finance/model";
 import { attendanceTotal, labelOf, moneyTotals, type Answers, type ServiceField, type ServiceTarget } from "./model";
 
 /** A report's answers in words, with its total. */
 export function AnswerList({ fields, answers, target, locale, labels }: { fields: ServiceField[]; answers: Answers; target: ServiceTarget; locale: Locale; labels: { yes: string; no: string; total: string } }) {
-  const totals = moneyTotals(answers.lines);
+  const totals = moneyTotals([...(answers.lines ?? []), ...(answers.mobile ?? [])]);
   const rows: [string, string][] = [
     ...(answers.lines ?? []).map((line): [string, string] => [line.category, `${formatNumber(Number(line.amount), locale)}\u00a0${line.currency}`]),
+    ...(answers.mobile ?? []).map((line): [string, string] => [`${line.category} · ${OPERATOR_NAMES[line.provider]} ${line.reference}`, `${formatNumber(Number(line.amount), locale)}\u00a0${line.currency}`]),
     ...fields
       .filter((field) => answers[field.k] !== undefined && answers[field.k] !== null)
       .map((field): [string, string] => {

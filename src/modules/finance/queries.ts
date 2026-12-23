@@ -2,7 +2,7 @@ import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { connection } from "next/server";
-import { DEFAULT_THRESHOLDS, PAGE_SIZE, type GivingStatement, type Receipt, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds } from "./model";
+import { DEFAULT_THRESHOLDS, PAGE_SIZE, type GivingStatement, type Receipt, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds, type GiftDesk } from "./model";
 import { lookupOrganization } from "@/services/supabase/lookups";
 
 export async function loadFinanceDashboard(access: MembersAccess, from: string, to: string): Promise<FinanceDashboard | null> {
@@ -242,6 +242,24 @@ export async function loadMyGiving(churchSlug: string, year: number, receiptId: 
     receiptId ? loadReceipt(supabase, receiptId) : Promise.resolve(null),
   ]);
   return { state: "ready", statement: (statement as unknown as GivingStatement | null) ?? null, receipt } as const;
+}
+
+/** Where the reader can send a gift, and the gifts they declared that are not confirmed yet. */
+export async function loadGiftDesk(access: MembersAccess): Promise<GiftDesk | null> {
+  if (!access.supabase || !access.organizationId || !access.userId) return null;
+  const { data, error } = await access.supabase.rpc("my_gift_desk", { p_organization_id: access.organizationId });
+  if (error) console.error("[finance] gift desk", error.code, error.message);
+  return (data as unknown as GiftDesk | null) ?? null;
+}
+
+/** Every mobile money number of the church, with its local church. */
+export async function loadMobileNumbers(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return { numbers: [], branches: [] };
+  const [{ data: numbers }, { data: branches }] = await Promise.all([
+    access.supabase.from("fin_mobile_numbers").select("id, branch_id, provider, phone, holder, is_active, updated_at").eq("organization_id", access.organizationId).order("provider"),
+    access.supabase.from("branches").select("id, name, is_headquarters").eq("organization_id", access.organizationId).is("archived_at", null).order("is_headquarters", { ascending: false }).order("name"),
+  ]);
+  return { numbers: numbers ?? [], branches: branches ?? [] };
 }
 
 export async function loadUncleared(access: MembersAccess, accountId: string, currency: string, until: string) {

@@ -1,3 +1,5 @@
+import type { Operator } from "@/modules/finance/model";
+
 /** "Mon service": the short report of each department, sent from the member app. No I/O here. */
 
 export type FieldType = "n" | "y" | "t";
@@ -14,7 +16,12 @@ export interface MoneyLine {
   currency: "USD" | "CDF";
   amount: string | number;
 }
-export type Answers = Record<string, unknown> & { lines?: MoneyLine[] };
+/** A payment the counters read on the church's phone. */
+export interface MobileLine extends MoneyLine {
+  provider: Operator;
+  reference: string;
+}
+export type Answers = Record<string, unknown> & { lines?: MoneyLine[]; mobile?: MobileLine[] };
 export interface Department {
   id: string;
   name: string;
@@ -35,6 +42,8 @@ export interface MyReport {
 }
 export interface MyService {
   departments: Department[];
+  /** Operators on which the church receives gifts; absent for an older answer. */
+  operators?: Operator[];
   services: { weekday: number; label: { fr?: string; en?: string } }[];
   reports: MyReport[];
 }
@@ -75,7 +84,7 @@ export interface ReportPayload {
   witness: string | null;
 }
 export type SendResult = { ok: true } | { ok: false; error: SendError };
-export const SEND_ERRORS = ["invalid", "duplicate", "closed", "noAccount", "monthClosed", "notAllowed", "signedOut", "failed"] as const;
+export const SEND_ERRORS = ["invalid", "duplicate", "closed", "referenceUsed", "noAccount", "monthClosed", "notAllowed", "signedOut", "failed"] as const;
 export type SendError = (typeof SEND_ERRORS)[number];
 
 export const STATE_TONE = { sent: "info", returned: "warning", approved: "success", rejected: "danger" } as const;

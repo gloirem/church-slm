@@ -1212,6 +1212,13 @@ html:has(#mobile-menu) {
 .member-hero--profile { row-gap: 1rem; }
 .member-avatar { display: flex; align-items: center; justify-content: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--button-fill, var(--brand-primary)); font-size: 1.5rem; font-weight: 800; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18); }
 .member-today { position: relative; margin-top: -4.75rem; display: flex; flex-direction: column; gap: 0.875rem; padding: 1.25rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 14px 34px -18px rgb(30 15 10 / 0.45); }
+.give-operator { min-height: 3.5rem; padding: 0.5rem; border-radius: 0.875rem; border: 1.5px solid var(--color-neutral-300); background: #fff; font-weight: 700; color: var(--color-neutral-900); }
+.give-operator[aria-pressed="true"] { border-color: var(--night); background: var(--night); color: #fff; }
+.give-number { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; padding: 1.5rem 1.25rem; border-radius: 1.125rem; text-align: center; color: rgb(255 255 255 / 0.85); background: linear-gradient(120deg, var(--umber), var(--night)); }
+.give-number b { color: #fff; } .give-number .student-go { margin-top: 0.75rem; }
+.give-number__phone { font-size: clamp(1.5rem, 7vw, 2.125rem); font-weight: 800; letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
+.give-declare summary { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; padding-inline: 1rem; border-radius: 0.875rem; background: var(--brand-primary-soft, #fbeff1); color: var(--brand-ink, #7a1730); font-weight: 700; cursor: pointer; list-style: none; }
+.give-declare summary::-webkit-details-marker { display: none; }
 .member-service { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 1.25rem; color: #fff; background: linear-gradient(120deg, var(--umber), var(--night)); }
 .member-service > div { flex: 1 1 14rem; } .member-service .student-go { flex: 1 0 auto; }
 .member-service p { margin-top: 0.125rem; color: rgb(255 255 255 / 0.8); } .member-service h2 { color: #fff; }

@@ -706,7 +706,9 @@
       "duplicateReference": "Ce paiement est déjà enregistré (même référence). Il n’est pas nécessaire de le saisir à nouveau.",
       "contactInvalid": "écrivez un numéro (ex. : 0817 000 000) ou une adresse e-mail",
       "phoneTaken": "ce numéro ouvre déjà un autre compte",
-      "phoneOnlyLogin": "ce compte n’a pas d’adresse e-mail : il doit garder un numéro"
+      "phoneOnlyLogin": "ce compte n’a pas d’adresse e-mail : il doit garder un numéro",
+      "referenceUsed": "déjà enregistrée",
+      "referenceInvalid": "copiez le code tel qu’il est dans le message"
     },
     "status": {
       "draft": "Brouillon",
@@ -2140,7 +2142,7 @@
         "care": "Prière et écoute",
         "formation": "Grandir",
         "academy": "Cours",
-        "giving": "Mes dons",
+        "giving": "Donner",
         "meetings": "Réunions"
       },
       "coming": "À venir",
@@ -3477,7 +3479,8 @@
       "closing": "Clôture",
       "audit": "Audit",
       "giving": "Dons par fidèle",
-      "reconciliation": "Rapprochement"
+      "reconciliation": "Rapprochement",
+      "mobile": "Mobile money"
     },
     "occasions": {
       "sunday": "Culte du dimanche",
@@ -3859,7 +3862,56 @@
       "onlyConfirmed": "Seuls les dons enregistrés à votre nom et vérifiés apparaissent ici. Les offrandes déposées anonymement pendant le culte n’y figurent pas.",
       "noRecord": "Votre fiche de membre n’est pas encore reliée à votre compte. Adressez-vous au secrétariat."
     },
-    "newEntry": "Nouvelle écriture"
+    "newEntry": "Nouvelle écriture",
+    "give": {
+      "title": "Donner par mobile money",
+      "body": "Envoyez votre dîme ou votre offrande au numéro de l’église, puis notez-la ici.",
+      "choose": "Votre opérateur",
+      "sendTo": "Envoyez à ce numéro",
+      "holder": "Au nom de",
+      "copy": "Copier le numéro",
+      "copied": "Numéro copié",
+      "step1": "Envoyez le montant depuis votre téléphone. Vérifiez le nom avant de confirmer.",
+      "step2": "Gardez le message de l’opérateur : il contient la référence.",
+      "step3": "Revenez ici et touchez « J’ai envoyé mon don ».",
+      "step3Office": "Donnez la référence au secrétariat pour recevoir votre reçu.",
+      "sent": "J’ai envoyé mon don",
+      "amount": "Montant envoyé",
+      "category": "C’est pour",
+      "reference": "Référence",
+      "referenceHelp": "Le code dans le message de l’opérateur.",
+      "sentOn": "Date de l’envoi",
+      "submit": "Noter mon don",
+      "thanks": "Merci ! Les finances vérifient votre don, puis votre reçu apparaît ici.",
+      "waitingTitle": "En cours de vérification",
+      "waitingBody": "Les finances comparent avec le relevé de l’opérateur.",
+      "states": {
+        "pending": "En vérification",
+        "rejected": "Non retrouvé"
+      }
+    },
+    "mobile": {
+      "title": "Numéros mobile money",
+      "body": "Les numéros où l’église reçoit les dîmes et les offrandes.",
+      "safeTitle": "Vérifiez chaque numéro deux fois",
+      "safeBody": "Les membres et les visiteurs du site envoient l’argent à ces numéros. Après chaque changement, les autres responsables des finances et le pasteur principal reçoivent un message.",
+      "list": "Numéros enregistrés",
+      "none": "Aucun numéro pour l’instant",
+      "noneBody": "Ajoutez le premier ci-dessous : il apparaîtra chez les membres et sur le site.",
+      "operator": "Opérateur",
+      "branch": "Église",
+      "phone": "Numéro",
+      "phoneHelp": "Exemple : 0810000000",
+      "holder": "Nom affiché par l’opérateur",
+      "holderHelp": "Le nom que la personne voit avant de confirmer son envoi.",
+      "active": "Montrer ce numéro aux membres et sur le site",
+      "shown": "Visible",
+      "hidden": "Caché",
+      "change": "Changer",
+      "add": "Ajouter un numéro",
+      "save": "Enregistrer le numéro",
+      "confirm": "Les dons seront envoyés à ce numéro. Est-il exact ?"
+    }
   },
   "ministries": {
     "title": "Ministères et départements",
@@ -9710,6 +9762,16 @@
           "Choisissez la réponse attendue : un nombre, oui ou non, quelques mots.",
           "Touchez « Enregistrer »."
         ]
+      },
+      "financeMobile": {
+        "title": "Numéros mobile money",
+        "purpose": "Enregistrer les numéros où l’église reçoit les dons.",
+        "steps": [
+          "Choisissez l’opérateur et écrivez le numéro.",
+          "Écrivez le nom que l’opérateur affiche.",
+          "Touchez « Enregistrer le numéro », puis envoyez une petite somme pour essayer."
+        ],
+        "tip": "Les dons notés par les membres attendent votre validation dans le Journal."
       }
     },
     "tour": {
@@ -10010,7 +10072,16 @@
       "sent": "Merci ! Votre rapport est envoyé.",
       "offline": "Pas de réseau. Votre rapport est gardé sur ce téléphone et partira tout seul.",
       "waiting": "Rapport en attente du réseau",
-      "missing": "Il manque une réponse. Vérifiez les cases sans la mention « facultatif »."
+      "missing": "Il manque une réponse. Vérifiez les cases sans la mention « facultatif ».",
+      "mobile": "Reçu par mobile money",
+      "mobileHelp": "Ce que montre le téléphone de l’église. Ne recomptez pas un don que le fidèle a déjà noté.",
+      "addMobile": "Ajouter un paiement",
+      "removeMobile": "Enlever ce paiement",
+      "operator": "Opérateur",
+      "amount": "Montant",
+      "currency": "Monnaie",
+      "kind": "Pour",
+      "reference": "Référence"
     },
     "errors": {
       "invalid": "Une réponse n’est pas correcte. Vérifiez les chiffres et la date.",
@@ -10020,7 +10091,8 @@
       "monthClosed": "Ce mois est déjà clôturé en finances. Voyez le responsable des finances.",
       "notAllowed": "Vous ne pouvez pas envoyer ce rapport. Voyez votre responsable.",
       "signedOut": "Reconnectez-vous, puis envoyez de nouveau.",
-      "failed": "Le rapport n’est pas parti. Réessayez dans un instant."
+      "failed": "Le rapport n’est pas parti. Réessayez dans un instant.",
+      "referenceUsed": "Une référence mobile money est déjà enregistrée. Enlevez ce paiement."
     },
     "week": {
       "title": "Rapports de la semaine",

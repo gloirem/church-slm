@@ -31,6 +31,8 @@ const FIELD_ERRORS = [
   "tooShort",
   "witnessRequired",
   "sameAccount",
+  "referenceInvalid",
+  "referenceUsed",
 ] as const;
 
 /** Labels every CMS form needs, resolved once per page on the server. */

@@ -55,7 +55,7 @@ export default async function MyServicePage({ searchParams }: { searchParams: Pr
       {correcting?.decision_note && (
         <p role="note" className="rounded-2xl bg-warning-soft px-4 py-3 text-body text-warning-ink"><b>{t("toCorrect")}</b> {correcting.decision_note}</p>
       )}
-      <ReportForm key={`${current.id}-${correcting?.id ?? data.reports.length}`} department={current} services={data.services} day={likelyDay(today, data.services)} today={today} categories={MAIN_INCOME} initial={correcting} labels={labels} locale={locale} />
+      <ReportForm key={`${current.id}-${correcting?.id ?? data.reports.length}`} department={current} services={data.services} day={likelyDay(today, data.services)} today={today} categories={MAIN_INCOME} operators={data.operators ?? []} initial={correcting} labels={labels} locale={locale} />
       {reports.length > 0 && (
         <section aria-labelledby="last" className="flex flex-col gap-3">
           <h2 id="last" className="text-h3 font-extrabold tracking-tight text-neutral-900">{t("last")}</h2>

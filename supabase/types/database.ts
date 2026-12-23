@@ -9399,6 +9399,12 @@ export type Database = {
         }
         Relationships: []
       }
+      fin_mobile_numbers: {
+        Row: { id: string; organization_id: string; branch_id: string; provider: string; phone: string; holder: string; account_id: string; is_active: boolean; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       fin_entries: {
         Row: {
           account_id: string
@@ -13141,6 +13147,9 @@ export type Database = {
       academy_application_matches: { Args: { p_organization_id: string }; Returns: { application_id: string; person_id: string; name: string; branch_id: string; has_login: boolean; same_phone: boolean; sure: boolean }[] }
       academy_student_link: { Args: { p_student: string; p_phone: string | null; p_token_hash: string }; Returns: string }
       academy_decide_application: { Args: { p_application: string; p_decision: string; p_branch: string; p_note: string | null; p_person?: string | null }; Returns: string | null }
+      fin_mobile_save: { Args: { p_branch: string; p_provider: string; p_phone: string; p_holder: string; p_active: boolean }; Returns: string }
+      my_gift_desk: { Args: { p_organization_id: string }; Returns: Json }
+      gift_declare: { Args: { p_organization_id: string; p_provider: string; p_amount: number; p_currency: string; p_category: string; p_reference: string; p_sent_on: string }; Returns: string }
       my_service: { Args: { p_organization_id: string }; Returns: Json }
       service_send: { Args: { p_ministry: string; p_held_on: string; p_occasion: string | null; p_answers: Json; p_note: string | null; p_witness: string | null; p_client_ref: string; p_report?: string | null }; Returns: string }
       service_decide: { Args: { p_report: string; p_decision: string; p_note: string | null }; Returns: string }

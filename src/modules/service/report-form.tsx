@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useRouter } from "next/navigation";
+import { cleanReference, isReference, OPERATOR_NAMES, type Operator } from "@/modules/finance/model";
 import { sendServiceReport } from "./actions";
-import { attendanceTotal, labelOf, moneyTotals, OUTBOX_KEY, parseOutbox, weekdayOf, type Answers, type Department, type MoneyLine, type MyReport, type MyService, type ReportPayload, type SendError, type SendResult, type ServiceField } from "./model";
+import { attendanceTotal, labelOf, moneyTotals, OUTBOX_KEY, parseOutbox, weekdayOf, type Answers, type Department, type MobileLine, type MoneyLine, type MyReport, type MyService, type ReportPayload, type SendError, type SendResult, type ServiceField } from "./model";
 
 export interface ReportLabels {
   date: string;
@@ -21,6 +22,15 @@ export interface ReportLabels {
   amounts: string;
   usd: string;
   cdf: string;
+  mobile: string;
+  mobileHelp: string;
+  addMobile: string;
+  removeMobile: string;
+  operator: string;
+  amount: string;
+  currency: string;
+  kind: string;
+  reference: string;
   witness: string;
   witnessHelp: string;
   note: string;
@@ -104,11 +114,20 @@ export function ServiceOutbox({ waiting, errors }: { waiting: string; errors: Re
   );
 }
 
+interface MobileRow {
+  id: number;
+  provider: Operator;
+  category: string;
+  currency: "USD" | "CDF";
+  amount: string;
+  reference: string;
+}
+
 const box = "min-h-12 w-full rounded-xl border border-neutral-300 bg-neutral-0 px-3 text-body text-neutral-900";
 const legend = "text-body font-semibold text-neutral-900";
 
 /** One department's report: large buttons, a few questions, one tap to send. */
-export function ReportForm({ department, services, day, today, categories, initial, labels, locale }: { department: Department; services: MyService["services"]; day: string; today: string; categories: readonly string[]; initial: MyReport | null; labels: ReportLabels; locale: string }) {
+export function ReportForm({ department, services, day, today, categories, operators, initial, labels, locale }: { department: Department; services: MyService["services"]; day: string; today: string; categories: readonly string[]; operators: readonly Operator[]; initial: MyReport | null; labels: ReportLabels; locale: string }) {
   const { target, fields, discreet } = department.form;
   const [heldOn, setHeldOn] = useState(initial?.held_on ?? day);
   const offered = services.filter((service) => service.weekday === weekdayOf(heldOn)).map((service) => ({ value: service.label.fr ?? service.label.en ?? "", label: labelOf(service.label, locale) }));
@@ -116,9 +135,10 @@ export function ReportForm({ department, services, day, today, categories, initi
   const [occasion, setOccasion] = useState(initial?.occasion ? (known ? initial.occasion : "other") : "");
   const [other, setOther] = useState(initial?.occasion && !known ? initial.occasion : "");
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
-    Object.fromEntries(Object.entries(initial?.answers ?? {}).filter(([key]) => key !== "lines").map(([key, value]) => [key, String(value)])),
+    Object.fromEntries(Object.entries(initial?.answers ?? {}).filter(([key]) => key !== "lines" && key !== "mobile").map(([key, value]) => [key, String(value)])),
   );
   const [money, setMoney] = useState<Record<string, string>>({});
+  const [mobile, setMobile] = useState<MobileRow[]>([]);
   const [note, setNote] = useState(initial?.note ?? "");
   const [witness, setWitness] = useState(initial?.witness ?? "");
   const [busy, setBusy] = useState(false);
@@ -135,7 +155,11 @@ export function ReportForm({ department, services, day, today, categories, initi
   const lines: MoneyLine[] = categories.flatMap((category) =>
     (["USD", "CDF"] as const).map((currency) => ({ category, currency, amount: (money[`${currency}:${category}`] ?? "").replace(/[\s\u00a0\u202f]/g, "").replace(",", ".") })),
   ).filter((line) => line.amount !== "");
-  const totals = moneyTotals(lines);
+  // A row left empty is ignored; one started must be complete.
+  const started = mobile.filter((row) => row.amount.trim() || row.reference.trim());
+  const payments: MobileLine[] = started.map((row) => ({ provider: row.provider, category: row.category, currency: row.currency, amount: row.amount.replace(/[\s\u00a0\u202f]/g, "").replace(",", "."), reference: cleanReference(row.reference) }));
+  const change = (id: number, part: Partial<MobileRow>) => setMobile((rows) => rows.map((row) => (row.id === id ? { ...row, ...part } : row)));
+  const totals = moneyTotals([...lines, ...payments]);
   const format = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
   const chosen = occasion === "other" || (offered.length === 0 && target !== "none") ? other.trim() : occasion;
 
@@ -144,11 +168,14 @@ export function ReportForm({ department, services, day, today, categories, initi
     const missing =
       (target !== "none" && !chosen) ||
       fields.some((field) => field.r && !(answers[field.k] ?? "").trim()) ||
-      (target === "offering" && (!witness.trim() || lines.length === 0));
+      (target === "offering" && (!witness.trim() || lines.length + payments.length === 0 || started.some((row) => !row.amount.trim() || !row.reference.trim())));
     if (missing) return setMessage({ tone: "error", text: labels.missing });
-    if (lines.some((line) => !/^\d+(\.\d{1,2})?$/.test(String(line.amount)))) return setMessage({ tone: "error", text: labels.errors.invalid });
+    if ([...lines, ...payments].some((line) => !/^\d+(\.\d{1,2})?$/.test(String(line.amount))) || payments.some((line) => !isReference(line.reference))) return setMessage({ tone: "error", text: labels.errors.invalid });
     const clean: Answers = Object.fromEntries(Object.entries(answers).filter(([, value]) => value.trim() !== ""));
-    if (target === "offering") clean.lines = lines;
+    if (target === "offering") {
+      clean.lines = lines;
+      if (payments.length > 0) clean.mobile = payments;
+    }
     const payload: ReportPayload = { clientRef: crypto.randomUUID(), ministryId: department.id, reportId: initial?.id ?? null, heldOn, occasion: chosen || null, answers: clean, note: note.trim() || null, witness: witness.trim() || null };
     setBusy(true);
     const result = await send(payload);
@@ -256,6 +283,37 @@ export function ReportForm({ department, services, day, today, categories, initi
               </div>
             </div>
           ))}
+          {operators.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-neutral-200 pt-4">
+              <div>
+                <p className={legend}>{labels.mobile}</p>
+                <p className="text-body-sm text-neutral-600">{labels.mobileHelp}</p>
+              </div>
+              {mobile.map((row, index) => (
+                <div key={row.id} role="group" aria-label={`${labels.mobile} ${index + 1}`} className="grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-3">
+                  <label className="flex flex-col gap-1 text-body-sm font-semibold text-neutral-700">{labels.operator}
+                    <select value={row.provider} onChange={(event) => change(row.id, { provider: event.target.value as Operator })} className={box}>{operators.map((operator) => <option key={operator} value={operator}>{OPERATOR_NAMES[operator]}</option>)}</select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-body-sm font-semibold text-neutral-700">{labels.kind}
+                    <select value={row.category} onChange={(event) => change(row.id, { category: event.target.value })} className={box}>{categories.map((category) => <option key={category}>{category}</option>)}</select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-body-sm font-semibold text-neutral-700">{labels.amount}
+                    <input inputMode="decimal" autoComplete="off" value={row.amount} onChange={(event) => change(row.id, { amount: event.target.value })} className={`${box} text-right font-bold tabular-nums`} />
+                  </label>
+                  <label className="flex flex-col gap-1 text-body-sm font-semibold text-neutral-700">{labels.currency}
+                    <select value={row.currency} onChange={(event) => change(row.id, { currency: event.target.value === "CDF" ? "CDF" : "USD" })} className={box}><option>USD</option><option>CDF</option></select>
+                  </label>
+                  <label className="col-span-2 flex flex-col gap-1 text-body-sm font-semibold text-neutral-700">{labels.reference}
+                    <input type="text" autoComplete="off" autoCapitalize="characters" maxLength={60} value={row.reference} onChange={(event) => change(row.id, { reference: event.target.value })} className={`${box} uppercase`} />
+                  </label>
+                  <button type="button" onClick={() => setMobile((rows) => rows.filter((item) => item.id !== row.id))} className="col-span-2 min-h-11 text-body-sm font-semibold text-danger">{labels.removeMobile}</button>
+                </div>
+              ))}
+              {mobile.length < 30 && (
+                <Button variant="secondary" onClick={() => setMobile((rows) => [...rows, { id: (rows.at(-1)?.id ?? 0) + 1, provider: rows.at(-1)?.provider ?? operators[0], category: categories[0], currency: rows.at(-1)?.currency ?? "USD", amount: "", reference: "" }])}>+ {labels.addMobile}</Button>
+              )}
+            </div>
+          )}
           <p className="service-total"><span>{labels.total}</span><b>{format(totals.USD)} USD</b><b>{format(totals.CDF)} CDF</b></p>
           <label htmlFor="sv_witness" className="flex flex-col gap-2">
             <span className={legend}>{labels.witness}</span>

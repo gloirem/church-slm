@@ -706,7 +706,9 @@
       "duplicateReference": "This payment is already recorded (same reference). No need to enter it again.",
       "contactInvalid": "enter a phone number (for example 0817 000 000) or an e-mail address",
       "phoneTaken": "this number already opens another account",
-      "phoneOnlyLogin": "this account has no e-mail address, so it must keep a number"
+      "phoneOnlyLogin": "this account has no e-mail address, so it must keep a number",
+      "referenceUsed": "already recorded",
+      "referenceInvalid": "copy the code as it is in the message"
     },
     "status": {
       "draft": "Draft",
@@ -2140,7 +2142,7 @@
         "care": "Prayer and listening",
         "formation": "Growing",
         "academy": "Courses",
-        "giving": "My giving",
+        "giving": "Give",
         "meetings": "Meetings"
       },
       "coming": "Coming up",
@@ -3477,7 +3479,8 @@
       "closing": "Closing",
       "audit": "Audit",
       "giving": "Giving by member",
-      "reconciliation": "Reconciliation"
+      "reconciliation": "Reconciliation",
+      "mobile": "Mobile money"
     },
     "occasions": {
       "sunday": "Sunday service",
@@ -3859,7 +3862,56 @@
       "onlyConfirmed": "Only gifts recorded in your name and checked appear here. Offerings placed anonymously during the service are not listed.",
       "noRecord": "Your member record is not linked to your account yet. Please ask the church office."
     },
-    "newEntry": "New entry"
+    "newEntry": "New entry",
+    "give": {
+      "title": "Give by mobile money",
+      "body": "Send your tithe or offering to the church's number, then note it here.",
+      "choose": "Your operator",
+      "sendTo": "Send to this number",
+      "holder": "In the name of",
+      "copy": "Copy the number",
+      "copied": "Number copied",
+      "step1": "Send the amount from your phone. Check the name before you confirm.",
+      "step2": "Keep the operator's message: it holds the reference.",
+      "step3": "Come back here and tap “I have sent my gift”.",
+      "step3Office": "Give the reference to the office to get your receipt.",
+      "sent": "I have sent my gift",
+      "amount": "Amount sent",
+      "category": "It is for",
+      "reference": "Reference",
+      "referenceHelp": "The code in the operator's message.",
+      "sentOn": "Date sent",
+      "submit": "Note my gift",
+      "thanks": "Thank you! Finance checks your gift, then your receipt appears here.",
+      "waitingTitle": "Being checked",
+      "waitingBody": "Finance compares with the operator's statement.",
+      "states": {
+        "pending": "Being checked",
+        "rejected": "Not found"
+      }
+    },
+    "mobile": {
+      "title": "Mobile money numbers",
+      "body": "The numbers on which the church receives tithes and offerings.",
+      "safeTitle": "Check each number twice",
+      "safeBody": "Members and website visitors send money to these numbers. After each change, the other finance managers and the senior pastor get a message.",
+      "list": "Saved numbers",
+      "none": "No number yet",
+      "noneBody": "Add the first one below: it will appear for members and on the website.",
+      "operator": "Operator",
+      "branch": "Church",
+      "phone": "Number",
+      "phoneHelp": "Example: 0810000000",
+      "holder": "Name shown by the operator",
+      "holderHelp": "The name people see before they confirm.",
+      "active": "Show this number to members and on the website",
+      "shown": "Visible",
+      "hidden": "Hidden",
+      "change": "Change",
+      "add": "Add a number",
+      "save": "Save the number",
+      "confirm": "Gifts will be sent to this number. Is it right?"
+    }
   },
   "ministries": {
     "title": "Ministries and departments",
@@ -9710,6 +9762,16 @@
           "Choose the expected answer: a number, yes or no, a few words.",
           "Tap “Save”."
         ]
+      },
+      "financeMobile": {
+        "title": "Mobile money numbers",
+        "purpose": "Save the numbers on which the church receives gifts.",
+        "steps": [
+          "Choose the operator and write the number.",
+          "Write the name the operator shows.",
+          "Tap “Save the number”, then send a small amount to try it."
+        ],
+        "tip": "Gifts noted by members wait for your approval in the Journal."
       }
     },
     "tour": {
@@ -10010,7 +10072,16 @@
       "sent": "Thank you! Your report is sent.",
       "offline": "No network. Your report is kept on this phone and will leave by itself.",
       "waiting": "Report waiting for the network",
-      "missing": "An answer is missing. Check the boxes that are not marked “optional”."
+      "missing": "An answer is missing. Check the boxes that are not marked “optional”.",
+      "mobile": "Received by mobile money",
+      "mobileHelp": "What the church's phone shows. Do not count again a gift the member has already noted.",
+      "addMobile": "Add a payment",
+      "removeMobile": "Remove this payment",
+      "operator": "Operator",
+      "amount": "Amount",
+      "currency": "Currency",
+      "kind": "For",
+      "reference": "Reference"
     },
     "errors": {
       "invalid": "An answer is not right. Check the numbers and the date.",
@@ -10020,7 +10091,8 @@
       "monthClosed": "This month is already closed in finance. Ask the finance leader.",
       "notAllowed": "You cannot send this report. Ask your leader.",
       "signedOut": "Sign in again, then send once more.",
-      "failed": "The report did not leave. Try again in a moment."
+      "failed": "The report did not leave. Try again in a moment.",
+      "referenceUsed": "A mobile money reference is already recorded. Remove that payment."
     },
     "week": {
       "title": "Reports of the week",

@@ -6,6 +6,7 @@ const TABS = [
   { key: "overview", href: "/app/finance" },
   { key: "income", href: "/app/finance/income" },
   { key: "giving", href: "/app/finance/giving", giving: true },
+  { key: "mobile", href: "/app/finance/mobile", manage: true },
   { key: "requests", href: "/app/finance/requests" },
   { key: "recurring", href: "/app/finance/recurring" },
   { key: "transfers", href: "/app/finance/transfers" },

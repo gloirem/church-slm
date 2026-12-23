@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractFinanceState, periodRange, summarizeFinanceState, topSlices } from "./model";
+import { extractFinanceState, periodRange, summarizeFinanceState, topSlices, cleanReference, isOperator, isReference, spacedPhone } from "./model";
 import { budgetRows, circuitFor, lastMonths, occurrences, parseAmount, readPayment, signedSum } from "./model";
 
 describe("finance periods", () => {
@@ -95,5 +95,18 @@ describe("payments", () => {
   });
   it("sums entries with their sign", () => {
     expect(signedSum([{ direction: "in", amount: 1000 }, { direction: "out", amount: 200.1 }, { direction: "in", amount: 0.2 }])).toBe(800.1);
+  });
+});
+
+describe("gifts by mobile money", () => {
+  it("reads a number and a reference as people write them", () => {
+    expect(spacedPhone("+243810000001")).toBe("+243 810 000 001");
+    expect(cleanReference(" qx7 abc 123 ")).toBe("QX7ABC123");
+    expect(isReference("QX7ABC123")).toBe(true);
+    expect(isReference("AB")).toBe(false);
+  });
+  it("offers mobile money operators only", () => {
+    expect(isOperator("orange_money")).toBe(true);
+    expect(isOperator("bank")).toBe(false);
   });
 });

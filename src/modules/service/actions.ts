@@ -39,7 +39,7 @@ export async function sendServiceReport(input: unknown): Promise<SendResult> {
   });
   if (error) {
     console.error("[service]", error.code, error.message);
-    const known = { "23505": "duplicate", "23514": "invalid", "42501": "notAllowed", P0001: "monthClosed", P0002: "noAccount", P0003: "closed" } as const;
+    const known = { "23505": "duplicate", "23514": "invalid", "42501": "notAllowed", P0001: "monthClosed", P0002: "noAccount", P0003: "closed", P0005: "referenceUsed" } as const;
     return { ok: false, error: known[error.code as keyof typeof known] ?? "failed" };
   }
   refresh();
