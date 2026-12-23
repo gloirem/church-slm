@@ -53,6 +53,8 @@ const ROUTES: readonly (readonly [pattern: string, key: string])[] = [
   ["/app/events", "events"],
   ["/app/events/*", "event"],
   ["/app/ministries", "ministries"],
+  ["/app/ministries/service", "serviceWeek"],
+  ["/app/ministries/service/*", "serviceForm"],
   ["/app/ministries/*", "ministry"],
   ["/app/social", "social"],
   ["/app/social/*", "socialCase"],

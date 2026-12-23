@@ -4194,7 +4194,8 @@
       "month": "Mois",
       "quarter": "Trimestre",
       "year": "Année"
-    }
+    },
+    "weekReports": "Rapports de la semaine"
   },
   "social": {
     "title": "Département social",
@@ -9690,6 +9691,25 @@
           "Pour annuler, revenez ici et touchez Remettre en place."
         ],
         "tip": "Une fiche liée à des dons, des présences ou des inscriptions ne se supprime pas : archivez-la."
+      },
+      "serviceWeek": {
+        "title": "Rapports de la semaine",
+        "purpose": "Voir les rapports envoyés par les départements et ceux qui manquent.",
+        "steps": [
+          "Lisez chaque rapport, puis touchez « Valider » ou renvoyez-le avec un mot.",
+          "Les offrandes se valident dans Finances, par une autre personne que celle qui a compté.",
+          "En bas : les départements sans rapport, et ceux où personne n’a encore d’accès."
+        ],
+        "tip": "Une personne inscrite dans un département et invitée dans l’application voit sa fiche toute seule."
+      },
+      "serviceForm": {
+        "title": "Questions du département",
+        "purpose": "Choisir ce que ce département répond dans « Mon service ».",
+        "steps": [
+          "Changez une question, ou videz-la pour l’enlever.",
+          "Choisissez la réponse attendue : un nombre, oui ou non, quelques mots.",
+          "Touchez « Enregistrer »."
+        ]
       }
     },
     "tour": {
@@ -9944,5 +9964,116 @@
     "restore": "Remettre en place",
     "purge": "Supprimer définitivement",
     "purgeConfirm": "Supprimer définitivement {name} ? Personne ne pourra plus le récupérer."
+  },
+  "service": {
+    "title": "Mon service",
+    "departments": "Mes départements",
+    "choose": "Choisissez votre département, remplissez, envoyez.",
+    "none": "Vous ne servez encore dans aucun département",
+    "noneBody": "Quand un responsable de {church} vous inscrit dans un département, sa fiche apparaît ici.",
+    "last": "Mes derniers rapports",
+    "toCorrect": "À corriger :",
+    "correct": "Corriger ce rapport",
+    "card": {
+      "title": "Mon service",
+      "body": "Le rapport de votre département, en une minute.",
+      "open": "Faire mon rapport",
+      "fix": "{count, plural, one {# rapport à corriger} other {# rapports à corriger}}"
+    },
+    "states": {
+      "sent": "Envoyé",
+      "returned": "À corriger",
+      "approved": "Validé",
+      "rejected": "Refusé"
+    },
+    "form": {
+      "date": "Date",
+      "service": "Culte ou réunion",
+      "chooseService": "Choisir…",
+      "otherService": "Autre",
+      "otherName": "Nom du culte ou de l’activité",
+      "total": "Total",
+      "yes": "Oui",
+      "no": "Non",
+      "less": "Un de moins",
+      "more": "Un de plus",
+      "amounts": "Argent compté",
+      "usd": "en dollars",
+      "cdf": "en francs",
+      "witness": "Compté avec",
+      "witnessHelp": "Le nom de la deuxième personne qui a compté.",
+      "note": "Difficultés ou besoins",
+      "discreet": "Pour ce département, seulement des chiffres : aucun nom et aucune situation personnelle.",
+      "optional": "facultatif",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sent": "Merci ! Votre rapport est envoyé.",
+      "offline": "Pas de réseau. Votre rapport est gardé sur ce téléphone et partira tout seul.",
+      "waiting": "Rapport en attente du réseau",
+      "missing": "Il manque une réponse. Vérifiez les cases sans la mention « facultatif »."
+    },
+    "errors": {
+      "invalid": "Une réponse n’est pas correcte. Vérifiez les chiffres et la date.",
+      "duplicate": "Ce culte a déjà été envoyé par une autre personne.",
+      "closed": "Les présences de ce culte sont déjà clôturées. Voyez le secrétariat.",
+      "noAccount": "Aucune caisse n’existe pour votre église. Voyez le responsable des finances.",
+      "monthClosed": "Ce mois est déjà clôturé en finances. Voyez le responsable des finances.",
+      "notAllowed": "Vous ne pouvez pas envoyer ce rapport. Voyez votre responsable.",
+      "signedOut": "Reconnectez-vous, puis envoyez de nouveau.",
+      "failed": "Le rapport n’est pas parti. Réessayez dans un instant."
+    },
+    "week": {
+      "title": "Rapports de la semaine",
+      "description": "Ce que les départements ont envoyé depuis « Mon service », et ceux qui manquent.",
+      "preview": "Les rapports s’affichent ici une fois la base de données connectée.",
+      "back": "Départements",
+      "choose": "Choisir la semaine",
+      "previous": "Semaine d’avant",
+      "next": "Semaine d’après",
+      "range": "Du {from} au {to}",
+      "empty": "Aucun département à suivre",
+      "kpiReported": "Départements à jour",
+      "kpiReports": "Rapports reçus",
+      "kpiWaiting": "À valider",
+      "kpiMissing": "Sans rapport",
+      "by": "Envoyé par {name}",
+      "approve": "Valider",
+      "sendBack": "Renvoyer pour correction",
+      "reason": "Que faut-il corriger ?",
+      "openFinance": "Valider dans Finances",
+      "financeOnly": "Montants visibles par les finances seulement.",
+      "missingTitle": "Pas encore de rapport",
+      "missingBody": "Ces départements n’ont rien envoyé cette semaine.",
+      "nobody": "Aucune personne inscrite",
+      "noLogin": "{count, plural, one {# personne, sans accès} other {# personnes, aucune n’a d’accès}}",
+      "logins": "{logins} avec accès sur {people}",
+      "open": "Ouvrir",
+      "formsTitle": "Questions de chaque département",
+      "formsBody": "Une fiche est déjà prête pour chacun. Ouvrez-en une pour la changer."
+    },
+    "editor": {
+      "title": "Questions du département",
+      "description": "Ce que ce département répond dans « Mon service ». Gardez-le court : quatre ou cinq questions.",
+      "preview": "Les questions s’affichent ici une fois la base de données connectée.",
+      "back": "Rapports de la semaine",
+      "attendance": "Hommes, femmes, enfants et première visite remplissent « Cultes & présences » : gardez ces quatre questions.",
+      "offering": "Les montants en dollars et en francs, et le nom du deuxième compteur, sont toujours demandés. Ajoutez ici d’autres questions si besoin.",
+      "discreet": "Ce département rencontre des personnes en privé : ses questions n’acceptent que des chiffres ou oui/non.",
+      "questions": "Questions",
+      "question": "Question {number}",
+      "type": "Réponse",
+      "types": {
+        "n": "Un nombre",
+        "y": "Oui ou non",
+        "t": "Quelques mots"
+      },
+      "required": "Obligatoire",
+      "who": "Qui peut envoyer le rapport",
+      "whoAll": "Toute personne du département",
+      "whoLeaders": "Les responsables seulement",
+      "save": "Enregistrer",
+      "reset": "Revenir à la fiche prête",
+      "resetConfirm": "Remplacer vos questions par la fiche prête ?"
+    }
   }
 }

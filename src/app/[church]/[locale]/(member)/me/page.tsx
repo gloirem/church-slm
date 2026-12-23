@@ -28,6 +28,9 @@ import { answerAssignment, setTaskStatus } from "@/modules/operations/actions";
 import { oneOf, SERVICE_ROLES } from "@/modules/operations/model";
 import { STAFF_HOME, STUDENT_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
+import { getReportLabels } from "@/modules/service/labels";
+import { loadMyService } from "@/modules/service/queries";
+import { ServiceOutbox } from "@/modules/service/report-form";
 import { completionPercent, todayIn } from "@/modules/reading/model";
 import { loadMyReading } from "@/modules/reading/queries";
 
@@ -52,11 +55,12 @@ export default async function MemberHomePage() {
   ]);
   await connection();
   const access = await getMembersAccess(church.slug);
-  const [portal, reading, events, meetings] = await Promise.all([
+  const [portal, reading, events, meetings, service] = await Promise.all([
     loadPortal(church.slug),
     loadMyReading(church.slug, todayIn(church.timeZone), church.timeZone),
     isModuleEnabled(church, "events") ? loadMemberEvents(access) : Promise.resolve(null),
     loadMyMeetings(access),
+    loadMyService(access),
   ]);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
@@ -83,6 +87,9 @@ export default async function MemberHomePage() {
   const todays = reading.state === "reading" ? (reading.days.find((day) => day.day_number === reading.todayDay) ?? null) : null;
   const percent = reading.state === "reading" ? completionPercent(reading.done.length, reading.days.length) : 0;
   const readToday = reading.state === "reading" && todays !== null && reading.done.includes(todays.day_number);
+  const serving = service !== null && service.departments.length > 0;
+  const toFix = service?.reports.filter((row) => row.state === "returned").length ?? 0;
+  const [sv, reportLabels] = await Promise.all([getTranslations("service"), getReportLabels()]);
   const inApp = reading.state === "reading" && reading.ownPace && Boolean(church.bibleApp);
 
   return (
@@ -121,6 +128,18 @@ export default async function MemberHomePage() {
       {portal.state === "noRecord" && (
         <EmptyState title={t("noRecord.title")} description={portal.staff ? t("noRecord.staff") : t("noRecord.body", { church: church.name })} />
       )}
+
+      {serving && (
+        <section className="member-service" aria-labelledby="serving">
+          <div className="min-w-0 flex-1">
+            <h2 id="serving" className="text-h4 font-extrabold tracking-tight">{sv("card.title")}</h2>
+            <p>{service.departments.length <= 2 ? service.departments.map((row) => row.name).join(" · ") : sv("card.body")}</p>
+            {toFix > 0 && <Badge tone="warning">{sv("card.fix", { count: toFix })}</Badge>}
+          </div>
+          <Link href="/me/service" className="student-go">{sv("card.open")}</Link>
+        </section>
+      )}
+      {serving && <ServiceOutbox waiting={reportLabels.waiting} errors={reportLabels.errors} />}
 
       <nav aria-label={a("services")}>
         <ul className="member-tiles">

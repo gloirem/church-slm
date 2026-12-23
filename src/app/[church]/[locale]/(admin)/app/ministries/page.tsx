@@ -56,7 +56,7 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("title")} description={t("description")} actions={<Link href="/app/ministries/service" className={buttonClasses("primary")}>{t("weekReports")}</Link>} />
 
       {mine.length > 0 && (
         <section aria-labelledby="mine" className="flex flex-col gap-3">

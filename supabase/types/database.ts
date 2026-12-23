@@ -13141,6 +13141,12 @@ export type Database = {
       academy_application_matches: { Args: { p_organization_id: string }; Returns: { application_id: string; person_id: string; name: string; branch_id: string; has_login: boolean; same_phone: boolean; sure: boolean }[] }
       academy_student_link: { Args: { p_student: string; p_phone: string | null; p_token_hash: string }; Returns: string }
       academy_decide_application: { Args: { p_application: string; p_decision: string; p_branch: string; p_note: string | null; p_person?: string | null }; Returns: string | null }
+      my_service: { Args: { p_organization_id: string }; Returns: Json }
+      service_send: { Args: { p_ministry: string; p_held_on: string; p_occasion: string | null; p_answers: Json; p_note: string | null; p_witness: string | null; p_client_ref: string; p_report?: string | null }; Returns: string }
+      service_decide: { Args: { p_report: string; p_decision: string; p_note: string | null }; Returns: string }
+      service_week: { Args: { p_organization_id: string; p_from: string }; Returns: Json }
+      service_form_get: { Args: { p_ministry: string }; Returns: Json }
+      service_form_save: { Args: { p_ministry: string; p_fields: Json | null; p_who: string }; Returns: undefined }
       academy_verify_certificate: { Args: { p_slug: string; p_code: string }; Returns: Json }
       academy_request_enrolment: { Args: { p_class: string }; Returns: string }
       academy_enrol: { Args: { p_student: string; p_class: string; p_programme_enrolment: string | null; p_override: string | null }; Returns: string }

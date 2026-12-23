@@ -4194,7 +4194,8 @@
       "month": "Month",
       "quarter": "Quarter",
       "year": "Year"
-    }
+    },
+    "weekReports": "Reports of the week"
   },
   "social": {
     "title": "Social department",
@@ -9690,6 +9691,25 @@
           "To undo, come back here and press Bring back."
         ],
         "tip": "A record linked to gifts, attendance or registrations is not deleted: archive it."
+      },
+      "serviceWeek": {
+        "title": "Reports of the week",
+        "purpose": "See the reports sent by the departments and which ones are missing.",
+        "steps": [
+          "Read each report, then tap “Approve” or send it back with a word.",
+          "Offerings are validated in Finance, by somebody other than the counter.",
+          "At the bottom: departments without a report, and those where nobody has access yet."
+        ],
+        "tip": "Anyone registered in a department and invited to the app sees its form without any setting."
+      },
+      "serviceForm": {
+        "title": "Department questions",
+        "purpose": "Choose what this department answers in “My service”.",
+        "steps": [
+          "Change a question, or empty it to remove it.",
+          "Choose the expected answer: a number, yes or no, a few words.",
+          "Tap “Save”."
+        ]
       }
     },
     "tour": {
@@ -9944,5 +9964,116 @@
     "restore": "Bring back",
     "purge": "Delete for good",
     "purgeConfirm": "Delete {name} for good? Nobody will be able to bring it back."
+  },
+  "service": {
+    "title": "My service",
+    "departments": "My departments",
+    "choose": "Choose your department, fill in, send.",
+    "none": "You do not serve in a department yet",
+    "noneBody": "When a leader of {church} adds you to a department, its form appears here.",
+    "last": "My last reports",
+    "toCorrect": "To correct:",
+    "correct": "Correct this report",
+    "card": {
+      "title": "My service",
+      "body": "Your department's report, in one minute.",
+      "open": "Make my report",
+      "fix": "{count, plural, one {# report to correct} other {# reports to correct}}"
+    },
+    "states": {
+      "sent": "Sent",
+      "returned": "To correct",
+      "approved": "Approved",
+      "rejected": "Refused"
+    },
+    "form": {
+      "date": "Date",
+      "service": "Service or meeting",
+      "chooseService": "Choose…",
+      "otherService": "Other",
+      "otherName": "Name of the service or activity",
+      "total": "Total",
+      "yes": "Yes",
+      "no": "No",
+      "less": "One less",
+      "more": "One more",
+      "amounts": "Money counted",
+      "usd": "in dollars",
+      "cdf": "in francs",
+      "witness": "Counted with",
+      "witnessHelp": "The name of the second person who counted.",
+      "note": "Difficulties or needs",
+      "discreet": "For this department, numbers only: no name and no personal situation.",
+      "optional": "optional",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Thank you! Your report is sent.",
+      "offline": "No network. Your report is kept on this phone and will leave by itself.",
+      "waiting": "Report waiting for the network",
+      "missing": "An answer is missing. Check the boxes that are not marked “optional”."
+    },
+    "errors": {
+      "invalid": "An answer is not right. Check the numbers and the date.",
+      "duplicate": "Somebody else has already sent this service.",
+      "closed": "Attendance for this service is already closed. Ask the office.",
+      "noAccount": "Your church has no cash box yet. Ask the finance leader.",
+      "monthClosed": "This month is already closed in finance. Ask the finance leader.",
+      "notAllowed": "You cannot send this report. Ask your leader.",
+      "signedOut": "Sign in again, then send once more.",
+      "failed": "The report did not leave. Try again in a moment."
+    },
+    "week": {
+      "title": "Reports of the week",
+      "description": "What the departments sent from “My service”, and which ones are missing.",
+      "preview": "Reports appear here once the database is connected.",
+      "back": "Departments",
+      "choose": "Choose the week",
+      "previous": "Week before",
+      "next": "Week after",
+      "range": "{from} to {to}",
+      "empty": "No department to follow",
+      "kpiReported": "Departments up to date",
+      "kpiReports": "Reports received",
+      "kpiWaiting": "To approve",
+      "kpiMissing": "No report",
+      "by": "Sent by {name}",
+      "approve": "Approve",
+      "sendBack": "Send back to correct",
+      "reason": "What should be corrected?",
+      "openFinance": "Validate in Finance",
+      "financeOnly": "Amounts are visible to finance only.",
+      "missingTitle": "No report yet",
+      "missingBody": "These departments sent nothing this week.",
+      "nobody": "Nobody registered",
+      "noLogin": "{count, plural, one {# person, no access} other {# people, none with access}}",
+      "logins": "{logins} with access out of {people}",
+      "open": "Open",
+      "formsTitle": "Questions of each department",
+      "formsBody": "A form is ready for each one. Open it to change it."
+    },
+    "editor": {
+      "title": "Department questions",
+      "description": "What this department answers in “My service”. Keep it short: four or five questions.",
+      "preview": "Questions appear here once the database is connected.",
+      "back": "Reports of the week",
+      "attendance": "Men, women, children and first visit fill “Services & attendance”: keep these four questions.",
+      "offering": "The amounts in dollars and francs, and the second counter's name, are always asked. Add other questions here if needed.",
+      "discreet": "This department meets people in private: its questions accept only numbers or yes/no.",
+      "questions": "Questions",
+      "question": "Question {number}",
+      "type": "Answer",
+      "types": {
+        "n": "A number",
+        "y": "Yes or no",
+        "t": "A few words"
+      },
+      "required": "Required",
+      "who": "Who may send the report",
+      "whoAll": "Anyone in the department",
+      "whoLeaders": "Leaders only",
+      "save": "Save",
+      "reset": "Back to the ready-made form",
+      "resetConfirm": "Replace your questions with the ready-made form?"
+    }
   }
 }
