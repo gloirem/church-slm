@@ -109,9 +109,9 @@ export default async function MyReadingPage() {
   const calendar = Array.from({ length: 35 }, (_, index) => todayDay - 20 + index).filter((day) => day >= 1 && day <= days.length);
   const cell: Record<DayStatus, string> = {
     completed: "border-success bg-success text-white",
-    inProgress: "border-brand bg-surface text-neutral-900",
-    missed: "border-neutral-400 border-dashed bg-surface text-neutral-600",
-    notStarted: "border-neutral-200 bg-surface text-neutral-600",
+    inProgress: "border-brand bg-neutral-0 text-neutral-900",
+    missed: "border-neutral-400 border-dashed bg-neutral-0 text-neutral-600",
+    notStarted: "border-neutral-200 bg-neutral-0 text-neutral-600",
   };
   const todays = days.find((day) => day.day_number === todayDay) ?? null;
   const toPickUp = days.filter((day) => day.day_number < todayDay && !isDone(day.day_number)).slice(-7).reverse();

@@ -57,7 +57,6 @@ export function PhotoUpload({ personId, hasPhoto, labels, errors }: { personId: 
         ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        capture="user"
         className="sr-only"
         onChange={(event) => {
           const file = event.target.files?.[0];

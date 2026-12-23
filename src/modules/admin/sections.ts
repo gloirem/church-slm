@@ -137,7 +137,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const ACADEMY_RECORDS = ["courses", "classes", "students"];
 export const MORE_SEGMENT = "more";
 /** Routes below `/app` that are not package modules. */
-const FIXED_SEGMENTS = [MORE_SEGMENT, "design-system", "import"];
+const FIXED_SEGMENTS = [MORE_SEGMENT, "import"];
 
 /** Bottom navigation holds at most five items; the fifth is "More". */
 const BOTTOM_NAV_PRIMARY = 4;
@@ -174,6 +174,7 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules">,
   if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
   // Pastoral interviews: the register, `new`, or one interview sheet.
   if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || UUID.test(deeper[1]));
+  if (segment === "ministries" && deeper[0] === "couples") return enabled && deeper.length === 1;
   // Reports of the week, and one department's questions.
   if (segment === "ministries" && deeper[0] === "service") return enabled && (deeper.length === 1 || (deeper.length === 2 && UUID.test(deeper[1])));
   if (segment === "admin") return deeper.length === 0 || (deeper.length === 1 && ADMINISTRATION_TOOLS.includes(deeper[0]));

@@ -45,6 +45,10 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
   const number = (value: number) => formatNumber(Math.round(value), locale);
   const usd = (value: number) => `${number(value)}\u00a0USD`;
   const pct = (value: number | null) => (value === null ? "—" : `${value}\u00a0%`);
+  const serving = new Map(mine.map((row) => [row.id, row.roles]));
+  const followed = new Map(overview.map((row) => [row.id, row]));
+  // Your own departments first, then the others by name.
+  const directory = [...registry].sort((a, b) => Number(serving.has(b.id)) - Number(serving.has(a.id)));
   const open = new Set([...mine.map((row) => row.id), ...overview.map((row) => row.id)]);
 
   const sum = (field: keyof (typeof overview)[number]) => overview.reduce((total, row) => total + Number(row[field] ?? 0), 0);
@@ -58,31 +62,44 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
     <>
       <PageHeader title={t("title")} description={t("description")} actions={<Link href="/app/ministries/service" className={buttonClasses("primary")}>{t("weekReports")}</Link>} />
 
-      {mine.length > 0 && (
-        <section aria-labelledby="mine" className="flex flex-col gap-3">
-          <h2 id="mine" className="font-display text-h3 font-semibold text-neutral-900">{t("mine")}</h2>
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {mine.map((row) => (
-              <li key={row.id}>
-                <Link href={`/app/ministries/${row.id}`} className="flex h-full flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-0 p-4 transition hover:border-primary-500 focus-visible:outline-2">
-                  <span className="font-display text-body font-semibold text-neutral-900">{row.name}</span>
-                  <span className="flex flex-wrap gap-1.5">
-                    {row.roles.map((role) => (
-                      <Badge key={role} tone={role === "leader" || role === "assistant" ? "info" : "neutral"}>{t(`roles.${role}`)}</Badge>
-                    ))}
+      {registry.length === 0 ? (
+        <EmptyState title={t("empty")} description={canManage ? t("emptyManage") : t("emptyMember")} />
+      ) : (
+        <section aria-labelledby="directory" className="flex flex-col gap-3">
+          <div>
+            <h2 id="directory" className="font-display text-h3 font-semibold text-neutral-900">{t("hq.directory")}</h2>
+            <p className="text-body-sm text-neutral-600">{open.size ? t("hq.directoryBody") : t("joinHint")}</p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+            {directory.map((row) => {
+              const figures = followed.get(row.id);
+              const roles = serving.get(row.id);
+              const inside = (
+                <>
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-body font-semibold text-neutral-900">{row.name}</span>
+                    {roles ? <Badge tone="info">{roles.map((role) => t(`roles.${role}`)).join(", ")}</Badge> : row.status !== "active" && <Badge tone="warning">{t("inactive")}</Badge>}
                   </span>
-                  {row.branch_id && <span className="text-caption text-neutral-600">{branchName.get(row.branch_id) ?? ""}</span>}
-                </Link>
-              </li>
-            ))}
+                  {figures && <span className="text-body-sm text-neutral-600">{[figures.leader, t("hq.count", { count: figures.members + figures.volunteers })].filter(Boolean).join(", ")}</span>}
+                  {row.branch_id && <span className="text-caption text-neutral-600">{branchName.get(row.branch_id)}</span>}
+                  {row.purpose && <span className="line-clamp-2 text-body-sm text-neutral-700">{row.purpose}</span>}
+                </>
+              );
+              const card = "flex h-full min-h-20 flex-col justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-0 p-4";
+              return (
+                <li key={row.id}>
+                  {open.has(row.id) ? <Link href={`/app/ministries/${row.id}`} className={`${card} transition hover:border-brand focus-visible:outline-2`}>{inside}</Link> : <div className={card}>{inside}</div>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
       {overview.length > 0 && (
-        <>
+        <details open={query.year !== undefined} className="flex flex-col gap-6 open:[&>*+*]:mt-6">
+          <summary className="cursor-pointer font-display text-h3 font-semibold text-neutral-900">{t("hq.follow", { year })}</summary>
           <nav aria-label={t("yearLabel")} className="flex flex-wrap items-center gap-2">
-            <h2 className="mr-2 font-display text-h3 font-semibold text-neutral-900">{t("hq.title", { year })}</h2>
             {[thisYear - 1, thisYear, thisYear + 1].map((value) => (
               <Link key={value} href={`/app/ministries?year=${value}`} aria-current={value === year ? "page" : undefined} className={buttonClasses(value === year ? "primary" : "secondary", "min-h-9 px-3 py-1 text-body-sm")}>
                 {value}
@@ -151,32 +168,7 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
               </table>
             </div>
           </Panel>
-        </>
-      )}
-
-      {registry.length === 0 ? (
-        <EmptyState title={t("empty")} description={canManage ? t("emptyManage") : t("emptyMember")} />
-      ) : (
-        <Panel title={t("registry")} description={t("registryBody")}>
-          <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
-            {registry.map((row) => (
-              <li key={row.id} className="flex flex-col gap-0.5 border-b border-neutral-200 pb-3">
-                <span className="flex flex-wrap items-center gap-2">
-                  {open.has(row.id) ? (
-                    <Link href={`/app/ministries/${row.id}`} className="font-medium text-neutral-900 underline-offset-2 hover:underline">{row.name}</Link>
-                  ) : (
-                    <span className="font-medium text-neutral-900">{row.name}</span>
-                  )}
-                  {row.kind === "department" && <Badge>{t("kinds.department")}</Badge>}
-                  {row.status !== "active" && <Badge tone="warning">{t("inactive")}</Badge>}
-                </span>
-                <span className="text-caption text-neutral-600">{row.branch_id ? branchName.get(row.branch_id) : t("wholeChurch")}</span>
-                {row.purpose && <span className="line-clamp-2 text-body-sm text-neutral-700">{row.purpose}</span>}
-              </li>
-            ))}
-          </ul>
-          {!canManage && mine.length === 0 && <p className="text-body-sm text-neutral-600">{t("joinHint")}</p>}
-        </Panel>
+        </details>
       )}
 
       {canManage && (

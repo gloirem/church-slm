@@ -66,7 +66,7 @@ export default async function MyAcademyPage() {
   return (
     <>
       <StudentBand portrait image={church.academyArt?.portrait} back={external ? undefined : { href: MEMBER_HOME, label: t("back") }} kicker={s ? t("number", { number: s.student_number }) : undefined} title={s ? t("hello", { name: s.first_name }) : t("title")}>
-        <p className="max-w-[34ch] text-h4 text-white/85">{learning.length > 0 ? t("helloBody") : t("description")}</p>
+        <p className="max-w-[34ch] text-body-lg text-white/85">{learning.length > 0 ? t("helloBody") : t("description")}</p>
         {resume && (
           <div className="flex w-full max-w-md flex-col gap-3 pt-2">
             <ProgressBar percent={resume.percent} label={courseName.get(resume.course_id) ?? ""} light />
@@ -76,7 +76,7 @@ export default async function MyAcademyPage() {
       </StudentBand>
       <div className="student-column">
       {data.instructor?.status === "approved" && (
-        <Notice tone="info"><Link href="/me/teach" className="font-medium text-primary-700 hover:underline">{t("teachLink")}</Link></Notice>
+        <Notice tone="info"><Link href="/me/teach" className="font-medium text-link hover:underline">{t("teachLink")}</Link></Notice>
       )}
       {s && s.status !== "active" && <Notice tone="pending">{t("inactive", { status: a(`studentStatus.${s.status}`) })}</Notice>}
       {!s && !data.hasMemberRecord && <Notice tone="info">{t("noRecordBody")}</Notice>}
@@ -155,7 +155,7 @@ export default async function MyAcademyPage() {
             <ul className="flex flex-col gap-2 text-body-sm">
               {data.certificates.map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/me/academy/certificate/${row.id}`} className="font-medium text-primary-700">{row.title}</Link>
+                  <Link href={`/me/academy/certificate/${row.id}`} className="font-medium text-link">{row.title}</Link>
                   <span className="flex items-center gap-2 text-caption text-neutral-600">{row.number} · {day(row.issued_on)} <Badge tone={TONE[row.status]}>{a(`certificateStatus.${row.status}`)}</Badge></span>
                 </li>
               ))}
@@ -177,7 +177,7 @@ export default async function MyAcademyPage() {
               <ul className="flex flex-col gap-1 text-body-sm">
                 {data.payments.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-2">
-                    <Link href={`/me/academy/receipt/${row.id}`} className="text-primary-700">{row.receipt_number}</Link>
+                    <Link href={`/me/academy/receipt/${row.id}`} className="text-link">{row.receipt_number}</Link>
                     <span className="text-caption text-neutral-600">{money(Number(row.amount), row.currency)} · {day(row.received_on)} · {a(`finStatus.${row.fin_status}`)}</span>
                   </li>
                 ))}

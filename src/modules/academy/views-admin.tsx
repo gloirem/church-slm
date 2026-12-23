@@ -27,6 +27,7 @@ import {
   saveSchool,
   saveSignatory,
   setFeeActive,
+  saveInstructor,
   setInstructorStatus,
   setUpAcademy,
   postAnnouncement,
@@ -170,7 +171,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
           {data.courses.map((row) => (
             <li key={row.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
               <span>
-                <Link href={`/app/academy/courses/${row.id}`} className="font-medium text-neutral-900 hover:text-primary-700">{row.code} · {row.title}</Link>
+                <Link href={`/app/academy/courses/${row.id}`} className="font-medium text-neutral-900 hover:text-link">{row.code} · {row.title}</Link>
                 <span className="block text-caption text-neutral-600">
                   {[schoolName.get(row.school_id), row.duration_hours ? t("catalogue.hours", { count: Number(row.duration_hours) }) : null, row.open_to_external ? t("catalogue.external") : t("catalogue.membersOnly"),
                     data.prerequisites.filter((p) => p.course_id === row.id).map((p) => courseLabel.get(p.required_course_id)?.split(" · ")[0]).filter(Boolean).join(", ") ? t("catalogue.requires", { codes: data.prerequisites.filter((p) => p.course_id === row.id).map((p) => courseLabel.get(p.required_course_id)?.split(" · ")[0]).join(", ") }) : null].filter(Boolean).join(" · ")}
@@ -183,7 +184,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
         </ul>
         {manage && data.schools.length > 0 && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("catalogue.newCourse")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("catalogue.newCourse")}</summary>
             <ActionForm action={saveCourse.bind(null, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
               <div className="grid gap-3 md:grid-cols-3">
                 <Select id="nc_school" name="school_id" label={t("fields.school")} defaultValue={data.schools[0]?.id} required>
@@ -236,7 +237,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
                     </div>
                   </ActionForm>
                   <details>
-                    <summary className="cursor-pointer text-caption text-primary-700">{t("edit")}</summary>
+                    <summary className="cursor-pointer text-caption text-link">{t("edit")}</summary>
                     <ActionForm action={saveProgramme.bind(null, programme.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                       <ProgrammeFields t={t} data={data} programme={programme} />
                     </ActionForm>
@@ -247,7 +248,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
           ))}
           {manage && data.schools.length > 0 && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("catalogue.newProgramme")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("catalogue.newProgramme")}</summary>
               <ActionForm action={saveProgramme.bind(null, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
                 <ProgrammeFields t={t} data={data} programme={null} />
               </ActionForm>
@@ -277,7 +278,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
           </ul>
           {manage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("catalogue.newSchool")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("catalogue.newSchool")}</summary>
               <ActionForm action={saveSchool.bind(null, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Input id="ns_code" name="code" label={t("fields.code")} placeholder="music" maxLength={30} required />
@@ -301,7 +302,7 @@ export async function CatalogueView({ access, data, formLabels }: AcademyView) {
             ))}
           </ul>
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("catalogue.addPrerequisite")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("catalogue.addPrerequisite")}</summary>
             <PrereqPicker t={t} data={data} formLabels={formLabels} />
           </details>
         </Panel>
@@ -374,7 +375,7 @@ export async function StudentsView({ access, data, formLabels, query }: AcademyV
             <tbody>
               {data.students.map((row) => (
                 <tr key={row.id} className="border-b border-neutral-200 last:border-0">
-                  <td className="py-2 pr-3"><Link href={`/app/academy/students/${row.id}`} className="font-medium text-neutral-900 hover:text-primary-700">{row.first_name} {row.last_name}</Link></td>
+                  <td className="py-2 pr-3"><Link href={`/app/academy/students/${row.id}`} className="font-medium text-neutral-900 hover:text-link">{row.first_name} {row.last_name}</Link></td>
                   <td className="px-3 py-2">{row.student_number}</td>
                   <td className="px-3 py-2">{branchName.get(row.branch_id) ?? "—"}</td>
                   <td className="px-3 py-2">{row.external ? t("students.external") : t("students.member")}{row.profile_id ? "" : ` · ${t("students.noLogin")}`}</td>
@@ -491,7 +492,7 @@ export async function ApplicationsView({ access, data, locale, formLabels }: Aca
             <li key={row.id} className="flex flex-col gap-2 py-3">
              <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                {row.student_id ? <Link href={`/app/academy/students/${row.student_id}`} className="font-medium text-primary-700">{row.first_name} {row.last_name}</Link> : <span className="font-medium">{row.first_name} {row.last_name}</span>}
+                {row.student_id ? <Link href={`/app/academy/students/${row.student_id}`} className="font-medium text-link">{row.first_name} {row.last_name}</Link> : <span className="font-medium">{row.first_name} {row.last_name}</span>}
                 <span className="block text-caption text-neutral-600">{[row.decided_by_name, row.decision_note].filter(Boolean).join(" · ")}</span>
               </span>
               <Badge tone={TONE[row.status]}>{t(`applicationStatus.${row.status}`)}</Badge>
@@ -538,9 +539,24 @@ export async function InstructorsView({ access, data, formLabels, query }: Acade
                     {row.status !== "retired" && <ActionForm action={setInstructorStatus.bind(null, row.id, "retired")} labels={formLabels} submitLabel={t("instructors.retire")} variant="ghost" connected quiet />}
                   </div>
                 )}
+                {canManage && (
+                  <details>
+                    <summary className="cursor-pointer text-caption text-link">{t("instructors.edit")}</summary>
+                    <ActionForm action={saveInstructor.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} connected>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <Input id={`if_${row.id}`} name="first_name" label={t("fields.firstName")} defaultValue={row.first_name} maxLength={80} required />
+                        <Input id={`il_${row.id}`} name="last_name" label={t("fields.lastName")} defaultValue={row.last_name} maxLength={80} required />
+                        <Input id={`ip_${row.id}`} name="phone" type="tel" label={t("fields.phone")} defaultValue={row.phone ?? ""} />
+                        <Input id={`ie_${row.id}`} name="email" type="email" label={t("fields.email")} defaultValue={row.email ?? ""} />
+                      </div>
+                      <Textarea id={`iq_${row.id}`} name="qualifications" label={t("instructors.qualifications")} defaultValue={row.qualifications ?? ""} maxLength={3000} rows={2} />
+                      <Textarea id={`ib_${row.id}`} name="bio" label={t("instructors.bio")} defaultValue={row.bio ?? ""} maxLength={3000} rows={3} />
+                    </ActionForm>
+                  </details>
+                )}
                 {canManage && !row.profile_id && !row.person_id && (
                   <details>
-                    <summary className="cursor-pointer text-caption text-primary-700">{t("instructors.invite")}</summary>
+                    <summary className="cursor-pointer text-caption text-link">{t("instructors.invite")}</summary>
                     <AcademyInvite kind="instructor" id={row.id} defaultEmail={row.email ?? ""} pendingEmail={row.invite_email} labels={invite} />
                   </details>
                 )}
@@ -602,7 +618,7 @@ export async function ClassesView({ access, data, locale, formLabels }: AcademyV
             return (
               <li key={row.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
                 <span>
-                  <Link href={`/app/academy/classes/${row.id}`} className="font-medium text-neutral-900 hover:text-primary-700">{row.title}</Link>
+                  <Link href={`/app/academy/classes/${row.id}`} className="font-medium text-neutral-900 hover:text-link">{row.title}</Link>
                   <span className="block text-caption text-neutral-600">
                     {[courseLabel.get(row.course_id), branchName.get(row.branch_id), t(`paces.${row.pace}`), t(`deliveries.${row.delivery}`), row.starts_on ? formatDayAndMonth(row.starts_on, locale) : null,
                       data.classInstructors.filter((ci) => ci.class_id === row.id).map((ci) => instructorName.get(ci.instructor_id)).join(", ") || t("classes.noInstructor")].filter(Boolean).join(" · ")}
@@ -684,7 +700,7 @@ export async function FinanceView({ access, data, locale, formLabels }: AcademyV
           </ul>
           {finance && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("finance.addFee")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("finance.addFee")}</summary>
               <ActionForm action={addFee} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-3">
                   <Select id="fe_kind" name="kind" label={t("finance.kind")} defaultValue="course">
@@ -714,7 +730,7 @@ export async function FinanceView({ access, data, locale, formLabels }: AcademyV
             {data.payments.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
-                  <Link href={`/me/academy/receipt/${row.id}`} className="font-medium text-primary-700">{row.receipt_number}</Link> · {money(row.amount, row.currency)}
+                  <Link href={`/me/academy/receipt/${row.id}`} className="font-medium text-link">{row.receipt_number}</Link> · {money(row.amount, row.currency)}
                   <span className="block text-caption text-neutral-600">{[data.studentName.get(row.student_id), formatDayAndMonth(row.received_on, locale), t(`methods.${row.method}`), row.reference, row.received_by_name].filter(Boolean).join(" · ")}</span>
                 </span>
                 <Badge tone={TONE[row.fin_status]}>{t(`finStatus.${row.fin_status}`)}</Badge>
@@ -763,7 +779,7 @@ export async function CertificatesView({ access, data, locale, formLabels }: Aca
           {data.certificates.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <Link href={`/me/academy/certificate/${row.id}`} className="font-medium text-primary-700">{row.number}</Link> · {row.student_name}
+                <Link href={`/me/academy/certificate/${row.id}`} className="font-medium text-link">{row.number}</Link> · {row.student_name}
                 <span className="block text-caption text-neutral-600">{[row.title, row.final_grade, formatDayAndMonth(row.issued_on, locale), row.status_reason].filter(Boolean).join(" · ")}</span>
               </span>
               <Badge tone={TONE[row.status]}>{t(`certificateStatus.${row.status}`)}</Badge>
@@ -783,7 +799,7 @@ export async function CertificatesView({ access, data, locale, formLabels }: Aca
                   {row.signature_path ? <OpenAcademyFile kind="signature" id={row.id} label={t("certificates.seeSignature")} failedLabel={t("openFailed")} /> : <Badge tone="warning">{t("certificates.noSignature")}</Badge>}
                 </span>
                 <details>
-                  <summary className="cursor-pointer text-caption text-primary-700">{t("edit")}</summary>
+                  <summary className="cursor-pointer text-caption text-link">{t("edit")}</summary>
                   <ActionForm action={saveSignatory.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="ghost" connected>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <Input id={`sg_n_${row.id}`} name="name" label={t("fields.name")} defaultValue={row.name} maxLength={120} required />
@@ -798,7 +814,7 @@ export async function CertificatesView({ access, data, locale, formLabels }: Aca
             ))}
           </ul>
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("certificates.addSignatory")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("certificates.addSignatory")}</summary>
             <ActionForm action={saveSignatory.bind(null, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Input id="sg_name" name="name" label={t("fields.name")} maxLength={120} required />

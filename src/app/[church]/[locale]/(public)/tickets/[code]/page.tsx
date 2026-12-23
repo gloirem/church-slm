@@ -54,7 +54,7 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
         {qr && <div className="w-56 shrink-0 self-center rounded-md bg-white p-2" role="img" aria-label={t("qr")} dangerouslySetInnerHTML={{ __html: qr }} />}
         <dl className="flex flex-col gap-3">
           <div><dt className="eyebrow text-neutral-600">{t("holder")}</dt><dd className="text-body-lg font-semibold">{ticket.name}{ticket.guests ? ` · ${t("guests", { count: ticket.guests })}` : ""}</dd></div>
-          <div><dt className="eyebrow text-neutral-600">{t("code")}</dt><dd className="font-mono text-heading-sm tracking-widest">{code}</dd></div>
+          <div><dt className="eyebrow text-neutral-600">{t("code")}</dt><dd className="font-mono text-h3 tracking-widest">{code}</dd></div>
           <div><dt className="sr-only">{t("state")}</dt><dd><Badge tone={tone}>{t(`states.${state}`)}</Badge></dd></div>
           {Number(ticket.fee ?? 0) > 0 && (
             <div><dt className="eyebrow text-neutral-600">{t("fee")}</dt>

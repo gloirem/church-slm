@@ -42,7 +42,7 @@ export async function loadAcademy(access: MembersAccess, tab: AcademyTab, option
           })()
         : empty,
       want("applications", "overview") ? supabase.from("academy_applications").select("id, first_name, last_name, phone, email, city, programme_id, course_id, motivation, church_background, status, decided_by_name, decision_note, student_id, created_at").eq("organization_id", organizationId).order("created_at", { ascending: false }).limit(200) : empty,
-      want("instructors", "classes") ? supabase.from("academy_instructors").select("id, kind, branch_id, first_name, last_name, phone, email, qualifications, status, approved_by_name, profile_id, invite_email, person_id").eq("organization_id", organizationId).order("last_name") : empty,
+      want("instructors", "classes") ? supabase.from("academy_instructors").select("id, kind, branch_id, first_name, last_name, phone, email, qualifications, bio, status, approved_by_name, profile_id, invite_email, person_id").eq("organization_id", organizationId).order("last_name") : empty,
       want("classes", "certificates") ? supabase.from("academy_classes").select("id, course_id, branch_id, title, pace, delivery, starts_on, ends_on, place, capacity, self_enrol, status").eq("organization_id", organizationId).order("starts_on", { ascending: false, nullsFirst: false }) : empty,
       want("classes") ? supabase.from("academy_class_instructors").select("id, class_id, instructor_id, role").eq("organization_id", organizationId) : empty,
       want("classes") ? supabase.from("academy_enrolments").select("id, class_id, status").eq("organization_id", organizationId) : empty,

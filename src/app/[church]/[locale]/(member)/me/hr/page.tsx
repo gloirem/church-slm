@@ -80,7 +80,7 @@ export default async function MyHrPage() {
           </ul>
           {mine.leaveTypes.length > 0 && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("askLeave")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("askLeave")}</summary>
               <ActionForm action={requestLeave} labels={formLabels} submitLabel={h("leave.submit")} variant="secondary" connected resetOnSuccess>
                 <input type="hidden" name="employee_id" value={me.id} />
                 <div className="grid gap-3 md:grid-cols-3">
@@ -180,7 +180,7 @@ export default async function MyHrPage() {
           <Panel title={t("teamReviews")} description={t("teamReviewsBody")}>
             {mine.teamReviews.filter((row) => row.status === "open" || row.status === "self_done").map((row) => (
               <details key={row.id}>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{mine.staffName.get(row.employee_id)} · {mine.cycleName.get(row.cycle_id)} · {h(`reviewStatus.${row.status}`)}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{mine.staffName.get(row.employee_id)} · {mine.cycleName.get(row.cycle_id)} · {h(`reviewStatus.${row.status}`)}</summary>
                 {row.self_assessment && <p className="mt-2 whitespace-pre-line text-body-sm text-neutral-700"><span className="font-medium">{h("file.selfAssessment")}</span> {row.self_assessment}</p>}
                 <ul className="mt-2 text-caption text-neutral-700">
                   {mine.teamObjectives.filter((item) => item.employee_id === row.employee_id).map((item) => <li key={item.id}>{item.title}: {h(`objectiveStatus.${item.status}`)}</li>)}

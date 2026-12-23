@@ -42,8 +42,8 @@ export default async function AcademyPublicPage() {
             <div className="grid gap-4 md:grid-cols-2">
               {offers.filter((row) => row.school === school).map((row) => (
                 <Card key={`${row.kind}-${row.id}`} className="flex flex-col gap-2 p-5">
-                  <p className="text-caption font-semibold tracking-wide text-primary-700 uppercase">{row.kind === "programme" ? t("programme") : t("course")} · {row.code}</p>
-                  <h3 className="text-h4 font-semibold text-neutral-900">{row.title}</h3>
+                  <p className="text-caption font-semibold tracking-wide text-link uppercase">{row.kind === "programme" ? t("programme") : t("course")} · {row.code}</p>
+                  <h3 className="text-body-lg font-semibold text-neutral-900">{row.title}</h3>
                   {row.description && <p className="text-body-sm whitespace-pre-line text-neutral-700">{row.description}</p>}
                   {row.duration_hours ? <p className="text-caption text-neutral-600">{t("hours", { count: Number(row.duration_hours) })}</p> : null}
                 </Card>
@@ -68,9 +68,9 @@ export default async function AcademyPublicPage() {
               />
             </>
           ) : <Notice tone="info">{t("closed")}</Notice>}
-          <p className="text-body-sm text-neutral-700">{t("members")} <Link href="/me/academy" className="font-medium text-primary-700">{t("membersLink")}</Link></p>
+          <p className="text-body-sm text-neutral-700">{t("members")} <Link href="/me/academy" className="font-medium text-link">{t("membersLink")}</Link></p>
         </section>
-        <p className="text-body-sm"><Link href="/academy/verify" className="font-medium text-primary-700">{t("verifyLink")}</Link></p>
+        <p className="text-body-sm"><Link href="/academy/verify" className="font-medium text-link">{t("verifyLink")}</Link></p>
       </div>
     </PublicPage>
   );

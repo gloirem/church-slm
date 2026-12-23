@@ -13079,6 +13079,14 @@ export type Database = {
       ministry_update_my_task: { Args: { p_task: string; p_progress: number; p_ask_approval: boolean }; Returns: undefined }
       fin_decide_ministry_budget: { Args: { p_budget: string; p_decision: string; p_note: string | null }; Returns: string }
       ministry_submit_request: { Args: { p_ministry: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
+      ministry_home: { Args: { p_ministry: string }; Returns: Json }
+      ministry_document: { Args: { p_document: string }; Returns: Json }
+      couples_open: { Args: { p_ministry: string }; Returns: Json }
+      couple_save: { Args: { p_ministry: string; p_no: string; p_data: Json; p_version: number }; Returns: number }
+      couple_config_save: { Args: { p_ministry: string; p_config: Json }; Returns: undefined }
+      couple_lesson_save: { Args: { p_ministry: string; p_lesson: string; p_data: Json }; Returns: undefined }
+      couple_course: { Args: { p_ministry: string; p_no: string }; Returns: Json }
+      couple_course_set: { Args: { p_ministry: string; p_no: string; p_side: string; p_open: boolean; p_person?: string }; Returns: undefined }
       ministry_dashboard: { Args: { p_ministry: string; p_year: number }; Returns: Json }
       ministries_overview: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       social_setup: { Args: { p_organization_id: string; p_ministry: string; p_account: string | null }; Returns: undefined }

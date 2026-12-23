@@ -98,7 +98,7 @@ export function CommandPalette({
       >
         <Icon name="search" className="size-4.5" />
         <span className="hidden md:inline">{labels.button}</span>
-        <kbd className="ml-auto hidden rounded-md bg-neutral-0 px-1.5 py-0.5 text-caption font-semibold text-neutral-500 shadow-sm md:inline">Ctrl K</kbd>
+        <kbd className="ml-auto hidden rounded-md bg-neutral-0 px-1.5 py-0.5 text-caption font-semibold text-neutral-500 shadow-elev-1 md:inline">Ctrl K</kbd>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[12vh]" role="dialog" aria-modal="true" aria-label={labels.button} onKeyDown={onListKey}>

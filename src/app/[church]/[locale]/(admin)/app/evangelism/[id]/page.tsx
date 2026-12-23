@@ -54,7 +54,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
     <>
       <PageHeader title={c.title} description={[t(`categories.${c.category}`), branch, `${day(c.starts_on)} – ${day(c.ends_on)}`, c.location].filter(Boolean).join(" · ")} />
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/app/evangelism?tab=campaigns" className="text-body-sm text-primary-700 underline-offset-2 hover:underline">← {t("campaign.back")}</Link>
+        <Link href="/app/evangelism?tab=campaigns" className="text-body-sm text-link underline-offset-2 hover:underline">← {t("campaign.back")}</Link>
         <Badge tone={c.status === "approved" ? "success" : c.status === "returned" ? "danger" : c.status === "submitted" ? "warning" : "neutral"}>{t(`statuses.${c.status}`)}</Badge>
         {c.minors_involved && <Badge tone="warning">{t("campaigns.minors")}</Badge>}
       </div>
@@ -84,7 +84,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           </dl>
           {editable && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.edit")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.edit")}</summary>
               <ActionForm action={saveCampaign.bind(null, c.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                 <input type="hidden" name="branch_id" value={c.branch_id} />
                 <div className="grid gap-3 md:grid-cols-3">
@@ -138,7 +138,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           )}
           {manage && ["approved", "submitted", "draft", "returned"].includes(c.status) && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{c.status === "approved" ? t("campaign.close") : t("campaign.cancel")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{c.status === "approved" ? t("campaign.close") : t("campaign.cancel")}</summary>
               <ActionForm action={decide.bind(null, "campaign", c.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                 <Select id="cl_dec" name="decision" label={t("approval.decision")} defaultValue={c.status === "approved" ? "completed" : "cancelled"}>
                   {c.status === "approved" && <option value="completed">{t("decisions.completed")}</option>}
@@ -260,7 +260,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
           )}
           {["approved", "completed"].includes(c.status) && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.writeReport")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.writeReport")}</summary>
               <ActionForm action={addCampaignReport.bind(null, c.id)} labels={formLabels} submitLabel={t("campaign.sendReport")} connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-3">
                   <Select id="rp_kind" name="kind" label={t("campaign.reportKind")} defaultValue="daily">
@@ -292,7 +292,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
             )}
             {c.status === "approved" ? (
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.askFunds")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.askFunds")}</summary>
                 <ActionForm action={requestCampaignFunds.bind(null, c.id)} labels={formLabels} submitLabel={t("campaign.sendRequest")} confirm={t("campaign.sendRequestConfirm")} connected resetOnSuccess>
                   <div className="grid gap-3 md:grid-cols-3">
                     <Input id="fr_subject" name="subject" label={t("campaign.subject")} maxLength={120} required />

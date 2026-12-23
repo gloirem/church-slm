@@ -1,5 +1,6 @@
 import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
+import type { DepartmentHome } from "./home";
 import type { MinistryDashboard, MinistryOverviewRow, WorkspaceTab } from "./model";
 
 /** The registry, the ministries the reader serves in, and (for overseers) the headquarters view. */
@@ -22,10 +23,11 @@ export async function loadMinistries(access: MembersAccess, year: number) {
 export async function loadWorkspace(access: MembersAccess, ministryId: string, year: number, tab: WorkspaceTab, today: string) {
   if (!access.supabase || !access.organizationId) return null;
   const { supabase, organizationId } = access;
-  const [{ data: ministry }, { data: dashboard }, { data: roster }] = await Promise.all([
+  const [{ data: ministry }, { data: dashboard }, { data: roster }, { data: home }] = await Promise.all([
     supabase.from("ministries").select("id, name, kind, branch_id, purpose, status").eq("id", ministryId).maybeSingle(),
     supabase.rpc("ministry_dashboard", { p_ministry: ministryId, p_year: year }),
     supabase.rpc("ministry_roster", { p_ministry: ministryId, p_history: tab === "members" }),
+    tab === "overview" ? supabase.rpc("ministry_home", { p_ministry: ministryId }) : Promise.resolve({ data: null }),
   ]);
   if (!ministry || !dashboard) return null;
   const board = dashboard as unknown as MinistryDashboard;
@@ -60,6 +62,7 @@ export async function loadWorkspace(access: MembersAccess, ministryId: string, y
   const people = roster ?? [];
   const names = new Map(people.map((row) => [row.person_id, row.name]));
   return {
+    home: home as unknown as DepartmentHome | null,
     ministry,
     board,
     roster: people,

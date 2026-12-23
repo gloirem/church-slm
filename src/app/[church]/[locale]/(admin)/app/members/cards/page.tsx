@@ -136,7 +136,7 @@ export default async function MemberCardsPage({ searchParams }: Props) {
           </div>
           <div className="member-cards grid gap-4 sm:grid-cols-2 print:grid-cols-2 print:gap-[4mm]">
             {rows.map((row) => (
-              <article key={row.memberId} className="member-card paper relative flex flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-white text-neutral-900 shadow-sm print:shadow-none">
+              <article key={row.memberId} className="member-card paper relative flex flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-white text-neutral-900 shadow-elev-1 print:shadow-none">
                 <header className="flex items-center gap-2 bg-brand px-3 py-1.5 text-white">
                   {logo && (
                     // eslint-disable-next-line @next/next/no-img-element -- printed card

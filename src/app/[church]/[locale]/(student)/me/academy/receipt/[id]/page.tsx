@@ -38,11 +38,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <article className="paper flex flex-col gap-4 rounded-lg border border-neutral-200 bg-neutral-0 p-6 shadow-elev-1 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-2">
           <div><p className="text-body font-semibold">{church.name}</p><p className="text-caption text-neutral-600">{t("academy")}</p></div>
-          <div className="text-right"><p className="text-h4 font-semibold">{t("title")}</p><p className="text-body-sm">{p.receipt_number}</p></div>
+          <div className="text-right"><p className="text-body-lg font-semibold">{t("title")}</p><p className="text-body-sm">{p.receipt_number}</p></div>
         </header>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-sm">
           <dt className="text-neutral-600">{t("receivedFrom")}</dt><dd className="font-medium">{s ? `${s.first_name} ${s.last_name} · ${s.student_number}` : "—"}</dd>
-          <dt className="text-neutral-600">{t("amount")}</dt><dd className="text-h4 font-semibold">{formatMoney(Number(p.amount), p.currency as CurrencyCode, locale)}</dd>
+          <dt className="text-neutral-600">{t("amount")}</dt><dd className="text-body-lg font-semibold">{formatMoney(Number(p.amount), p.currency as CurrencyCode, locale)}</dd>
           <dt className="text-neutral-600">{t("date")}</dt><dd>{formatLongDate(p.received_on, locale, church.timeZone)}</dd>
           <dt className="text-neutral-600">{t("method")}</dt><dd>{a(`methods.${p.method}`)}{p.reference ? ` · ${p.reference}` : ""}</dd>
           <dt className="text-neutral-600">{t("receivedBy")}</dt><dd>{p.received_by_name ?? "—"}</dd>

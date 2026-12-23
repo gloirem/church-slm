@@ -53,14 +53,14 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
         {c.status === "valid" && <PrintButton label={t("print")} />}
       </div>
       {c.status !== "valid" && <Notice tone="error">{t(`status.${c.status}`)}{c.status_reason ? ` — ${c.status_reason}` : ""}</Notice>}
-      <article className={`paper relative flex flex-col items-center gap-5 rounded-lg border-4 border-double border-primary-700 bg-neutral-0 px-6 py-10 text-center shadow-elev-1 print:border-primary-700 print:shadow-none ${c.status !== "valid" ? "opacity-60" : ""}`}>
+      <article className={`paper relative flex flex-col items-center gap-5 rounded-lg border-4 border-double border-brand bg-neutral-0 px-6 py-10 text-center shadow-elev-1 print:border-brand print:shadow-none ${c.status !== "valid" ? "opacity-60" : ""}`}>
         <ChurchLogo logo={logo} shortName={church.shortName} />
-        <p className="text-caption font-semibold tracking-widest text-primary-700 uppercase">{church.name}</p>
+        <p className="text-caption font-semibold tracking-widest text-link uppercase">{church.name}</p>
         <h1 className="font-display text-h2 text-neutral-900" style={title}>{c.kind === "programme" ? t("headingProgramme") : t("headingCourse")}</h1>
         <p className="text-body text-neutral-700">{t("certifies")}</p>
         <p className="font-display text-h2 text-neutral-900" style={title}>{c.student_name}</p>
         <p className="max-w-prose text-body text-neutral-700">{c.kind === "programme" ? t("completedProgramme") : t("completedCourse")}</p>
-        <p className="text-h4 font-semibold text-neutral-900">{c.title}</p>
+        <p className="text-body-lg font-semibold text-neutral-900">{c.title}</p>
         {c.final_grade && <p className="text-body-sm text-neutral-700">{t("grade", { grade: c.final_grade })}</p>}
         <p className="text-body-sm text-neutral-700">{t("issued", { date: formatLongDate(c.issued_on, locale, church.timeZone) })}</p>
         {signatories.length > 0 && (

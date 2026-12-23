@@ -33,7 +33,7 @@ export default async function HrPage({ searchParams }: { searchParams: Promise<R
     return (
       <>
         <NoAccess />
-        <p className="text-body-sm text-neutral-700"><Link href="/me/hr" className="font-medium text-primary-700 hover:underline">{t("myHrLink")}</Link></p>
+        <p className="text-body-sm text-neutral-700"><Link href="/me/hr" className="font-medium text-link hover:underline">{t("myHrLink")}</Link></p>
       </>
     );
   }
@@ -73,7 +73,7 @@ export default async function HrPage({ searchParams }: { searchParams: Promise<R
       {!finalData.settings && tab !== "settings" && <Notice tone="pending">{t("notSetUp")}</Notice>}
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
         {allowed.map((value) => (
-          <Link key={value} href={`/app/hr?tab=${value}`} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-primary-600 text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
+          <Link key={value} href={`/app/hr?tab=${value}`} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}
           </Link>
         ))}

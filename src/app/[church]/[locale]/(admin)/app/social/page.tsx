@@ -153,7 +153,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
               </p>
               <Badge tone={aid.status === "countersigned" ? "success" : aid.status === "refused" || aid.status === "cancelled" ? "danger" : "warning"}>{t(`aidStatus.${aid.status}`)}</Badge>
             </div>
-            {aid.case_id && <Link href={`/app/social/${aid.case_id}`} className="self-start text-caption text-primary-700 underline-offset-2 hover:underline">{t("aids.openCase")}</Link>}
+            {aid.case_id && <Link href={`/app/social/${aid.case_id}`} className="self-start text-caption text-link underline-offset-2 hover:underline">{t("aids.openCase")}</Link>}
             {aid.status === "awaiting_pastor" && can.approve && (
               <ActionForm action={pastorDecision.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.decide")} variant="secondary" connected>
                 <div className="grid gap-3 md:grid-cols-3">
@@ -182,7 +182,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                 {can.lead && <ActionForm action={cosignAid.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.cosign")} variant="secondary" confirm={t("aids.cosignConfirm")} connected quiet />}
                 {can.lead && !aid.case_id && (
                   <details>
-                    <summary className="cursor-pointer font-medium text-primary-700">{t("aids.refuse")}</summary>
+                    <summary className="cursor-pointer font-medium text-link">{t("aids.refuse")}</summary>
                     <ActionForm action={refusePayment.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.refuse")} variant="ghost" connected>
                       <Input id={`rf_${aid.id}`} name="note" label={t("aids.reason")} maxLength={600} required />
                     </ActionForm>
@@ -291,7 +291,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
     <>
       {can.intake && (
         <details className="rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-          <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("cases.new")}</summary>
+          <summary className="cursor-pointer font-display text-body font-semibold text-link">{t("cases.new")}</summary>
           <ActionForm action={openCase} labels={formLabels} submitLabel={t("cases.create")} connected resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-3">
               <Select id="nc_ben" name="beneficiary_id" label={t("cases.who")} defaultValue="">{beneficiaryOptions}</Select>
@@ -328,7 +328,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
     <>
       {can.intake && (
         <details className="rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-          <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("people.add")}</summary>
+          <summary className="cursor-pointer font-display text-body font-semibold text-link">{t("people.add")}</summary>
           <ActionForm action={saveBeneficiary.bind(null, null)} labels={formLabels} submitLabel={t("people.addSubmit")} connected resetOnSuccess>
             {beneficiaryFields("nb", null)}
           </ActionForm>
@@ -349,7 +349,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                 <p className="text-caption text-neutral-600">{[row.number, row.place, row.phone, row.household_size ? t("people.household", { count: row.household_size }) : null].filter(Boolean).join(" · ")}</p>
                 {can.desk && (
                   <details>
-                    <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("people.edit")}</summary>
+                    <summary className="cursor-pointer text-caption font-medium text-link">{t("people.edit")}</summary>
                     <ActionForm action={saveBeneficiary.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                       {beneficiaryFields(`eb_${row.id}`, row)}
                     </ActionForm>
@@ -378,7 +378,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         )}
         {can.desk && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("partners.add")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("partners.add")}</summary>
             <ActionForm action={addPartner} labels={formLabels} submitLabel={t("partners.addSubmit")} connected resetOnSuccess>
               <div className="grid gap-4 md:grid-cols-2">
                 <Input id="pa_name" name="name" label={t("fields.name")} maxLength={160} required />
@@ -534,7 +534,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           )}
           {can.lead && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("budget.edit")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("budget.edit")}</summary>
               <ActionForm action={saveSocialBudget.bind(null, year)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                 <div className="grid gap-3 md:grid-cols-4">
                   <Input id="sb_total" name="total_usd" inputMode="decimal" label={t("budget.total")} defaultValue={String(loaded.budget?.total_usd ?? 0)} required />
@@ -566,7 +566,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                   </span>
                   {can.lead && (
                     <details className="basis-full">
-                      <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("people.edit")}</summary>
+                      <summary className="cursor-pointer text-caption font-medium text-link">{t("people.edit")}</summary>
                       <ActionForm action={saveRecurring.bind(null, year, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                         {recurringFields(`re_${row.id}`, row)}
                       </ActionForm>
@@ -578,7 +578,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           )}
           {can.lead && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("recurring.add")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("recurring.add")}</summary>
               <ActionForm action={saveRecurring.bind(null, year, null)} labels={formLabels} submitLabel={t("recurring.addSubmit")} connected resetOnSuccess>
                 {recurringFields("rc", null)}
               </ActionForm>
@@ -624,7 +624,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         {canSetUp && (
           <Panel title={t("setup.title")} description={t("setup.body")}>
             {loaded.ministries.length === 0 ? (
-              <p className="text-body-sm text-neutral-700">{t("setup.noMinistry")} <Link href="/app/ministries" className="text-primary-700 underline">{t("setup.toMinistries")}</Link></p>
+              <p className="text-body-sm text-neutral-700">{t("setup.noMinistry")} <Link href="/app/ministries" className="text-link underline">{t("setup.toMinistries")}</Link></p>
             ) : (
               <ActionForm action={setupSocial} labels={formLabels} submitLabel={t("save")} connected>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -677,7 +677,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
             <HBars rows={HEADINGS.map((heading) => ({ label: t(`headings.${heading}`), value: Number(s.fund_split?.[heading] ?? 0) }))} format={(value) => `${value}\u00a0%`} />
             {can.lead && (
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("rules.edit")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("rules.edit")}</summary>
                 <ActionForm action={saveSocialSettings} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                   <div className="grid gap-3 md:grid-cols-4">
                     <Input id="st_usd" name="threshold_usd" inputMode="decimal" label={t("rules.thresholdUsd")} defaultValue={String(s.threshold_usd)} required />
@@ -742,7 +742,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       )}
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1 md:flex-wrap print:hidden">
         {tabs.map((value) => (
-          <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-primary-600 text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
+          <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}
           </Link>
         ))}

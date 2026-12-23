@@ -1,6 +1,6 @@
 import "server-only";
 import type { MembersAccess } from "./access";
-import { displayName, PAGE_SIZE } from "./model";
+import { displayName } from "./model";
 
 type PersonLite = { id: string; first_name: string; last_name: string; other_names: string | null };
 const nameOf = (person: PersonLite) =>
@@ -34,21 +34,6 @@ export async function loadHouseholdDirectory(access: MembersAccess, search: stri
     total: Number(data?.[0]?.total_count ?? 0),
     failed: false,
   };
-}
-
-export async function loadHouseholds(access: MembersAccess, search: string, page: number) {
-  if (!access.supabase || !access.organizationId) return { rows: [], total: 0, failed: false };
-  const { data, error } = await access.supabase.rpc("search_households", {
-    p_organization_id: access.organizationId,
-    p_search: search || undefined,
-    p_limit: PAGE_SIZE,
-    p_offset: (page - 1) * PAGE_SIZE,
-  });
-  if (error) {
-    console.error("[households]", error.code, error.message);
-    return { rows: [], total: 0, failed: true };
-  }
-  return { rows: data ?? [], total: Number(data?.[0]?.total_count ?? 0), failed: false };
 }
 
 export async function loadHousehold(access: MembersAccess, householdId: string, search: string) {

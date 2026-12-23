@@ -8,7 +8,6 @@ export const ACTIVITY_KINDS = ["activity", "meeting", "project"] as const;
 export const ACTIVITY_STATUSES = ["planned", "done", "cancelled"] as const;
 export const ITEM_KINDS = ["agenda", "minute", "decision", "action"] as const;
 export const TASK_PRIORITIES = ["low", "normal", "high"] as const;
-export const TASK_STATUSES = ["todo", "in_progress", "awaiting_approval", "done", "cancelled"] as const;
 export const OBJECTIVE_STATUSES = ["planned", "in_progress", "achieved", "not_achieved", "cancelled"] as const;
 export const REPORT_PERIODS = ["week", "month", "quarter", "year"] as const;
 /** Finance spending headings a ministry may budget and ask money under. */
@@ -17,7 +16,6 @@ export const WORKSPACE_TABS = ["overview", "activities", "tasks", "members", "pl
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
 
 export const isTab = (value: unknown): value is WorkspaceTab => typeof value === "string" && (WORKSPACE_TABS as readonly string[]).includes(value);
-export const isRole = (value: unknown): value is MemberRole => typeof value === "string" && (MEMBER_ROLES as readonly string[]).includes(value);
 
 /** `year`, `q1`…`q4`, `m1`…`m12`: the periods an objective can belong to. */
 export const OBJECTIVE_PERIODS = ["year", "q1", "q2", "q3", "q4", ...Array.from({ length: 12 }, (_, index) => `m${index + 1}`)] as const;

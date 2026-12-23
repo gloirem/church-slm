@@ -19,7 +19,7 @@ export function OpenFile({ documentId, label, failedLabel }: { documentId: strin
             setState("idle");
           } else setState("failed");
         }}
-        className="text-body-sm font-medium text-primary-700 underline-offset-2 hover:underline disabled:opacity-60"
+        className="text-body-sm font-medium text-link underline-offset-2 hover:underline disabled:opacity-60"
       >
         {label}
       </button>

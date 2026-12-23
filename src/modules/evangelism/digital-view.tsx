@@ -50,7 +50,7 @@ export async function DigitalView({ access, data, year, locale, today, formLabel
                   <div className="min-w-0">
                     <span className="block font-medium text-neutral-900">{row.title}</span>
                     <span className="text-caption text-neutral-600">{t(`categories.${row.category}`)} · {day(row.starts_on)} – {day(row.ends_on)}</span>
-                    {row.online_form && url && <span className="mt-1 block break-all text-caption text-primary-700"><a href={url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{url}</a></span>}
+                    {row.online_form && url && <span className="mt-1 block break-all text-caption text-link"><a href={url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{url}</a></span>}
                   </div>
                   <span className="flex flex-wrap items-center gap-1">
                     <Badge tone={open ? "success" : row.online_form ? "warning" : "neutral"}>{open ? t("digital.formOpen") : row.online_form ? t("digital.formOutside") : t("digital.formOff")}</Badge>
@@ -71,7 +71,7 @@ export async function DigitalView({ access, data, year, locale, today, formLabel
             {data.resources.map((row) => (
               <li key={row.id} className={`rounded-md border border-neutral-200 p-3 text-body-sm ${row.active ? "" : "opacity-60"}`}>
                 <p className="font-medium text-neutral-900">
-                  <a href={row.url} target="_blank" rel="noreferrer" className="hover:text-primary-700">{row.title}</a>
+                  <a href={row.url} target="_blank" rel="noreferrer" className="hover:text-link">{row.title}</a>
                 </p>
                 <div className="mt-1 flex flex-wrap gap-1">
                   <Badge tone="info">{t(`resourceKinds.${row.kind}`)}</Badge>
@@ -91,7 +91,7 @@ export async function DigitalView({ access, data, year, locale, today, formLabel
         )}
         {canManage && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("library.add")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("library.add")}</summary>
             <ActionForm action={addResource} labels={formLabels} submitLabel={t("library.addSubmit")} variant="secondary" connected resetOnSuccess>
               <div className="grid gap-3 md:grid-cols-3">
                 <Input id="rs_title" name="title" label={t("fields.title")} minLength={2} maxLength={160} required className="md:col-span-2" />

@@ -42,7 +42,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
             {data.enrolments.map((row) => (
               <li key={row.id} className="flex flex-col gap-1 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/app/academy/classes/${row.class_id}`} className="font-medium text-primary-700">{className.get(row.class_id) ?? courseName.get(row.course_id) ?? "—"}</Link>
+                  <Link href={`/app/academy/classes/${row.class_id}`} className="font-medium text-link">{className.get(row.class_id) ?? courseName.get(row.course_id) ?? "—"}</Link>
                   <Badge tone={TONE[row.status]}>{t(`enrolmentStatus.${row.status}`)}</Badge>
                 </div>
                 <span className="text-caption text-neutral-600">
@@ -58,7 +58,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
           </ul>
           {can.manage && s.status === "active" && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("classes.enrol")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("classes.enrol")}</summary>
               {data.openClasses.filter((row) => !inClass.has(row.id)).map((row) => (
                 <ActionForm key={row.id} action={enrolStudent.bind(null, row.id)} labels={formLabels} submitLabel={t("classes.enrolSubmit")} variant="ghost" connected>
                   <input type="hidden" name="student_id" value={s.id} />
@@ -99,14 +99,14 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
             {data.certificates.map((row) => (
               <li key={row.id} className="flex flex-col gap-1 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/me/academy/certificate/${row.id}`} className="font-medium text-primary-700">{row.number}</Link>
+                  <Link href={`/me/academy/certificate/${row.id}`} className="font-medium text-link">{row.number}</Link>
                   <Badge tone={TONE[row.status]}>{t(`certificateStatus.${row.status}`)}</Badge>
                 </div>
                 <span className="text-caption text-neutral-600">{[row.title, t(`certificates.kinds.${row.kind}`), day(row.issued_on)].join(" · ")}</span>
                 {row.status_reason && <span className="text-caption text-neutral-600">{row.status_reason}</span>}
                 {can.certify && row.status === "valid" && (
                   <details>
-                    <summary className="cursor-pointer text-caption text-primary-700">{t("certificates.change")}</summary>
+                    <summary className="cursor-pointer text-caption text-link">{t("certificates.change")}</summary>
                     <ActionForm action={reissueCertificate.bind(null, row.id)} labels={formLabels} submitLabel={t("certificates.reissue")} variant="secondary" connected>
                       <Input id={`ri_${row.id}`} name="reason" label={t("certificates.reason")} maxLength={500} required />
                     </ActionForm>
@@ -129,7 +129,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
               {Object.entries(data.balance).map(([currency, b]) => (
                 <div key={currency} className="rounded-md border border-neutral-200 p-3 text-body-sm">
                   <dt className="text-caption text-neutral-600">{t("finance.dueIn", { currency })}</dt>
-                  <dd className="text-h4 font-semibold">{formatMoney(b.due, currency, locale)}</dd>
+                  <dd className="text-body-lg font-semibold">{formatMoney(b.due, currency, locale)}</dd>
                   <dd className="text-caption text-neutral-600">{t("finance.breakdown", { charged: formatMoney(b.charged, currency, locale), scholarships: formatMoney(b.scholarships, currency, locale), paid: formatMoney(b.paid, currency, locale), pending: formatMoney(b.pending, currency, locale) })}</dd>
                 </div>
               ))}
@@ -151,7 +151,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
                 {data.charges.length === 0 && <li className="py-2 text-neutral-600">{t("finance.noCharges")}</li>}
               </ul>
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("finance.addCharge")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("finance.addCharge")}</summary>
                 <ActionForm action={addCharge.bind(null, s.id)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Select id="ch_kind" name="kind" label={t("finance.chargeKind")} defaultValue="fee">
@@ -176,7 +176,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
                 {data.payments.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span>
-                      <Link href={`/me/academy/receipt/${row.id}`} className="font-medium text-primary-700">{row.receipt_number}</Link> · {formatMoney(Number(row.amount), row.currency, locale)}
+                      <Link href={`/me/academy/receipt/${row.id}`} className="font-medium text-link">{row.receipt_number}</Link> · {formatMoney(Number(row.amount), row.currency, locale)}
                       <span className="block text-caption text-neutral-600">{[day(row.received_on), t(`methods.${row.method}`), row.reference, row.received_by_name].filter(Boolean).join(" · ")}</span>
                     </span>
                     <Badge tone={row.fin_status === "validated" ? "success" : row.fin_status === "rejected" ? "danger" : "warning"}>{t(`finStatus.${row.fin_status}`)}</Badge>
@@ -185,7 +185,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
                 {data.payments.length === 0 && <li className="py-2 text-neutral-600">{t("finance.noPayments")}</li>}
               </ul>
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("finance.recordPayment")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("finance.recordPayment")}</summary>
                 <ActionForm action={recordPayment.bind(null, s.id)} labels={formLabels} submitLabel={t("finance.record")} variant="secondary" connected resetOnSuccess>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Input id="py_amount" name="amount" inputMode="decimal" label={t("finance.amount")} required />
@@ -228,7 +228,7 @@ export async function StudentFile({ data, locale, today, formLabels, can }: { da
             {(s.external || !s.profile_id) && <StudentAccess studentId={s.id} uid={s.id} phone={s.phone} hasLogin={Boolean(s.profile_id)} labels={link} />}
             {s.external && !s.profile_id && (
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("accessLink.byEmail")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("accessLink.byEmail")}</summary>
                 <AcademyInvite kind="student" id={s.id} defaultEmail={s.email ?? ""} pendingEmail={s.invite_phone ? null : s.invite_email} labels={invite} />
               </details>
             )}

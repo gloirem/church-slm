@@ -87,7 +87,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
     <>
       <PageHeader title={beneficiary?.full_name ?? row.number} description={`${row.number} · ${t(`types.${row.type}`)} · ${t("case.opened", { date: longDay(row.opened_on) })}`} />
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/app/social?tab=cases" className="text-body-sm text-primary-700 underline-offset-2 hover:underline">← {t("case.back")}</Link>
+        <Link href="/app/social?tab=cases" className="text-body-sm text-link underline-offset-2 hover:underline">← {t("case.back")}</Link>
         <Badge tone={row.priority === "P1" ? "danger" : row.priority === "P2" ? "warning" : "neutral"}>{t(`priorities.${row.priority}`)}</Badge>
         <Badge tone={closed ? "neutral" : "info"}>{t(`statuses.${row.status}`)}</Badge>
         {late && <Badge tone="danger">{t("case.lateSince", { date: day(row.respond_by!) })}</Badge>}
@@ -110,13 +110,13 @@ export default async function SocialCasePage({ params, searchParams }: { params:
           {can.lead && !closed && (
             <div className="grid gap-4 md:grid-cols-2">
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("case.editSummary")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("case.editSummary")}</summary>
                 <ActionForm action={updateCaseSummary.bind(null, id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                   <Textarea id="cs_sum" name="summary" label={t("cases.summary")} minLength={5} maxLength={2000} rows={3} defaultValue={row.summary} required />
                 </ActionForm>
               </details>
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("case.priority")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("case.priority")}</summary>
                 <ActionForm action={qualifyCase.bind(null, id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                   <Select id="cs_prio" name="priority" label={t("fields.priority")} defaultValue={row.priority}>
                     {PRIORITIES.map((priority) => <option key={priority} value={priority}>{t(`priorities.${priority}`)}</option>)}
@@ -142,7 +142,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
               <h3 className="text-caption font-semibold tracking-wide text-neutral-600 uppercase">{t("case.otherCases")}</h3>
               <ul className="text-body-sm">
                 {data.history.map((other) => (
-                  <li key={other.id}><Link href={`/app/social/${other.id}`} className="text-primary-700 underline-offset-2 hover:underline">{other.number}</Link> · {t(`types.${other.type}`)} · {t(`statuses.${other.status}`)}</li>
+                  <li key={other.id}><Link href={`/app/social/${other.id}`} className="text-link underline-offset-2 hover:underline">{other.number}</Link> · {t(`types.${other.type}`)} · {t(`statuses.${other.status}`)}</li>
                 ))}
               </ul>
             </div>
@@ -203,7 +203,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
         )}
         {can.field && !closed && (
           <details open={!latest}>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{latest ? t("grid.again") : t("grid.fill")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{latest ? t("grid.again") : t("grid.fill")}</summary>
             <ActionForm action={assessCase.bind(null, id)} labels={formLabels} submitLabel={t("grid.save")} connected resetOnSuccess>
               <div className="grid gap-3 md:grid-cols-3">
                 {criteria.map((n) => (
@@ -266,7 +266,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
               {aid.status === "paid" && can.lead && <ActionForm action={cosignAid.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.cosign")} variant="secondary" confirm={t("aids.cosignConfirm")} connected quiet />}
               {["awaiting_pastor", "granted"].includes(aid.status) && can.lead && (
                 <details>
-                  <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("aids.cancel")}</summary>
+                  <summary className="cursor-pointer text-caption font-medium text-link">{t("aids.cancel")}</summary>
                   <ActionForm action={cancelAid.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.cancel")} variant="ghost" connected>
                     <Input id={`ca_${aid.id}`} name="note" label={t("aids.reason")} maxLength={600} required />
                   </ActionForm>
@@ -277,7 +277,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
         </ul>
         {can.lead && !closed && !underWay && ["registered", "assessed", "deferred", "follow_up", "long_term"].includes(row.status) && (
           <details open={row.status === "assessed"}>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("decision.propose")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("decision.propose")}</summary>
             <ActionForm action={proposeAid.bind(null, id)} labels={formLabels} submitLabel={t("decision.submit")} connected resetOnSuccess>
               <div className="grid gap-3 md:grid-cols-4">
                 <Select id="ad_kind" name="kind" label={t("decision.kind")} defaultValue="cash">
@@ -330,7 +330,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
           )}
           {can.field && !closed && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("followup.plan")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("followup.plan")}</summary>
               <ActionForm action={addFollowup.bind(null, id)} labels={formLabels} submitLabel={t("followup.add")} variant="secondary" connected resetOnSuccess>
                 <Input id="fu_date" name="due_on" type="date" label={t("fields.date")} min={today} required />
               </ActionForm>
@@ -348,7 +348,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
           </ol>
           {can.lead && !closed && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("status.change")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("status.change")}</summary>
               <ActionForm action={setCaseStatus.bind(null, id)} labels={formLabels} submitLabel={t("status.submit")} variant="secondary" connected>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Select id="st_status" name="status" label={t("fields.status")} defaultValue="deferred">

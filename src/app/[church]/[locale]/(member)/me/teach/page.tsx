@@ -44,7 +44,7 @@ export default async function TeachPage() {
             return (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span className="min-w-0">
-                  <Link href={`/me/teach/${row.id}`} className="font-medium text-primary-700">{row.title}</Link>
+                  <Link href={`/me/teach/${row.id}`} className="font-medium text-link">{row.title}</Link>
                   <span className="block text-caption text-neutral-600">{[courseName.get(row.course_id), a(`roles.${r.role}`), r.can_grade ? a("classes.grades") : null, row.starts_on ? formatDayAndMonth(row.starts_on, locale) : null].filter(Boolean).join(" · ")}</span>
                 </span>
                 <Badge tone={TONE[row.status]}>{a(`classStatus.${row.status}`)}</Badge>

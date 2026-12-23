@@ -79,7 +79,7 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
                 <summary>
                   {image && <span className="student-unit__image"><Image src={image} alt="" fill sizes="8rem" /></span>}
                   <span className="min-w-0 flex-1">
-                    <span className="block text-h4 font-bold tracking-tight text-neutral-900">{number && <b className="mr-2.5 font-extrabold text-brand">{number}</b>}{name}</span>
+                    <span className="block text-body-lg font-bold tracking-tight text-neutral-900">{number && <b className="mr-2.5 font-extrabold text-brand">{number}</b>}{name}</span>
                     <span className="text-body-sm text-neutral-600">{t("lessonsDone", { done, total: lessons.length })}</span>
                   </span>
                   <span aria-hidden="true" className="student-unit__arrow">⌄</span>
@@ -122,8 +122,8 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
                   <span>
                     <span className="font-medium">{row.topic}</span>
                     <span className="block text-caption text-neutral-600">{[a(`sessionKinds.${row.kind}`), time(row.starts_at), row.place].filter(Boolean).join(" · ")}</span>
-                    {row.meeting_url && row.status === "scheduled" && <a href={row.meeting_url} target="_blank" rel="noopener noreferrer" className="text-caption text-primary-700">{a("classes.join")}</a>}
-                    {row.recording_url && <a href={row.recording_url} target="_blank" rel="noopener noreferrer" className="ml-3 text-caption text-primary-700">{a("classes.recording")}</a>}
+                    {row.meeting_url && row.status === "scheduled" && <a href={row.meeting_url} target="_blank" rel="noopener noreferrer" className="text-caption text-link">{a("classes.join")}</a>}
+                    {row.recording_url && <a href={row.recording_url} target="_blank" rel="noopener noreferrer" className="ml-3 text-caption text-link">{a("classes.recording")}</a>}
                   </span>
                   {row.status === "cancelled" ? <Badge tone="neutral">{a("sessionStatus.cancelled")}</Badge> : mark ? <Badge tone={mark === "absent" ? "danger" : mark === "present" ? "success" : "info"}>{a(`attendanceStatus.${mark}`)}</Badge> : null}
                 </li>
@@ -163,10 +163,10 @@ export default async function LearnPage({ params }: { params: Promise<{ enrolmen
       {r && (
         <Panel title={t("results")} description={r.eligible ? t("eligible") : t("notYet", { count: r.missing_assessments.length })}>
           <dl className="grid grid-cols-2 gap-3 text-body-sm sm:grid-cols-4">
-            <div><dt className="text-caption text-neutral-600">{t("lessons")}</dt><dd className="text-h4 font-semibold">{r.lesson_percent ?? "—"}{r.lesson_percent !== null ? "\u00a0%" : ""}</dd></div>
-            {r.sessions > 0 && <div><dt className="text-caption text-neutral-600">{t("attendance")}</dt><dd className="text-h4 font-semibold">{r.attendance_percent ?? "—"}{r.attendance_percent !== null ? "\u00a0%" : ""}</dd></div>}
-            <div><dt className="text-caption text-neutral-600">{t("score")}</dt><dd className="text-h4 font-semibold">{r.score === null || !data.submissions.some((row) => row.status === "graded") ? "—" : `${formatNumber(r.score, locale)}\u00a0%`}</dd></div>
-            <div><dt className="text-caption text-neutral-600">{t("needed")}</dt><dd className="text-h4 font-semibold">{r.pass_mark}{"\u00a0%"}</dd></div>
+            <div><dt className="text-caption text-neutral-600">{t("lessons")}</dt><dd className="text-body-lg font-semibold">{r.lesson_percent ?? "—"}{r.lesson_percent !== null ? "\u00a0%" : ""}</dd></div>
+            {r.sessions > 0 && <div><dt className="text-caption text-neutral-600">{t("attendance")}</dt><dd className="text-body-lg font-semibold">{r.attendance_percent ?? "—"}{r.attendance_percent !== null ? "\u00a0%" : ""}</dd></div>}
+            <div><dt className="text-caption text-neutral-600">{t("score")}</dt><dd className="text-body-lg font-semibold">{r.score === null || !data.submissions.some((row) => row.status === "graded") ? "—" : `${formatNumber(r.score, locale)}\u00a0%`}</dd></div>
+            <div><dt className="text-caption text-neutral-600">{t("needed")}</dt><dd className="text-body-lg font-semibold">{r.pass_mark}{"\u00a0%"}</dd></div>
           </dl>
         </Panel>
       )}

@@ -71,7 +71,7 @@ export async function PrayerView({ access, data, year, locale, today, formLabels
       <>
         <Panel title={s.title} description={[s.branch_id ? branchName.get(s.branch_id) : t("wholeChurch"), `${day(s.starts_on)} – ${day(s.ends_on)}`, s.schedule, s.meeting_place].filter(Boolean).join(" · ")}>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/app/evangelism?tab=prayer&year=${year}`} className="text-body-sm text-primary-700 underline-offset-2 hover:underline">← {t("prayer.all")}</Link>
+            <Link href={`/app/evangelism?tab=prayer&year=${year}`} className="text-body-sm text-link underline-offset-2 hover:underline">← {t("prayer.all")}</Link>
             <Badge tone={open ? "success" : "neutral"}>{t(`prayerStatus.${s.status}`)}</Badge>
             {s.campaign_id && campaignTitle.get(s.campaign_id) && <Badge tone="info">{campaignTitle.get(s.campaign_id)}</Badge>}
             {s.mission_id && missionTitle.get(s.mission_id) && <Badge tone="info">{missionTitle.get(s.mission_id)}</Badge>}
@@ -98,7 +98,7 @@ export async function PrayerView({ access, data, year, locale, today, formLabels
           )}
           {manage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.edit")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.edit")}</summary>
               <ActionForm action={savePrayerCampaign.bind(null, s.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                 {fields(s)}
               </ActionForm>
@@ -172,7 +172,7 @@ export async function PrayerView({ access, data, year, locale, today, formLabels
           {ofYear.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <Link href={link(row.id)} className="min-w-0">
-                <span className="block font-medium text-neutral-900 hover:text-primary-700">{row.title}</span>
+                <span className="block font-medium text-neutral-900 hover:text-link">{row.title}</span>
                 <span className="text-caption text-neutral-600">{[row.branch_id ? branchName.get(row.branch_id) : t("wholeChurch"), `${day(row.starts_on)} – ${day(row.ends_on)}`, row.schedule].filter(Boolean).join(" · ")}</span>
               </Link>
               <Badge tone={row.status === "open" ? "success" : "neutral"}>{t(`prayerStatus.${row.status}`)}</Badge>
@@ -183,7 +183,7 @@ export async function PrayerView({ access, data, year, locale, today, formLabels
       )}
       {canCreate && (
         <details>
-          <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("prayer.new")}</summary>
+          <summary className="cursor-pointer text-body-sm font-medium text-link">{t("prayer.new")}</summary>
           <ActionForm action={savePrayerCampaign.bind(null, null)} labels={formLabels} submitLabel={t("prayer.create")} connected resetOnSuccess>
             {fields(null)}
           </ActionForm>

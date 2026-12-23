@@ -76,8 +76,8 @@ export async function ClassWorkspace({
       <div className="flex flex-wrap items-center gap-2 text-body-sm text-neutral-700">
         <Badge tone={TONE[k.status]}>{t(`classStatus.${k.status}`)}</Badge>
         <span>{[data.course ? `${data.course.code} · ${data.course.title}` : null, t(`paces.${k.pace}`), t(`deliveries.${k.delivery}`), k.place, k.starts_on ? day(k.starts_on) : null].filter(Boolean).join(" · ")}</span>
-        {k.meeting_url && <a href={k.meeting_url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary-700">{t("classes.join")}</a>}
-        <Link href={courseHref} className="font-medium text-primary-700">{t("classes.content")}</Link>
+        {k.meeting_url && <a href={k.meeting_url} target="_blank" rel="noopener noreferrer" className="font-medium text-link">{t("classes.join")}</a>}
+        <Link href={courseHref} className="font-medium text-link">{t("classes.content")}</Link>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
@@ -88,7 +88,7 @@ export async function ClassWorkspace({
               return (
                 <li key={row.enrolment_id} className="flex flex-col gap-1 py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    {canManage ? <Link href={`/app/academy/students/${row.student_id}`} className="font-medium text-primary-700">{name(row.student_id)}</Link> : <span className="font-medium">{name(row.student_id)}</span>}
+                    {canManage ? <Link href={`/app/academy/students/${row.student_id}`} className="font-medium text-link">{name(row.student_id)}</Link> : <span className="font-medium">{name(row.student_id)}</span>}
                     <Badge tone={TONE[row.status]}>{t(`enrolmentStatus.${row.status}`)}</Badge>
                   </div>
                   <span className="text-caption text-neutral-700">
@@ -98,7 +98,7 @@ export async function ClassWorkspace({
                   {enrolment?.override_note && <span className="text-caption text-neutral-600">{enrolment.override_note}</span>}
                   {row.status === "enrolled" && (canManage || isLead) && (
                     <details>
-                      <summary className="cursor-pointer text-caption text-primary-700">{row.eligible ? t("classes.complete") : t("classes.completeAnyway")}</summary>
+                      <summary className="cursor-pointer text-caption text-link">{row.eligible ? t("classes.complete") : t("classes.completeAnyway")}</summary>
                       <ActionForm action={completeEnrolment.bind(null, row.enrolment_id)} labels={formLabels} submitLabel={t("classes.record")} variant="secondary" connected>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <Select id={`co_${row.enrolment_id}`} name="decision" label={t("classes.decision")} defaultValue={row.eligible ? "completed" : "failed"}>
@@ -120,7 +120,7 @@ export async function ClassWorkspace({
           </ul>
           {canManage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("classes.enrol")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("classes.enrol")}</summary>
               <ActionForm action={enrolStudent.bind(null, k.id)} labels={formLabels} submitLabel={t("classes.enrolSubmit")} variant="secondary" connected resetOnSuccess>
                 <Select id="en_student" name="student_id" label={t("classes.student")} defaultValue={candidates[0]?.id}>
                   {candidates.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
@@ -190,8 +190,8 @@ export async function ClassWorkspace({
                 <span><span className="font-medium">{session.topic}</span> <span className="text-caption text-neutral-600">· {t(`sessionKinds.${session.kind}`)} · {time(session.starts_at)}</span></span>
                 <Badge tone={session.status === "held" ? "success" : session.status === "cancelled" ? "neutral" : "info"}>{t(`sessionStatus.${session.status}`)}{session.status === "held" ? ` · ${marks.size}/${active.length + data.enrolments.filter((e) => e.status === "completed" || e.status === "failed").length}` : ""}</Badge>
               </summary>
-              {session.meeting_url && <p className="text-body-sm"><a href={session.meeting_url} target="_blank" rel="noopener noreferrer" className="text-primary-700">{t("classes.join")}</a></p>}
-              {session.recording_url && <p className="text-body-sm"><a href={session.recording_url} target="_blank" rel="noopener noreferrer" className="text-primary-700">{t("classes.recording")}</a></p>}
+              {session.meeting_url && <p className="text-body-sm"><a href={session.meeting_url} target="_blank" rel="noopener noreferrer" className="text-link">{t("classes.join")}</a></p>}
+              {session.recording_url && <p className="text-body-sm"><a href={session.recording_url} target="_blank" rel="noopener noreferrer" className="text-link">{t("classes.recording")}</a></p>}
               {session.kind !== "recorded" && session.status !== "cancelled" && data.enrolments.some((e) => e.status !== "requested" && e.status !== "declined" && e.status !== "withdrawn") && (
                 <ActionForm action={recordAttendance.bind(null, session.id)} labels={formLabels} submitLabel={t("classes.saveAttendance")} variant="secondary" connected>
                   <table className="w-full text-body-sm">
@@ -215,7 +215,7 @@ export async function ClassWorkspace({
                 </ActionForm>
               )}
               <details>
-                <summary className="cursor-pointer text-caption text-primary-700">{t("edit")}</summary>
+                <summary className="cursor-pointer text-caption text-link">{t("edit")}</summary>
                 <ActionForm action={saveSession.bind(null, k.id, session.id)} labels={formLabels} submitLabel={t("save")} variant="ghost" connected>
                   <SessionFields t={t} session={session} timeZone={timeZone} />
                 </ActionForm>
@@ -225,7 +225,7 @@ export async function ClassWorkspace({
         })}
         {data.sessions.length === 0 && <p className="text-body-sm text-neutral-600">{t("classes.noSessions")}</p>}
         <details>
-          <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("classes.addSession")}</summary>
+          <summary className="cursor-pointer text-body-sm font-medium text-link">{t("classes.addSession")}</summary>
           <ActionForm action={saveSession.bind(null, k.id, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
             <SessionFields t={t} session={null} timeZone={timeZone} />
           </ActionForm>
@@ -265,7 +265,7 @@ export async function ClassWorkspace({
         </ul>
         {canGrade && data.assessments.some((a) => a.kind === "practical") && active.length > 0 && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("classes.recordPractical")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("classes.recordPractical")}</summary>
             {data.assessments.filter((a) => a.kind === "practical").map((a) => (
               <div key={a.id} className="flex flex-col gap-2">
                 <h4 className="text-body-sm font-semibold">{a.title}</h4>

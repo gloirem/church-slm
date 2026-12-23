@@ -2,8 +2,6 @@
 
 export const CASE_TYPES = ["urgent", "bereavement", "medical", "widow", "orphan", "prisoner", "disaster", "in_kind", "schooling", "livelihood"] as const;
 export const PRIORITIES = ["P1", "P2", "P3", "P4"] as const;
-/** Days to answer, by priority (P1 vital, P2 urgent, P3 normal, P4 long-term support). */
-export const PRIORITY_DAYS: Record<(typeof PRIORITIES)[number], number> = { P1: 1, P2: 3, P3: 14, P4: 30 };
 export const CASE_STATUSES = ["registered", "assessed", "in_decision", "deferred", "granted", "paid", "follow_up", "long_term", "closed", "refused", "referred"] as const;
 export type CaseStatus = (typeof CASE_STATUSES)[number];
 export const OPEN_STATUSES: readonly CaseStatus[] = ["registered", "assessed", "in_decision", "deferred", "granted", "paid"];

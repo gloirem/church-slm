@@ -4,10 +4,8 @@ import { refresh } from "next/cache";
 import * as z from "zod";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
-import { getRequestChurch } from "@/lib/tenant/request";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
-import { zonedInstant } from "@/modules/operations/model";
-import { APPOINTMENT_MODES, CASE_CATEGORIES, CASE_STATUSES, CLASSIFICATIONS, CONFIDENTIALITY, FOLLOW_UPS, NOTE_KINDS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "./model";
+import { CASE_CATEGORIES, CASE_STATUSES, CLASSIFICATIONS, CONFIDENTIALITY, FOLLOW_UPS, NOTE_KINDS, PRAYER_CATEGORIES, PRAYER_STATUSES } from "./model";
 
 const validId = (id: string) => UUID_SCHEMA.safeParse(id).success;
 const uuid = z.string().refine(validId, "optionInvalid");
@@ -96,62 +94,6 @@ const reassignSchema = z.object({ profile_id: uuid, reason: z.string().trim().mi
 export async function reassignCase(caseId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(caseId)) return fail("invalid");
   return write(reassignSchema, formData, (context, values) => context.supabase.rpc("reassign_pastoral_case", { p_case_id: caseId, p_new_lead: values.profile_id, p_reason: values.reason }));
-}
-
-const requestSchema = z.object({ person_id: uuid, mode: option(APPOINTMENT_MODES), topic: text(200), preferred_times: text(300) });
-/** A member's request: no time is binding until a counsellor confirms one. */
-export async function requestAppointment(formData: FormData): Promise<ActionResult> {
-  return write(requestSchema, formData, async (context, values) => {
-    const { data: person } = await context.supabase.from("persons").select("primary_branch_id").eq("id", values.person_id).maybeSingle();
-    if (!person) return { error: { code: "42501" } };
-    return context.supabase.from("counseling_appointments").insert({ organization_id: context.organizationId, branch_id: person.primary_branch_id, ...values }).select("id").maybeSingle();
-  });
-}
-const clock = z.string().regex(/^\d{2}:\d{2}$/, "timeInvalid");
-const confirmSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateInvalid"),
-  from: clock,
-  to: clock,
-  mode: option(APPOINTMENT_MODES),
-  location: text(200),
-  meeting_link: z.string().trim().max(500, "tooLong").default("").refine((value) => value === "" || /^https:\/\/\S+$/.test(value), "urlInvalid").transform((value) => value || null),
-});
-/** The counsellor takes a request (or moves an appointment of theirs) and fixes the time, in the church's own clock. */
-export async function confirmAppointment(appointmentId: string, formData: FormData): Promise<ActionResult> {
-  if (!validId(appointmentId)) return fail("invalid");
-  const church = await getRequestChurch();
-  return write(confirmSchema, formData, async (context, values) => {
-    const starts_at = church ? zonedInstant(values.date, values.from, church.timeZone) : null;
-    const ends_at = church ? zonedInstant(values.date, values.to, church.timeZone) : null;
-    if (!starts_at || !ends_at || ends_at <= starts_at) return { error: { code: "23514" } };
-    return context.supabase
-      .from("counseling_appointments")
-      .update({ status: "confirmed", counselor_profile_id: context.userId, starts_at, ends_at, mode: values.mode, location: values.location, meeting_link: values.meeting_link })
-      .eq("id", appointmentId)
-      .select("id")
-      .maybeSingle();
-  });
-}
-const cancelSchema = z.object({ cancel_reason: text(300) });
-export async function setAppointmentStatus(appointmentId: string, status: "cancelled" | "completed" | "missed", formData: FormData): Promise<ActionResult> {
-  if (!validId(appointmentId)) return fail("invalid");
-  return write(cancelSchema, formData, (context, values) =>
-    context.supabase.from("counseling_appointments").update(status === "cancelled" ? { status, cancel_reason: values.cancel_reason } : { status }).eq("id", appointmentId).select("id").maybeSingle());
-}
-const apptNote = z.object({ body: required(8000) });
-export async function addAppointmentNote(appointmentId: string, formData: FormData): Promise<ActionResult> {
-  if (!validId(appointmentId)) return fail("invalid");
-  return write(apptNote, formData, (context, values) =>
-    context.supabase.from("counseling_appointment_notes").insert({ organization_id: context.organizationId, appointment_id: appointmentId, body: values.body }).select("id").maybeSingle());
-}
-const availabilitySchema = z.object({ branch_id: uuid, weekday: z.string().regex(/^[0-6]$/, "optionInvalid").transform(Number), starts: clock, ends: clock, mode: z.enum(["in_person", "online", "both"], "optionInvalid") });
-export async function addAvailability(formData: FormData): Promise<ActionResult> {
-  return write(availabilitySchema, formData, (context, values) =>
-    context.supabase.from("counselor_availability").insert({ organization_id: context.organizationId, profile_id: context.userId, ...values }).select("id").maybeSingle());
-}
-export async function removeAvailability(id: string): Promise<ActionResult> {
-  if (!validId(id)) return fail("invalid");
-  return write(null, null, (context) => context.supabase.from("counselor_availability").delete().eq("id", id).select("id").maybeSingle());
 }
 
 // ---------------------------------------------------------------------------

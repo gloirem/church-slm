@@ -13,7 +13,7 @@ const WORDS: Record<string, RegExp[]> = {
   fr: [/\bRLS\b/, /\bslug\b/i, /\bCMS\b/, /base de données/i, /rôles? système/i, /\bportée\b/i, /\bworkflow\b/i, /\btenant\b/i, /\bUUID\b/, /\bJSON\b/, /\bSQL\b/, /\bAPI\b/, /\btoken\b/i, /\bbackend\b/i, /\bserveur\b/i, /\bmodules?\b/i],
   en: [/\bRLS\b/, /\bslug\b/i, /\bCMS\b/, /\bdatabase\b/i, /system roles?/i, /\bscope\b/i, /\bworkflow\b/i, /\btenant\b/i, /\bUUID\b/, /\bJSON\b/, /\bSQL\b/, /\bAPI\b/, /\btoken\b/i, /\bbackend\b/i, /\bserver\b/i, /\bmodules?\b/i, /\bmedia id\b/i],
 };
-const ALLOWED = [/\.preview$/, /^admin\.previewBody$/, /^portal\.preview$/, /^designSystem\./, /^comms\.settings\.step/, /^academy\./, /^help\.pages\.academyCourse\./, /^cms\.errors\.notConnected$/];
+const ALLOWED = [/\.preview$/, /^admin\.previewBody$/, /^portal\.preview$/, /^comms\.settings\.step/, /^academy\./, /^help\.pages\.academyCourse\./, /^cms\.errors\.notConnected$/];
 
 function strings(value: unknown, path: string[] = []): [string, string][] {
   if (typeof value === "string") return [[path.join("."), value]];

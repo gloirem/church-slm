@@ -80,18 +80,6 @@ export async function saveInterview(id: string, formData: FormData): Promise<Act
   return { ok: true, id };
 }
 
-/** Takes an interview written by mistake out of the register (kept, never deleted). */
-export async function archiveInterview(id: string): Promise<ActionResult> {
-  if (!UUID_SCHEMA.safeParse(id).success) return fail("invalid");
-  const context = await staffContext();
-  if (!context.ok) return context.result;
-  const { data, error } = await context.supabase.from("pastoral_interviews").update({ archived_at: new Date().toISOString() }).eq("id", id).select("id").maybeSingle();
-  if (error) return failure(error);
-  if (!data) return fail("notAllowed");
-  refresh();
-  return { ok: true, id };
-}
-
 const commentSchema = z.object({
   comment_on: date,
   label: z.string().trim().min(1, "required").max(40, "tooLong"),

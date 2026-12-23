@@ -70,7 +70,7 @@ export default async function FinanceMobilePage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-body font-semibold text-neutral-900">{isOperator(row.provider) ? OPERATOR_NAMES[row.provider] : row.provider}</p>
-                    <p className="text-h4 font-bold tabular-nums text-neutral-900">{spacedPhone(row.phone)}</p>
+                    <p className="text-body-lg font-bold tabular-nums text-neutral-900">{spacedPhone(row.phone)}</p>
                     <p className="text-body-sm text-neutral-600">{row.holder} · {branchName.get(row.branch_id)}</p>
                   </div>
                   <Badge tone={row.is_active ? "success" : "neutral"}>{t(row.is_active ? "shown" : "hidden")}</Badge>

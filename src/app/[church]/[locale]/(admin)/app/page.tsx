@@ -108,7 +108,7 @@ export default async function DashboardPage() {
               </Link>
             )}
             {access.can("persons.create") && (
-              <Link href="/app/members/new" className="btn inline-flex min-h-11 items-center rounded-[14px] bg-white px-5 text-body-sm font-semibold text-neutral-900 shadow-lg hover:bg-white/90">
+              <Link href="/app/members/new" className="btn inline-flex min-h-11 items-center rounded-[14px] bg-white px-5 text-body-sm font-semibold text-neutral-900 shadow-elev-2 hover:bg-white/90">
                 {t("addMember")}
               </Link>
             )}

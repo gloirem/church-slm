@@ -225,7 +225,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
     <>
       {data.canManage && manageBranches.length > 0 && (
         <details className="rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-          <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("campaigns.new")}</summary>
+          <summary className="cursor-pointer font-display text-body font-semibold text-link">{t("campaigns.new")}</summary>
           <ActionForm action={saveCampaign.bind(null, null)} labels={formLabels} submitLabel={t("campaigns.create")} connected resetOnSuccess>
             {campaignFields("nc")}
           </ActionForm>
@@ -270,7 +270,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
         <ul className="flex flex-col divide-y divide-neutral-200">
           {rows.map((row) => (
             <li key={row.id}>
-              <Link href={href("followup", `&r=${row.id}`)} className={`flex flex-wrap items-center justify-between gap-2 py-2.5 hover:bg-neutral-50 ${row.id === responseId ? "bg-primary-50" : ""}`}>
+              <Link href={href("followup", `&r=${row.id}`)} className={`flex flex-wrap items-center justify-between gap-2 py-2.5 hover:bg-neutral-50 ${row.id === responseId ? "bg-brand-soft" : ""}`}>
                 <span className="min-w-0">
                   <span className="block font-medium text-neutral-900">{row.full_name ?? t("followup.anonymous")}</span>
                   <span className="text-caption text-neutral-600">{[row.reference, row.requests.map((request) => t(`requests.${request}`)).join(", "), row.campaign_id ? campaignTitle.get(row.campaign_id) : null, day(row.responded_on)].filter(Boolean).join(" · ")}</span>
@@ -364,7 +364,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
                     </Select>
                   </ActionForm>
                   <details>
-                    <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("followup.refer")}</summary>
+                    <summary className="cursor-pointer text-body-sm font-medium text-link">{t("followup.refer")}</summary>
                     <ActionForm action={addReferral.bind(null, r.id)} labels={formLabels} submitLabel={t("followup.referSubmit")} variant="secondary" connected resetOnSuccess>
                       <div className="grid gap-3 md:grid-cols-2">
                         <Select id="rf_target" name="target" label={t("followup.target")} defaultValue="new_believers">
@@ -376,7 +376,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
                     </ActionForm>
                   </details>
                   <details>
-                    <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("followup.connect")}</summary>
+                    <summary className="cursor-pointer text-body-sm font-medium text-link">{t("followup.connect")}</summary>
                     <ActionForm action={connectToChurch.bind(null, r.id)} labels={formLabels} submitLabel={t("followup.connectSubmit")} variant="secondary" confirm={t("followup.connectConfirm")} connected>
                       <Select id="cn_branch" name="branch_id" label={t("fields.branch")} defaultValue={r.branch_id}>
                         {access.branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
@@ -445,7 +445,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
           )}
           {orgManager && (!current || ["draft", "returned"].includes(current.status)) && (
             <details open={!current}>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{current ? t("strategy.edit") : t("strategy.create", { year })}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{current ? t("strategy.edit") : t("strategy.create", { year })}</summary>
               <ActionForm action={saveStrategy.bind(null, current?.id ?? null)} labels={formLabels} submitLabel={t("save")} connected>
                 <input type="hidden" name="year" value={year} />
                 <Input id="st_title" name="title" label={t("fields.title")} minLength={3} maxLength={160} defaultValue={current?.title ?? ""} required />
@@ -479,7 +479,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
             </ul>
             {data.canManage && (
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("plans.add")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("plans.add")}</summary>
                 <ActionForm action={addPlan} labels={formLabels} submitLabel={t("plans.addSubmit")} connected resetOnSuccess>
                   <input type="hidden" name="strategy_id" value={current.id} />
                   <div className="grid gap-3 md:grid-cols-3">
@@ -588,7 +588,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
       <PageHeader title={t("title")} description={t("description")} />
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
         {allowed.map((value) => (
-          <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-primary-600 text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
+          <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}
           </Link>
         ))}

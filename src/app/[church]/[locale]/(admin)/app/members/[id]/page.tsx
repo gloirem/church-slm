@@ -22,6 +22,7 @@ import { restoreMember, saveBaptism, saveCustomFields } from "@/modules/members/
 import { loadBaptism, loadFieldDefinitions } from "@/modules/members/lifecycle-queries";
 import { photoLinks, loadMember } from "@/modules/members/queries";
 import { InvitePanel } from "@/modules/portal/invite-panel";
+import { removeMemberPhoto } from "@/modules/members/photo-actions";
 import { PhotoUpload } from "@/modules/members/photo-upload";
 import { loadPortalAccess } from "@/modules/portal/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
@@ -152,6 +153,7 @@ export default async function MemberPage({ params }: Props) {
               labels={{ choose: t("photo.choose"), change: t("photo.change"), saving: t("photo.saving"), saved: t("photo.saved"), failed: t("photo.failed"), hint: t("photo.hint") }}
             />
           )}
+          {canEdit && person.photo_path && <ActionForm action={removeMemberPhoto.bind(null, person.id)} labels={formLabels} submitLabel={t("photo.remove")} confirm={t("photo.removeConfirm")} variant="ghost" connected quiet />}
           <Link href={`/app/members/cards?ids=${member.id}`} className={buttonClasses("secondary")}>
             <Icon name="file" className="size-4" />
             {t("photo.card")}

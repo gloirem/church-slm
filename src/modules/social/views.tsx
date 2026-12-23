@@ -124,7 +124,7 @@ export function ScheduleView({ extra, board, can, people, year, month, today, fo
                 {!aid && can.treasurer && on <= addDays(today, 2) && (
                   board.settings.fund_account_id ? (
                     <details>
-                      <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">Payer cette échéance</summary>
+                      <summary className="cursor-pointer text-body-sm font-semibold text-link">Payer cette échéance</summary>
                       <ActionForm action={recordDisbursement} labels={formLabels} submitLabel="Enregistrer le paiement" connected>
                         <input type="hidden" name="recurring_id" value={need.id} />
                         <input type="hidden" name="due_on" value={on} />
@@ -195,7 +195,7 @@ export function RegistersView({ extra, can, people, month, today, formLabels, t,
         {history.length > 0 && <p className="text-caption text-neutral-600">Dernière réévaluation le {fdate(history[0].created_at.slice(0, 10))} par {history[0].reviewed_by_name ?? "—"}{history[0].note ? ` : ${history[0].note}` : ""}</p>}
         {!row.ended_on && can.desk && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">Réévaluer</summary>
+            <summary className="cursor-pointer text-body-sm font-semibold text-link">Réévaluer</summary>
             <ActionForm action={reviewRegisterEntry.bind(null, row.id)} labels={formLabels} submitLabel="Enregistrer la réévaluation" variant="secondary" connected>
               <Criteria register={row.register} chosen={row.criteria} />
               <div className="grid gap-3 md:grid-cols-3">
@@ -245,7 +245,7 @@ export function RegistersView({ extra, can, people, month, today, formLabels, t,
         <Panel title={t(`registers.names.${selected}`)} description={`Accompagnement proposé : ${(MANUAL.months as Record<string, number>)[selected]} mois, puis réévaluation.`}>
           {can.desk && (
             <details open={rows.length === 0}>
-              <summary className="cursor-pointer text-body font-semibold text-primary-700">Inscrire une personne</summary>
+              <summary className="cursor-pointer text-body font-semibold text-link">Inscrire une personne</summary>
               <ActionForm action={addRegisterEntry} labels={formLabels} submitLabel="Inscrire" connected resetOnSuccess>
                 <input type="hidden" name="register" value={selected} />
                 <Criteria register={selected} />
@@ -373,7 +373,7 @@ export function OncallView({ extra, can, today, formLabels }: ViewProps) {
               <p className="text-body-sm text-neutral-700">Semaine du <b className="text-neutral-900">{fdate(week)}</b>{week === first ? " (cette semaine)" : ""}<span className="block text-body font-semibold text-neutral-900">{row ? [row.name, row.phone].filter(Boolean).join(" · ") : "À désigner"}</span></p>
               {can.lead && (
                 <details className="md:w-96">
-                  <summary className="cursor-pointer text-body-sm font-semibold text-primary-700">{row ? "Changer" : "Désigner quelqu’un"}</summary>
+                  <summary className="cursor-pointer text-body-sm font-semibold text-link">{row ? "Changer" : "Désigner quelqu’un"}</summary>
                 <ActionForm action={saveOncall.bind(null, week)} labels={formLabels} submitLabel="Enregistrer" variant="secondary" connected quiet>
                   <Input id={`oc_n_${week}`} name="name" label="Nom" list="social-team" defaultValue={row?.name ?? ""} maxLength={160} />
                   <Input id={`oc_p_${week}`} name="phone" type="tel" label="Téléphone" defaultValue={row?.phone ?? ""} maxLength={40} />

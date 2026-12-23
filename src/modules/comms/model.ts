@@ -12,8 +12,6 @@ export const APPROVED_AUDIENCES: readonly Audience[] = ["church", "branch", "peo
 export const PERSON_TYPES = ["member", "staff", "visitor", "student", "contact"] as const;
 export const CHANNELS = ["in_app", "email"] as const;
 export const MESSAGE_STATUSES = ["draft", "submitted", "approved", "returned", "sent", "cancelled"] as const;
-export const DELIVERY_STATUSES = ["queued", "sending", "sent", "failed", "skipped"] as const;
-export const SKIP_REASONS = ["no_consent", "no_address", "no_login", "cap", "provider_off", "cancelled"] as const;
 export const CAPTURE_METHODS = ["paper_form", "verbal"] as const;
 
 export interface CommsDashboard {

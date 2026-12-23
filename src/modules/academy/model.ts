@@ -11,15 +11,12 @@ export const CLASS_STATUSES = ["planned", "open", "running", "closed", "cancelle
 export const SESSION_KINDS = ["physical", "live", "recorded"] as const;
 export const SESSION_STATUSES = ["scheduled", "held", "cancelled"] as const;
 export const ATTENDANCE_STATUSES = ["present", "late", "absent", "excused"] as const;
-export const ENROLMENT_STATUSES = ["requested", "enrolled", "completed", "failed", "withdrawn", "declined"] as const;
 export const ASSESSMENT_KINDS = ["quiz", "exam", "assignment", "essay", "practical"] as const;
 export const QUESTION_KINDS = ["single", "multiple", "short", "long"] as const;
 export const STUDENT_STATUSES = ["active", "suspended", "withdrawn", "graduated"] as const;
-export const INSTRUCTOR_STATUSES = ["pending", "approved", "suspended", "retired"] as const;
 export const FEE_KINDS = ["registration", "course", "programme"] as const;
 export const CURRENCIES = ["USD", "CDF"] as const;
 export const PAYMENT_METHODS = ["cash", "mobile_money", "bank", "other"] as const;
-export const CERTIFICATE_STATUSES = ["valid", "revoked", "superseded"] as const;
 
 /** Files kept in private storage: lesson material, signatures, student work. */
 export const CONTENT_TYPES: Record<string, { ext: string; kind: (typeof RESOURCE_KINDS)[number] }> = {
@@ -135,11 +132,6 @@ export function parseOptions(text: string): { options: { id: string; text: strin
     if (marked) correct.push(id);
   });
   return { options, correct };
-}
-
-export function gradeFor(bands: { min: number; label: string }[], score: number | null): string | null {
-  if (score === null) return null;
-  return [...bands].sort((a, b) => b.min - a.min).find((band) => score >= band.min)?.label ?? null;
 }
 
 export type LessonBlock =

@@ -82,7 +82,7 @@ export async function OverviewView({ data, locale, today, access }: ViewContext)
             <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
               {d.contracts_ending.map((row) => (
                 <li key={row.contract_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  {row.name ? <Link href={`/app/hr/${row.employee_id}`} className="font-medium text-neutral-900 hover:text-primary-700">{row.name}</Link> : <span>{t("overview.someone")}</span>}
+                  {row.name ? <Link href={`/app/hr/${row.employee_id}`} className="font-medium text-neutral-900 hover:text-link">{row.name}</Link> : <span>{t("overview.someone")}</span>}
                   <Badge tone={daysUntil(row.ends_on, today) < 0 ? "danger" : "warning"}>{daysUntil(row.ends_on, today) < 0 ? t("overview.ended", { date: formatDayAndMonth(row.ends_on, locale) }) : t("overview.endsIn", { count: daysUntil(row.ends_on, today) })}</Badge>
                 </li>
               ))}
@@ -91,9 +91,9 @@ export async function OverviewView({ data, locale, today, access }: ViewContext)
         </Panel>
         <Panel title={t("overview.waiting")}>
           <ul className="flex flex-col gap-2 text-body-sm">
-            <li className="flex justify-between gap-2"><span>{t("overview.waitingLeave")}</span><Link href="/app/hr?tab=leave" className="font-semibold text-primary-700">{number(d.leave_waiting)}</Link></li>
-            <li className="flex justify-between gap-2"><span>{t("overview.waitingAppointments")}</span><Link href="/app/hr?tab=recruitment" className="font-semibold text-primary-700">{number(d.appointments_waiting)}</Link></li>
-            <li className="flex justify-between gap-2"><span>{t("overview.vacancies")}</span><Link href="/app/hr?tab=recruitment" className="font-semibold text-primary-700">{number(d.vacancies_open)}</Link></li>
+            <li className="flex justify-between gap-2"><span>{t("overview.waitingLeave")}</span><Link href="/app/hr?tab=leave" className="font-semibold text-link">{number(d.leave_waiting)}</Link></li>
+            <li className="flex justify-between gap-2"><span>{t("overview.waitingAppointments")}</span><Link href="/app/hr?tab=recruitment" className="font-semibold text-link">{number(d.appointments_waiting)}</Link></li>
+            <li className="flex justify-between gap-2"><span>{t("overview.vacancies")}</span><Link href="/app/hr?tab=recruitment" className="font-semibold text-link">{number(d.vacancies_open)}</Link></li>
             <li className="flex justify-between gap-2"><span>{t("overview.suspended")}</span><span className="font-semibold">{number(d.suspended)}</span></li>
           </ul>
         </Panel>
@@ -139,7 +139,7 @@ export async function StaffView({ access, data, locale, formLabels, query, peopl
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id} className="border-b border-neutral-200 last:border-0">
-                    <td className="py-2 pr-3"><Link href={`/app/hr/${row.id}`} className="font-medium text-neutral-900 hover:text-primary-700">{row.first_name} {row.last_name}</Link><span className="block text-caption text-neutral-600">{row.employee_number}</span></td>
+                    <td className="py-2 pr-3"><Link href={`/app/hr/${row.id}`} className="font-medium text-neutral-900 hover:text-link">{row.first_name} {row.last_name}</Link><span className="block text-caption text-neutral-600">{row.employee_number}</span></td>
                     <td className="px-3 py-2">{row.position_id ? positionTitle.get(row.position_id) : "—"}<span className="block text-caption text-neutral-600">{row.department_id ? departmentName.get(row.department_id) : ""}</span></td>
                     <td className="px-3 py-2">{branchName.get(row.branch_id) ?? "—"}</td>
                     <td className="px-3 py-2">{row.supervisor_employee_id ? data.staffName.get(row.supervisor_employee_id) : "—"}</td>
@@ -242,7 +242,7 @@ export async function StructureView({ access, data, formLabels }: ViewContext) {
           </ul>
           {manage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("structure.addDepartment")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("structure.addDepartment")}</summary>
               <ActionForm action={saveDepartment.bind(null, null)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Input id="dp_name" name="name" label={t("fields.name")} minLength={2} maxLength={120} required />
@@ -273,7 +273,7 @@ export async function StructureView({ access, data, formLabels }: ViewContext) {
                 </div>
                 {row.job_description && (
                   <details className="mt-1">
-                    <summary className="cursor-pointer text-caption text-primary-700">{t("structure.jobDescription")}</summary>
+                    <summary className="cursor-pointer text-caption text-link">{t("structure.jobDescription")}</summary>
                     <p className="whitespace-pre-line text-body-sm text-neutral-800">{row.job_description}</p>
                   </details>
                 )}
@@ -282,7 +282,7 @@ export async function StructureView({ access, data, formLabels }: ViewContext) {
           </ul>
           {manage && data.departments.length > 0 && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("structure.addPosition")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("structure.addPosition")}</summary>
               <ActionForm action={savePosition.bind(null, null)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Input id="ps_title" name="title" label={t("fields.title")} minLength={2} maxLength={120} required />
@@ -361,7 +361,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
           <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
             {data.vacancies.map((row) => (
               <li key={row.id} className="py-2">
-                <Link href={`/app/hr?tab=recruitment&v=${row.id}`} aria-current={row.id === vacancyId ? "page" : undefined} className="font-medium text-neutral-900 hover:text-primary-700">{row.title}</Link>
+                <Link href={`/app/hr?tab=recruitment&v=${row.id}`} aria-current={row.id === vacancyId ? "page" : undefined} className="font-medium text-neutral-900 hover:text-link">{row.title}</Link>
                 <span className="block text-caption text-neutral-600">{[positionTitle.get(row.position_id), branchName.get(row.branch_id), row.closes_on ? t("recruitment.closes", { date: day(row.closes_on) }) : null].filter(Boolean).join(" · ")}</span>
                 <Badge tone={row.status === "open" ? "success" : row.status === "filled" ? "info" : "neutral"}>{t(`vacancyStatus.${row.status}`)}</Badge>
               </li>
@@ -370,7 +370,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
           </ul>
           {manageBranches.length > 0 && data.positions.length > 0 && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("recruitment.newVacancy")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("recruitment.newVacancy")}</summary>
               <ActionForm action={saveVacancy.bind(null, null)} labels={formLabels} submitLabel={t("recruitment.create")} variant="secondary" connected resetOnSuccess>
                 <Input id="vc_title" name="title" label={t("fields.title")} minLength={3} maxLength={160} required />
                 <div className="grid gap-3 md:grid-cols-2">
@@ -433,7 +433,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
                               <p className="text-neutral-700">{t("recruitment.score", { score: item.score ?? 0 })} · {t(`recommendations.${item.recommendation}`)}{item.notes ? ` · ${item.notes}` : ""}{item.evaluated_by ? ` (${item.evaluated_by})` : ""}</p>
                             ) : (
                               <details>
-                                <summary className="cursor-pointer text-caption text-primary-700">{t("recruitment.evaluate")}</summary>
+                                <summary className="cursor-pointer text-caption text-link">{t("recruitment.evaluate")}</summary>
                                 <ActionForm action={evaluateInterview.bind(null, item.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                                   <div className="grid gap-3 md:grid-cols-3">
                                     <Input id={`ev_s_${item.id}`} name="score" type="number" min={1} max={5} label={t("recruitment.scoreLabel")} required />
@@ -451,7 +451,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
                         {!["appointed", "rejected", "withdrawn"].includes(row.status) && (
                           <div className="flex flex-wrap gap-3">
                             <details>
-                              <summary className="cursor-pointer text-caption text-primary-700">{t("recruitment.schedule")}</summary>
+                              <summary className="cursor-pointer text-caption text-link">{t("recruitment.schedule")}</summary>
                               <ActionForm action={scheduleInterview.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected resetOnSuccess>
                                 <div className="grid gap-3 md:grid-cols-3">
                                   <Input id={`iv_d_${row.id}`} name="scheduled_at" type="datetime-local" label={t("recruitment.when")} required />
@@ -461,7 +461,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
                               </ActionForm>
                             </details>
                             <details>
-                              <summary className="cursor-pointer text-caption text-primary-700">{t("recruitment.changeStatus")}</summary>
+                              <summary className="cursor-pointer text-caption text-link">{t("recruitment.changeStatus")}</summary>
                               <ActionForm action={setCandidateStatus.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                                 <Select id={`cs_${row.id}`} name="status" label={t("staff.status")} defaultValue={row.status}>
                                   {CANDIDATE_STATUSES.filter((value) => value !== "appointed").map((value) => <option key={value} value={value}>{t(`candidateStatus.${value}`)}</option>)}
@@ -470,7 +470,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
                             </details>
                             {!pending && ["shortlisted", "interview", "selected"].includes(row.status) && (
                               <details>
-                                <summary className="cursor-pointer text-caption font-semibold text-primary-700">{t("recruitment.propose")}</summary>
+                                <summary className="cursor-pointer text-caption font-semibold text-link">{t("recruitment.propose")}</summary>
                                 <ActionForm action={proposeAppointment} labels={formLabels} submitLabel={t("recruitment.proposeSubmit")} connected>
                                   <input type="hidden" name="kind" value="hire" />
                                   <input type="hidden" name="candidate_id" value={row.id} />
@@ -499,7 +499,7 @@ export async function RecruitmentView({ access, data, locale, today, formLabels,
               )}
               {manageBranches.some((branch) => branch.id === vacancy.branch_id) && vacancy.status === "open" && (
                 <details>
-                  <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("recruitment.addCandidate")}</summary>
+                  <summary className="cursor-pointer text-body-sm font-medium text-link">{t("recruitment.addCandidate")}</summary>
                   <ActionForm action={addCandidate.bind(null, vacancy.id)} labels={formLabels} submitLabel={t("recruitment.addCandidateSubmit")} variant="secondary" connected resetOnSuccess>
                     <div className="grid gap-3 md:grid-cols-3">
                       <Input id="ca_name" name="full_name" label={t("fields.fullName")} minLength={2} maxLength={160} required />

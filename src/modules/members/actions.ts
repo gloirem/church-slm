@@ -7,7 +7,6 @@ import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "./context";
 import { withWork } from "./model";
 import {
-  convertPersonSchema,
   memberStatusSchema,
   memberTransferSchema,
   registerMemberSchema,
@@ -95,24 +94,6 @@ export async function registerMember(formData: FormData): Promise<RegisterResult
     }
   }
   return { ok: true, id: data };
-}
-
-/** Makes a member of a person already on file (a visitor or a contact). */
-export async function convertPerson(formData: FormData): Promise<ActionResult> {
-  const parsed = convertPersonSchema.safeParse(readForm(formData));
-  if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
-  const context = await staffContext();
-  if (!context.ok) return context.result;
-
-  const { data, error } = await context.supabase.rpc("register_member", {
-    p_organization_id: context.organizationId,
-    p_branch_id: parsed.data.branch_id,
-    p_person_id: parsed.data.person_id,
-    p_status: parsed.data.status,
-    p_joined_on: parsed.data.joined_on ?? undefined,
-  });
-  if (error) return failure(error);
-  return data ? { ok: true, id: data } : fail("notAllowed");
 }
 
 /** Edits the person's details and the member's dates. Status and branch have their own actions. */

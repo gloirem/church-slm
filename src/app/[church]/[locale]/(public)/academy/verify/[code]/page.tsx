@@ -41,7 +41,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
             {result.replaced_by && <p>{t("replacedBy", { number: result.replaced_by })}</p>}
           </Card>
         )}
-        <p className="text-body-sm"><Link href="/academy/verify" className="font-medium text-primary-700">{t("another")}</Link></p>
+        <p className="text-body-sm"><Link href="/academy/verify" className="font-medium text-link">{t("another")}</Link></p>
       </div>
     </PublicPage>
   );

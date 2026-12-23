@@ -100,10 +100,6 @@ function Swatches({ names, colors }: { names: string[]; colors: string[] }) {
   );
 }
 
-export function Legend({ items }: { items: string[] }) {
-  return <Swatches names={items} colors={COLORS} />;
-}
-
 /** Two rounded bars side by side per label (income and expenses, actual and budget). */
 export function BarPairs({ label, data, names, format }: { label: string; data: { label: string; a: number; b: number }[]; names: [string, string]; format: (n: number) => string }) {
   const ticks = axisTicks(Math.max(1, ...data.flatMap((d) => [d.a, d.b])));
@@ -308,34 +304,6 @@ export function Ring({ label, value, of, caption, color = 1, size = "md" }: { la
   );
 }
 
-/** A half-circle gauge made of ticks, filled up to the share (a score out of 100, a budget used). */
-export function Gauge({ label, value, of, caption }: { label: string; value: number; of: number; caption?: string }) {
-  const share = of > 0 ? Math.max(0, Math.min(1, value / of)) : 0;
-  const ticks = 36;
-  return (
-    <figure className="flex flex-col items-center gap-1 text-center">
-      <svg viewBox="0 0 200 112" role="img" aria-label={`${label} : ${Math.round(share * 100)} %`} className="h-auto w-full max-w-60">
-        {Array.from({ length: ticks + 1 }, (_, i) => {
-          const angle = Math.PI * (1 - i / ticks);
-          const inner = 70;
-          const outer = 92;
-          const on = i / ticks <= share && share > 0;
-          return (
-            <line key={i} x1={100 + inner * Math.cos(angle)} y1={102 - inner * Math.sin(angle)} x2={100 + outer * Math.cos(angle)} y2={102 - outer * Math.sin(angle)} stroke={on ? `color-mix(in srgb, var(--chart-1) ${55 + (45 * i) / ticks}%, var(--chart-2))` : "var(--chart-track, var(--color-neutral-100))"} strokeWidth="4.5" strokeLinecap="round" />
-          );
-        })}
-        <text x="100" y="96" textAnchor="middle" fontSize="30" fontWeight="800" fill="var(--color-neutral-900)">
-          {Math.round(share * 100)}%
-        </text>
-      </svg>
-      <figcaption className="flex flex-col">
-        <span className="text-body-sm font-semibold text-neutral-800">{label}</span>
-        {caption && <span className="text-caption text-neutral-500">{caption}</span>}
-      </figcaption>
-    </figure>
-  );
-}
-
 /** A small trend line for inside a figure tile. */
 export function Sparkline({ values, color = 0, label }: { values: number[]; color?: number; label: string }) {
   if (values.length < 2) return null;
@@ -407,7 +375,7 @@ export function Kpi({ label, value, note, tone = "neutral", trend, trendColor = 
           <Sparkline values={trend} label={label} color={trendColor} />
         </dd>
       )}
-      {note && <dd className={`kpi-note w-max max-w-full truncate rounded-full px-2.5 py-0.5 text-caption font-semibold shadow-sm ${tones[tone]}`}>{marks[tone]}{note}</dd>}
+      {note && <dd className={`kpi-note w-max max-w-full truncate rounded-full px-2.5 py-0.5 text-caption font-semibold shadow-elev-1 ${tones[tone]}`}>{marks[tone]}{note}</dd>}
     </div>
   );
 }

@@ -104,7 +104,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </dl>
           {manage && current && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.edit")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.edit")}</summary>
               <form method="get" className="mt-2 flex flex-wrap items-end gap-2">
                 <div className="min-w-48 flex-1"><Input id="fq" name="q" label={t("staff.findMember")} defaultValue={personQuery} minLength={2} maxLength={60} /></div>
                 <button type="submit" className={buttonClasses("secondary")}>{t("staff.find")}</button>
@@ -138,7 +138,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           <ul className="flex flex-col divide-y divide-neutral-200 text-body-sm">
             {data.contacts.map((row) => (
               <li key={row.id} className="flex items-center justify-between gap-2 py-2">
-                <span>{row.priority}. <span className="font-medium">{row.name}</span>{row.relationship ? ` (${row.relationship})` : ""} · <a href={`tel:${row.phone}`} className="text-primary-700">{row.phone}</a></span>
+                <span>{row.priority}. <span className="font-medium">{row.name}</span>{row.relationship ? ` (${row.relationship})` : ""} · <a href={`tel:${row.phone}`} className="text-link">{row.phone}</a></span>
                 {manage && <ActionForm action={removeEmergencyContact.bind(null, row.id)} labels={formLabels} submitLabel={t("remove")} variant="ghost" connected quiet />}
               </li>
             ))}
@@ -146,7 +146,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </ul>
           {manage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.addContact")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.addContact")}</summary>
               <ActionForm action={addEmergencyContact.bind(null, e.id)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Input id="ec_name" name="name" label={t("fields.fullName")} maxLength={160} required />
@@ -173,7 +173,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
         {manage && current && (
           <div className="grid gap-4 xl:grid-cols-2">
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.changePost")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.changePost")}</summary>
               <ActionForm action={changePost.bind(null, e.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Select id="cp_pos" name="position_id" label={t("fields.position")} defaultValue={e.position_id ?? ""}>
@@ -197,7 +197,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
               </ActionForm>
             </details>
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.propose")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.propose")}</summary>
               <ActionForm action={proposeAppointment} labels={formLabels} submitLabel={t("recruitment.proposeSubmit")} variant="secondary" connected resetOnSuccess>
                 <input type="hidden" name="employee_id" value={e.id} />
                 <div className="grid gap-3 md:grid-cols-2">
@@ -240,7 +240,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
                 {manage && row.status === "active" && (
                   <div className="flex flex-wrap gap-4">
                     <details>
-                      <summary className="cursor-pointer text-caption text-primary-700">{t("file.renew")}</summary>
+                      <summary className="cursor-pointer text-caption text-link">{t("file.renew")}</summary>
                       <ActionForm action={renewContract.bind(null, row.id)} labels={formLabels} submitLabel={t("file.renew")} variant="secondary" connected>
                         <div className="grid gap-3 md:grid-cols-2">
                           <Input id={`rn_ref_${row.id}`} name="reference" label={t("file.reference")} maxLength={60} required />
@@ -250,7 +250,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
                       </ActionForm>
                     </details>
                     <details>
-                      <summary className="cursor-pointer text-caption text-primary-700">{t("file.endContract")}</summary>
+                      <summary className="cursor-pointer text-caption text-link">{t("file.endContract")}</summary>
                       <ActionForm action={endContract.bind(null, row.id)} labels={formLabels} submitLabel={t("file.endContract")} variant="secondary" connected confirm={t("file.endConfirm")}>
                         <div className="grid gap-3 md:grid-cols-2">
                           <Select id={`ec_st_${row.id}`} name="status" label={t("staff.status")} defaultValue="ended">
@@ -269,7 +269,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </ul>
           {manage && current && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.addContract")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.addContract")}</summary>
               <ActionForm action={addContract.bind(null, e.id)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-3">
                   <Input id="ct_ref" name="reference" label={t("file.reference")} maxLength={60} required />
@@ -311,7 +311,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </ul>
           {manage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.upload")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.upload")}</summary>
               <ActionForm action={uploadDocument.bind(null, { employeeId: e.id })} labels={formLabels} submitLabel={t("file.uploadSubmit")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Select id="dc_cat" name="category" label={t("file.category")} defaultValue="contract">
@@ -354,7 +354,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </ul>
           {manage && current && data.leaveTypes.length > 0 && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("leave.forSomeone")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("leave.forSomeone")}</summary>
               <ActionForm action={requestLeave} labels={formLabels} submitLabel={t("leave.submit")} variant="secondary" connected resetOnSuccess>
                 <input type="hidden" name="employee_id" value={e.id} />
                 <div className="grid gap-3 md:grid-cols-3">
@@ -393,7 +393,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </ul>
           {manage && current && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.addObjective")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.addObjective")}</summary>
               <ActionForm action={addObjective.bind(null, e.id)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                 <Input id="ob_title" name="title" label={t("fields.title")} minLength={3} maxLength={200} required />
                 <div className="grid gap-3 md:grid-cols-3">
@@ -419,7 +419,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           ))}
           {manage && openReviews.map((row) => (
             <details key={`w_${row.id}`}>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.writeReview", { cycle: cycleName.get(row.cycle_id) ?? "—" })}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.writeReview", { cycle: cycleName.get(row.cycle_id) ?? "—" })}</summary>
               <ActionForm action={writeManagerReview.bind(null, row.id)} labels={formLabels} submitLabel={t("file.giveReview")} variant="secondary" connected confirm={t("file.giveConfirm")}>
                 <Textarea id={`mr_a_${row.id}`} name="assessment" label={t("file.managerAssessment")} minLength={10} maxLength={4000} rows={3} required />
                 <div className="grid gap-3 md:grid-cols-2">
@@ -461,7 +461,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
           </ul>
           {manage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.addTraining")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.addTraining")}</summary>
               <ActionForm action={addTraining.bind(null, e.id)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-2">
                   <Input id="tn_title" name="title" label={t("fields.title")} minLength={3} maxLength={160} required />
@@ -509,7 +509,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
             {current && (
               <div className="flex flex-col gap-3">
                 <details>
-                  <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.addSalary")}</summary>
+                  <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.addSalary")}</summary>
                   <ActionForm action={addSalary.bind(null, e.id)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                     <div className="grid gap-3 md:grid-cols-2">
                       <Input id="sl_amt" name="base_amount" type="number" step="0.01" min={0} label={t("payroll.base")} required />
@@ -525,7 +525,7 @@ export default async function EmployeePage({ params, searchParams }: { params: P
                 </details>
                 {data.components.length > 0 && (
                   <details>
-                    <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("file.addOverride")}</summary>
+                    <summary className="cursor-pointer text-body-sm font-medium text-link">{t("file.addOverride")}</summary>
                     <ActionForm action={addEmployeeComponent.bind(null, e.id)} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
                       <div className="grid gap-3 md:grid-cols-2">
                         <Select id="ov_comp" name="component_id" label={t("payroll.components")} defaultValue={data.components[0]?.id}>

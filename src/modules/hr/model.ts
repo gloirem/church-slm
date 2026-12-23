@@ -8,7 +8,6 @@ export const CATEGORIES = ["full_time", "part_time", "ministry_worker", "contrac
 export const EMPLOYEE_STATUSES = ["active", "probation", "suspended", "left"] as const;
 export const END_REASONS = ["resigned", "contract_ended", "dismissed", "retired", "deceased", "other"] as const;
 export const POST_REASONS = ["transfer", "acting", "correction"] as const;
-export const HISTORY_REASONS = ["initial", "appointment", "promotion", "transfer", "leadership", "acting", "correction", "departure"] as const;
 export const APPOINTMENT_KINDS = ["hire", "promotion", "transfer", "leadership"] as const;
 export const VACANCY_STATUSES = ["draft", "open", "closed", "filled", "cancelled"] as const;
 export const CANDIDATE_STATUSES = ["applied", "shortlisted", "interview", "selected", "appointed", "rejected", "withdrawn"] as const;

@@ -25,7 +25,7 @@ export function LessonText({ text, reflect, remember }: { text: string; reflect:
         if (block.kind === "list") return <div key={index}>{list}</div>;
         return (
           <section key={index} className="flex flex-col gap-3 rounded-xl bg-neutral-100 px-6 py-6">
-            <p className="text-h4 font-extrabold tracking-tight text-neutral-900">{block.kind === "reflect" ? reflect : remember}</p>
+            <p className="text-body-lg font-extrabold tracking-tight text-neutral-900">{block.kind === "reflect" ? reflect : remember}</p>
             {list}
           </section>
         );

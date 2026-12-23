@@ -21,7 +21,7 @@ export async function loadHomeHelp(access: MembersAccess) {
     access.supabase.rpc("my_todo", { p_organization_id: access.organizationId }),
     access.supabase.rpc("gov_dashboard", { p_organization_id: access.organizationId, p_branch_id: null, p_from: from, p_to: today }),
   ]);
-  if (todo.error) return null;
+  if (todo.error || !todo.data) return null;
   const attention = Array.isArray((board.data as { attention?: unknown } | null)?.attention)
     ? ((board.data as { attention: { key: string; count: number | string; href: string }[] }).attention)
     : [];
@@ -100,7 +100,7 @@ export async function TodoCard({ data, celebrations }: { data: NonNullable<Await
   if (celebrations > 0) rows.push({ key: "celebrations", label: t("celebrations"), count: String(celebrations), href: "/app/members/celebrations" });
 
   return (
-    <section data-tour="todo" className="rounded-[24px] border border-neutral-200 bg-neutral-0 p-4 shadow-sm md:p-6">
+    <section data-tour="todo" className="rounded-[24px] border border-neutral-200 bg-neutral-0 p-4 shadow-elev-1 md:p-6">
       <h2 className="font-display text-h3 font-bold text-neutral-900">{t("title")}</h2>
       {rows.length === 0 ? (
         <p className="mt-2 flex items-center gap-2 text-body text-neutral-700">

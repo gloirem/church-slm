@@ -71,14 +71,14 @@ export async function CourseEditor({ data, formLabels, canEditDetails }: { data:
         ))}
         {data.modules.length > 0 && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("course.addLesson")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("course.addLesson")}</summary>
             <ActionForm action={saveLesson.bind(null, c.id, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
               <LessonFields t={t} modules={data.modules} lesson={null} />
             </ActionForm>
           </details>
         )}
         <details>
-          <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("course.addModule")}</summary>
+          <summary className="cursor-pointer text-body-sm font-medium text-link">{t("course.addModule")}</summary>
           <ActionForm action={saveModule.bind(null, c.id, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
             <div className="grid gap-3 sm:grid-cols-2">
               <Input id="md_title" name="title" label={t("fields.title")} maxLength={160} required />
@@ -164,7 +164,7 @@ export async function CourseEditor({ data, formLabels, canEditDetails }: { data:
           </details>
         ))}
         <details>
-          <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("course.addAssessment")}</summary>
+          <summary className="cursor-pointer text-body-sm font-medium text-link">{t("course.addAssessment")}</summary>
           <ActionForm action={saveAssessment.bind(null, c.id, null)} labels={formLabels} submitLabel={t("add")} variant="secondary" connected resetOnSuccess>
             <AssessmentFields t={t} modules={data.modules} assessment={null} />
           </ActionForm>

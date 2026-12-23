@@ -132,7 +132,7 @@ export default async function MemberHomePage() {
       {serving && (
         <section className="member-service" aria-labelledby="serving">
           <div className="min-w-0 flex-1">
-            <h2 id="serving" className="text-h4 font-extrabold tracking-tight">{sv("card.title")}</h2>
+            <h2 id="serving" className="text-body-lg font-extrabold tracking-tight">{sv("card.title")}</h2>
             <p>{service.departments.length <= 2 ? service.departments.map((row) => row.name).join(" · ") : sv("card.body")}</p>
             {toFix > 0 && <Badge tone="warning">{sv("card.fix", { count: toFix })}</Badge>}
           </div>

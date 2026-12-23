@@ -98,7 +98,7 @@ export async function OverviewView({ data, locale, timeZone, access }: EventsVie
           )}
         </Panel>
         <Panel title={t("overview.fees")} description={t("overview.feesBody")}>
-          <p className="text-heading-sm font-semibold text-neutral-900">{moneyList(d.fees, locale)}</p>
+          <p className="text-h3 font-semibold text-neutral-900">{moneyList(d.fees, locale)}</p>
           <HBars format={n} rows={[
             { label: t("overview.registered"), value: d.registered },
             { label: t("overview.waitlisted"), value: d.waitlisted },

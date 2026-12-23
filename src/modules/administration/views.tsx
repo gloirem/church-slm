@@ -48,7 +48,7 @@ export async function AdminTabs({ current }: { current: AdminPage }) {
           key={page.key}
           href={page.href}
           aria-current={page.key === current ? "page" : undefined}
-          className={cn("whitespace-nowrap rounded-full px-4 py-2 text-body-sm font-semibold", page.key === current ? "bg-neutral-0 text-neutral-900 shadow-sm" : "text-neutral-600 hover:text-neutral-900")}
+          className={cn("whitespace-nowrap rounded-full px-4 py-2 text-body-sm font-semibold", page.key === current ? "bg-neutral-0 text-neutral-900 shadow-elev-1" : "text-neutral-600 hover:text-neutral-900")}
         >
           {t(`pages.${page.key}`)}
         </Link>

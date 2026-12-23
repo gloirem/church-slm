@@ -41,7 +41,7 @@ export default async function AcademyPage({ searchParams }: { searchParams: Prom
     return (
       <>
         <NoAccess />
-        <p className="text-body-sm"><Link href="/me/academy" className="font-medium text-primary-700 hover:underline">{t("myAcademyLink")}</Link></p>
+        <p className="text-body-sm"><Link href="/me/academy" className="font-medium text-link hover:underline">{t("myAcademyLink")}</Link></p>
       </>
     );
   }
@@ -70,13 +70,13 @@ export default async function AcademyPage({ searchParams }: { searchParams: Prom
       <PageHeader title={t("title")} description={t("description")} />
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
         {allowed.map((value) => (
-          <Link key={value} href={`/app/academy?tab=${value}`} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-primary-600 text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
+          <Link key={value} href={`/app/academy?tab=${value}`} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}
           </Link>
         ))}
       </nav>
       {await View(context)}
-      <p className="text-caption text-neutral-600">{t("publicLinks")} <Link href="/academy" className="text-primary-700">/academy</Link> · <Link href="/academy/verify" className="text-primary-700">/academy/verify</Link></p>
+      <p className="text-caption text-neutral-600">{t("publicLinks")} <Link href="/academy" className="text-link">/academy</Link> · <Link href="/academy/verify" className="text-link">/academy/verify</Link></p>
     </>
   );
 }

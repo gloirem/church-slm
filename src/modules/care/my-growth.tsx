@@ -77,7 +77,7 @@ export async function MyGrowth({ access, personId, locale, today }: { access: Me
                     <legend className="pb-2 text-body-sm font-semibold text-neutral-900">{t("led.who")}</legend>
                     {group.roster.map((person) => (
                       <label key={person.id} className="flex min-h-11 items-center gap-3 text-body text-neutral-900">
-                        <input type="checkbox" name="present" value={person.id} defaultChecked={meeting.present.includes(person.id)} className="size-5 accent-primary-700" />
+                        <input type="checkbox" name="present" value={person.id} defaultChecked={meeting.present.includes(person.id)} className="size-5 accent-brand" />
                         {person.name}
                       </label>
                     ))}

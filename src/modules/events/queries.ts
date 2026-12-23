@@ -173,11 +173,3 @@ export async function loadMemberEvents(access: MembersAccess) {
       .filter((row) => row.event && row.plan && !["cancelled", "closed"].includes(row.plan.status)),
   };
 }
-
-/** Count for the member home panel. */
-export async function memberEventCount(access: MembersAccess): Promise<{ open: number; mine: number }> {
-  if (!access.supabase || !access.organizationId || !access.userId) return { open: 0, mine: 0 };
-  const { data } = await access.supabase.rpc("ev_member_events", { p_organization_id: access.organizationId });
-  const rows = (data ?? []) as unknown as MemberEvent[];
-  return { open: rows.filter((row) => row.open && !row.mine).length, mine: rows.filter((row) => row.mine).length };
-}

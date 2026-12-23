@@ -45,7 +45,7 @@ export async function LeaveView({ access, data, locale, formLabels, year }: View
               <li key={row.id} className="flex flex-col gap-2 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    <Link href={`/app/hr/${row.employee_id}`} className="font-medium text-neutral-900 hover:text-primary-700">{data.staffName.get(row.employee_id) ?? "—"}</Link>
+                    <Link href={`/app/hr/${row.employee_id}`} className="font-medium text-neutral-900 hover:text-link">{data.staffName.get(row.employee_id) ?? "—"}</Link>
                     <span className="block text-caption text-neutral-600">{typeName.get(row.leave_type_id)} · {day(row.starts_on)} → {day(row.ends_on)} · {t("leave.days", { count: Number(row.days) })}</span>
                   </span>
                   <Badge tone={LEAVE_TONE[row.status]}>{t(`leaveStatus.${row.status}`)}</Badge>
@@ -131,7 +131,7 @@ export async function LeaveView({ access, data, locale, formLabels, year }: View
                 </table>
               </div>
               <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("leave.setBalance")}</summary>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("leave.setBalance")}</summary>
                 <ActionForm action={saveBalance} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                   <input type="hidden" name="year" value={year} />
                   <div className="grid gap-3 md:grid-cols-3">
@@ -263,7 +263,7 @@ export async function PerformanceView({ access, data, locale, formLabels, query 
           {data.cycles.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <Link href={`/app/hr?tab=performance&c=${row.id}`} aria-current={row.id === cycleId ? "page" : undefined} className="font-medium text-neutral-900 hover:text-primary-700">{row.name}</Link>
+                <Link href={`/app/hr?tab=performance&c=${row.id}`} aria-current={row.id === cycleId ? "page" : undefined} className="font-medium text-neutral-900 hover:text-link">{row.name}</Link>
                 <span className="block text-caption text-neutral-600">{formatDayAndMonth(row.starts_on, locale)} → {formatDayAndMonth(row.ends_on, locale)}</span>
               </span>
               <span className="flex items-center gap-2">
@@ -277,7 +277,7 @@ export async function PerformanceView({ access, data, locale, formLabels, query 
         </ul>
         {manage && (
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("performance.newCycle")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("performance.newCycle")}</summary>
             <ActionForm action={addCycle} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
               <Input id="cy_name" name="name" label={t("fields.name")} minLength={3} maxLength={120} required />
               <div className="grid gap-3 md:grid-cols-2">
@@ -303,7 +303,7 @@ export async function PerformanceView({ access, data, locale, formLabels, query 
               <tbody>
                 {data.reviews.map((row) => (
                   <tr key={row.id} className="border-b border-neutral-200 last:border-0">
-                    <td className="py-2 pr-3"><Link href={`/app/hr/${row.employee_id}`} className="font-medium text-neutral-900 hover:text-primary-700">{data.staffName.get(row.employee_id) ?? "—"}</Link>{row.promotion_recommended && <span className="ml-1"><Badge tone="info">{t("performance.promotion")}</Badge></span>}</td>
+                    <td className="py-2 pr-3"><Link href={`/app/hr/${row.employee_id}`} className="font-medium text-neutral-900 hover:text-link">{data.staffName.get(row.employee_id) ?? "—"}</Link>{row.promotion_recommended && <span className="ml-1"><Badge tone="info">{t("performance.promotion")}</Badge></span>}</td>
                     <td className="px-3 py-2">{row.reviewer_employee_id ? data.staffName.get(row.reviewer_employee_id) : t("performance.hrReviews")}</td>
                     <td className="px-3 py-2"><Badge tone={row.status === "acknowledged" || row.status === "reviewed" ? "success" : "warning"}>{t(`reviewStatus.${row.status}`)}</Badge></td>
                     <td className="py-2 pl-3">{row.rating ? `${row.rating}/5` : "—"}</td>
@@ -426,7 +426,7 @@ export async function PayrollView({ access, data, locale, formLabels, query }: V
               return (
                 <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
-                    <Link href={`/app/hr?tab=payroll&r=${row.id}`} aria-current={row.id === runId ? "page" : undefined} className="font-medium text-neutral-900 hover:text-primary-700">{row.period}</Link>
+                    <Link href={`/app/hr?tab=payroll&r=${row.id}`} aria-current={row.id === runId ? "page" : undefined} className="font-medium text-neutral-900 hover:text-link">{row.period}</Link>
                     <span className="block text-caption text-neutral-600">{Object.entries(totals).map(([currency, value]) => `${t("payroll.net")} ${money(value.net, currency)}`).join(" · ") || "—"}</span>
                   </span>
                   <Badge tone={RUN_TONE[row.status]}>{t(`runStatus.${row.status}`)}</Badge>
@@ -463,7 +463,7 @@ export async function PayrollView({ access, data, locale, formLabels, query }: V
                         <td className="py-2 pr-3">
                           {data.staffName.get(row.employee_id) ?? "—"}
                           <details>
-                            <summary className="cursor-pointer text-caption text-primary-700">{t("payroll.lines")}</summary>
+                            <summary className="cursor-pointer text-caption text-link">{t("payroll.lines")}</summary>
                             <ul className="text-caption text-neutral-700">
                               {((row.lines ?? []) as unknown as PayslipLine[]).map((line) => <li key={line.code}>{line.name}: {money(line.amount, row.currency)}</li>)}
                             </ul>
@@ -513,7 +513,7 @@ export async function PayrollView({ access, data, locale, formLabels, query }: V
             {data.components.length === 0 && <li className="py-2 text-neutral-600">{t("payroll.noComponents")}</li>}
           </ul>
           <details>
-            <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("payroll.addComponent")}</summary>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("payroll.addComponent")}</summary>
             <ActionForm action={addComponent} labels={formLabels} submitLabel={t("structure.add")} variant="secondary" connected resetOnSuccess>
               <div className="grid gap-3 md:grid-cols-3">
                 <Input id="pc_code" name="code" label={t("payroll.code")} pattern="[a-z][a-z0-9_]{1,29}" maxLength={30} required />

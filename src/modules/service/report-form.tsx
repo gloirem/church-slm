@@ -192,7 +192,7 @@ export function ReportForm({ department, services, day, today, categories, opera
     return (
       <div role="status" className="flex flex-col items-center gap-4 rounded-2xl bg-neutral-0 px-6 py-10 text-center">
         <span className={`flex size-16 items-center justify-center rounded-full text-white ${message.tone === "ok" ? "bg-success" : "bg-warning"}`}><Icon name={message.tone === "ok" ? "check" : "offline"} className="size-8" /></span>
-        <p className="text-h4 font-bold text-neutral-900">{message.text}</p>
+        <p className="text-body-lg font-bold text-neutral-900">{message.text}</p>
       </div>
     );
   }
@@ -234,7 +234,7 @@ export function ReportForm({ department, services, day, today, categories, opera
         <label htmlFor={id} className="min-w-0 flex-1">{label}</label>
         <div className="flex shrink-0 items-center gap-1.5">
           <button type="button" aria-label={`${labels.less} : ${labelOf(field.l, locale)}`} onClick={() => step(-1)} className="service-step">−</button>
-          <input id={id} inputMode="numeric" autoComplete="off" value={value} placeholder="0" onChange={(event) => set(field.k, event.target.value.replace(/\D/g, "").slice(0, 6))} className="min-h-12 w-[4.75rem] rounded-xl border border-neutral-300 bg-neutral-0 text-center text-h4 font-bold tabular-nums" />
+          <input id={id} inputMode="numeric" autoComplete="off" value={value} placeholder="0" onChange={(event) => set(field.k, event.target.value.replace(/\D/g, "").slice(0, 6))} className="min-h-12 w-[4.75rem] rounded-xl border border-neutral-300 bg-neutral-0 text-center text-body-lg font-bold tabular-nums" />
           <button type="button" aria-label={`${labels.more} : ${labelOf(field.l, locale)}`} onClick={() => step(1)} className="service-step">+</button>
         </div>
       </div>

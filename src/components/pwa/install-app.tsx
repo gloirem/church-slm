@@ -106,7 +106,7 @@ export function InstallApp({ labels, tone = "light" }: { labels: InstallLabels; 
       className={
         dark
           ? "flex flex-col gap-3 rounded-[20px] border border-white/15 bg-white/[0.06] p-4"
-          : "flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-0 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+          : "flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-0 p-4 shadow-elev-1 sm:flex-row sm:items-center sm:justify-between"
       }
     >
       <div className="flex flex-col gap-1">

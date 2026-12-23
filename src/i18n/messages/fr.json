@@ -563,44 +563,6 @@
       }
     }
   },
-  "designSystem": {
-    "title": "Système de design",
-    "intro": "Référence interne des composants « Warm Paper » et de leurs états.",
-    "buttons": "Boutons",
-    "fields": "Champs",
-    "status": "Badges et états de synchronisation",
-    "notices": "Notices",
-    "data": "Données et états vides",
-    "sample": {
-      "primary": "Principal",
-      "secondary": "Secondaire",
-      "ghost": "Discret",
-      "danger": "Supprimer",
-      "disabled": "Désactivé",
-      "loading": "Envoi…",
-      "label": "Libellé",
-      "helper": "Texte d’aide sous le champ.",
-      "error": "Message d’erreur à côté du champ.",
-      "option": "Option",
-      "draft": "Brouillon",
-      "review": "En relecture",
-      "approved": "Approuvé",
-      "published": "Publié",
-      "archived": "Archivé",
-      "pending": "En attente d’envoi",
-      "saved": "Enregistré",
-      "failed": "Non envoyé",
-      "noticeInfo": "Information utile à l’utilisateur.",
-      "noticeSuccess": "Enregistré — confirmé par le serveur.",
-      "noticePending": "En attente d’envoi — conservé sur cet appareil.",
-      "noticeError": "L’envoi a échoué. Votre saisie est conservée : réessayez.",
-      "statLabel": "Indicateur",
-      "emptyTitle": "Rien à afficher pour l’instant",
-      "emptyBody": "Une phrase explique ce qui apparaîtra ici.",
-      "money": "Montants",
-      "dates": "Dates et heures"
-    }
-  },
   "site": {
     "translationNotice": "Ce contenu n’est pas encore disponible en français : il est affiché en anglais.",
     "share": {
@@ -996,8 +958,6 @@
     "navigation": {
       "header": "En-tête",
       "footer": "Pied de page",
-      "headerHint": "Cinq liens au plus restent lisibles sur un écran d’ordinateur.",
-      "footerHint": "Liens secondaires, en bas de chaque page.",
       "empty": "Aucun lien : le menu par défaut est affiché.",
       "hidden": "Masqué",
       "moveUp": "Monter « {label} »",
@@ -1482,8 +1442,10 @@
       "saving": "Envoi…",
       "saved": "Photo enregistrée.",
       "failed": "La photo n’a pas été enregistrée. Réessayez.",
-      "hint": "Sur téléphone, l’appareil photo s’ouvre. La photo est réduite avant l’envoi.",
-      "card": "Carte de membre"
+      "hint": "Prenez la photo ou choisissez-la dans la galerie. Elle est réduite avant l’envoi.",
+      "card": "Carte de membre",
+      "remove": "Retirer la photo",
+      "removeConfirm": "Retirer cette photo ?"
     },
     "work": {
       "legend": "Travail",
@@ -1825,7 +1787,6 @@
     },
     "reading": {
       "title": "Ma lecture biblique",
-      "teaser": "Suivez le plan de lecture de l’église, à votre rythme.",
       "open": "Ouvrir ma lecture",
       "back": "Retour à mon espace",
       "noRecord": "Votre compte n’est pas encore relié à une fiche.",
@@ -1841,7 +1802,6 @@
       "streak": "Jours d’affilée",
       "total": "Lectures terminées",
       "week": "Vos sept derniers jours",
-      "todayOpen": "lecture du jour",
       "toPickUp": "à reprendre",
       "today": "Lecture du jour",
       "notStarted": "Ce plan commence le {date}.",
@@ -1938,7 +1898,6 @@
     },
     "care": {
       "title": "Prière, écoute et croissance",
-      "teaser": "Confier une demande de prière ou demander à rencontrer un pasteur.",
       "open": "Ouvrir",
       "back": "Mon espace",
       "description": "Ce que vous confiez ici est lu par l’équipe pastorale de {church}, jamais par l’administration.",
@@ -1971,7 +1930,6 @@
         "anyone": "Peu importe",
         "day": "Jour",
         "time": "Heure",
-        "anyTime": "Peu importe",
         "taken": "déjà prise",
         "full": "Toutes les heures de ce jour sont prises. Choisissez un autre jour.",
         "topic": "Sujet, en quelques mots",
@@ -2034,7 +1992,6 @@
     },
     "formation": {
       "title": "Ma formation",
-      "teaser": "Méditations de l’église et programmes de prière, de jeûne ou d’étude.",
       "open": "Ouvrir ma formation",
       "back": "Retour à mon espace",
       "body": "Les méditations de l’église et les programmes que vous choisissez de suivre.",
@@ -2078,40 +2035,33 @@
     },
     "giving": {
       "title": "Mes dons",
-      "teaser": "Vos dons confirmés et leurs reçus.",
       "open": "Voir mes dons"
     },
     "hr": {
       "title": "Mon dossier RH",
-      "teaser": "Pour le personnel de l’église : congés, pointage, évaluations et bulletins.",
       "open": "Ouvrir"
     },
     "academy": {
       "title": "Mon espace étudiant",
-      "teaser": "Suivez vos cours, vos leçons et vos résultats.",
       "open": "Ouvrir mes cours"
     },
     "inbox": {
       "title": "Mes messages",
-      "teaser": "Messages de l’église, de vos ministères et de l’Académie, et vos choix pour l’e-mail.",
       "unread": "{count, plural, one {# message non lu} other {# messages non lus}}",
       "open": "Ouvrir"
     },
     "events": {
       "title": "Mes événements",
-      "teaser": "Inscriptions, billets et équipes des événements de l’église.",
       "open": "{count, plural, one {# événement ouvert aux inscriptions} other {# événements ouverts aux inscriptions}}",
       "mine": "{count, plural, one {# billet} other {# billets}}",
       "action": "Voir les événements"
     },
     "data": {
       "title": "Mes données",
-      "teaser": "Voir vos droits, demander une copie, une correction ou une suppression de vos données.",
       "open": "Mes données"
     },
     "meetings": {
       "title": "Mes réunions",
-      "teaser": "Les réunions auxquelles vous êtes invité(e) et leurs procès-verbaux.",
       "open": "Mes réunions",
       "waiting": "{count, plural, one {# réunion ou action en attente} other {# réunions ou actions en attente}}"
     },
@@ -2922,8 +2872,7 @@
       "cancelConfirm": "Annuler ce rendez-vous ?",
       "move": "Déplacer",
       "note": "Note confidentielle",
-      "noteHelper": "Lue par vous seul. Elle ne peut plus être modifiée ensuite.",
-      "noteSubmit": "Ajouter la note"
+      "noteHelper": "Lue par vous seul. Elle ne peut plus être modifiée ensuite."
     },
     "availability": {
       "title": "Mes heures de réception",
@@ -3920,7 +3869,6 @@
     "preview": "Les ministères s'affichent ici une fois la base de données connectée.",
     "mine": "Mes ministères",
     "registry": "Tous les ministères",
-    "registryBody": "La liste des ministères et départements de l'église. Pour rejoindre l'un d'eux, adressez-vous à son responsable.",
     "joinHint": "Vous ne faites encore partie d'aucun ministère. Le responsable du ministère qui vous intéresse peut vous inscrire.",
     "empty": "Aucun ministère pour l'instant",
     "emptyManage": "Créez les ministères de l'église ci-dessous, ou partez de la liste proposée.",
@@ -4088,7 +4036,12 @@
       "reportsShort": "Rapports",
       "budgetShort": "Budget",
       "noLeader": "Sans responsable",
-      "toRead": "{count} à lire"
+      "toRead": "{count} à lire",
+      "directory": "Les départements",
+      "directoryBody": "Touchez un département pour l’ouvrir.",
+      "follow": "Chiffres de l’année {year}",
+      "yours": "Vous y servez",
+      "count": "{count, plural, =0 {Équipe à inscrire} one {# personne} other {# personnes}}"
     },
     "kpi": {
       "members": "Membres",
@@ -4111,8 +4064,6 @@
       "pinned": "Épinglée",
       "removeConfirm": "Retirer cette annonce ?",
       "myTasks": "Mes tâches",
-      "noTasks": "Aucune tâche ouverte pour vous.",
-      "notMember": "Vous suivez ce ministère sans en être membre.",
       "allTasks": "Toutes les tâches",
       "objectives": "Objectifs {year}"
     },
@@ -4247,7 +4198,117 @@
       "quarter": "Trimestre",
       "year": "Année"
     },
-    "weekReports": "Rapports de la semaine"
+    "weekReports": "Rapports de la semaine",
+    "home": {
+      "start": "Pour commencer",
+      "steps": {
+        "leader": "Choisir le responsable",
+        "members": "Inscrire l’équipe",
+        "activity": "Prévoir une première activité",
+        "report": "Régler le rapport de la semaine"
+      },
+      "team": "L’équipe ({count})",
+      "noTeam": "Personne n’est encore inscrit dans ce département.",
+      "manageTeam": "Gérer l’équipe",
+      "call": "Appeler",
+      "callName": "Appeler {name}",
+      "whatsappName": "Écrire à {name} sur WhatsApp",
+      "copyNumbers": "Copier les numéros",
+      "copied": "Numéros copiés",
+      "copyFailed": "Copie impossible",
+      "churchEvent": "Événement de l’église",
+      "lastEvents": "Déjà passés : {list}",
+      "documents": "Documents de l’équipe",
+      "documentsBody": "Réservés aux responsables du département.",
+      "download": "Télécharger",
+      "downloading": "Préparation…",
+      "downloadFailed": "Réessayer",
+      "weekly": "Derniers rapports de la semaine",
+      "sentBy": "Envoyé par {name}",
+      "reportState": {
+        "sent": "À lire",
+        "returned": "À corriger",
+        "approved": "Approuvé"
+      },
+      "tools": {
+        "couples": {
+          "title": "Suivi des couples",
+          "body": "Fiancés, mariages, dossiers, leçons et fiches."
+        },
+        "service": {
+          "title": "Mon rapport de la semaine",
+          "body": "À envoyer depuis votre téléphone."
+        },
+        "social": {
+          "title": "Demandes d’aide sociale",
+          "body": "Dossiers, cotisations et caisse du département."
+        },
+        "evangelism": {
+          "title": "Évangélisation",
+          "body": "Sorties, personnes touchées et suivi."
+        },
+        "visitors": {
+          "title": "Visiteurs",
+          "body": "Les nouveaux et leur accompagnement."
+        },
+        "finance": {
+          "title": "Finances",
+          "body": "Caisses, dépenses et demandes."
+        },
+        "giving": {
+          "title": "Dîmes et offrandes",
+          "body": "Les entrées du culte."
+        },
+        "attendance": {
+          "title": "Cultes et présences",
+          "body": "Les comptages de chaque culte."
+        },
+        "academy": {
+          "title": "E-learning",
+          "body": "Cours, élèves et leçons."
+        },
+        "interviews": {
+          "title": "Entretiens pastoraux",
+          "body": "Les rendez-vous et la file d’attente."
+        },
+        "care": {
+          "title": "Soin pastoral",
+          "body": "Les personnes à visiter et à soutenir."
+        },
+        "groups": {
+          "title": "Cellules de maison",
+          "body": "Les groupes et leurs responsables."
+        },
+        "facilities": {
+          "title": "Salles et matériel",
+          "body": "Réservations, matériel et entretien."
+        },
+        "projects": {
+          "title": "Projets",
+          "body": "Budget et avancement des travaux."
+        },
+        "website": {
+          "title": "Site de l’église",
+          "body": "Pages, affiches et actualités."
+        },
+        "communications": {
+          "title": "Messages",
+          "body": "Annonces envoyées aux membres."
+        },
+        "members": {
+          "title": "Membres",
+          "body": "Le registre de l’église."
+        },
+        "governance": {
+          "title": "Gouvernance",
+          "body": "Documents, réunions et conformité."
+        },
+        "events": {
+          "title": "Événements",
+          "body": "Le calendrier de l’église et les inscriptions."
+        }
+      }
+    }
   },
   "social": {
     "title": "Département social",
@@ -4519,9 +4580,6 @@
     },
     "charts": {
       "spending": "Aides par poste",
-      "spendingBody": "Payé (contresigné) par rapport à l'enveloppe du budget.",
-      "spendingNoBudget": "Payé (contresigné) cette année.",
-      "noSpending": "Aucune aide payée cette année.",
       "needs": "Niveau de besoin",
       "needsBody": "Dernière grille de chaque dossier.",
       "noAssessments": "Aucune grille remplie.",
@@ -6123,8 +6181,7 @@
       "accessExternal": "Un lien à envoyer par WhatsApp. La personne choisit son mot de passe, puis se connecte avec son numéro.",
       "accessMember": "Le lien ouvre l’espace membre, où se trouvent aussi les cours.",
       "hasLogin": "Ce dossier est relié à un compte.",
-      "noLogin": "Pas encore de compte",
-      "memberLogin": "Le membre ouvre « Mon Académie » avec son compte de l’église."
+      "noLogin": "Pas encore de compte"
     },
     "applications": {
       "waiting": "Inscriptions en attente ({count})",
@@ -6163,7 +6220,8 @@
       "member": "Membre de l’église",
       "notMember": "Pas membre (formateur externe)",
       "qualifications": "Qualifications",
-      "bio": "Présentation"
+      "bio": "Présentation",
+      "edit": "Corriger la fiche"
     },
     "classes": {
       "title": "Classes ({count})",
@@ -8802,9 +8860,6 @@
       "notes": "Notes confidentielles",
       "notesHelper": "Visibles seulement par vous et le pasteur principal."
     },
-    "sheetTitle": "Fiche d’entretien pastoral",
-    "nth": "{number}ᵉ entretien",
-    "sheetConfidential": "Entretien confidentiel · réservé au pasteur et aux responsables autorisés",
     "sections": {
       "1": "1. Informations générales",
       "2": "2. Demande exprimée",
@@ -8824,15 +8879,10 @@
       "followStatus": "Statut du suivi"
     },
     "years": "{count, plural, one {# an} other {# ans}}",
-    "lastVisit": "dernière visite le {date}",
-    "seeSheet": "Voir cette fiche",
-    "previousPoints": "Points à vérifier (prévus lors de la dernière visite) :",
     "first": "Premier entretien avec cette personne.",
     "save": "Enregistrer la fiche",
-    "editDetails": "Modifier la date, l’heure ou le pasteur",
     "box": {
       "lieu": "Lieu de l’entretien",
-      "lieuHelper": "Bureau pastoral, domicile…",
       "demande": "Ce que la personne exprime, avec ses propres mots",
       "deroulement": "Contexte, situation actuelle, faits marquants",
       "discernement": "Discernement spirituel et observations du pasteur",
@@ -9772,6 +9822,15 @@
           "Touchez « Enregistrer le numéro », puis envoyez une petite somme pour essayer."
         ],
         "tip": "Les dons notés par les membres attendent votre validation dans le Journal."
+      },
+      "couples": {
+        "title": "Suivi des couples",
+        "purpose": "Le parcours des fiancés vers le mariage et l’accompagnement des couples.",
+        "steps": [
+          "Ajoutez le couple dans « Base des couples ».",
+          "Cochez chaque séance suivie dans son dossier, onglet Parcours.",
+          "Onglet « Cours en ligne » : ouvrez les 24 leçons aux deux fiancés."
+        ]
       }
     },
     "tour": {
@@ -10147,5 +10206,13 @@
       "reset": "Revenir à la fiche prête",
       "resetConfirm": "Remplacer vos questions par la fiche prête ?"
     }
+  },
+  "couples": {
+    "title": "Suivi des couples",
+    "description": "Du premier contact au mariage, puis l’accompagnement. Confidentiel : seuls les responsables du département et le pasteur ouvrent cette page.",
+    "back": "Le département",
+    "loading": "Ouverture des dossiers…",
+    "saving": "Enregistrement…",
+    "failed": "L’outil ne s’est pas ouvert. Rechargez la page."
   }
 }

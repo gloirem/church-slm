@@ -563,44 +563,6 @@
       }
     }
   },
-  "designSystem": {
-    "title": "Design system",
-    "intro": "Internal reference for the “Warm Paper” components and their states.",
-    "buttons": "Buttons",
-    "fields": "Fields",
-    "status": "Badges and sync states",
-    "notices": "Notices",
-    "data": "Data and empty states",
-    "sample": {
-      "primary": "Primary",
-      "secondary": "Secondary",
-      "ghost": "Ghost",
-      "danger": "Delete",
-      "disabled": "Disabled",
-      "loading": "Sending…",
-      "label": "Label",
-      "helper": "Helper text under the field.",
-      "error": "Error message next to the field.",
-      "option": "Option",
-      "draft": "Draft",
-      "review": "Under review",
-      "approved": "Approved",
-      "published": "Published",
-      "archived": "Archived",
-      "pending": "Waiting to send",
-      "saved": "Saved",
-      "failed": "Not sent",
-      "noticeInfo": "Useful information for the user.",
-      "noticeSuccess": "Saved — confirmed by the server.",
-      "noticePending": "Waiting to send — kept on this device.",
-      "noticeError": "Sending failed. What you typed is kept: try again.",
-      "statLabel": "Indicator",
-      "emptyTitle": "Nothing to show yet",
-      "emptyBody": "One sentence explains what will appear here.",
-      "money": "Amounts",
-      "dates": "Dates and times"
-    }
-  },
   "site": {
     "translationNotice": "This content is not available in English yet: it is shown in French.",
     "share": {
@@ -996,8 +958,6 @@
     "navigation": {
       "header": "Header",
       "footer": "Footer",
-      "headerHint": "Up to five links stay readable on a computer screen.",
-      "footerHint": "Secondary links, at the bottom of every page.",
       "empty": "No link: the default menu is shown.",
       "hidden": "Hidden",
       "moveUp": "Move “{label}” up",
@@ -1482,8 +1442,10 @@
       "saving": "Sending…",
       "saved": "Photo saved.",
       "failed": "The photo was not saved. Try again.",
-      "hint": "On a phone, the camera opens. The photo is shrunk before sending.",
-      "card": "Membership card"
+      "hint": "Take the photo or choose it from the gallery. It is made smaller before it is sent.",
+      "card": "Membership card",
+      "remove": "Remove the photo",
+      "removeConfirm": "Remove this photo?"
     },
     "work": {
       "legend": "Work",
@@ -1825,7 +1787,6 @@
     },
     "reading": {
       "title": "My Bible reading",
-      "teaser": "Follow the church’s reading plan at your own pace.",
       "open": "Open my reading",
       "back": "Back to my space",
       "noRecord": "Your account is not linked to a record yet.",
@@ -1841,7 +1802,6 @@
       "streak": "Days in a row",
       "total": "Readings finished",
       "week": "Your last seven days",
-      "todayOpen": "today’s reading",
       "toPickUp": "to pick up",
       "today": "Today’s reading",
       "notStarted": "This plan starts on {date}.",
@@ -1938,7 +1898,6 @@
     },
     "care": {
       "title": "Prayer, counsel and growth",
-      "teaser": "Share a prayer request or ask to meet a pastor.",
       "open": "Open",
       "back": "My space",
       "description": "What you share here is read by the pastoral team of {church}, never by administration.",
@@ -1971,7 +1930,6 @@
         "anyone": "Any pastor",
         "day": "Day",
         "time": "Time",
-        "anyTime": "Any time",
         "taken": "already taken",
         "full": "Every time that day is taken. Choose another day.",
         "topic": "Subject, in a few words",
@@ -2034,7 +1992,6 @@
     },
     "formation": {
       "title": "My formation",
-      "teaser": "The church’s devotionals and programmes of prayer, fasting or study.",
       "open": "Open my formation",
       "back": "Back to my space",
       "body": "The church’s devotionals and the programmes you choose to follow.",
@@ -2078,40 +2035,33 @@
     },
     "giving": {
       "title": "My giving",
-      "teaser": "Your confirmed gifts and their receipts.",
       "open": "See my giving"
     },
     "hr": {
       "title": "My HR file",
-      "teaser": "For church staff: leave, check-in, reviews and payslips.",
       "open": "Open"
     },
     "academy": {
       "title": "My student space",
-      "teaser": "Follow your courses, lessons and results.",
       "open": "Open my courses"
     },
     "inbox": {
       "title": "My messages",
-      "teaser": "Messages from the church, your ministries and the Academy, and your e-mail choices.",
       "unread": "{count, plural, one {# unread message} other {# unread messages}}",
       "open": "Open"
     },
     "events": {
       "title": "My events",
-      "teaser": "Registration, tickets and teams for the church’s events.",
       "open": "{count, plural, one {# event open for registration} other {# events open for registration}}",
       "mine": "{count, plural, one {# ticket} other {# tickets}}",
       "action": "See events"
     },
     "data": {
       "title": "My data",
-      "teaser": "See your rights, ask for a copy, a correction or a deletion of your data.",
       "open": "My data"
     },
     "meetings": {
       "title": "My meetings",
-      "teaser": "The meetings you are invited to and their minutes.",
       "open": "My meetings",
       "waiting": "{count, plural, one {# meeting or action waiting} other {# meetings or actions waiting}}"
     },
@@ -2922,8 +2872,7 @@
       "cancelConfirm": "Cancel this appointment?",
       "move": "Move",
       "note": "Confidential note",
-      "noteHelper": "Read by you alone. It cannot be changed afterwards.",
-      "noteSubmit": "Add the note"
+      "noteHelper": "Read by you alone. It cannot be changed afterwards."
     },
     "availability": {
       "title": "My counselling hours",
@@ -3920,7 +3869,6 @@
     "preview": "Ministries appear here once the database is connected.",
     "mine": "My ministries",
     "registry": "All ministries",
-    "registryBody": "The church's ministries and departments. To join one, speak to its leader.",
     "joinHint": "You do not serve in any ministry yet. The leader of the ministry you are interested in can add you.",
     "empty": "No ministries yet",
     "emptyManage": "Create the church's ministries below, or start from the suggested list.",
@@ -4088,7 +4036,12 @@
       "reportsShort": "Reports",
       "budgetShort": "Budget",
       "noLeader": "No leader",
-      "toRead": "{count} to read"
+      "toRead": "{count} to read",
+      "directory": "Departments",
+      "directoryBody": "Tap a department to open it.",
+      "follow": "Figures for {year}",
+      "yours": "You serve here",
+      "count": "{count, plural, =0 {Team to register} one {# person} other {# people}}"
     },
     "kpi": {
       "members": "Members",
@@ -4111,8 +4064,6 @@
       "pinned": "Pinned",
       "removeConfirm": "Remove this announcement?",
       "myTasks": "My tasks",
-      "noTasks": "No open tasks for you.",
-      "notMember": "You oversee this ministry without being a member.",
       "allTasks": "All tasks",
       "objectives": "Objectives {year}"
     },
@@ -4247,7 +4198,117 @@
       "quarter": "Quarter",
       "year": "Year"
     },
-    "weekReports": "Reports of the week"
+    "weekReports": "Reports of the week",
+    "home": {
+      "start": "To begin",
+      "steps": {
+        "leader": "Choose the leader",
+        "members": "Add the team",
+        "activity": "Plan a first activity",
+        "report": "Set up the weekly report"
+      },
+      "team": "The team ({count})",
+      "noTeam": "Nobody is registered in this department yet.",
+      "manageTeam": "Manage the team",
+      "call": "Call",
+      "callName": "Call {name}",
+      "whatsappName": "Write to {name} on WhatsApp",
+      "copyNumbers": "Copy the numbers",
+      "copied": "Numbers copied",
+      "copyFailed": "Could not copy",
+      "churchEvent": "Church event",
+      "lastEvents": "Already held: {list}",
+      "documents": "Team documents",
+      "documentsBody": "For the department’s leaders only.",
+      "download": "Download",
+      "downloading": "Preparing…",
+      "downloadFailed": "Try again",
+      "weekly": "Latest weekly reports",
+      "sentBy": "Sent by {name}",
+      "reportState": {
+        "sent": "To read",
+        "returned": "To correct",
+        "approved": "Approved"
+      },
+      "tools": {
+        "couples": {
+          "title": "Couples",
+          "body": "Engaged couples, weddings, files, lessons and sheets."
+        },
+        "service": {
+          "title": "My weekly report",
+          "body": "Send it from your phone."
+        },
+        "social": {
+          "title": "Social requests",
+          "body": "Cases, contributions and the department’s fund."
+        },
+        "evangelism": {
+          "title": "Evangelism",
+          "body": "Outings, people reached and follow-up."
+        },
+        "visitors": {
+          "title": "Visitors",
+          "body": "Newcomers and their welcome."
+        },
+        "finance": {
+          "title": "Finance",
+          "body": "Accounts, expenses and requests."
+        },
+        "giving": {
+          "title": "Tithes and offerings",
+          "body": "What each service received."
+        },
+        "attendance": {
+          "title": "Services and attendance",
+          "body": "The counts of each service."
+        },
+        "academy": {
+          "title": "E-learning",
+          "body": "Courses, students and lessons."
+        },
+        "interviews": {
+          "title": "Pastoral interviews",
+          "body": "Appointments and the waiting list."
+        },
+        "care": {
+          "title": "Pastoral care",
+          "body": "People to visit and support."
+        },
+        "groups": {
+          "title": "Home cells",
+          "body": "Groups and their leaders."
+        },
+        "facilities": {
+          "title": "Rooms and equipment",
+          "body": "Bookings, equipment and upkeep."
+        },
+        "projects": {
+          "title": "Projects",
+          "body": "Budget and progress of works."
+        },
+        "website": {
+          "title": "Church website",
+          "body": "Pages, posters and news."
+        },
+        "communications": {
+          "title": "Messages",
+          "body": "Announcements sent to members."
+        },
+        "members": {
+          "title": "Members",
+          "body": "The church register."
+        },
+        "governance": {
+          "title": "Governance",
+          "body": "Documents, meetings and compliance."
+        },
+        "events": {
+          "title": "Events",
+          "body": "The church calendar and registrations."
+        }
+      }
+    }
   },
   "social": {
     "title": "Social department",
@@ -4519,9 +4580,6 @@
     },
     "charts": {
       "spending": "Aid by heading",
-      "spendingBody": "Paid (countersigned) against the budget envelope.",
-      "spendingNoBudget": "Paid (countersigned) this year.",
-      "noSpending": "No aid paid this year.",
       "needs": "Level of need",
       "needsBody": "Latest grid of each case.",
       "noAssessments": "No grid filled in.",
@@ -6123,8 +6181,7 @@
       "accessExternal": "A link to send on WhatsApp. The person chooses a password, then signs in with their number.",
       "accessMember": "The link opens the member space, which also holds the courses.",
       "hasLogin": "This file is linked to an account.",
-      "noLogin": "No account yet",
-      "memberLogin": "The member opens “My Academy” with their church account."
+      "noLogin": "No account yet"
     },
     "applications": {
       "waiting": "Registrations waiting ({count})",
@@ -6163,7 +6220,8 @@
       "member": "Church member",
       "notMember": "Not a member (external instructor)",
       "qualifications": "Qualifications",
-      "bio": "Profile"
+      "bio": "Profile",
+      "edit": "Correct the record"
     },
     "classes": {
       "title": "Classes ({count})",
@@ -8802,9 +8860,6 @@
       "notes": "Confidential notes",
       "notesHelper": "Seen only by you and the senior pastor."
     },
-    "sheetTitle": "Pastoral interview sheet",
-    "nth": "Interview no. {number}",
-    "sheetConfidential": "Confidential interview · for the pastor and authorised leaders only",
     "sections": {
       "1": "1. General information",
       "2": "2. Request",
@@ -8824,15 +8879,10 @@
       "followStatus": "Follow-up status"
     },
     "years": "{count, plural, one {# year} other {# years}}",
-    "lastVisit": "last visit on {date}",
-    "seeSheet": "See that sheet",
-    "previousPoints": "Points to check (planned at the last visit):",
     "first": "First interview with this person.",
     "save": "Save the sheet",
-    "editDetails": "Change the date, time or pastor",
     "box": {
       "lieu": "Place of the interview",
-      "lieuHelper": "Pastoral office, home…",
       "demande": "What the person says, in their own words",
       "deroulement": "Context, current situation, key facts",
       "discernement": "Spiritual discernment and the pastor's observations",
@@ -9772,6 +9822,15 @@
           "Tap “Save the number”, then send a small amount to try it."
         ],
         "tip": "Gifts noted by members wait for your approval in the Journal."
+      },
+      "couples": {
+        "title": "Couples",
+        "purpose": "The path of engaged couples to marriage, and the follow-up of couples.",
+        "steps": [
+          "Add the couple in “Base des couples”.",
+          "Tick each session attended in their file, tab Parcours.",
+          "Tab “Cours en ligne”: open the 24 lessons to both partners."
+        ]
       }
     },
     "tour": {
@@ -10147,5 +10206,13 @@
       "reset": "Back to the ready-made form",
       "resetConfirm": "Replace your questions with the ready-made form?"
     }
+  },
+  "couples": {
+    "title": "Couples",
+    "description": "From first contact to the wedding, then follow-up. Confidential: only the department’s leaders and the pastor open this page. The tool is in French.",
+    "back": "The department",
+    "loading": "Opening the files…",
+    "saving": "Saving…",
+    "failed": "The tool did not open. Reload the page."
   }
 }

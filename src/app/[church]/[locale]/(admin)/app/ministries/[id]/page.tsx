@@ -14,6 +14,8 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
+import { getAdminSections, sectionsForUser } from "@/modules/admin/sections";
+import { loadMyWorkspace } from "@/modules/admin/my-workspace";
 import { getMembersAccess } from "@/modules/members/access";
 import {
   acknowledgeReport,
@@ -57,8 +59,11 @@ import {
   REPORT_PERIODS,
   TASK_PRIORITIES,
   WORKSPACE_TABS,
+  type MemberRole,
   type WorkspaceTab,
 } from "@/modules/ministries/model";
+import { departmentTools, whatsappNumber } from "@/modules/ministries/home";
+import { CopyNumbers, DocumentButton } from "@/modules/ministries/home-client";
 import { findPeople, loadWorkspace } from "@/modules/ministries/queries";
 import { todayIn } from "@/modules/reading/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
@@ -87,6 +92,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   const tab: WorkspaceTab = isTab(query.tab) ? query.tab : "overview";
   const data = await loadWorkspace(access, id, year, tab, today);
   if (!data) return <NoAccess />;
+  const workspace = tab === "overview" ? await loadMyWorkspace(church.slug) : null;
   const { ministry, board, roster, names } = data;
   const staff = board.can_manage;
   const number = (value: number) => formatNumber(Math.round(value), locale);
@@ -117,73 +123,200 @@ export default async function MinistryPage({ params, searchParams }: { params: P
     </span>
   );
 
-  // -- Overview -------------------------------------------------------------------------------
+  // -- First page: who, what is coming, what to open -------------------------------------------
   const overview = () => {
+    const home = data.home;
     const upcoming = data.activities.filter((row) => row.status === "planned" && row.starts_on >= today).slice(0, 6);
+    const events = home?.events.filter((row) => !row.past).reverse() ?? [];
+    const past = home?.events.filter((row) => row.past).slice(0, 3) ?? [];
     const myTasks = data.tasks.filter((row) => me && row.assignee_person_id === me.person_id && !["done", "cancelled"].includes(row.status));
+    const objectives = data.objectives.filter((row) => row.status !== "cancelled");
     const used = board.budget_usd > 0 ? Math.round(((board.paid_usd + board.committed_usd) * 100) / board.budget_usd) : null;
+    const visible = new Set(sectionsForUser(getAdminSections(church), workspace?.held ?? new Set(), workspace !== null && workspace.departments.length > 0).map((section) => section.key));
+    const tools = home ? departmentTools(home.code, visible) : [];
+    const phones = home?.phones ?? {};
+    const numbers = current.flatMap((row) => (phones[row.person_id] ? [phones[row.person_id]] : []));
+    const titleOf = (title: { fr?: string; en?: string } | null) => (locale === "en" ? title?.en || title?.fr : title?.fr || title?.en) ?? "";
+    // What is still missing, as things to do rather than as zeros.
+    const steps = staff
+      ? [
+          !current.some((row) => row.role === "leader") && { key: "leader", href: href("members") },
+          current.length < 2 && { key: "members", href: href("members") },
+          !data.activities.length && { key: "activity", href: href("activities") },
+          !home?.reports.length && { key: "report", href: `/app/ministries/service/${id}` },
+        ].filter((step): step is { key: string; href: string } => Boolean(step))
+      : [];
+    const figures = [
+      board.activities_planned > 0 && <Kpi key="activities" label={t("kpi.activities")} value={`${board.activities_done}/${board.activities_planned}`} />,
+      board.tasks_open > 0 && <Kpi key="tasks" label={t("kpi.tasks")} value={number(board.tasks_open)} note={board.tasks_late ? t("kpi.late", { count: board.tasks_late }) : undefined} tone={board.tasks_late ? "bad" : "neutral"} />,
+      objectives.length > 0 && <Kpi key="objectives" label={t("kpi.objectives")} value={`${board.objectives}\u00a0%`} />,
+      used !== null && <Kpi key="budget" label={t("kpi.budget")} value={`${used}\u00a0%`} note={board.budget_status ? t(`budgetStatus.${board.budget_status}`) : undefined} tone={board.budget_status === "returned" || used > 100 ? "bad" : "neutral"} />,
+    ].filter(Boolean);
+    const card = "flex min-h-20 flex-col justify-center gap-0.5 rounded-lg border border-neutral-200 bg-neutral-0 p-4 transition hover:border-brand focus-visible:outline-2";
     return (
       <>
-        <dl className="grid grid-cols-2 gap-3 xl:grid-cols-6 [&>*]:min-w-0">
-          <Kpi label={t("kpi.members")} value={number(board.members)} note={board.volunteers ? t("hq.volunteers", { count: board.volunteers }) : undefined} />
-          <Kpi label={t("kpi.activities")} value={`${board.activities_done}/${board.activities_planned}`} />
-          <Kpi label={t("kpi.tasks")} value={number(board.tasks_open)} note={board.tasks_late ? t("kpi.late", { count: board.tasks_late }) : undefined} tone={board.tasks_late ? "bad" : "neutral"} />
-          <Kpi label={t("kpi.objectives")} value={`${board.objectives}\u00a0%`} />
-          <Kpi label={t("kpi.reports")} value={number(board.reports_submitted)} />
-          <Kpi label={t("kpi.budget")} value={used === null ? null : `${used}\u00a0%`} note={board.budget_status ? t(`budgetStatus.${board.budget_status}`) : t("budget.none")} tone={board.budget_status === "returned" ? "bad" : used !== null && used > 100 ? "bad" : "neutral"} />
-        </dl>
-        <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
-          <Panel title={t("overview.upcoming")}>
-            {upcoming.length ? (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+          {home?.couples && (
+            <li>
+              <Link href="/app/ministries/couples" className="flex h-full min-h-20 flex-col justify-center gap-0.5 rounded-lg bg-brand p-4 text-white transition hover:bg-brand-hover focus-visible:outline-2">
+                <span className="font-display text-body font-semibold">{t("home.tools.couples.title")}</span>
+                <span className="text-body-sm opacity-90">{t("home.tools.couples.body")}</span>
+              </Link>
+            </li>
+          )}
+          {tools.map((tool) => (
+            <li key={tool.key}>
+              <Link href={tool.href} className={`${card} h-full`}>
+                <span className="font-display text-body font-semibold text-neutral-900">{t(`home.tools.${tool.key}.title`)}</span>
+                <span className="text-body-sm text-neutral-600">{t(`home.tools.${tool.key}.body`)}</span>
+              </Link>
+            </li>
+          ))}
+          {me && (
+            <li>
+              <Link href="/me/service" className={`${card} h-full`}>
+                <span className="font-display text-body font-semibold text-neutral-900">{t("home.tools.service.title")}</span>
+                <span className="text-body-sm text-neutral-600">{t("home.tools.service.body")}</span>
+              </Link>
+            </li>
+          )}
+        </ul>
+        {figures.length > 0 && <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4 [&>*]:min-w-0">{figures}</dl>}
+        {steps.length > 0 && (
+          <Panel title={t("home.start")}>
+            <ul className="flex flex-col divide-y divide-neutral-200">
+              {steps.map((step) => (
+                <li key={step.key}>
+                  <Link href={step.href} className="flex min-h-12 items-center justify-between gap-3 py-2 text-body text-neutral-900 underline-offset-2 hover:underline">
+                    {t(`home.steps.${step.key}`)}
+                    <span aria-hidden className="text-neutral-500">›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+        <div className="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+          <Panel title={t("home.team", { count: current.length })}>
+            {current.length ? (
               <ul className="flex flex-col divide-y divide-neutral-200">
-                {upcoming.map((row) => (
-                  <li key={row.id} className="flex items-start gap-3 py-2.5">
-                    <span className="w-16 shrink-0 text-body-sm font-semibold text-neutral-900">{shortDate(row.starts_on)}</span>
-                    <span className="min-w-0">
-                      <span className="block font-medium text-neutral-900">{row.title}</span>
-                      <span className="text-caption text-neutral-600">{[t(`kinds.${row.kind}`), row.starts_at?.slice(0, 5), row.location].filter(Boolean).join(" · ")}</span>
-                    </span>
-                  </li>
-                ))}
+                {current.map((row) => {
+                  const phone = phones[row.person_id];
+                  const wa = phone ? whatsappNumber(phone) : null;
+                  return (
+                    <li key={row.person_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+                      <span className="min-w-0">
+                        <span className="block font-medium text-neutral-900">{row.name}</span>
+                        <span className="text-caption text-neutral-600">{t(`roles.${row.role as MemberRole}`)}</span>
+                      </span>
+                      {phone && (
+                        <span className="flex items-center gap-2">
+                          <a href={`tel:${phone.split(/[/,;]/)[0].replace(/[^\d+]/g, "")}`} aria-label={t("home.callName", { name: row.name })} className={buttonClasses("secondary", "min-h-10 px-3 py-1 text-body-sm")}>{t("home.call")}</a>
+                          {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label={t("home.whatsappName", { name: row.name })} className={buttonClasses("secondary", "min-h-10 px-3 py-1 text-body-sm")}>WhatsApp</a>}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-body-sm text-neutral-600">{t("home.noTeam")}</p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {staff && <Link href={href("members")} className={buttonClasses("primary", "min-h-10 px-3 py-1 text-body-sm")}>{t("home.manageTeam")}</Link>}
+              {numbers.length > 1 && <CopyNumbers numbers={numbers} label={t("home.copyNumbers")} done={t("home.copied")} failed={t("home.copyFailed")} />}
+            </div>
+          </Panel>
+          <Panel title={t("overview.upcoming")}>
+            {upcoming.length + events.length > 0 ? (
+              <ul className="flex flex-col divide-y divide-neutral-200">
+                {[
+                  ...upcoming.map((row) => ({ id: row.id, day: row.starts_on, title: row.title, note: [t(`kinds.${row.kind}`), row.starts_at?.slice(0, 5), row.location].filter(Boolean).join(", ") })),
+                  ...events.map((row) => ({ id: row.id, day: row.starts_at.slice(0, 10), title: titleOf(row.title), note: [t("home.churchEvent"), row.venue].filter(Boolean).join(", ") })),
+                ]
+                  .sort((a, b) => a.day.localeCompare(b.day))
+                  .map((row) => (
+                    <li key={row.id} className="flex items-start gap-3 py-2.5">
+                      <span className="w-24 shrink-0 text-body-sm font-semibold text-neutral-900">{shortDate(row.day)}</span>
+                      <span className="min-w-0">
+                        <span className="block font-medium text-neutral-900">{row.title}</span>
+                        <span className="text-caption text-neutral-600">{row.note}</span>
+                      </span>
+                    </li>
+                  ))}
               </ul>
             ) : (
               <p className="text-body-sm text-neutral-600">{t("overview.nothingPlanned")}</p>
             )}
+            {past.length > 0 && <p className="text-caption text-neutral-600">{t("home.lastEvents", { list: past.map((row) => `${titleOf(row.title)} (${longDate(row.starts_at.slice(0, 10))})`).join(", ") })}</p>}
             <Link href={href("activities")} className={buttonClasses("secondary", "self-start")}>{t("overview.calendar")}</Link>
           </Panel>
-          <Panel title={t("overview.announcements")}>
-            {data.announcements.length ? (
-              <ul className="flex flex-col gap-3">
-                {data.announcements.map((row) => (
-                  <li key={row.id} className="rounded-md border border-neutral-200 p-3">
-                    <p className="flex flex-wrap items-center gap-2 font-medium text-neutral-900">
-                      {row.pinned && <Badge tone="info">{t("overview.pinned")}</Badge>}
-                      {row.title}
-                    </p>
-                    <p className="mt-1 whitespace-pre-line text-body-sm text-neutral-700">{row.body}</p>
-                    <div className="mt-1 flex items-center justify-between gap-2 text-caption text-neutral-600">
-                      <span>{[row.author_name, shortDate(row.created_at.slice(0, 10))].filter(Boolean).join(" · ")}</span>
-                      {staff && <ActionForm action={removeAnnouncement.bind(null, row.id)} labels={formLabels} submitLabel={t("remove")} variant="ghost" confirm={t("overview.removeConfirm")} connected quiet />}
-                    </div>
+          {home && home.documents.length > 0 && (
+            <Panel title={t("home.documents")} description={t("home.documentsBody")}>
+              <ul className="flex flex-col divide-y divide-neutral-200">
+                {home.documents.map((row) => (
+                  <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                    <span className="min-w-0 flex-1 basis-52">
+                      <span className="block font-medium text-neutral-900">{row.title}</span>
+                      {row.note && <span className="text-caption text-neutral-600">{row.note}</span>}
+                    </span>
+                    <DocumentButton id={row.id} label={t("home.download")} busy={t("home.downloading")} failed={t("home.downloadFailed")} />
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="text-body-sm text-neutral-600">{t("overview.noAnnouncements")}</p>
-            )}
-            {staff && (
-              <details>
-                <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("overview.announce")}</summary>
-                <ActionForm action={addAnnouncement.bind(null, id)} labels={formLabels} submitLabel={t("overview.publish")} connected resetOnSuccess>
-                  <Input id="an_title" name="title" label={t("fields.title")} maxLength={160} required />
-                  <Textarea id="an_body" name="body" label={t("fields.message")} maxLength={2000} rows={3} required />
-                  <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="pinned" className="size-4" /> {t("overview.pin")}</label>
-                </ActionForm>
-              </details>
-            )}
-          </Panel>
-          <Panel title={t("overview.myTasks")}>
-            {myTasks.length ? (
+            </Panel>
+          )}
+          {home && home.reports.length > 0 && (
+            <Panel title={t("home.weekly")}>
+              <ul className="flex flex-col divide-y divide-neutral-200">
+                {home.reports.map((row) => (
+                  <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                    <span className="min-w-0">
+                      <span className="block font-medium text-neutral-900">{longDate(row.held_on)}</span>
+                      <span className="text-caption text-neutral-600">{t("home.sentBy", { name: row.by })}</span>
+                    </span>
+                    <Badge tone={row.state === "approved" ? "success" : row.state === "returned" ? "danger" : "info"}>{t(`home.reportState.${row.state}`)}</Badge>
+                  </li>
+                ))}
+              </ul>
+              {staff && <Link href="/app/ministries/service" className={buttonClasses("secondary", "self-start")}>{t("weekReports")}</Link>}
+            </Panel>
+          )}
+          {(staff || data.announcements.length > 0) && (
+            <Panel title={t("overview.announcements")}>
+              {data.announcements.length ? (
+                <ul className="flex flex-col gap-3">
+                  {data.announcements.map((row) => (
+                    <li key={row.id} className="rounded-md border border-neutral-200 p-3">
+                      <p className="flex flex-wrap items-center gap-2 font-medium text-neutral-900">
+                        {row.pinned && <Badge tone="info">{t("overview.pinned")}</Badge>}
+                        {row.title}
+                      </p>
+                      <p className="mt-1 whitespace-pre-line text-body-sm text-neutral-700">{row.body}</p>
+                      <div className="mt-1 flex items-center justify-between gap-2 text-caption text-neutral-600">
+                        <span>{[row.author_name, shortDate(row.created_at.slice(0, 10))].filter(Boolean).join(", ")}</span>
+                        {staff && <ActionForm action={removeAnnouncement.bind(null, row.id)} labels={formLabels} submitLabel={t("remove")} variant="ghost" confirm={t("overview.removeConfirm")} connected quiet />}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-body-sm text-neutral-600">{t("overview.noAnnouncements")}</p>
+              )}
+              {staff && (
+                <details>
+                  <summary className="cursor-pointer py-1 text-body-sm font-medium text-link">{t("overview.announce")}</summary>
+                  <ActionForm action={addAnnouncement.bind(null, id)} labels={formLabels} submitLabel={t("overview.publish")} connected resetOnSuccess>
+                    <Input id="an_title" name="title" label={t("fields.title")} maxLength={160} required />
+                    <Textarea id="an_body" name="body" label={t("fields.message")} maxLength={2000} rows={3} required />
+                    <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="pinned" className="size-4" /> {t("overview.pin")}</label>
+                  </ActionForm>
+                </details>
+              )}
+            </Panel>
+          )}
+          {myTasks.length > 0 && (
+            <Panel title={t("overview.myTasks")}>
               <ul className="flex flex-col divide-y divide-neutral-200">
                 {myTasks.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -195,25 +328,21 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="text-body-sm text-neutral-600">{me ? t("overview.noTasks") : t("overview.notMember")}</p>
-            )}
-            <Link href={href("tasks")} className={buttonClasses("secondary", "self-start")}>{t("overview.allTasks")}</Link>
-          </Panel>
-          <Panel title={t("overview.objectives", { year })}>
-            {data.objectives.length ? (
+              <Link href={href("tasks")} className={buttonClasses("secondary", "self-start")}>{t("overview.allTasks")}</Link>
+            </Panel>
+          )}
+          {objectives.length > 0 && (
+            <Panel title={t("overview.objectives", { year })}>
               <ul className="flex flex-col gap-2.5">
-                {data.objectives.filter((row) => row.status !== "cancelled").map((row) => (
+                {objectives.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="min-w-0 text-body-sm text-neutral-900">{row.title}</span>
                     {progressBar(row.progress)}
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="text-body-sm text-neutral-600">{t("plan.none")}</p>
-            )}
-          </Panel>
+            </Panel>
+          )}
         </div>
       </>
     );
@@ -228,7 +357,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
       <>
         {staff && (
           <details className="group rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-            <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("activities.add")}</summary>
+            <summary className="cursor-pointer font-display text-body font-semibold text-link">{t("activities.add")}</summary>
             <ActionForm action={addActivity.bind(null, id)} labels={formLabels} submitLabel={t("activities.addSubmit")} connected resetOnSuccess>
               <div className="grid gap-4 md:grid-cols-3">
                 <Select id="ac_kind" name="kind" label={t("fields.kind")} defaultValue="activity">
@@ -302,7 +431,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                     <div className="flex flex-col gap-2 border-t border-neutral-200 pt-3">
                       {row.kind === "meeting" && (
                         <details>
-                          <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("items.add")}</summary>
+                          <summary className="cursor-pointer text-body-sm font-medium text-link">{t("items.add")}</summary>
                           <ActionForm action={addMeetingItem.bind(null, row.id)} labels={formLabels} submitLabel={t("items.addSubmit")} connected resetOnSuccess>
                             <div className="grid gap-4 md:grid-cols-3">
                               <Select id={`it_kind_${row.id}`} name="kind" label={t("fields.kind")} defaultValue="agenda">
@@ -317,7 +446,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                       )}
                       {current.length > 0 && (row.kind === "meeting" || row.status !== "planned" || row.starts_on <= today) && (
                         <details>
-                          <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("attendance.title", { present: [...marks.values()].filter(Boolean).length, total: current.length })}</summary>
+                          <summary className="cursor-pointer text-body-sm font-medium text-link">{t("attendance.title", { present: [...marks.values()].filter(Boolean).length, total: current.length })}</summary>
                           <ActionForm action={recordAttendance.bind(null, row.id)} labels={formLabels} submitLabel={t("attendance.save")} connected>
                             <ul className="grid gap-1.5 sm:grid-cols-2">
                               {current.map((person) => (
@@ -334,7 +463,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                         </details>
                       )}
                       <details>
-                        <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("activities.outcome")}</summary>
+                        <summary className="cursor-pointer text-body-sm font-medium text-link">{t("activities.outcome")}</summary>
                         <ActionForm action={recordOutcome.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} connected>
                           <div className="grid gap-4 md:grid-cols-2">
                             <Select id={`oc_status_${row.id}`} name="status" label={t("fields.status")} defaultValue={row.status}>
@@ -365,7 +494,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
       <>
         {staff && (
           <details className="group rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-            <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("tasks.add")}</summary>
+            <summary className="cursor-pointer font-display text-body font-semibold text-link">{t("tasks.add")}</summary>
             <ActionForm action={addTask.bind(null, id)} labels={formLabels} submitLabel={t("tasks.addSubmit")} connected resetOnSuccess>
               <Input id="tk_title" name="title" label={t("fields.title")} maxLength={160} required />
               <div className="grid gap-4 md:grid-cols-4">
@@ -423,13 +552,13 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                         </div>
                       )}
                       <details>
-                        <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("tasks.comments", { count: comments.length })}</summary>
+                        <summary className="cursor-pointer text-caption font-medium text-link">{t("tasks.comments", { count: comments.length })}</summary>
                         <ul className="mt-2 flex flex-col gap-2">
                           {comments.map((comment) => (
                             <li key={comment.id} className="text-body-sm">
                               <span className="block text-caption text-neutral-600">{comment.author_name} · {shortDate(comment.created_at.slice(0, 10))}</span>
                               <span className="whitespace-pre-line text-neutral-800">{comment.body}</span>
-                              {comment.link && <a href={comment.link} rel="noopener noreferrer" target="_blank" className="block truncate text-caption text-primary-700 underline">{comment.link}</a>}
+                              {comment.link && <a href={comment.link} rel="noopener noreferrer" target="_blank" className="block truncate text-caption text-link underline">{comment.link}</a>}
                             </li>
                           ))}
                         </ul>
@@ -480,7 +609,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                     )}
                     {(staff || row.is_me) && (
                       <details>
-                        <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("members.manage")}</summary>
+                        <summary className="cursor-pointer text-caption font-medium text-link">{t("members.manage")}</summary>
                         <div className="mt-2 grid gap-4 lg:grid-cols-2">
                           <ActionForm action={saveMemberDetails.bind(null, id, row.person_id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                             <Input id={`sk_${row.person_id}`} name="skills" label={t("members.skills")} maxLength={300} defaultValue={row.skills ?? ""} />
@@ -610,7 +739,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                 {row.expected_outcome && <p className="text-body-sm text-neutral-700">{t("plan.expected")}&nbsp;: {row.expected_outcome}</p>}
                 {staff && (
                   <details>
-                    <summary className="cursor-pointer text-caption font-medium text-primary-700">{t("plan.update")}</summary>
+                    <summary className="cursor-pointer text-caption font-medium text-link">{t("plan.update")}</summary>
                     <ActionForm action={updateObjective.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                       <div className="grid gap-4 md:grid-cols-2">
                         <Input id={`op_${row.id}`} name="progress" type="number" min={0} max={100} step={5} label={t("fields.progress")} defaultValue={String(row.progress)} />
@@ -626,7 +755,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
           </ul>
           {staff && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("plan.add")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("plan.add")}</summary>
               <ActionForm action={addObjective.bind(null, id)} labels={formLabels} submitLabel={t("plan.addSubmit")} connected resetOnSuccess>
                 <input type="hidden" name="year" value={year} />
                 <Input id="ob_title" name="title" label={t("fields.title")} maxLength={200} required />
@@ -660,7 +789,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
       <>
         {staff && (
           <details className="group rounded-lg border border-neutral-200 bg-neutral-0 p-4 open:flex open:flex-col open:gap-4 md:p-5">
-            <summary className="cursor-pointer font-display text-body font-semibold text-primary-700">{t("reports.write")}</summary>
+            <summary className="cursor-pointer font-display text-body font-semibold text-link">{t("reports.write")}</summary>
               <p className="text-body-sm text-neutral-600">{t("reports.writeBody")}</p>
             <ActionForm action={draftReport.bind(null, id)} labels={formLabels} submitLabel={t("reports.saveDraft")} connected resetOnSuccess>
               <div className="grid gap-4 md:grid-cols-4">
@@ -817,7 +946,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
           )}
           {board.can_request && (
             <details open={board.requests.length === 0 && board.budget_approved}>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("money.ask")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("money.ask")}</summary>
               {!board.budget_approved && <Notice tone="info">{t("money.noApprovedBudget")}</Notice>}
               <ActionForm action={requestFunds.bind(null, id)} labels={formLabels} submitLabel={t("money.send")} confirm={t("money.sendConfirm")} connected resetOnSuccess>
                 <div className="grid gap-4 md:grid-cols-4">
@@ -847,19 +976,19 @@ export default async function MinistryPage({ params, searchParams }: { params: P
     <>
       <PageHeader title={ministry.name} description={[t(`kinds.${ministry.kind}`), branch, ministry.purpose].filter(Boolean).join(" · ")} />
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/app/ministries" className="text-body-sm text-primary-700 underline-offset-2 hover:underline">← {t("back")}</Link>
+        <Link href="/app/ministries" className="text-body-sm text-link underline-offset-2 hover:underline">← {t("back")}</Link>
         {board.my_roles.map((role) => <Badge key={role} tone="info">{t(`roles.${role}`)}</Badge>)}
         {ministry.status !== "active" && <Badge tone="warning">{t("inactive")}</Badge>}
         {board.tasks_awaiting > 0 && staff && <Badge tone="warning">{t("tasks.awaiting", { count: board.tasks_awaiting })}</Badge>}
       </div>
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
         {WORKSPACE_TABS.map((value) => (
-          <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-primary-600 text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
+          <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}
           </Link>
         ))}
       </nav>
-      {(tab === "overview" || tab === "activities" || tab === "plan" || tab === "budget") && (
+      {(tab === "activities" || tab === "plan" || tab === "budget") && (
         <nav aria-label={t("yearLabel")} className="flex flex-wrap gap-2">
           {[thisYear - 1, thisYear, thisYear + 1].map((value) => (
             <Link key={value} href={`/app/ministries/${id}?tab=${tab}&year=${value}`} aria-current={value === year ? "page" : undefined} className={buttonClasses(value === year ? "primary" : "secondary", "min-h-9 px-3 py-1 text-body-sm")}>

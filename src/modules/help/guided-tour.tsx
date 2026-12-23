@@ -110,7 +110,7 @@ export function GuidedTour({ steps, labels }: { steps: TourStep[]; labels: TourL
       ) : (
         <div aria-hidden className="absolute inset-0 bg-ink/60" />
       )}
-      <div className="absolute w-[min(340px,calc(100vw-24px))] rounded-2xl bg-neutral-0 p-5 shadow-2xl" style={cardStyle}>
+      <div className="absolute w-[min(340px,calc(100vw-24px))] rounded-2xl bg-neutral-0 p-5 shadow-elev-3" style={cardStyle}>
         <p className="text-caption font-semibold text-brand">{labels.count.replace("{n}", String(index + 1)).replace("{total}", String(steps.length))}</p>
         <h2 className="mt-1 text-h3 font-bold text-neutral-900">{step.title}</h2>
         <p className="mt-2 text-body text-neutral-700">{step.body}</p>

@@ -87,7 +87,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
           <>
             <Panel title={m.title} description={[t(`scopes.${m.scope}`), m.destination, m.host_partner_id ? partnerName.get(m.host_partner_id) : null, branchName.get(m.branch_id), `${day(m.starts_on)} – ${day(m.ends_on)}`].filter(Boolean).join(" · ")}>
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/app/evangelism?tab=missions&year=${year}`} className="text-body-sm text-primary-700 underline-offset-2 hover:underline">← {t("missions.all")}</Link>
+                <Link href={`/app/evangelism?tab=missions&year=${year}`} className="text-body-sm text-link underline-offset-2 hover:underline">← {t("missions.all")}</Link>
                 <Badge tone={TONE[m.status]}>{t(`statuses.${m.status}`)}</Badge>
                 {m.minors_involved && <Badge tone="warning">{t("campaigns.minors")}</Badge>}
               </div>
@@ -111,7 +111,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
               </dl>
               {editable && (
                 <details>
-                  <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.edit")}</summary>
+                  <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.edit")}</summary>
                   <ActionForm action={saveMission.bind(null, m.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                     {missionFields(m, team)}
                   </ActionForm>
@@ -211,7 +211,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
                 )}
                 {manage && open && (
                   <details>
-                    <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{m.status === "approved" ? t("missions.close") : t("missions.cancel")}</summary>
+                    <summary className="cursor-pointer text-body-sm font-medium text-link">{m.status === "approved" ? t("missions.close") : t("missions.cancel")}</summary>
                     <ActionForm action={decide.bind(null, "mission", m.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
                       <Select id="mc_dec" name="decision" label={t("approval.decision")} defaultValue={m.status === "approved" ? "completed" : "cancelled"}>
                         {m.status === "approved" && <option value="completed">{t("decisions.completed")}</option>}
@@ -240,7 +240,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
                 )}
                 {["approved", "completed"].includes(m.status) && (manage || iTakePart) && (
                   <details>
-                    <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.writeReport")}</summary>
+                    <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.writeReport")}</summary>
                     <ActionForm action={addMissionReport.bind(null, m.id)} labels={formLabels} submitLabel={t("campaign.sendReport")} connected resetOnSuccess>
                       <div className="grid gap-3 md:grid-cols-4">
                         <Select id="mr_kind" name="kind" label={t("campaign.reportKind")} defaultValue="field">
@@ -273,7 +273,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
                   )}
                   {m.status === "approved" ? (
                     <details>
-                      <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("campaign.askFunds")}</summary>
+                      <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.askFunds")}</summary>
                       <ActionForm action={requestMissionFunds.bind(null, m.id)} labels={formLabels} submitLabel={t("campaign.sendRequest")} confirm={t("campaign.sendRequestConfirm")} connected resetOnSuccess>
                         <div className="grid gap-3 md:grid-cols-3">
                           <Input id="mf_subject" name="subject" label={t("campaign.subject")} maxLength={120} required />
@@ -302,7 +302,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
               {ofYear.map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <Link href={link(row.id)} className="min-w-0">
-                    <span className="block font-medium text-neutral-900 hover:text-primary-700">{row.title}</span>
+                    <span className="block font-medium text-neutral-900 hover:text-link">{row.title}</span>
                     <span className="text-caption text-neutral-600">{[t(`scopes.${row.scope}`), row.destination, branchName.get(row.branch_id), `${day(row.starts_on)} – ${day(row.ends_on)}`].filter(Boolean).join(" · ")}</span>
                   </Link>
                   <span className="flex gap-1">{row.minors_involved && <Badge tone="warning">{t("campaigns.minors")}</Badge>}<Badge tone={TONE[row.status]}>{t(`statuses.${row.status}`)}</Badge></span>
@@ -313,7 +313,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
           )}
           {canManage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("missions.new")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("missions.new")}</summary>
               <ActionForm action={saveMission.bind(null, null)} labels={formLabels} submitLabel={t("campaigns.create")} connected resetOnSuccess>
                 {missionFields(null, [])}
               </ActionForm>
@@ -337,7 +337,7 @@ export async function MissionsView({ access, data, year, locale, today, formLabe
           )}
           {canManage && (
             <details>
-              <summary className="cursor-pointer text-body-sm font-medium text-primary-700">{t("partners.add")}</summary>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("partners.add")}</summary>
               <ActionForm action={addPartner} labels={formLabels} submitLabel={t("partners.addSubmit")} variant="secondary" connected resetOnSuccess>
                 <div className="grid gap-3 md:grid-cols-3">
                   <Input id="pt_name" name="name" label={t("partners.name")} minLength={2} maxLength={160} required className="md:col-span-2" />
