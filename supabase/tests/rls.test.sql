@@ -40,13 +40,13 @@ select tests.row_count('A05b anon holds no privilege at all on contact_inquiries
   $q$ select 1 from information_schema.column_privileges
       where table_schema = 'public' and grantee in ('anon', 'PUBLIC')
         and table_name <> all (tests.public_content_tables()) $q$, 0);
-select tests.row_count('A06 anon can execute exactly twenty-three functions: bible_member, bible_sync, phone_login, invitation_phone, interview_times_taken, book_interview_public, app_appearance, site_feed, resolve_organization, submit_contact_inquiry, public_branches, app.public_org_ids, public_campaign_form, submit_gospel_response, academy_public_catalogue, submit_academy_application, academy_verify_certificate, comm_unsubscribe, ev_public_registration, ev_register_public, ev_ticket, ev_cancel_ticket, ev_rate',
+select tests.row_count('A06 anon can execute exactly twenty-four functions: invitation_state, bible_member, bible_sync, phone_login, invitation_phone, interview_times_taken, book_interview_public, app_appearance, site_feed, resolve_organization, submit_contact_inquiry, public_branches, app.public_org_ids, public_campaign_form, submit_gospel_response, academy_public_catalogue, submit_academy_application, academy_verify_certificate, comm_unsubscribe, ev_public_registration, ev_register_public, ev_ticket, ev_cancel_ticket, ev_rate',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute')
-        and p.proname not in ('bible_member', 'bible_sync', 'phone_login', 'invitation_phone', 'interview_times_taken', 'book_interview_public', 'app_appearance', 'site_feed', 'resolve_organization', 'submit_contact_inquiry', 'public_branches', 'public_org_ids', 'public_campaign_form', 'submit_gospel_response', 'academy_public_catalogue', 'submit_academy_application', 'academy_verify_certificate', 'comm_unsubscribe', 'ev_public_registration', 'ev_register_public', 'ev_ticket', 'ev_cancel_ticket', 'ev_rate') $q$, 0);
+        and p.proname not in ('invitation_state', 'bible_member', 'bible_sync', 'phone_login', 'invitation_phone', 'interview_times_taken', 'book_interview_public', 'app_appearance', 'site_feed', 'resolve_organization', 'submit_contact_inquiry', 'public_branches', 'public_org_ids', 'public_campaign_form', 'submit_gospel_response', 'academy_public_catalogue', 'submit_academy_application', 'academy_verify_certificate', 'comm_unsubscribe', 'ev_public_registration', 'ev_register_public', 'ev_ticket', 'ev_cancel_ticket', 'ev_rate') $q$, 0);
 select tests.row_count('A06b … and those twenty-three exist and are executable by anon',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 23);
+      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $q$, 24);
 select tests.row_count('A07 every SECURITY DEFINER function pins search_path',
   $q$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname in ('public', 'app') and p.prosecdef

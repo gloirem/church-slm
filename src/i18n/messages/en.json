@@ -308,7 +308,8 @@
       "failed": "The request failed. Try again in a moment.",
       "loginRequired": "Enter your phone number or e-mail address.",
       "loginInvalid": "Enter a phone number (for example 0817 000 000) or a full e-mail address.",
-      "tooManyTries": "Too many tries with this number. Wait 15 minutes, then try again."
+      "tooManyTries": "Too many tries with this number. Wait 15 minutes, then try again.",
+      "invitationUsed": "This link has already been used or no longer works. Reload the page to sign in."
     },
     "newPassword": "New password",
     "confirmPassword": "Confirm the password",
@@ -344,7 +345,14 @@
       "accepting": "Opening…",
       "wrongAccount": "Not the address you were invited at?",
       "signOut": "Sign out",
-      "samePhone": "Your number {phone} will be your sign-in name. Choose a password to open your account."
+      "samePhone": "Your number {phone} will be your sign-in name. Choose a password to open your account.",
+      "usedTitle": "Your account already exists",
+      "usedIntro": "This link has already been used to create an account. Sign in below, on this device too.",
+      "usedPhone": "Sign in with the phone number ending in {digits} and the password you chose the first time.",
+      "usedEmail": "Use the e-mail address and the password you chose the first time.",
+      "usedHelp": "Forgotten your password, or was this link not for you? Ask the church office for a new link.",
+      "closedTitle": "This link no longer works",
+      "closedIntro": "If you already have an account, sign in below."
     },
     "notices": {
       "sent": "If an account exists for this address, an e-mail has just been sent. Open it on this device and follow the link. Check your spam folder too.",

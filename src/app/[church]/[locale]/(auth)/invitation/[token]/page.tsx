@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
-import { phoneInvitation, signOut } from "@/modules/auth/actions";
+import { invitationState, phoneInvitation, signOut } from "@/modules/auth/actions";
 import { AcceptInvitationButton, AuthForm } from "@/modules/auth/auth-form";
 import { isInternalEmail, showPhone } from "@/modules/auth/phone";
 import { AuthShell, getAuthFormLabels, getSignInLabels } from "@/modules/auth/shell";
@@ -23,10 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Where an invitation link opens. The page knows nothing about the invitation
- * itself (no anonymous lookup exists): the person creates a login or signs in,
- * and the database then accepts or refuses the token for their confirmed
- * e-mail address.
+ * Where an invitation link opens. The page asks only whether the link still
+ * works: the person creates a login or signs in, and the database then accepts
+ * or refuses the token for their confirmed e-mail address.
  */
 export default async function InvitationPage({ params }: Props) {
   const [{ token }, church, locale, t] = await Promise.all([
@@ -47,6 +46,19 @@ export default async function InvitationPage({ params }: Props) {
         <Notice tone="pending" title={t("notConfiguredTitle")}>
           {t("notConfiguredBody")}
         </Notice>
+      </AuthShell>
+    );
+  }
+
+  // A link works once. Opened again, on another device for instance, it leads to the sign-in.
+  const invitation = await invitationState(token);
+  if (invitation?.mine) redirect(`/${locale}/start`);
+  if (invitation && invitation.state !== "open") {
+    return (
+      <AuthShell title={t(`invitation.${invitation.state === "used" ? "usedTitle" : "closedTitle"}`)} intro={t(`invitation.${invitation.state === "used" ? "usedIntro" : "closedIntro"}`)}>
+        {invitation.state === "used" && <Notice tone="info">{invitation.phone_end ? t("invitation.usedPhone", { digits: invitation.phone_end }) : t("invitation.usedEmail")}</Notice>}
+        <SignInForm labels={await getSignInLabels()} />
+        <p className="text-body-sm text-white/80">{t("invitation.usedHelp")}</p>
       </AuthShell>
     );
   }

@@ -71,6 +71,8 @@ select tests.rejects('PJ03 [-] an internal address cannot be used without its nu
 select tests.anon();
 select tests.row_count('PJ04 [+] the link''s holder learns the number and the internal address', $q$ select 1 where public.invitation_phone('inv-phone') ->> 'phone' = '243899000444' and public.invitation_phone('inv-phone') ->> 'email' like 'p%@tel.%' $q$, 1);
 select tests.row_count('PJ05 [-] another token answers nothing', $q$ select 1 where public.invitation_phone('nope') is null $q$, 1);
+select tests.row_count('PJ10 [+] an unused link is open, for its own address only', $q$ select 1 where public.invitation_state('inv-phone') ->> 'state' = 'open' and not (public.invitation_state('inv-phone', 'autre@example.test') ->> 'email_ok')::boolean and (public.invitation_state('inv-phone', public.invitation_phone('inv-phone') ->> 'email') ->> 'email_ok')::boolean $q$, 1);
+select tests.row_count('PJ11 [-] a link that does not exist', $q$ select 1 where public.invitation_state('nope') ->> 'state' = 'unknown' $q$, 1);
 select tests.owner();
 insert into auth.users (email, email_confirmed_at, encrypted_password) select email, now(), extensions.crypt('Bonne-phrase-2', extensions.gen_salt('bf', 4)) from public.invitations where phone = '243899000444';
 select set_config('request.jwt.claims', jsonb_build_object('sub', (select u.id from auth.users u join public.invitations i on i.email = u.email where i.phone = '243899000444'), 'role', 'authenticated')::text, true);
@@ -80,6 +82,8 @@ select tests.anon();
 select tests.row_count('PJ07 [+] … and signs in with the number', $q$ select 1 where public.phone_login('0899000444', 'Bonne-phrase-2') ->> 'status' = 'ok' $q$, 1);
 select tests.owner();
 select tests.row_count('PJ08 [+] … linked to their member record', $q$ select 1 from public.persons p join public.login_phones l on l.profile_id = p.profile_id where p.last_name = 'Alpha' and l.phone = '243899000444' $q$, 1);
+select tests.anon();
+select tests.row_count('PJ12 [+] the same link opened again says it was used, and names only the end of the number', $q$ select 1 where public.invitation_state('inv-phone') ->> 'state' = 'used' and public.invitation_state('inv-phone') ->> 'phone_end' = '444' and public.invitation_state('inv-phone')::text !~ '243899|@' $q$, 1);
 select tests.login('org1_admin');
 select tests.rejects('PJ09 [-] an account without an e-mail keeps its number', $q$ select public.set_login_phone(tests.org('org1'), (select profile_id from public.persons where last_name = 'Alpha'), '') $q$, '23514');
 rollback;

@@ -308,7 +308,8 @@
       "failed": "La demande a échoué. Réessayez dans un instant.",
       "loginRequired": "Saisissez votre numéro de téléphone ou votre adresse e-mail.",
       "loginInvalid": "Écrivez un numéro (ex. : 0817 000 000) ou une adresse e-mail complète.",
-      "tooManyTries": "Trop d’essais avec ce numéro. Attendez 15 minutes, puis réessayez."
+      "tooManyTries": "Trop d’essais avec ce numéro. Attendez 15 minutes, puis réessayez.",
+      "invitationUsed": "Ce lien a déjà servi ou n’est plus valable. Rechargez la page pour vous connecter."
     },
     "newPassword": "Nouveau mot de passe",
     "confirmPassword": "Confirmez le mot de passe",
@@ -344,7 +345,14 @@
       "accepting": "Ouverture…",
       "wrongAccount": "Ce n’est pas l’adresse à laquelle vous avez été invité(e) ?",
       "signOut": "Me déconnecter",
-      "samePhone": "Votre numéro {phone} sera votre identifiant. Choisissez un mot de passe pour ouvrir votre compte."
+      "samePhone": "Votre numéro {phone} sera votre identifiant. Choisissez un mot de passe pour ouvrir votre compte.",
+      "usedTitle": "Votre compte existe déjà",
+      "usedIntro": "Ce lien a déjà servi à créer un compte. Connectez-vous ci-dessous, sur cet appareil aussi.",
+      "usedPhone": "Votre identifiant est le numéro de téléphone qui finit par {digits}. Le mot de passe est celui que vous avez choisi la première fois.",
+      "usedEmail": "Utilisez l’adresse e-mail et le mot de passe choisis la première fois.",
+      "usedHelp": "Mot de passe oublié, ou ce lien n’était pas pour vous ? Demandez un nouveau lien au secrétariat de l’église.",
+      "closedTitle": "Ce lien n’est plus valable",
+      "closedIntro": "Si vous avez déjà un compte, connectez-vous ci-dessous."
     },
     "notices": {
       "sent": "Si un compte existe pour cette adresse, un e-mail vient de partir. Ouvrez-le sur cet appareil et suivez le lien. Pensez à regarder dans les indésirables.",

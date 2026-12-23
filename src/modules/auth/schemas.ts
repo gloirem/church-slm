@@ -41,6 +41,7 @@ export const AUTH_FORM_ERRORS = [
   "samePassword",
   "linkExpired",
   "invitationInvalid",
+  "invitationUsed",
   "failed",
 ] as const;
 export type AuthFormError = (typeof AUTH_FORM_ERRORS)[number];

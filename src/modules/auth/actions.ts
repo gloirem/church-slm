@@ -159,6 +159,11 @@ export async function signUpForInvitation(locale: string, token: string, values:
   if (!parsed.success) return { error: "invalid" };
   const email = invited?.email ?? ("email" in parsed.data ? String(parsed.data.email) : "");
   if (!invited && isInternalEmail(email)) return { error: "invalid" };
+  // Checked before the account is made: a used link, or another address, would leave an account that opens nothing.
+  const invitation = await invitationState(token, email);
+  if (!invitation) return { error: "network" };
+  if (invitation.state !== "open") return { error: "invitationUsed" };
+  if (!invitation.email_ok) return { error: "invitationInvalid" };
   const emailRedirectTo = await confirmUrl(locale, `/invitation/${token}`);
   if (!emailRedirectTo) return { error: "failed" };
 
@@ -179,6 +184,23 @@ export async function signUpForInvitation(locale: string, token: string, values:
   const redeemed = await redeemInvitation(supabase, token);
   if (redeemed.error) return { error: "invitationInvalid" };
   redirect(localized(locale, redeemed.landing ?? MEMBER_HOME));
+}
+
+export interface InvitationState {
+  state: "open" | "used" | "expired" | "unknown";
+  /** The signed-in account is the one this link created. */
+  mine: boolean;
+  phone_end: string | null;
+  email_ok: boolean;
+}
+
+/** Whether a link can still create an account. Null when the database did not answer. */
+export async function invitationState(token: string, email?: string): Promise<InvitationState | null> {
+  if (!isInvitationToken(token)) return null;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("invitation_state", { p_token: token, ...(email ? { p_email: email } : {}) });
+  return error ? null : (data as unknown as InvitationState | null);
 }
 
 /** The number behind an invitation sent by telephone; null for an ordinary one. */
