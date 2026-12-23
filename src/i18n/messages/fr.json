@@ -8846,7 +8846,8 @@
         "copy": "Copier le lien",
         "copied": "Lien copié",
         "whatsapp": "Envoyer par WhatsApp"
-      }
+      },
+      "rolesFailed": "Le formulaire d’invitation n’a pas pu s’ouvrir. Rechargez la page dans un instant."
     },
     "roles": {
       "intro": "Les rôles prêts à l’emploi ne se modifient pas. Pour un besoin propre à votre église (ex. : secrétariat d’accueil), créez un rôle : vous ne pouvez y mettre que ce que vous avez le droit de faire vous-même.",

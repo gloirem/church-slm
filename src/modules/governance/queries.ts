@@ -70,8 +70,11 @@ export async function loadAccess(access: MembersAccess) {
     console.error("[governance]", register.error.code, register.error.message);
     return null;
   }
+  if (roles.error) console.error("[governance]", roles.error.code, roles.error.message);
   const data = obj(register.data);
   return {
+    /** The roles could not be worked out: screens say so instead of hiding the invitation form. */
+    grantableFailed: Boolean(roles.error),
     assignments: arr(data.assignments) as unknown as Assignment[],
     // An invitation sent to a telephone shows the number, never its internal address.
     invitations: (arr(data.invitations) as unknown as PendingInvitation[]).map((row) => {

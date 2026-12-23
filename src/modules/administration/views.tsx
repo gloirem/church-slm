@@ -85,6 +85,7 @@ export async function AccountsView({ context, data }: { context: AdminContext; d
         <Kpi label={t("accounts.kpiInvitations")} value={formatNumber(data.invitations.length, locale)} tone={data.invitations.length ? "warn" : "neutral"} />
       </dl>
 
+      {canManage && data.grantableFailed && <Notice tone="error">{t("accounts.rolesFailed")}</Notice>}
       {canManage && roles.length > 0 && (
         <div className="grid gap-6 [&>*]:min-w-0">
           <Panel title={t("accounts.grantTitle")} description={t("accounts.grantBody")}>

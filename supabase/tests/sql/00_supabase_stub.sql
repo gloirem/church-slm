@@ -29,6 +29,7 @@ create schema auth;
 grant usage on schema auth to anon, authenticated, service_role, postgres;
 
 create table auth.users (
+  last_sign_in_at timestamptz,
   id                 uuid primary key default gen_random_uuid(),
   email              text unique,
   email_confirmed_at timestamptz,

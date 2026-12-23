@@ -8846,7 +8846,8 @@
         "copy": "Copy the link",
         "copied": "Link copied",
         "whatsapp": "Send by WhatsApp"
-      }
+      },
+      "rolesFailed": "The invitation form could not open. Reload the page in a moment."
     },
     "roles": {
       "intro": "Ready-made roles cannot be changed. For a need of your own (e.g. front desk), create a role: you can only give it what you are allowed to do yourself.",
