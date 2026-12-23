@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Manrope, Outfit, Bricolage_Grotesque, Inter, Josefin_Sans, Plus_Jakarta_Sans, Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { Geist, Manrope, Outfit, Bricolage_Grotesque, Inter, Josefin_Sans, Newsreader, Plus_Jakarta_Sans, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
@@ -35,6 +35,8 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap", variabl
 // Typefaces of the ready-made looks (Apparence): only the chosen one is downloaded.
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist", preload: false });
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope", preload: false });
+// Scripture and spoken words in the student space.
+const newsreader = Newsreader({ subsets: ["latin"], display: "swap", variable: "--font-newsreader", style: "italic", axes: ["opsz"], preload: false });
 const outfit = Outfit({ subsets: ["latin"], display: "swap", variable: "--font-outfit", preload: false });
 const sourceSans = Source_Sans_3({ subsets: ["latin"], display: "swap", variable: "--font-source-sans", weight: ["400", "600", "700"], preload: false });
 
@@ -72,7 +74,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[ch
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${sourceSerif.variable} ${bricolage.variable} ${josefin.variable} ${sourceSans.variable} ${jakarta.variable} ${geist.variable} ${manrope.variable} ${outfit.variable} antialiased`}
+      className={`${inter.variable} ${sourceSerif.variable} ${bricolage.variable} ${josefin.variable} ${sourceSans.variable} ${jakarta.variable} ${geist.variable} ${manrope.variable} ${outfit.variable} ${newsreader.variable} antialiased`}
       style={brandCssVars({ ...church.brand, ...brand }) as CSSProperties}
     >
       <body className="flex min-h-dvh flex-col">

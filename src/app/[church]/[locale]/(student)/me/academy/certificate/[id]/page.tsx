@@ -46,7 +46,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
   const title = church.printFonts?.title ? { fontFamily: TITLE_FONT, fontWeight: 400, fontSize: "2.6rem", lineHeight: 1.15 } : undefined;
   const signature = church.printFonts?.signature ? { fontFamily: SIGNATURE_FONT, fontSize: "2rem", lineHeight: 1 } : undefined;
   return (
-    <>
+    <div className="student-column">
       <PrintFonts church={church} />
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/me/academy" className={buttonClasses("secondary")}>{t("back")}</Link>
@@ -82,6 +82,6 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
           <div className="w-28 shrink-0" role="img" aria-label={t("qr")} dangerouslySetInnerHTML={{ __html: qr }} />
         </div>
       </article>
-    </>
+    </div>
   );
 }

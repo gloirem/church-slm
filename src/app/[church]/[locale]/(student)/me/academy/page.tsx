@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { requestEnrolment } from "@/modules/academy/actions";
 import { percentOf } from "@/modules/academy/model";
 import { loadMyAcademy } from "@/modules/academy/queries";
-import { ProgressBar, StudentBand } from "@/modules/academy/student-ui";
+import { courseArt, ProgressBar, StudentBand } from "@/modules/academy/student-ui";
 import { TONE } from "@/modules/academy/views-admin";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, Panel } from "@/modules/cms/ui";
@@ -31,12 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MyAcademyPage() {
   const [church, locale, t, a, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("academy.me"), getTranslations("academy"), getFormLabels()]);
   const back = <Link href={MEMBER_HOME} className={buttonClasses("secondary")}>{t("back")}</Link>;
-  if (!isModuleEnabled(church, "academy")) return (<><PageHeader title={t("title")} actions={back} /><EmptyState title={t("notOffered")} /></>);
+  if (!isModuleEnabled(church, "academy")) return (<div className="student-column"><PageHeader title={t("title")} actions={back} /><EmptyState title={t("notOffered")} /></div>);
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return <Notice tone="info">{a("preview")}</Notice>;
   await connection();
   const data = await loadMyAcademy(access);
-  if (!data) return (<><PageHeader title={t("title")} actions={back} /><Notice tone="error">{t("failed")}</Notice></>);
+  if (!data) return (<div className="student-column"><PageHeader title={t("title")} actions={back} /><Notice tone="error">{t("failed")}</Notice></div>);
   const day = (value: string) => formatDayAndMonth(value, locale);
   const money = (amount: number, currency: string) => formatMoney(amount, currency as CurrencyCode, locale);
   const courseName = new Map(data.courses.map((row) => [row.id, row.title]));
@@ -55,15 +56,25 @@ export default async function MyAcademyPage() {
       const done = data.progress.filter((entry) => entry.enrolment_id === row.id && ids.has(entry.lesson_id)).length;
       return { ...row, total: lessons.length, done, percent: percentOf(done, lessons.length) };
     });
+  const resume = learning.find((row) => row.status === "enrolled" && row.total > 0);
+  const codeOf = new Map(data.courses.map((row) => [row.id, row.code]));
+  const coverOf = (courseId: string) => courseArt(church, codeOf.get(courseId)).cover;
   const waiting = data.enrolments.filter((row) => row.status === "requested");
   const courseOf = new Map(data.courses.map((row) => [row.id, row]));
   const open = s && s.status !== "active" ? [] : data.openClasses.filter((row) => !mine.has(row.id));
   const due = data.balance ? Object.entries(data.balance).filter(([, b]) => b.due > 0) : [];
   return (
     <>
-      <StudentBand back={external ? undefined : { href: MEMBER_HOME, label: t("back") }} kicker={s ? t("number", { number: s.student_number }) : undefined} title={s ? t("hello", { name: s.first_name }) : t("title")}>
-        <p className="max-w-prose text-body text-white/90">{learning.length > 0 ? t("helloBody") : t("description")}</p>
+      <StudentBand portrait image={church.academyArt?.portrait} back={external ? undefined : { href: MEMBER_HOME, label: t("back") }} kicker={s ? t("number", { number: s.student_number }) : undefined} title={s ? t("hello", { name: s.first_name }) : t("title")}>
+        <p className="max-w-[34ch] text-h4 text-white/85">{learning.length > 0 ? t("helloBody") : t("description")}</p>
+        {resume && (
+          <div className="flex w-full max-w-md flex-col gap-3 pt-2">
+            <ProgressBar percent={resume.percent} label={courseName.get(resume.course_id) ?? ""} light />
+            <Link href={`/me/academy/${resume.id}`} className="student-go">{resume.done === 0 ? t("begin") : resume.done >= resume.total ? t("toAssess") : t("continue")}</Link>
+          </div>
+        )}
       </StudentBand>
+      <div className="student-column">
       {data.instructor?.status === "approved" && (
         <Notice tone="info"><Link href="/me/teach" className="font-medium text-primary-700 hover:underline">{t("teachLink")}</Link></Notice>
       )}
@@ -73,10 +84,12 @@ export default async function MyAcademyPage() {
         <Panel title={t("courses")}>
           <ul className="flex flex-col gap-4">
             {learning.map((row) => (
-              <li key={row.id} className="flex flex-col gap-3 rounded-lg border border-neutral-200 p-4">
+              <li key={row.id} className="student-card">
+                {coverOf(row.course_id) && <span className="student-card__image"><Image src={coverOf(row.course_id)!} alt="" fill sizes="(max-width: 48rem) 100vw, 18rem" /></span>}
+                <div className="student-card__body">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <span className="min-w-0">
-                    <Link href={`/me/academy/${row.id}`} className="text-body font-semibold text-neutral-900 hover:text-link">{courseName.get(row.course_id) ?? "—"}</Link>
+                    <Link href={`/me/academy/${row.id}`} className="text-h3 font-extrabold tracking-tight text-neutral-900 hover:text-link">{courseName.get(row.course_id) ?? "—"}</Link>
                     <span className="block text-caption text-neutral-600">{[className.get(row.class_id)?.title, row.final_grade ? t("grade", { grade: row.final_grade }) : null].filter(Boolean).join(" · ")}</span>
                   </span>
                   <Badge tone={TONE[row.status]}>{a(`enrolmentStatus.${row.status}`)}</Badge>
@@ -90,6 +103,7 @@ export default async function MyAcademyPage() {
                 <Link href={`/me/academy/${row.id}`} className={buttonClasses(row.status === "enrolled" ? "primary" : "secondary", "w-full sm:w-fit")}>
                   {row.status !== "enrolled" ? t("reopen") : row.done === 0 ? t("begin") : row.done >= row.total ? t("toAssess") : t("continue")}
                 </Link>
+                </div>
               </li>
             ))}
           </ul>
@@ -107,13 +121,16 @@ export default async function MyAcademyPage() {
           {open.length > 0 && (
             <ul className="flex flex-col gap-4">
               {open.map((row) => (
-                <li key={row.id} className="flex flex-col gap-3 rounded-lg border border-neutral-200 p-4">
+                <li key={row.id} className="student-card">
+                  {coverOf(row.course_id) && <span className="student-card__image"><Image src={coverOf(row.course_id)!} alt="" fill sizes="(max-width: 48rem) 100vw, 18rem" /></span>}
+                  <div className="student-card__body">
                   <span>
-                    <span className="block text-body font-semibold text-neutral-900">{courseName.get(row.course_id) ?? row.title}</span>
+                    <span className="block text-h3 font-extrabold tracking-tight text-neutral-900">{courseName.get(row.course_id) ?? row.title}</span>
                     <span className="block text-caption text-neutral-600">{[a(`paces.${row.pace}`), a(`deliveries.${row.delivery}`), row.place, row.starts_on ? t("starts", { date: day(row.starts_on) }) : null].filter(Boolean).join(" · ")}</span>
                   </span>
                   {courseOf.get(row.course_id)?.description && <p className="text-body-sm text-neutral-700">{courseOf.get(row.course_id)?.description}</p>}
                   <ActionForm action={requestEnrolment.bind(null, row.id, Boolean(s))} labels={formLabels} submitLabel={t("request")} connected />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -182,6 +199,7 @@ export default async function MyAcademyPage() {
           </ul>
         </Panel>
       )}
+      </div>
     </>
   );
 }

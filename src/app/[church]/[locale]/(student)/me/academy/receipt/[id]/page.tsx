@@ -29,7 +29,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   if (!p) return <NoAccess />;
   const { data: s } = await access.supabase.from("academy_students").select("first_name, last_name, student_number").eq("id", p.student_id).maybeSingle();
   return (
-    <>
+    <div className="student-column">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/me/academy" className={buttonClasses("secondary")}>{t("back")}</Link>
         <PrintButton label={t("print")} />
@@ -50,6 +50,6 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </dl>
         <p className="text-caption text-neutral-600">{t("note")}</p>
       </article>
-    </>
+    </div>
   );
 }

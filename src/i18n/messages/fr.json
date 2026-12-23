@@ -6408,7 +6408,7 @@
       },
       "lesson": "Leçon",
       "position": "Leçon {n} sur {total}",
-      "lessonsDone": "{done} leçons terminées sur {total}",
+      "lessonsDone": "{done, plural, =0 {Aucune leçon terminée} one {# leçon terminée} other {# leçons terminées}} sur {total}",
       "begin": "Commencer la première leçon",
       "continue": "Continuer : {title}",
       "finishNext": "J’ai terminé, leçon suivante",

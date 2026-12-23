@@ -29,6 +29,15 @@ const SLM: Church = {
   receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },
   externalSite: "https://slmkzi.netlify.app/",
   bibleApp: "https://slmkzi.netlify.app/bible.html",
+  academyArt: {
+    portrait: "/churches/slm/academy/pastor.webp",
+    courses: {
+      BAP101: {
+        cover: "/churches/slm/academy/bible.webp",
+        modules: [null, "/churches/slm/academy/raised-hand.webp", "/churches/slm/academy/prayer.webp", "/churches/slm/academy/open-hands.webp", "/churches/slm/academy/bible.webp"],
+      },
+    },
+  },
   // Home-screen app (owner, 22 Dec 2026): icons made from SLM's logo.
   app: { icons: "/churches/slm/app", themeColor: "#1F3A63" },
 };

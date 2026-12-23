@@ -78,6 +78,12 @@ export interface Church {
   /** The church's Bible reader on its own website: it recognises members and sends the days read to the plan marked `reader_app`. */
   bibleApp?: string;
   /**
+   * Pictures of the student space (look "Portrait", owner's choice of 23 Dec
+   * 2026): the welcome portrait, and by course code a cover and one picture per
+   * module, in the order of the modules. Without them the space stays plain.
+   */
+  academyArt?: { portrait?: string; courses: Record<string, { cover: string; modules?: (string | null)[] }> };
+  /**
    * Installable app (phones' home screen): the folder holding icon-192.png,
    * icon-512.png, maskable-512.png and apple-touch-icon.png, and the colour of
    * the bar. Without it the platform's own icon is used.
