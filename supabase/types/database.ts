@@ -13080,6 +13080,8 @@ export type Database = {
       fin_decide_ministry_budget: { Args: { p_budget: string; p_decision: string; p_note: string | null }; Returns: string }
       ministry_submit_request: { Args: { p_ministry: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
       invitation_state: { Args: { p_token: string; p_email?: string }; Returns: Json }
+      bible_names: { Args: { p_church: string; p_texte: string }; Returns: Json }
+      bible_confirm: { Args: { p_church: string; p_fiches: string[]; p_telephone: string }; Returns: Json }
       ministry_home: { Args: { p_ministry: string }; Returns: Json }
       ministry_document: { Args: { p_document: string }; Returns: Json }
       couples_open: { Args: { p_ministry: string }; Returns: Json }

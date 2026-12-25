@@ -24,6 +24,22 @@ select tests.row_count('BA03 [-] the answer holds the name, the number and the l
 select tests.row_count('BA04 [-] the family name alone is not enough; unknown number, wrong name and another church answer the same',
   $q$ select 1 where public.bible_member('org1', '0817111111', 'MASELA', 'Joseph') = '{"statut": "inconnu"}' and public.bible_member('org1', '0899999999', 'MASELA', 'Reagan') = '{"statut": "inconnu"}'
                  and public.bible_member('org1', '0817222222', 'EGLISE', 'Autre') = '{"statut": "inconnu"}' and public.bible_member('nowhere', '0817111111', 'MASELA', 'Reagan') = '{"statut": "inconnu"}' $q$, 1);
+reset role;
+insert into public.members (organization_id, branch_id, person_id, status) select organization_id, primary_branch_id, id, 'active' from public.persons where last_name in ('MASELA', 'TSHALA') and not exists (select 1 from public.members m where m.person_id = persons.id);
+insert into public.persons (organization_id, primary_branch_id, first_name, last_name, date_of_birth, person_type) values (tests.org('org1'), tests.branch('B1'), 'Reaganette', 'MASELA', current_date - interval '9 years', 'member');
+insert into public.members (organization_id, branch_id, person_id, status) select organization_id, primary_branch_id, id, 'active' from public.persons where first_name = 'Reaganette';
+create function tests.ba_fiche(p_first text) returns uuid[] language sql stable security definer set search_path = '' as $$ select array[id] from public.persons where first_name = p_first and last_name = 'MASELA' $$;
+grant execute on function tests.ba_fiche(text) to anon, authenticated;
+select tests.anon();
+select tests.row_count('BN01 [+] three letters bring the first name, with initials only for the rest; no child', $q$ select 1 where public.bible_names('org1', 'rea') #>> '{noms,0,nom}' = 'Reagan M. K.' and jsonb_array_length(public.bible_names('org1', 'rea') -> 'noms') = 1 $q$, 1);
+select tests.row_count('BN02 [+] what is typed of the surname appears, no more', $q$ select 1 where public.bible_names('org1', 'Reagan Mas') #>> '{noms,0,nom}' = 'Reagan MAS… K.' and public.bible_names('org1', 'masela reagan') #>> '{noms,0,nom}' = 'Reagan MASELA K.' $q$, 1);
+select tests.row_count('BN03 [+] accents do not matter', $q$ select 1 where public.bible_names('org1', 'helene') #>> '{noms,0,nom}' = 'Hélène M.' $q$, 1);
+select tests.row_count('BN04 [-] two letters, another church, no such name', $q$ select 1 where public.bible_names('org1', 're') -> 'noms' = '[]' and public.bible_names('org1', 'egl') -> 'noms' = '[]' and public.bible_names('nowhere', 'reagan') -> 'noms' = '[]' $q$, 1);
+select tests.row_count('BN05 [-] the list holds a label and a key, never a number', $q$ select 1 where public.bible_names('org1', 'masela')::text !~ '817|@' $q$, 1);
+select tests.row_count('BN06 [+] the line touched and the right number open the record', $q$ select 1 where public.bible_confirm('org1', tests.ba_fiche('Reagan'), '0817 111 111') #>> '{membre,nom}' = 'MASELA' $q$, 1);
+select tests.row_count('BN07 [-] another number, or a record of another church, does not', $q$ select 1 where public.bible_confirm('org1', tests.ba_fiche('Reagan'), '0899 999 999') = '{"statut": "inconnu"}' and public.bible_confirm('org2', tests.ba_fiche('Reagan'), '0817 111 111') = '{"statut": "inconnu"}' $q$, 1);
+select count(public.bible_names('org1', 'zzz' || i)) from generate_series(1, 600) i;
+select tests.row_count('BN08 [-] a machine that reads the list is stopped', $q$ select 1 where public.bible_names('org1', 'reagan') ->> 'statut' = 'plus_tard' $q$, 1);
 select count(public.bible_member('org1', '0817111111', 'x' || i, 'y')) from generate_series(1, 8) i;
 select tests.row_count('BA05 [-] after eight wrong names the number waits', $q$ select 1 where public.bible_member('org1', '0817111111', 'MASELA', 'Reagan') = '{"statut": "plus_tard"}' $q$, 1);
 
