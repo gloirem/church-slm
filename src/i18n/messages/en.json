@@ -1288,6 +1288,15 @@
       }
     },
     "applications": {
+      "website": "Received from the church website",
+      "websiteBody": "Sent with the “Become a member” form. Call the person, then accept or reject.",
+      "websiteNone": "No request from the website is waiting.",
+      "maybeKnown": "This person may already be recorded:",
+      "notMember": "Not a member yet",
+      "samePerson": "This is the same person",
+      "samePersonConfirm": "Use the record of {name}? They become an active member, with no second record.",
+      "acceptNew": "Accept and create the member",
+      "acceptNewConfirm": "Accept this request? A new active member record is created with its number.",
       "title": "Membership applications",
       "description": "People asking to become members. Approval creates the member, gives them their number and records it in the history.",
       "pending": "Awaiting a decision",

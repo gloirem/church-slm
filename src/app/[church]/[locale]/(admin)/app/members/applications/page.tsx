@@ -11,8 +11,11 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
-import { decideApplication, recordApplication, withdrawApplication } from "@/modules/members/lifecycle-actions";
-import { findApplicants, loadApplications } from "@/modules/members/lifecycle-queries";
+import { getMemberStatusLabels } from "@/modules/members/ui";
+import { isMemberStatus } from "@/modules/members/model";
+import { whatsappNumber } from "@/modules/ministries/home";
+import { decideApplication, decideRequest, recordApplication, withdrawApplication } from "@/modules/members/lifecycle-actions";
+import { findApplicants, loadApplications, loadRequests } from "@/modules/members/lifecycle-queries";
 
 type Props = PageProps<"/[church]/[locale]/app/members/applications">;
 
@@ -25,13 +28,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Requests to become a member: record one, approve or reject the pending ones. */
 export default async function ApplicationsPage({ searchParams }: Props) {
-  const [query, church, locale, t, m, formLabels] = await Promise.all([
+  const [query, church, locale, t, m, formLabels, statusLabels] = await Promise.all([
     searchParams,
     getCurrentChurch(),
     getCurrentLocale(),
     getTranslations("members.applications"),
     getTranslations("members"),
     getFormLabels(),
+    getMemberStatusLabels(),
   ]);
   const access = await getMembersAccess(church.slug);
   if (!access.can("persons.view")) return <NoAccess />;
@@ -39,7 +43,7 @@ export default async function ApplicationsPage({ searchParams }: Props) {
 
   const raw = Array.isArray(query.q) ? query.q[0] : query.q;
   const search = (raw ?? "").trim().slice(0, 80);
-  const [pending, found] = await Promise.all([loadApplications(access), findApplicants(access, search)]);
+  const [pending, found, requests] = await Promise.all([loadApplications(access), findApplicants(access, search), loadRequests(access)]);
   const deciders = access.branchesFor("persons.edit").map((branch) => branch.id);
 
   return (
@@ -53,6 +57,54 @@ export default async function ApplicationsPage({ searchParams }: Props) {
           </Link>
         }
       />
+
+      <Panel title={t("website")} description={t("websiteBody")}>
+        {requests.failed ? (
+          <Notice tone="error">{m("list.failedBody")}</Notice>
+        ) : requests.rows.length === 0 ? (
+          <p className="text-body-sm text-neutral-600">{t("websiteNone")}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-neutral-200">
+            {requests.rows.map((row) => {
+              const whatsapp = whatsappNumber(row.phone);
+              return (
+                <li key={row.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-body font-medium text-neutral-900">{`${row.last_name} ${row.first_name}`}</p>
+                    <p className="text-body-sm text-neutral-600">{[t("appliedOn", { date: formatLongDate(row.sent_at, locale, church.timeZone) }), row.branch, row.email].filter(Boolean).join(" · ")}</p>
+                    {row.message && <p className="text-body-sm whitespace-pre-line text-neutral-800">{row.message}</p>}
+                    <p className="flex flex-wrap gap-4 text-body-sm">
+                      <a href={`tel:${row.phone.replace(/[^+0-9]/g, "")}`} className="font-medium text-link underline">{row.phone}</a>
+                      {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline">WhatsApp</a>}
+                    </p>
+                  </div>
+                  {row.can_decide && row.matches.length > 0 && (
+                    <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+                      <p className="text-body-sm font-medium text-neutral-900">{t("maybeKnown")}</p>
+                      <ul className="flex flex-col gap-3">
+                        {row.matches.map((match) => (
+                          <li key={match.person_id} className="flex flex-wrap items-center justify-between gap-3">
+                            <p className="text-body-sm text-neutral-800">
+                              {[match.name, match.phone, match.status && isMemberStatus(match.status) ? statusLabels[match.status] : t("notMember")].filter(Boolean).join(" · ")}
+                            </p>
+                            <ActionForm action={decideRequest.bind(null, row.id, true, match.person_id)} labels={formLabels} submitLabel={t("samePerson")} variant="secondary" confirm={t("samePersonConfirm", { name: match.name })} connected quiet />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {row.can_decide && (
+                    <div className="flex flex-wrap items-start gap-3">
+                      <ActionForm action={decideRequest.bind(null, row.id, true, null)} labels={formLabels} submitLabel={t("acceptNew")} confirm={t("acceptNewConfirm")} connected quiet />
+                      <ActionForm action={decideRequest.bind(null, row.id, false, null)} labels={formLabels} submitLabel={t("reject")} variant="ghost" confirm={t("rejectConfirm")} connected quiet />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
 
       <Panel title={t("pending")}>
         {pending.failed ? (

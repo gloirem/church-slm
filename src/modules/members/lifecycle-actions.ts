@@ -82,6 +82,17 @@ export async function decideApplication(applicationId: string, approve: boolean,
   return { ok: true, id: applicationId };
 }
 
+/** A request sent from the website: accept it (as a new member, or as the record it already is) or refuse it. */
+export async function decideRequest(requestId: string, accept: boolean, personId: string | null): Promise<ActionResult> {
+  if (!validId(requestId) || (personId !== null && !validId(personId))) return fail("invalid");
+  const context = await staffContext();
+  if (!context.ok) return context.result;
+  const { error } = await context.supabase.rpc("decide_membership_request", { p_id: requestId, p_accept: accept, p_person_id: personId ?? undefined });
+  if (error) return failure(error);
+  refresh();
+  return { ok: true, id: requestId };
+}
+
 /** Creates the person's baptism record, or corrects the one they have. */
 export async function saveBaptism(personId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(personId)) return fail("invalid");

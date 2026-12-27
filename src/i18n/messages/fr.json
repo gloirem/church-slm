@@ -1288,6 +1288,15 @@
       }
     },
     "applications": {
+      "website": "Reçues du site de l’église",
+      "websiteBody": "Envoyées avec le formulaire « Devenir membre ». Appelez la personne, puis acceptez ou refusez.",
+      "websiteNone": "Aucune demande du site n’attend.",
+      "maybeKnown": "Cette personne est peut-être déjà enregistrée :",
+      "notMember": "Pas encore membre",
+      "samePerson": "C’est la même personne",
+      "samePersonConfirm": "Utiliser la fiche de {name} ? Elle devient membre actif, sans créer de deuxième fiche.",
+      "acceptNew": "Accepter et créer le membre",
+      "acceptNewConfirm": "Accepter cette demande ? Une nouvelle fiche de membre actif est créée avec son numéro.",
       "title": "Demandes d’adhésion",
       "description": "Les personnes qui demandent à devenir membres. L’approbation crée le membre, lui donne son numéro et l’inscrit à l’historique.",
       "pending": "En attente de décision",

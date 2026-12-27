@@ -90,6 +90,30 @@ export async function loadApplications(access: MembersAccess) {
   };
 }
 
+export interface WebsiteRequest {
+  id: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  email: string | null;
+  message: string | null;
+  branch: string;
+  sent_at: string;
+  can_decide: boolean;
+  matches: { person_id: string; name: string; phone: string | null; status: string | null }[];
+}
+
+/** Requests sent from the website, oldest first, with the records each person may already have. */
+export async function loadRequests(access: MembersAccess): Promise<{ rows: WebsiteRequest[]; failed: boolean }> {
+  if (!access.supabase || !access.organizationId) return { rows: [], failed: false };
+  const { data, error } = await access.supabase.rpc("membership_requests_waiting", { p_organization_id: access.organizationId });
+  if (error) {
+    console.error("[membership requests]", error.code, error.message);
+    return { rows: [], failed: true };
+  }
+  return { rows: (data ?? []) as unknown as WebsiteRequest[], failed: false };
+}
+
 /** People who could apply: found by name or phone, not yet active members. */
 export async function findApplicants(access: MembersAccess, search: string) {
   if (!access.supabase || !access.organizationId || search.length < 2) return [];

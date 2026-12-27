@@ -11646,6 +11646,63 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_requests: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          email: string | null
+          first_name: string
+          id: string
+          last_name: string
+          message: string | null
+          organization_id: string
+          person_id: string | null
+          phone: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          email?: string | null
+          first_name: string
+          id?: string
+          last_name: string
+          message?: string | null
+          organization_id: string
+          person_id?: string | null
+          phone: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          email?: string | null
+          first_name?: string
+          id?: string
+          last_name?: string
+          message?: string | null
+          organization_id?: string
+          person_id?: string | null
+          phone?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       person_field_definitions: {
         Row: {
           archived_at: string | null
@@ -12928,6 +12985,9 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      submit_membership_request: { Args: { p_organization_slug: string; p: Json }; Returns: string }
+      membership_requests_waiting: { Args: { p_organization_id: string }; Returns: Json }
+      decide_membership_request: { Args: { p_id: string; p_accept: boolean; p_person_id?: string }; Returns: string | null }
       interview_times_taken: { Args: { p_organization_slug: string }; Returns: Json }
       book_interview_public: { Args: { p_organization_slug: string; p: Json }; Returns: string }
       book_my_interview: { Args: { p_organization_id: string; p_on: string; p_time?: string; p_counselor?: string; p_topic?: string }; Returns: string }
