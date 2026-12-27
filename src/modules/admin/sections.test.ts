@@ -37,6 +37,14 @@ describe("workspace navigation", () => {
     expect(keysFor(["cms.view"])).toContain("website");
   });
 
+  it("has no website manager when the church's website is elsewhere", () => {
+    const church = { packageId: "growth" as const, externalSite: "https://site.example/" };
+    expect(getAdminSections(church).map((section) => section.key)).not.toContain("website");
+    expect(isAdminRoute(church, "/app/website")).toBe(false);
+    expect(isAdminRoute(church, "/app/website/announcements")).toBe(false);
+    expect(isAdminRoute(church, "/app/events")).toBe(true);
+  });
+
   it("recognises only routes that exist for the church", () => {
     expect(isAdminRoute({ packageId: "growth" }, "/app")).toBe(true);
     expect(isAdminRoute({ packageId: "growth" }, "/app/academy")).toBe(true);

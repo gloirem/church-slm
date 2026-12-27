@@ -15,7 +15,8 @@ const SLM: Church = {
   packageId: "growth",
   // Division 10 (HR) is switched on for the pilot church in the database ahead of any package decision.
   extraModules: ["hr"],
-  domains: [],
+  // The app's own address (owner, 27 Dec 2026); the website is on saltnlightm.com, see externalSite.
+  domains: ["app.saltnlightm.com"],
   // No verified brand colours yet for the public site: the platform default brand applies there.
   brand: {},
   // Colours, fonts and logo of the church's own finance tool, supplied by the owner on 20 Dec 2026.
@@ -27,8 +28,8 @@ const SLM: Church = {
   // Owner, 22 Dec 2026: this platform's public site is switched off for SLM; visitors use SLM's own site, which reads its events from here (/site-feed.json).
   // As published on SLM's own site: every Tuesday, 17:00 to 21:00, 20 minutes each.
   receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },
-  externalSite: "https://slmkzi.netlify.app/",
-  bibleApp: "https://slmkzi.netlify.app/bible.html",
+  externalSite: "https://saltnlightm.com/",
+  bibleApp: "https://saltnlightm.com/bible.html",
   academyArt: {
     portrait: "/churches/slm/academy/pastor.webp",
     courses: {

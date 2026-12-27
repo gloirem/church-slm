@@ -175,6 +175,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
           )}
         </ForPerson>
       </Suspense>
+      {church.externalSite && (
+        <a href={church.externalSite} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-body-sm font-medium text-neutral-700 hover:bg-neutral-100">
+          <Icon name="globe" className="size-5" />
+          <span className="flex-1">{t("visitSite")}</span>
+          <Icon name="external" className="size-4 text-neutral-500" />
+        </a>
+      )}
       <div className="rail-footer mt-auto flex items-center gap-3 rounded-[18px] p-3">
         <EyanoTechIcon className="size-9 shrink-0" />
         <span className="flex min-w-0 flex-col leading-tight">

@@ -396,7 +396,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
 
 const TIME_ZONES = ["Africa/Lubumbashi", "Africa/Kinshasa", "Africa/Johannesburg", "Africa/Lusaka", "Europe/Brussels", "Europe/Paris", "UTC"];
 
-export async function SettingsView({ context, data, branches }: { context: AdminContext; data: NonNullable<Awaited<ReturnType<typeof loadSettings>>>; branches: { id: string; name: string }[] }) {
+export async function SettingsView({ context, data, branches, externalSite }: { externalSite?: string; context: AdminContext; data: NonNullable<Awaited<ReturnType<typeof loadSettings>>>; branches: { id: string; name: string }[] }) {
   const t = await getTranslations("administration");
   const { formLabels, access } = context;
   const canOrg = access.can("organization.edit");
@@ -461,7 +461,7 @@ export async function SettingsView({ context, data, branches }: { context: Admin
               ["/app/import", "import"],
               ["/app/governance?tab=audit", "audit"],
             ] as const
-          ).map(([href, key]) => (
+          ).filter(([, key]) => key !== "profile" || !externalSite).map(([href, key]) => (
             <li key={key}>
               <Link href={href} className="block rounded-xl border border-neutral-200 p-3 hover:border-brand/40 hover:bg-brand-soft">
                 <span className="block font-semibold text-neutral-900">{t(`settings.more.${key}`)}</span>

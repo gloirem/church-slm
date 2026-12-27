@@ -376,6 +376,7 @@
     "login": "Téléphone ou adresse e-mail"
   },
   "admin": {
+    "visitSite": "Voir le site de l’église",
     "nav": "Navigation de l’espace de gestion",
     "previewTitle": "Aperçu — non connecté",
     "previewBody": "Cet écran montre la structure de l’espace de gestion. Aucune donnée réelle n’est chargée tant que la base de données n’est pas reliée.",

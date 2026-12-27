@@ -376,6 +376,7 @@
     "login": "Phone number or e-mail address"
   },
   "admin": {
+    "visitSite": "Visit the church website",
     "nav": "Workspace navigation",
     "previewTitle": "Preview — not connected",
     "previewBody": "This screen shows the structure of the workspace. No real data is loaded until the database is connected.",

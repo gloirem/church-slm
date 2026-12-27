@@ -30,7 +30,7 @@ export default async function AdminSettingsPage() {
     <>
       <PageHeader title={t("pages.settings")} description={t("descriptions.settings")} />
       <AdminTabs current="settings" />
-      {await SettingsView({ context, data, branches: access.branches })}
+      {await SettingsView({ context, data, branches: access.branches, externalSite: church.externalSite })}
     </>
   );
 }

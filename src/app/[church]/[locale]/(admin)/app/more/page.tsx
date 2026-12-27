@@ -46,6 +46,15 @@ export default async function MorePage() {
               </Link>
             </li>
           ))}
+          {church.externalSite && (
+            <li>
+              <a href={church.externalSite} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center gap-3 px-4 text-body font-medium hover:bg-neutral-50">
+                <Icon name="globe" className="size-5 text-neutral-600" />
+                <span className="flex-1">{t("visitSite")}</span>
+                <Icon name="external" className="size-4 text-neutral-500" />
+              </a>
+            </li>
+          )}
         </ul>
       </Card>
     </>

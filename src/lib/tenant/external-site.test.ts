@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { externalSiteRoute } from "./external-site";
 
-const SITE = "https://slmkzi.netlify.app/";
+const SITE = "https://saltnlightm.com/";
 
 describe("a church with its own website", () => {
   it("opens the sign-in at the root", () => {

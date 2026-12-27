@@ -49,7 +49,7 @@ export default async function WebsiteOverviewPage() {
         description={t("overview.intro")}
         actions={
           church.externalSite ? (
-            // The church's live site is elsewhere (SLM: slmkzi): open it in a new tab.
+            // Kept for a church that has both; the menu hides this page when the website is elsewhere.
             <a href={church.externalSite} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary")}>
               <Icon name="external" className="size-4" />
               {t("overview.viewSite")}

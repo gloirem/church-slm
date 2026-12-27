@@ -147,9 +147,12 @@ export function adminHref(segment: string): string {
   return segment ? `/app/${segment}` : "/app";
 }
 
-/** Sections included in the church's package. Hiding is a convenience: the database decides access. */
-export function getAdminSections(church: Pick<Church, "packageId" | "extraModules">): AdminSection[] {
-  return SECTIONS.filter((section) => section.module === null || isModuleEnabled(church, section.module));
+/**
+ * Sections included in the church's package. Hiding is a convenience: the database decides access.
+ * A church whose website lives elsewhere gets a link to it instead of the website manager.
+ */
+export function getAdminSections(church: Pick<Church, "packageId" | "extraModules" | "externalSite">): AdminSection[] {
+  return SECTIONS.filter((section) => (section.module === null || isModuleEnabled(church, section.module)) && !(section.key === "website" && church.externalSite));
 }
 
 /** Splits the enabled sections between the mobile bottom navigation and the "More" screen. */
@@ -162,7 +165,7 @@ export function splitForBottomNav(sections: AdminSection[]): { primary: AdminSec
 }
 
 /** Whether an application path (`/app`, `/app/members`, …) exists for this church. */
-export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules">, path: string): boolean {
+export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules" | "externalSite">, path: string): boolean {
   const [, root, segment = "", ...deeper] = path.split("/");
   if (root !== "app") return false;
   const enabled = getAdminSections(church).some((section) => section.segment === segment);

@@ -71,6 +71,15 @@ export default async function ProfilePage() {
         <Row href="/me/meetings" icon="users" label={t("meetings.title")} />
         <Row href="/me/data" icon="eye" label={t("data.title")} />
         {portal.staff && <Row href={STAFF_HOME} icon="chart" label={t("staffLink")} />}
+        {church.externalSite && (
+          <li>
+            <a href={church.externalSite} target="_blank" rel="noopener noreferrer" className="member-row">
+              <Icon name="globe" className="size-5 text-brand" />
+              <span className="flex-1">{admin("visitSite")}</span>
+              <Icon name="external" className="size-4 text-neutral-500" />
+            </a>
+          </li>
+        )}
       </ul>
       <ul className="member-rows">
         <li className="member-row">
