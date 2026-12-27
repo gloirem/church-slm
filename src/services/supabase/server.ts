@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { getSupabaseConfig } from "./config";
 import type { Database } from "./types";
 
@@ -26,10 +27,10 @@ export async function createSupabaseServerClient() {
   });
 }
 
-/** Verified user id for the current request, or `null`. */
-export async function getSessionUserId(): Promise<string | null> {
+/** Verified user id for the current request, or `null`. The session is verified once per page, however many parts ask. */
+export const getSessionUserId = cache(async (): Promise<string | null> => {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const { data } = await supabase.auth.getClaims();
   return data?.claims.sub ?? null;
-}
+});

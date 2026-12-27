@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { MEMBER_PERMISSIONS, type BranchOption, type MemberPermission } from "./model";
@@ -25,7 +26,7 @@ export interface MembersAccess {
  * the database function `my_permissions` (revocation, validity, suspension and
  * plan modules already applied) and only decide what the interface offers.
  */
-export async function getMembersAccess(churchSlug: string): Promise<MembersAccess> {
+export const getMembersAccess = cache(async (churchSlug: string): Promise<MembersAccess> => {
   await connection();
   const supabase = await createSupabaseServerClient();
   const none = (connected: boolean, userId: string | null): MembersAccess => ({
@@ -80,4 +81,4 @@ export async function getMembersAccess(churchSlug: string): Promise<MembersAcces
     can: (permission) => rows.some((grant) => grant.permission_code === permission),
     branchesFor: (permission) => branchesFor(permission).map(({ id, name }) => ({ id, name })),
   };
-}
+});
