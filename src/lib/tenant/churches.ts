@@ -29,6 +29,7 @@ const SLM: Church = {
   // As published on SLM's own site: every Tuesday, 17:00 to 21:00, 20 minutes each.
   receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },
   externalSite: "https://saltnlightm.com/",
+  supportEmail: "support@saltnlightm.com",
   bibleApp: "https://saltnlightm.com/bible.html",
   academyArt: {
     portrait: "/churches/slm/academy/pastor.webp",

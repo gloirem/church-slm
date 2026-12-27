@@ -64,6 +64,12 @@ export async function AuthShell({ title, intro, aside, children }: { title: stri
           {aside && <div className="flex flex-col gap-4 wide-low:col-start-1 wide-low:row-start-2 wide-low:items-center wide-low:gap-2 wide-low:text-center">{aside}</div>}
         </div>
       </div>
+      {church.supportEmail && (
+        <p className="relative z-10 px-4 text-center text-body-sm text-white/75">
+          {t("support")}{" "}
+          <a href={`mailto:${church.supportEmail}`} className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">{church.supportEmail}</a>
+        </p>
+      )}
       <PoweredBy className="relative z-10 px-4 pb-5 text-white/75 wide-low:pb-3" />
     </main>
   );

@@ -64,7 +64,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
             <span className="hidden truncate text-body font-extrabold tracking-tight sm:block">{t("title")}</span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
-            <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} />
+            <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} supportEmail={church.supportEmail} />
             <LanguageSwitcher label={common("language")} names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }} />
             {connected && (
               <form action={signOut}>

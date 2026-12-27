@@ -286,6 +286,7 @@
     "password": "Mot de passe",
     "submit": "Se connecter",
     "submitting": "Connexion…",
+    "support": "Un problème technique ?",
     "backToSite": "Retour au site",
     "notConfiguredTitle": "Connexion non configurée",
     "notConfiguredBody": "Le service d’authentification n’est pas encore relié à cet environnement. Aucune connexion n’est possible pour l’instant.",
@@ -9091,7 +9092,8 @@
       "tip": "Bon à savoir",
       "tour": "Revoir la visite guidée",
       "close": "Fermer",
-      "more": "Toujours perdu ? Revenez à l’Accueil : « À faire aujourd’hui » vous dit par où commencer."
+      "more": "Toujours perdu ? Revenez à l’Accueil : « À faire aujourd’hui » vous dit par où commencer.",
+      "support": "Un problème technique ?"
     },
     "pages": {
       "home": {

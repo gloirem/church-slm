@@ -286,6 +286,7 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in…",
+    "support": "A technical problem?",
     "backToSite": "Back to site",
     "notConfiguredTitle": "Sign-in not configured",
     "notConfiguredBody": "The authentication service is not yet connected to this environment. Signing in is not possible for now.",
@@ -9091,7 +9092,8 @@
       "tip": "Good to know",
       "tour": "Replay the guided tour",
       "close": "Close",
-      "more": "Still lost? Go back to Home: “To do today” tells you where to start."
+      "more": "Still lost? Go back to Home: “To do today” tells you where to start.",
+      "support": "A technical problem?"
     },
     "pages": {
       "home": {

@@ -75,6 +75,8 @@ export interface Church {
    * sign-in, member space, workspace, tickets and forms stay here.
    */
   externalSite?: string;
+  /** Technical help: shown at sign-in and in the "Aide" panel. */
+  supportEmail?: string;
   /** The church's Bible reader on its own website: it recognises members and sends the days read to the plan marked `reader_app`. */
   bibleApp?: string;
   /**

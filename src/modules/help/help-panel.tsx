@@ -20,6 +20,7 @@ export interface HelpLabels {
   tour: string;
   close: string;
   more: string;
+  support: string;
 }
 
 /** Starts the guided tour again (listened to by GuidedTour). */
@@ -29,7 +30,7 @@ export const TOUR_EVENT = "cos:tour";
  * "? Aide" in the top bar: a panel that says, in plain words, what the page you
  * are on is for and how to use it.
  */
-export function HelpPanel({ pages, labels }: { pages: Record<string, PageHelp>; labels: HelpLabels }) {
+export function HelpPanel({ pages, labels, supportEmail }: { pages: Record<string, PageHelp>; labels: HelpLabels; supportEmail?: string }) {
   const [open, setOpen] = useState(false);
   const { path } = useAppPath();
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -101,6 +102,12 @@ export function HelpPanel({ pages, labels }: { pages: Record<string, PageHelp>; 
                 {labels.tour}
               </button>
               <p className="text-body-sm text-neutral-600">{labels.more}</p>
+              {supportEmail && (
+                <p className="text-body-sm text-neutral-600">
+                  {labels.support}{" "}
+                  <a href={`mailto:${supportEmail}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{supportEmail}</a>
+                </p>
+              )}
             </div>
           </aside>
         </div>

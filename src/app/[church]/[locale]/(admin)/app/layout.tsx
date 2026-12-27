@@ -256,7 +256,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
                   </Badge>
                 </span>
               )}
-              <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} />
+              <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} supportEmail={church.supportEmail} />
               <LanguageSwitcher
                 label={common("language")}
                 names={{ fr: common("languageNames.fr"), en: common("languageNames.en") }}

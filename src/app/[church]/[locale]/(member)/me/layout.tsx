@@ -58,7 +58,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
           )}
           <span className="truncate text-body font-bold tracking-tight text-white">{church.name}</span>
         </MemberTopStart>
-        <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} />
+        <HelpPanel pages={help.raw("pages") as Record<string, PageHelp>} labels={help.raw("ui") as HelpLabels} supportEmail={church.supportEmail} />
       </header>
       <main className="member-main">
         {church.slug === DEMO_CHURCH_SLUG && (
