@@ -2,6 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 import type { SupabaseConfig } from "./config";
 
+/** Whether the browser carries a Supabase session, checked before asking for anything. */
+export function hasSessionCookie(request: NextRequest): boolean {
+  return request.cookies.getAll().some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name));
+}
+
 /**
  * Refreshes the Supabase session inside the proxy and copies refreshed
  * cookies onto the response. Returns whether a verified user is signed in.

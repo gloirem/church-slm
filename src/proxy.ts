@@ -4,10 +4,10 @@ import { isAdminPath, splitLocale } from "@/lib/routing";
 import { externalSiteRoute } from "@/lib/tenant/external-site";
 import { churchForHost } from "@/lib/tenant/host";
 import { isAdminRoute } from "@/modules/admin/sections";
-import { isInvitationToken, isMemberPath, STUDENT_HOME } from "@/modules/portal/model";
+import { isInvitationToken, isMemberPath, safeNextPath, STUDENT_HOME } from "@/modules/portal/model";
 import { contentExists, contentTarget } from "@/modules/website/content-lookup";
 import { getSupabaseConfig } from "@/services/supabase/config";
-import { refreshSession } from "@/services/supabase/session";
+import { hasSessionCookie, refreshSession } from "@/services/supabase/session";
 
 const UNKNOWN_HOST_HTML = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Site introuvable</title><body style="font-family:system-ui,sans-serif;background:#FAF8F5;color:#1C1A17;padding:48px 16px;max-width:36rem;margin:auto"><h1 style="font-size:1.75rem">Site introuvable</h1><p>Aucune église n’est associée à cette adresse.</p><p lang="en">No church is linked to this address.</p></body></html>`;
 
@@ -22,7 +22,8 @@ const UNKNOWN_HOST_HTML = `<!doctype html><html lang="fr"><meta charset="utf-8">
  *    refreshes the session and redirects anonymous users to sign-in.
  * 6. For the member's own space (`/me`), refreshes the session and redirects
  *    anonymous users to sign-in.
- * 7. For a church whose public website is elsewhere, sends its public pages
+ * 7. Sends somebody who is still signed in from the sign-in page to their space.
+ * 8. For a church whose public website is elsewhere, sends its public pages
  *    there and opens the sign-in at the root.
  */
 export async function proxy(request: NextRequest) {
@@ -74,7 +75,22 @@ export async function proxy(request: NextRequest) {
   const rewrite = () => NextResponse.rewrite(rewriteTarget, { request: { headers: request.headers } });
 
   const supabase = getSupabaseConfig();
-  if (!supabase || !(admin || isMemberPath(rest.replace(/\/$/, "")))) return rewrite();
+  const page = rest.replace(/\/$/, "");
+  // Somebody still signed in never sees the empty sign-in form: they go on to their own space.
+  if (supabase && page === "/sign-in" && request.method === "GET" && hasSessionCookie(request)) {
+    const session = await refreshSession(request, supabase, rewrite).catch(() => null);
+    if (!session) return rewrite();
+    if (!session.signedIn) return session.response;
+    const home = request.nextUrl.clone();
+    home.pathname = `/${locale}${safeNextPath(request.nextUrl.searchParams.get("next")) ?? "/start"}`;
+    home.search = "";
+    const onward = NextResponse.redirect(home);
+    // A session renewed on the way must reach the browser.
+    for (const cookie of session.response.cookies.getAll()) onward.cookies.set(cookie);
+    onward.headers.set("cache-control", "private, no-store");
+    return onward;
+  }
+  if (!supabase || !(admin || isMemberPath(page))) return rewrite();
 
   const { response, signedIn } = await refreshSession(request, supabase, rewrite);
   if (signedIn) return response;
