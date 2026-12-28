@@ -14,23 +14,23 @@ select tests.row_count('IA02 [+] search: joined before 2025 finds nobody',
 select tests.row_count('IA03 [+] search without dates still lists both members of B1',
   $q$ select 1 from public.search_members(tests.org('org1')) $q$, 2);
 select tests.row_count('IA04 [+] a branch administrator exports the members of their own branch only',
-  $q$ select 1 from public.export_members(tests.org('org1')) where branch_name = 'Branch B1' $q$, 2);
+  $q$ select 1 from jsonb_to_recordset(public.export_people(tests.org('org1'), '{branch}')) as x(branch text) where branch = 'Branch B1' $q$, 2);
 select tests.login('overseer');
 select tests.rejects('IA04b [-] staff with view only cannot export',
-  $q$ select 1 from public.export_members(tests.org('org1')) $q$);
+  $q$ select 1 from jsonb_array_elements(public.export_people(tests.org('org1'), '{last_name}')) $q$);
 select tests.login('member1');
-select tests.rejects('IA05 [-] (AT7) a member cannot export', $q$ select 1 from public.export_members(tests.org('org1')) $q$);
+select tests.rejects('IA05 [-] (AT7) a member cannot export', $q$ select 1 from jsonb_array_elements(public.export_people(tests.org('org1'), '{last_name}')) $q$);
 select tests.anon();
-select tests.rejects('IA06 [-] (AT7) a visitor who is not signed in cannot export', $q$ select 1 from public.export_members(tests.org('org1')) $q$);
+select tests.rejects('IA06 [-] (AT7) a visitor who is not signed in cannot export', $q$ select 1 from jsonb_array_elements(public.export_people(tests.org('org1'), '{last_name}')) $q$);
 select tests.login('org2_admin');
-select tests.rejects('IA07 [-] (AT7) another church''s administrator cannot export ours', $q$ select 1 from public.export_members(tests.org('org1')) $q$);
+select tests.rejects('IA07 [-] (AT7) another church''s administrator cannot export ours', $q$ select 1 from jsonb_array_elements(public.export_people(tests.org('org1'), '{last_name}')) $q$);
 select tests.login('org1_admin');
 select tests.row_count('IA08 [+] the church administrator exports the 2 members, with contact details',
-  $q$ select 1 from public.export_members(tests.org('org1')) where member_number is not null and phone is not null $q$, 2);
+  $q$ select 1 from jsonb_to_recordset(public.export_people(tests.org('org1'), '{member_number,phone}')) as x(member_number text, phone text) where member_number is not null and phone is not null $q$, 2);
 select tests.row_count('IA09 [+] … filters apply to the export',
-  $q$ select 1 from public.export_members(tests.org('org1'), p_joined_from => date '2026-01-01') $q$, 1);
+  $q$ select 1 from jsonb_array_elements(public.export_people(tests.org('org1'), '{last_name}', p_joined_from => date '2026-01-01')) $q$, 1);
 select tests.row_count('IA10 [-] … never another church''s members',
-  $q$ select 1 from public.export_members(tests.org('org1')) where last_name = 'Gamma' $q$, 0);
+  $q$ select 1 from jsonb_to_recordset(public.export_people(tests.org('org1'), '{last_name}')) as x(last_name text) where last_name = 'Gamma' $q$, 0);
 select tests.owner();
 select tests.row_count('IA11 [+] each successful export left one line in the access log, with the row count',
   $q$ select 1 from public.access_logs where event = 'export' and profile_id = tests.uid('org1_admin')

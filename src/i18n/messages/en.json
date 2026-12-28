@@ -1072,9 +1072,6 @@
       "female": "Women",
       "ageMin": "Age from",
       "ageMax": "Age up to",
-      "field": "Look in",
-      "fieldValue": "Contains",
-      "fieldPlaceholder": "E.g. accountant, degree, choir…",
       "more": "More filters",
       "searching": "Searching…",
       "fields": {
@@ -1087,7 +1084,18 @@
         "situation_pro": "Work situation",
         "activite": "Activity or business"
       },
-      "anySituation": "All situations"
+      "any": "Any",
+      "combine": "Fill in one or more boxes: the list keeps the people who meet all your criteria. To look for one or the other, use a comma. E.g. nurse, doctor.",
+      "active": "Filters in use",
+      "remove": "Remove this filter",
+      "groups": {
+        "person": "Person",
+        "work": "Work and studies",
+        "family": "Family",
+        "address": "Address",
+        "church": "Church life",
+        "other": "Other information"
+      }
     },
     "list": {
       "empty": "No member registered yet",
@@ -1237,8 +1245,8 @@
       "applications": "Membership applications",
       "import": "Import a list",
       "fields": "Extra fields",
-      "export": "Export (CSV)",
-      "exportFiltered": "Export the selection (CSV)",
+      "export": "Export to Excel",
+      "exportFiltered": "Export this list to Excel",
       "v75": "From SLM App 7.5",
       "cards": "Membership cards",
       "duplicates": "Duplicates"
@@ -1524,6 +1532,58 @@
       },
       "emptyTitle": "No duplicates found",
       "emptyBody": "When two records look alike (same phone, same name), they show here."
+    },
+    "excel": {
+      "title": "Export to Excel",
+      "description": "Choose the information to put in the file, then download it.",
+      "back": "Back to members",
+      "people": "{count, plural, =0 {Nobody to export} one {# person to export} other {# people to export}}",
+      "filtered": "Filters of the list:",
+      "everyone": "All members. For only some of them, filter the members list first, then come back here.",
+      "chosen": "Information chosen:",
+      "download": "Download the Excel file",
+      "none": "Tick at least one piece of information.",
+      "refused": "Your role does not allow exporting the register.",
+      "failed": "The file could not be prepared. Try again in a moment.",
+      "privacy": "This file holds personal data. Give it only to those who need it. The app records who exports, when and which information.",
+      "male": "Male",
+      "female": "Female",
+      "groups": {
+        "identity": "Identity",
+        "contact": "Contact",
+        "address": "Address",
+        "work": "Work and studies",
+        "family": "Family",
+        "church": "Church life",
+        "other": "Other information"
+      },
+      "presets": {
+        "label": "Quick choices",
+        "visits": "Visits",
+        "contacts": "Contacts",
+        "work": "Work and studies",
+        "last": "My last choice",
+        "all": "Tick all",
+        "nothing": "Untick all"
+      },
+      "columns": {
+        "member_number": "Member number",
+        "last_name": "Last name",
+        "other_names": "Other names",
+        "first_name": "First name",
+        "gender": "Gender",
+        "date_of_birth": "Date of birth",
+        "age": "Age",
+        "household": "Household",
+        "married_on": "Wedding date",
+        "phone": "Phone",
+        "email": "E-mail",
+        "street": "Street and number",
+        "address": "Full address",
+        "branch": "Local church",
+        "status": "Status",
+        "joined_on": "Date joined"
+      }
     }
   },
   "visitors": {
@@ -9110,7 +9170,7 @@
         "title": "Members",
         "purpose": "The list of everyone in the church, with their number, status and local church.",
         "steps": [
-          "Type 2 letters of the name or first name: the list filters itself.",
+          "Use “More filters” to combine several criteria: profession and qualification and neighbourhood, for example.",
           "Click a name to open their record.",
           "“More filters” to search by gender, age, profession, qualification or studies.",
           "For a new person, click “Register a member”."
@@ -9851,6 +9911,16 @@
           "Tick each session attended in their file, tab Parcours.",
           "Tab “Cours en ligne”: open the 24 lessons to both partners."
         ]
+      },
+      "membersExcel": {
+        "title": "Export to Excel",
+        "purpose": "Prepare an Excel file of the members with only the information you want.",
+        "steps": [
+          "For some of the members only, filter the members list first.",
+          "Tick the information to put in the file, or take a quick choice such as “Visits”.",
+          "Click “Download the Excel file”."
+        ],
+        "tip": "“My last choice” ticks the information of your last file on this device."
       }
     },
     "tour": {

@@ -260,6 +260,8 @@ with wanted (role_code, permission_code) as (values
   ('senior_pastor', 'settings.view'),
   ('senior_pastor', 'access.view'),
   ('senior_pastor', 'persons.view'),
+  ('senior_pastor', 'persons.create'),
+  ('senior_pastor', 'persons.edit'),
   ('senior_pastor', 'attendance.view'),
   ('organization_administrator', 'finance.view'),
   ('organization_administrator', 'finance.manage'),

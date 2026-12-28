@@ -140,17 +140,29 @@ export interface DirectoryQuery {
   /** Date of adhesion, from / to (YYYY-MM-DD). */
   joinedFrom: string | null;
   joinedTo: string | null;
-  /** As in 7.5: gender, age range, and one extra field (profession, qualification, studies…) containing a text. */
   gender: "male" | "female" | null;
   ageMin: number | null;
   ageMax: number | null;
-  fieldKey: string | null;
-  fieldValue: string;
+  /** Extra fields (profession, qualification, quartier…), all of which must match. "=" in front: exactly this answer. */
+  fields: Record<string, string>;
   page: number;
 }
 
-/** Extra fields the list can be filtered on (keys of the church's extra fields). */
-export const DIRECTORY_FIELDS = ["situation_pro", "profession", "activite", "qualification", "niveau_etudes", "fonction", "quartier", "etat_civil"] as const;
+/** Where an extra field is shown, in the filters and in the export. A church's own fields go under "other". */
+export const FIELD_GROUPS = {
+  work: ["situation_pro", "profession", "activite", "qualification", "niveau_etudes", "fonction"],
+  family: ["etat_civil", "type_mariage", "tel_conjoint"],
+  address: ["quartier", "commune", "ville", "province", "pays"],
+  church: ["forme_bapteme", "affermissement", "eglise_provenance"],
+} as const;
+export type FieldGroup = keyof typeof FIELD_GROUPS | "other";
+export function groupOfField(key: string): FieldGroup {
+  for (const [group, keys] of Object.entries(FIELD_GROUPS)) if ((keys as readonly string[]).includes(key)) return group as FieldGroup;
+  return "other";
+}
+/** Fields that make no sense as a filter: phone numbers, notes, and places everybody shares. */
+export const isFilterField = (key: string) => !/^(tel_|notes)/.test(key) && key !== "province" && key !== "pays";
+const FIELD_KEY = /^[a-z][a-z0-9_]{0,39}$/;
 
 /**
  * Work, asked on the registration form for every church. Kept with the
@@ -208,7 +220,7 @@ export function withWork(current: unknown, work: WorkValues): Record<string, unk
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+export const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
 /** A calendar date as typed by a date field, or nothing. */
 export function isoDate(value: string): string | null {
@@ -227,7 +239,13 @@ export function parseDirectoryQuery(params: Record<string, string | string[] | u
     return Number.isInteger(n) && n >= 0 && n <= 120 ? n : null;
   };
   const gender = first(params.gender);
-  const fieldKey = first(params.field);
+  const fields: Record<string, string> = {};
+  // "field" and "value": one criterion, as in links kept from before.
+  const asked = [...Object.entries(params).filter(([name]) => name.startsWith("f_")).map(([name, value]) => [name.slice(2), first(value)]), [first(params.field), first(params.value)]];
+  for (const [key, value] of asked) {
+    const text = value.trim().slice(0, 80);
+    if (FIELD_KEY.test(key) && text.replace(/[\s,=]/g, "") !== "" && Object.keys(fields).length < 20) fields[key] = text;
+  }
   return {
     search: first(params.q).trim().slice(0, 80),
     status: isMemberStatus(status) ? status : null,
@@ -238,8 +256,7 @@ export function parseDirectoryQuery(params: Record<string, string | string[] | u
     gender: gender === "male" || gender === "female" ? gender : null,
     ageMin: age(first(params.agemin)),
     ageMax: age(first(params.agemax)),
-    fieldKey: (DIRECTORY_FIELDS as readonly string[]).includes(fieldKey) ? fieldKey : null,
-    fieldValue: first(params.value).trim().slice(0, 60),
+    fields,
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 10_000) : 1,
   };
 }
@@ -256,19 +273,19 @@ export function directoryHref(query: DirectoryQuery, page: number, base = "/app/
   if (query.gender) params.set("gender", query.gender);
   if (query.ageMin !== null) params.set("agemin", String(query.ageMin));
   if (query.ageMax !== null) params.set("agemax", String(query.ageMax));
-  if (query.fieldKey && query.fieldValue) {
-    params.set("field", query.fieldKey);
-    params.set("value", query.fieldValue);
-  }
+  for (const [key, value] of Object.entries(query.fields)) params.set(`f_${key}`, value);
   if (page > 1) params.set("page", String(page));
   const text = params.toString();
   return text ? `${base}?${text}` : base;
 }
 
+/** Whether any filter narrows the register. */
+export const isFiltered = (query: DirectoryQuery) => directoryHref({ ...query, page: 1 }, 1) !== "/app/members";
+
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
 /** Screens of the members module besides the register and the records. */
-export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "celebrations", "cards", "duplicates"] as const;
+export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "excel", "celebrations", "cards", "duplicates"] as const;
 
 /** Route below `/app/members`: the list, `new`, one member (`<uuid>` and `<uuid>/edit`), or `households/…`. */
 export function isMembersRoute(parts: readonly string[]): boolean {

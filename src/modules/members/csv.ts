@@ -100,13 +100,6 @@ export function readImportSheet(text: string): ImportSheet {
   };
 }
 
-/** One CSV cell. Text a spreadsheet would run as a formula is neutralised; phone numbers such as +243… are left alone. */
-export function csvCell(value: string | null, separator: string): string {
-  let text = value ?? "";
-  if (/^[=@]/.test(text) || /^[+-](?![\d\s().-]*$)/.test(text)) text = `'${text}`;
-  return text.includes('"') || text.includes(separator) || /[\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 /** Key of an extra field, made from its French label: "Lieu de naissance" → "lieu_de_naissance". */
 export function fieldKey(label: string): string {
   const base = label

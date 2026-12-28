@@ -1,9 +1,11 @@
 import "server-only";
 import type { MembersAccess } from "./access";
 import {
+  isFilterField,
   isMemberStatus,
   MEMBER_STATUSES,
   PAGE_SIZE,
+  WORK_KEYS,
   type DirectoryQuery,
   type MemberListItem,
   type MemberStatus,
@@ -34,8 +36,7 @@ export async function loadDirectory(access: MembersAccess, query: DirectoryQuery
       p_gender: query.gender ?? undefined,
       p_age_min: query.ageMin ?? undefined,
       p_age_max: query.ageMax ?? undefined,
-      p_field_key: query.fieldKey && query.fieldValue ? query.fieldKey : undefined,
-      p_field_value: query.fieldKey && query.fieldValue ? query.fieldValue : undefined,
+      p_fields: Object.keys(query.fields).length > 0 ? query.fields : undefined,
       p_limit: PAGE_SIZE,
       p_offset: (query.page - 1) * PAGE_SIZE,
     }),
@@ -127,4 +128,28 @@ export async function photoLinks(access: MembersAccess, paths: (string | null | 
   if (!access.supabase || wanted.length === 0) return {};
   const { data } = await access.supabase.storage.from("member-photos").createSignedUrls(wanted, 600);
   return Object.fromEntries((data ?? []).filter((row) => row.signedUrl && row.path).map((row) => [row.path as string, row.signedUrl as string]));
+}
+
+export interface ExtraField {
+  key: string;
+  label: string;
+  /** Answers already given, most frequent first. */
+  answers: string[];
+}
+
+/** The church's extra fields with their labels, and the answers already given: to pick from, instead of guessing the spelling. */
+export async function loadExtraFields(access: MembersAccess, locale: string, withAnswers = true): Promise<ExtraField[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data: rows } = await access.supabase.from("person_field_definitions").select("key, label").eq("organization_id", access.organizationId).is("archived_at", null).order("key");
+  const fields = (rows ?? []).map((row) => {
+    const label = row.label as Record<string, string> | null;
+    return { key: row.key, label: label?.[locale] ?? label?.fr ?? row.key, answers: [] as string[] };
+  });
+  if (!withAnswers) return fields;
+  const keys = [...new Set([...WORK_KEYS, ...fields.map((field) => field.key)])].filter(isFilterField);
+  const { data } = await access.supabase.rpc("member_field_values", { p_organization_id: access.organizationId, p_keys: keys });
+  const answers = new Map<string, string[]>();
+  for (const row of data ?? []) answers.set(row.field, [...(answers.get(row.field) ?? []), row.answer]);
+  const work = WORK_KEYS.filter((key) => !fields.some((field) => field.key === key)).map((key) => ({ key: key as string, label: "", answers: [] as string[] }));
+  return [...work, ...fields].map((field) => ({ ...field, answers: answers.get(field.key) ?? [] }));
 }

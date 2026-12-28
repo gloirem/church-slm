@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, fieldKey, importDate, parseCsv, readImportSheet } from "./csv";
+import { fieldKey, importDate, parseCsv, readImportSheet } from "./csv";
 import { isMembersRoute, isoDate, parseDirectoryQuery, directoryHref } from "./model";
 import { baptismSchema, fieldDefinitionSchema } from "./schemas";
 
@@ -33,18 +33,6 @@ describe("reading a CSV file", () => {
     expect(importDate("5/3/2021")).toBe("2021-03-05");
     expect(importDate("2021-03-05")).toBe("2021-03-05");
     expect(importDate("mars 2021")).toBe("mars 2021");
-  });
-});
-
-describe("writing a CSV file", () => {
-  it("quotes what needs quoting and neutralises formulas, but not phone numbers", () => {
-    expect(csvCell("KABILA; Jean", ";")).toBe('"KABILA; Jean"');
-    expect(csvCell('Dit "Papa"', ";")).toBe('"Dit ""Papa"""');
-    expect(csvCell("=HYPERLINK(1)", ";")).toBe("'=HYPERLINK(1)");
-    expect(csvCell("@cmd", ",")).toBe("'@cmd");
-    expect(csvCell("+cmd|x", ",")).toBe("'+cmd|x");
-    expect(csvCell("+243 900 000 000", ";")).toBe("+243 900 000 000");
-    expect(csvCell(null, ";")).toBe("");
   });
 });
 

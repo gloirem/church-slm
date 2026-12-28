@@ -10,16 +10,18 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatNumber } from "@/lib/format";
-import { localizePath } from "@/lib/routing";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { NoAccess } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { canExport } from "@/modules/members/lifecycle-queries";
 import { DirectoryFilters } from "@/modules/members/directory-filters";
-import { DIRECTORY_FIELDS, directoryHref, displayName, isWorkSituation, MEMBER_STATUSES, pageCount, parseDirectoryQuery, WORK_KEYS, WORK_SITUATIONS } from "@/modules/members/model";
-import { loadDirectory, loadPeopleTotals, photoLinks } from "@/modules/members/queries";
+import { directoryHref, displayName, groupOfField, isFiltered, isFilterField, isWorkSituation, MEMBER_STATUSES, pageCount, parseDirectoryQuery, WORK_KEYS, WORK_SITUATIONS } from "@/modules/members/model";
+import { activeFilters } from "@/modules/members/filter-labels";
+import { loadDirectory, loadExtraFields, loadPeopleTotals, photoLinks } from "@/modules/members/queries";
 import { ageOn } from "@/modules/members/age";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
+
+const isWorkField = (key: string): key is (typeof WORK_KEYS)[number] => (WORK_KEYS as readonly string[]).includes(key);
 
 type Props = PageProps<"/[church]/[locale]/app/members">;
 
@@ -43,26 +45,29 @@ export default async function MembersPage({ searchParams }: Props) {
   if (!access.can("persons.view")) return <NoAccess />;
 
   const query = parseDirectoryQuery(params);
-  const [directory, exportable, totals, fieldDefs] = await Promise.all([
+  const [directory, exportable, totals, extraFields] = await Promise.all([
     loadDirectory(access, query),
     canExport(access),
     loadPeopleTotals(access),
-    access.supabase && access.organizationId
-      ? access.supabase.from("person_field_definitions").select("key, label").eq("organization_id", access.organizationId).is("archived_at", null)
-      : Promise.resolve({ data: [] as { key: string; label: unknown }[] }),
+    loadExtraFields(access, locale),
   ]);
   const photos = await photoLinks(access, directory.rows.map((row) => row.photoPath));
   const pages = pageCount(directory.total);
-  const filtered = Boolean(query.search || query.status || query.branchId || query.archived || query.joinedFrom || query.joinedTo || query.gender || query.ageMin !== null || query.ageMax !== null || query.fieldValue);
-  const fieldLabel = (key: string) => {
-    const row = (fieldDefs.data ?? []).find((field) => field.key === key);
-    const label = row?.label as Record<string, string> | undefined;
-    return label?.[locale] ?? label?.fr ?? t(`filters.fields.${key}`);
-  };
-  // Work is on every church's member form; the other fields only where the church has them.
-  const filterFields = DIRECTORY_FIELDS.filter(
-    (key) => (WORK_KEYS as readonly string[]).includes(key) || (fieldDefs.data ?? []).some((field) => field.key === key),
-  ).map((key) => ({ key, label: (WORK_KEYS as readonly string[]).includes(key) ? t(`filters.fields.${key}`) : fieldLabel(key) }));
+  const filtered = isFiltered(query);
+  const fieldLabel = (key: string, label: string) => (isWorkField(key) ? t(`filters.fields.${key}`) : label || key);
+  const filterFields = extraFields.filter((field) => isFilterField(field.key)).map((field) => ({
+    key: field.key,
+    label: fieldLabel(field.key, field.label),
+    group: groupOfField(field.key),
+    answers: field.key === "situation_pro" ? WORK_SITUATIONS.map((value) => ({ value, label: w(`situations.${value}`) })) : field.answers.map((value) => ({ value, label: value })),
+  }));
+  const active = activeFilters(query, {
+    status: statusLabels,
+    branches: access.branches,
+    fields: filterFields,
+    text: { search: t("filters.search"), male: t("filters.male"), female: t("filters.female"), ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), from: t("filters.joinedFrom"), to: t("filters.joinedTo"), archived: t("filters.archived") },
+    date: (value) => formatLongDate(value, locale, "UTC"),
+  });
   const situationLabel = (value: string | undefined) => (isWorkSituation(value) ? w(`situations.${value}`) : null);
   const membersTotal = directory.counts ? Object.values(directory.counts).reduce((sum, value) => sum + value, 0) : null;
   const today = new Date().toISOString().slice(0, 10);
@@ -117,10 +122,10 @@ export default async function MembersPage({ searchParams }: Props) {
           </Link>
         )}
         {exportable && access.connected && (
-          // A plain link: the answer is a file, not a page.
-          <a href={localizePath(locale, directoryHref({ ...query, archived: false }, 1, "/app/members/export"))} className={buttonClasses("secondary")}>
+          <Link href={directoryHref({ ...query, archived: false }, 1, "/app/members/excel")} className={buttonClasses("secondary")}>
+            <Icon name="file" className="size-4" />
             {filtered ? t("tools.exportFiltered") : t("tools.export")}
-          </a>
+          </Link>
         )}
       </nav>
 
@@ -170,8 +175,7 @@ export default async function MembersPage({ searchParams }: Props) {
             gender: query.gender ?? "",
             agemin: query.ageMin === null ? "" : String(query.ageMin),
             agemax: query.ageMax === null ? "" : String(query.ageMax),
-            field: query.fieldKey ?? "",
-            value: query.fieldValue,
+            fields: query.fields,
             from: query.joinedFrom ?? "",
             to: query.joinedTo ?? "",
             archived: query.archived,
@@ -179,14 +183,13 @@ export default async function MembersPage({ searchParams }: Props) {
           statuses={MEMBER_STATUSES.map((status) => ({ value: status, label: statusLabels[status] }))}
           branches={access.branches}
           fields={filterFields}
-          choices={{ situation_pro: WORK_SITUATIONS.map((value) => ({ value, label: w(`situations.${value}`) })) }}
-          anyChoice={t("filters.anySituation")}
-          filtered={filtered}
+          active={active}
           labels={{
             label: t("filters.label"), search: t("filters.search"), searchPlaceholder: t("filters.searchPlaceholder"), searchHint: t("filters.searchHint"),
             status: t("filters.status"), allStatuses: t("filters.allStatuses"), branch: t("filters.branch"), allBranches: t("filters.allBranches"),
             gender: t("filters.gender"), allGenders: t("filters.allGenders"), male: t("filters.male"), female: t("filters.female"),
-            ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), field: t("filters.field"), fieldValue: t("filters.fieldValue"), fieldPlaceholder: t("filters.fieldPlaceholder"),
+            ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), any: t("filters.any"), combine: t("filters.combine"), active: t("filters.active"), remove: t("filters.remove"),
+            groups: { person: t("filters.groups.person"), work: t("filters.groups.work"), family: t("filters.groups.family"), address: t("filters.groups.address"), church: t("filters.groups.church"), other: t("filters.groups.other") },
             joinedFrom: t("filters.joinedFrom"), joinedTo: t("filters.joinedTo"), archived: t("filters.archived"), apply: t("filters.apply"),
             more: t("filters.more"), reset: t("filters.reset"), searching: t("filters.searching"),
           }}

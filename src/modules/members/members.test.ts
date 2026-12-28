@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { directoryHref, displayName, isMembersRoute, pageCount, parseDirectoryQuery } from "./model";
+import { directoryHref, displayName, isFiltered, isMembersRoute, pageCount, parseDirectoryQuery } from "./model";
 import { memberStatusSchema, memberTransferSchema, registerMemberSchema, updateMemberSchema } from "./schemas";
 
 const BRANCH = "0b1e7c5a-2f4d-4a6b-8c9d-1e2f3a4b5c6d";
@@ -59,8 +59,15 @@ describe("member directory helpers", () => {
   });
 
   it("reads filters from the address and ignores anything unknown", () => {
-    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fieldKey: null, fieldValue: "", page: 3 });
-    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fieldKey: null, fieldValue: "", page: 1 });
+    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fields: {}, page: 3 });
+    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fields: {}, page: 1 });
+  });
+
+  it("combines several extra fields, and keeps links made with the former single one", () => {
+    const query = parseDirectoryQuery({ f_profession: " infirmier, médecin ", f_etat_civil: "=Marié", "f_x;drop": "a", f_quartier: " , ", field: "qualification", value: "licence" });
+    expect(query.fields).toEqual({ profession: "infirmier, médecin", etat_civil: "=Marié", qualification: "licence" });
+    expect(parseDirectoryQuery(Object.fromEntries(new URLSearchParams(directoryHref(query, 1).split("?")[1]))).fields).toEqual(query.fields);
+    expect([isFiltered(query), isFiltered(parseDirectoryQuery({ page: "4" }))]).toEqual([true, false]);
   });
 
   it("keeps the filters when paging", () => {

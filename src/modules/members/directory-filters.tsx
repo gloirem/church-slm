@@ -7,6 +7,7 @@ import { Input, Select } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { useAppPath } from "@/i18n/navigation";
 import { localizePath } from "@/lib/routing";
+import type { FieldGroup } from "./model";
 
 export interface DirectoryFilterLabels {
   label: string;
@@ -23,9 +24,12 @@ export interface DirectoryFilterLabels {
   female: string;
   ageMin: string;
   ageMax: string;
-  field: string;
-  fieldValue: string;
-  fieldPlaceholder: string;
+  
+  any: string;
+  combine: string;
+  active: string;
+  remove: string;
+  groups: Record<"person" | FieldGroup, string>;
   joinedFrom: string;
   joinedTo: string;
   archived: string;
@@ -42,50 +46,57 @@ export interface DirectoryFilterValues {
   gender: string;
   agemin: string;
   agemax: string;
-  field: string;
-  value: string;
+  fields: Record<string, string>;
   from: string;
   to: string;
   archived: boolean;
 }
 
+export interface FilterField {
+  key: string;
+  label: string;
+  group: FieldGroup;
+  /** Answers already given, offered while typing; picked from a list when there are few. */
+  answers: { value: string; label: string }[];
+}
+
+/** Up to this many different answers, the field is a list to pick from. */
+const PICK_FROM = 12;
+const GROUPS = ["person", "work", "address", "church", "other"] as const;
+
 /**
- * The register's filters, as in SLM App 7.5: the list follows what you type
- * (two letters are enough to see every name that starts with them), and you can
- * narrow by gender, age, profession, qualification, studies… The filters stay
- * in the address, so a list can be bookmarked or shared.
+ * The register's filters: the list follows what you type (two letters are
+ * enough to see every name that starts with them). "Plus de filtres" has one
+ * box for each piece of information, and all the filled boxes apply together:
+ * profession AND qualification AND quartier… The filters stay in the address,
+ * so a list can be bookmarked, shared or exported.
  */
 export function DirectoryFilters({
   values,
   statuses,
   branches,
   fields,
-  choices = {},
-  anyChoice = "—",
+  active,
   labels,
-  filtered,
 }: {
   values: DirectoryFilterValues;
   statuses: { value: string; label: string }[];
   branches: { id: string; name: string }[];
-  fields: { key: string; label: string }[];
-  /** Fields answered from a list: the value is picked, not typed. */
-  choices?: Record<string, { value: string; label: string }[]>;
-  anyChoice?: string;
+  fields: FilterField[];
+  /** Filters in use: the name of the box and what to write on the button that removes it. */
+  active: { name: string; label: string }[];
   labels: DirectoryFilterLabels;
-  filtered: boolean;
 }) {
   const router = useRouter();
   const { locale } = useAppPath();
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [pending, startTransition] = useTransition();
-  const [field, setField] = useState(values.field || fields[0]?.key || "");
-  const fieldChoices = choices[field];
-  const [open, setOpen] = useState(Boolean(values.gender || values.agemin || values.agemax || values.value || values.from || values.to || values.archived));
+  const [open, setOpen] = useState(active.some((filter) => !["q", "status", "branch"].includes(filter.name)));
 
   function go() {
     if (!form.current) return;
+    window.clearTimeout(timer.current);
     const params = new URLSearchParams();
     for (const [key, value] of new FormData(form.current)) {
       if (typeof value === "string" && value.trim() !== "") params.set(key, value.trim());
@@ -100,6 +111,43 @@ export function DirectoryFilters({
     if (length === 1) return; // wait for the second letter
     timer.current = window.setTimeout(go, 300);
   }
+
+  /** Empties one box, or all of them, and refreshes the list. */
+  function clear(name?: string) {
+    for (const element of Array.from(form.current?.elements ?? [])) {
+      if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement) || (name && element.name !== name)) continue;
+      if (element instanceof HTMLInputElement && element.type === "checkbox") element.checked = false;
+      else element.value = "";
+    }
+    go();
+  }
+
+  const box = (field: FilterField) => {
+    const name = `f_${field.key}`;
+    const value = values.fields[field.key] ?? "";
+    const known = field.answers.some((answer) => `=${answer.value}` === value);
+    if (field.answers.length > 0 && field.answers.length <= PICK_FROM && (value === "" || known)) {
+      return (
+        <Select key={name} id={name} name={name} label={field.label} defaultValue={value} onChange={go}>
+          <option value="">{labels.any}</option>
+          {field.answers.map((answer) => (
+            <option key={answer.value} value={`=${answer.value}`}>{answer.label}</option>
+          ))}
+        </Select>
+      );
+    }
+    return (
+      <div key={name}>
+        <Input id={name} name={name} label={field.label} defaultValue={value.replace(/^=/, "")} maxLength={80} autoComplete="off" list={field.answers.length > 0 ? `${name}-answers` : undefined} />
+        {field.answers.length > 0 && (
+          <datalist id={`${name}-answers`}>
+            {field.answers.map((answer) => <option key={answer.value} value={answer.label} />)}
+          </datalist>
+        )}
+      </div>
+    );
+  };
+  const inGroup = (group: (typeof GROUPS)[number]) => fields.filter((field) => (field.group === "family" ? "person" : field.group) === group).map(box);
 
   return (
     <form
@@ -150,59 +198,65 @@ export function DirectoryFilters({
         </button>
       </div>
 
-      <div className={open ? "grid items-end gap-4 md:grid-cols-4" : "hidden"}>
-        <Select id="gender" name="gender" label={labels.gender} defaultValue={values.gender}>
-          <option value="">{labels.allGenders}</option>
-          <option value="male">{labels.male}</option>
-          <option value="female">{labels.female}</option>
-        </Select>
-        <Input id="agemin" name="agemin" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMin} defaultValue={values.agemin} />
-        <Input id="agemax" name="agemax" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMax} defaultValue={values.agemax} />
-        <span className="hidden md:block" />
-        <Select id="field" name="field" label={labels.field} value={field} onChange={(event) => setField(event.target.value)}>
-          {fields.map((option) => (
-            <option key={option.key} value={option.key}>{option.label}</option>
-          ))}
-        </Select>
-        {fieldChoices ? (
-          <Select key={field} id="value" name="value" label={labels.fieldValue} defaultValue={field === values.field ? values.value : ""} onChange={go}>
-            <option value="">{anyChoice}</option>
-            {fieldChoices.map((choice) => (
-              <option key={choice.value} value={choice.value}>{choice.label}</option>
-            ))}
-          </Select>
-        ) : (
-          <Input key={field} id="value" name="value" label={labels.fieldValue} placeholder={labels.fieldPlaceholder} defaultValue={field === values.field ? values.value : ""} maxLength={60} />
-        )}
-        <Input id="from" name="from" type="date" label={labels.joinedFrom} defaultValue={values.from} />
-        <Input id="to" name="to" type="date" label={labels.joinedTo} defaultValue={values.to} />
-        <label htmlFor="archived" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900 md:col-span-2">
-          <input id="archived" name="archived" type="checkbox" value="1" defaultChecked={values.archived} className="size-5 shrink-0 accent-(--brand-primary)" />
-          {labels.archived}
-        </label>
-        <div className="flex flex-wrap items-center gap-3 md:col-span-2 md:justify-end">
-          {filtered && (
+      {active.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={labels.active}>
+          {active.map((filter) => (
             <button
+              key={filter.name}
               type="button"
-              onClick={() => {
-                for (const element of Array.from(form.current?.elements ?? [])) {
-                  if (element instanceof HTMLInputElement) {
-                    if (element.type === "checkbox") element.checked = false;
-                    else element.value = "";
-                  } else if (element instanceof HTMLSelectElement && element.name !== "field") element.value = "";
-                }
-                startTransition(() => router.replace(localizePath(locale, "/app/members"), { scroll: false }));
-              }}
-              className="text-body-sm font-medium text-link underline underline-offset-4"
+              onClick={() => clear(filter.name)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-soft px-4 text-body-sm font-semibold text-brand hover:underline"
             >
-              {labels.reset}
+              {filter.label}
+              <span aria-hidden>✕</span>
+              <span className="sr-only">{labels.remove}</span>
             </button>
-          )}
-          <button type="submit" className={buttonClasses("primary")}>
-            <Icon name="search" className="size-4" />
-            {labels.apply}
+          ))}
+          <button type="button" onClick={() => clear()} className="inline-flex min-h-11 items-center px-2 text-body-sm font-medium text-link underline underline-offset-4">
+            {labels.reset}
           </button>
         </div>
+      )}
+
+      <div className={open ? "flex flex-col gap-6 border-t border-neutral-200 pt-4" : "hidden"}>
+        <p className="text-body-sm text-neutral-600">{labels.combine}</p>
+        {GROUPS.map((group) => {
+          const boxes = inGroup(group);
+          if (boxes.length === 0 && group !== "person" && group !== "church") return null;
+          return (
+            <fieldset key={group} className="min-w-0">
+              <legend className="mb-3 text-body font-semibold text-neutral-900">{labels.groups[group]}</legend>
+              <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {group === "person" && (
+                  <>
+                    <Select id="gender" name="gender" label={labels.gender} defaultValue={values.gender} onChange={go}>
+                      <option value="">{labels.allGenders}</option>
+                      <option value="male">{labels.male}</option>
+                      <option value="female">{labels.female}</option>
+                    </Select>
+                    <Input id="agemin" name="agemin" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMin} defaultValue={values.agemin} />
+                    <Input id="agemax" name="agemax" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMax} defaultValue={values.agemax} />
+                  </>
+                )}
+                {boxes}
+                {group === "church" && (
+                  <>
+                    <Input id="from" name="from" type="date" label={labels.joinedFrom} defaultValue={values.from} />
+                    <Input id="to" name="to" type="date" label={labels.joinedTo} defaultValue={values.to} />
+                    <label htmlFor="archived" className="flex min-h-11 items-center gap-3 text-body-sm font-medium text-neutral-900">
+                      <input id="archived" name="archived" type="checkbox" value="1" defaultChecked={values.archived} className="size-5 shrink-0 accent-(--brand-primary)" />
+                      {labels.archived}
+                    </label>
+                  </>
+                )}
+              </div>
+            </fieldset>
+          );
+        })}
+        <button type="submit" className={buttonClasses("primary", "self-start")}>
+          <Icon name="search" className="size-4" />
+          {labels.apply}
+        </button>
       </div>
     </form>
   );

@@ -12846,29 +12846,25 @@ export type Database = {
         Args: { p_application_id: string; p_approve: boolean; p_note?: string }
         Returns: string
       }
-      export_members: {
+      export_people: {
         Args: {
           p_organization_id: string
+          p_columns: string[]
           p_search?: string
           p_branch_id?: string
           p_status?: string
           p_joined_from?: string
           p_joined_to?: string
+          p_gender?: string
+          p_age_min?: number
+          p_age_max?: number
+          p_fields?: Json
         }
-        Returns: {
-          member_number: string
-          status: string
-          branch_name: string
-          last_name: string
-          first_name: string
-          other_names: string | null
-          gender: string | null
-          date_of_birth: string | null
-          phone: string | null
-          email: string | null
-          address: string | null
-          joined_on: string | null
-        }[]
+        Returns: Json
+      }
+      member_field_values: {
+        Args: { p_organization_id: string; p_keys: string[] }
+        Returns: { field: string; answer: string; people: number }[]
       }
       v75_stage: {
         Args: { p_organization_id: string; p_collection: string; p_rows: Json; p_snapshot_date?: string }
@@ -12924,6 +12920,7 @@ export type Database = {
           p_age_max?: number
           p_field_key?: string
           p_field_value?: string
+          p_fields?: Json
           p_limit?: number
           p_offset?: number
         }

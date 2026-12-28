@@ -1072,9 +1072,6 @@
       "female": "Femmes",
       "ageMin": "Âge à partir de",
       "ageMax": "Âge jusqu’à",
-      "field": "Chercher dans",
-      "fieldValue": "Contient",
-      "fieldPlaceholder": "Ex. : comptable, licence, chorale…",
       "more": "Plus de filtres",
       "searching": "Recherche…",
       "fields": {
@@ -1087,7 +1084,18 @@
         "situation_pro": "Situation professionnelle",
         "activite": "Activité ou entreprise"
       },
-      "anySituation": "Toutes les situations"
+      "any": "Peu importe",
+      "combine": "Remplissez une ou plusieurs cases : la liste garde les personnes qui répondent à tous vos critères. Pour chercher l’un ou l’autre, séparez par une virgule. Ex. : infirmier, médecin.",
+      "active": "Filtres utilisés",
+      "remove": "Enlever ce filtre",
+      "groups": {
+        "person": "Personne",
+        "work": "Travail et études",
+        "family": "Famille",
+        "address": "Adresse",
+        "church": "Vie d’église",
+        "other": "Autres informations"
+      }
     },
     "list": {
       "empty": "Aucun membre inscrit",
@@ -1237,8 +1245,8 @@
       "applications": "Demandes d’adhésion",
       "import": "Importer une liste",
       "fields": "Champs supplémentaires",
-      "export": "Exporter (CSV)",
-      "exportFiltered": "Exporter la sélection (CSV)",
+      "export": "Exporter vers Excel",
+      "exportFiltered": "Exporter cette liste vers Excel",
       "v75": "Depuis SLM App 7.5",
       "cards": "Cartes de membre",
       "duplicates": "Doublons"
@@ -1524,6 +1532,58 @@
       },
       "emptyTitle": "Aucun doublon trouvé",
       "emptyBody": "Quand deux fiches se ressemblent (même téléphone, même nom), elles apparaissent ici."
+    },
+    "excel": {
+      "title": "Exporter vers Excel",
+      "description": "Choisissez les informations à mettre dans le fichier, puis téléchargez-le.",
+      "back": "Retour aux membres",
+      "people": "{count, plural, =0 {Personne à exporter} one {# personne à exporter} other {# personnes à exporter}}",
+      "filtered": "Filtres de la liste :",
+      "everyone": "Tous les membres. Pour une partie seulement, filtrez d’abord la liste des membres, puis revenez ici.",
+      "chosen": "Informations choisies :",
+      "download": "Télécharger le fichier Excel",
+      "none": "Cochez au moins une information.",
+      "refused": "Votre rôle ne permet pas d’exporter le registre.",
+      "failed": "Le fichier n’a pas pu être préparé. Réessayez dans un instant.",
+      "privacy": "Ce fichier contient des données personnelles. Donnez-le seulement à ceux qui en ont besoin. L’application note qui exporte, quand et quelles informations.",
+      "male": "Homme",
+      "female": "Femme",
+      "groups": {
+        "identity": "Identité",
+        "contact": "Contact",
+        "address": "Adresse",
+        "work": "Travail et études",
+        "family": "Famille",
+        "church": "Vie d’église",
+        "other": "Autres informations"
+      },
+      "presets": {
+        "label": "Choix rapides",
+        "visits": "Visites",
+        "contacts": "Contacts",
+        "work": "Métiers et études",
+        "last": "Mon dernier choix",
+        "all": "Tout cocher",
+        "nothing": "Tout décocher"
+      },
+      "columns": {
+        "member_number": "Numéro de membre",
+        "last_name": "Nom",
+        "other_names": "Postnom",
+        "first_name": "Prénom",
+        "gender": "Genre",
+        "date_of_birth": "Date de naissance",
+        "age": "Âge",
+        "household": "Foyer",
+        "married_on": "Date de mariage",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "street": "Avenue et numéro",
+        "address": "Adresse complète",
+        "branch": "Église locale",
+        "status": "Statut",
+        "joined_on": "Date d’adhésion"
+      }
     }
   },
   "visitors": {
@@ -9112,7 +9172,7 @@
         "steps": [
           "Tapez 2 lettres du nom ou du prénom : la liste se filtre toute seule.",
           "Cliquez sur un nom pour ouvrir sa fiche.",
-          "« Plus de filtres » pour chercher par genre, âge, profession, qualification ou niveau d’études.",
+          "« Plus de filtres » pour combiner plusieurs critères : profession et qualification et quartier, par exemple.",
           "Pour une nouvelle personne, cliquez sur « Inscrire un membre »."
         ],
         "tip": "Le numéro de membre est donné automatiquement."
@@ -9851,6 +9911,16 @@
           "Cochez chaque séance suivie dans son dossier, onglet Parcours.",
           "Onglet « Cours en ligne » : ouvrez les 24 leçons aux deux fiancés."
         ]
+      },
+      "membersExcel": {
+        "title": "Exporter vers Excel",
+        "purpose": "Préparer un fichier Excel des membres avec seulement les informations voulues.",
+        "steps": [
+          "Pour une partie des membres, filtrez d’abord la liste des membres.",
+          "Cochez les informations à mettre dans le fichier, ou prenez un choix rapide comme « Visites ».",
+          "Cliquez sur « Télécharger le fichier Excel »."
+        ],
+        "tip": "« Mon dernier choix » recoche les informations de votre dernier fichier sur cet appareil."
       }
     },
     "tour": {
