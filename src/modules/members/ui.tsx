@@ -2,6 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/status-chip";
 import { ACTIVITY_SITUATIONS, GENDERS, MEMBER_STATUS_STYLE, MEMBER_STATUSES, WORK_SITUATIONS, type BranchOption, type MemberStatus, type WorkSituation } from "./model";
+import { COUNTRIES, FORM_SECTIONS, isPlaced, PROVINCES, type FormField } from "./record-fields";
+import type { RecordForm } from "./record-details";
+import { ChurchField, DepartmentsSection, FamilySection, type FormWords } from "./record-sections";
 import { WorkFields, type WorkFieldLabels } from "./work-fields";
 
 /** Wording of the work fields (situation, trade, activity or business). */
@@ -63,13 +66,40 @@ const LEGEND = "mb-4 text-h3 font-semibold text-neutral-900";
 export async function MemberFields({
   values = {},
   membership,
+  record,
+  extra = {},
+  locale,
 }: {
   values?: PersonValues;
+  /** The church's own fields, families and departments, and what is on file. */
+  record: RecordForm;
+  /** The person's answers to the church's own fields. */
+  extra?: Record<string, string>;
+  locale: string;
   membership?: { branches: BranchOption[]; statusLabels: Record<MemberStatus, string> };
 }) {
   const [t, workLabels] = await Promise.all([getTranslations("members"), getWorkLabels()]);
   const optional = t("fields.optional");
   const today = new Date().toISOString().slice(0, 10);
+  const words = Object.fromEntries(
+    (["choose", "spouse", "spouseHelper", "spouseLast", "spouseOther", "spouseFirst", "spouseOnFile", "marriedOn", "marriedOnHelper", "childrenCountHelper", "children", "childrenHelper", "childrenOnFile", "childLast", "childOther", "childFirst", "childGender", "childBorn", "girl", "boy", "addChild", "removeChild", "household", "householdNone", "householdHelper", "baptizedOn", "departmentDuty"] as const).map((key) => [key, t.raw(`form.${key}`) as string]),
+  ) as FormWords;
+  words.optional = optional;
+  // The labels of the earlier form; a field this church added itself keeps its own label.
+  const field = (key: string): FormField | undefined => {
+    const found = record.fields.find((row) => row.key === key);
+    return found && { ...found, label: t.has(`form.labels.${key}`) ? t(`form.labels.${key}`) : found.label };
+  };
+  const helper = (key: string) => (t.has(`form.helpers.${key}`) ? t(`form.helpers.${key}`) : undefined);
+  const show = (key: string, suggestions?: readonly string[]) => {
+    const found = field(key);
+    return found && <ChurchField key={key} field={found} value={extra[key] ?? ""} words={words} helper={helper(key)} suggestions={suggestions} />;
+  };
+  const familyFields = FORM_SECTIONS.family.map(field).filter((row): row is FormField => Boolean(row));
+  const others = record.fields.filter((row) => !isPlaced(row.key));
+  const country = field("pays");
+  const countryNames = new Intl.DisplayNames([locale], { type: "region" });
+  const countryCode = extra.pays ?? "CD";
 
   return (
     <>
@@ -77,8 +107,8 @@ export async function MemberFields({
         <legend className={LEGEND}>{t("new.identity")}</legend>
         <div className={GROUP}>
           <Input id="last_name" name="last_name" label={t("fields.lastName")} defaultValue={values.last_name ?? ""} required maxLength={80} autoComplete="off" />
-          <Input id="first_name" name="first_name" label={t("fields.firstName")} defaultValue={values.first_name ?? ""} required maxLength={80} autoComplete="off" />
           <Input id="other_names" name="other_names" label={t("fields.otherNames")} helper={t("fields.otherNamesHelper")} optionalLabel={optional} defaultValue={values.other_names ?? ""} maxLength={80} autoComplete="off" />
+          <Input id="first_name" name="first_name" label={t("fields.firstName")} defaultValue={values.first_name ?? ""} required maxLength={80} autoComplete="off" />
           <Select id="gender" name="gender" label={t("fields.gender")} optionalLabel={optional} defaultValue={values.gender ?? ""}>
             <option value="">{t("fields.genderNone")}</option>
             {GENDERS.map((gender) => (
@@ -88,7 +118,6 @@ export async function MemberFields({
             ))}
           </Select>
           <Input id="date_of_birth" name="date_of_birth" type="date" max={today} label={t("fields.dateOfBirth")} optionalLabel={optional} defaultValue={values.date_of_birth ?? ""} />
-          <Input id="married_on" name="married_on" type="date" max={today} label={t("fields.marriedOn")} helper={t("fields.marriedOnHelper")} optionalLabel={optional} defaultValue={values.married_on ?? ""} />
         </div>
       </fieldset>
 
@@ -98,8 +127,21 @@ export async function MemberFields({
           <Input id="phone" name="phone" type="tel" inputMode="tel" label={t("fields.phone")} helper={t("fields.phoneHelper")} optionalLabel={optional} defaultValue={values.phone ?? ""} maxLength={32} autoComplete="off" />
           <Input id="email" name="email" type="email" label={t("fields.email")} optionalLabel={optional} defaultValue={values.email ?? ""} maxLength={254} autoComplete="off" />
           <div className="md:col-span-2">
-            <Textarea id="address" name="address" rows={2} label={t("fields.address")} optionalLabel={optional} defaultValue={values.address ?? ""} maxLength={300} />
+            <Textarea id="address" name="address" rows={2} label={t("fields.address")} helper={t("form.addressHelper")} optionalLabel={optional} defaultValue={values.address ?? ""} maxLength={300} />
           </div>
+          {show("quartier")}
+          {show("commune")}
+          {show("ville")}
+          {show("province", PROVINCES)}
+          {country && (
+            <Select id="cf_pays" name="cf_pays" label={country.label} optionalLabel={optional} defaultValue={countryCode}>
+              {[...new Set([countryCode, ...COUNTRIES])].map((code) => (
+                <option key={code} value={code}>
+                  {/^[A-Z]{2}$/.test(code) ? (countryNames.of(code) ?? code) : code}
+                </option>
+              ))}
+            </Select>
+          )}
           <Select id="preferred_locale" name="preferred_locale" label={t("fields.language")} optionalLabel={optional} defaultValue={values.preferred_locale ?? ""}>
             <option value="">{t("fields.languageNone")}</option>
             <option value="fr">{t("fields.fr")}</option>
@@ -109,9 +151,25 @@ export async function MemberFields({
       </fieldset>
 
       <fieldset>
-        <legend className={LEGEND}>{t("work.legend")}</legend>
+        <legend className={LEGEND}>{t("form.family")}</legend>
+        <FamilySection
+          fields={familyFields}
+          values={extra}
+          words={words}
+          marriedOn={values.married_on ?? ""}
+          today={today}
+          spouse={record.spouse}
+          childrenOnFile={record.children}
+          households={record.households}
+          householdId={record.householdId}
+        />
+      </fieldset>
+
+      <fieldset>
+        <legend className={LEGEND}>{t("form.work")}</legend>
         <div className={GROUP}>
           <WorkFields labels={workLabels} values={values} />
+          {FORM_SECTIONS.studies.map((key) => show(key))}
         </div>
       </fieldset>
 
@@ -140,6 +198,41 @@ export async function MemberFields({
           <Input id="first_visit_on" name="first_visit_on" type="date" max={today} label={t("fields.firstVisitOn")} optionalLabel={optional} defaultValue={values.first_visit_on ?? ""} />
         </div>
       </fieldset>
+
+      <fieldset>
+        <legend className={LEGEND}>{t("form.faith")}</legend>
+        <div className={GROUP}>
+          {show("forme_bapteme")}
+          <Input id="baptized_on" name="baptized_on" type="date" max={today} label={words.baptizedOn} optionalLabel={optional} defaultValue={record.baptizedOn ?? ""} />
+          {show("affermissement")}
+          {show("eglise_provenance")}
+          {show("fonction")}
+        </div>
+      </fieldset>
+
+      {record.departments && record.departments.length > 0 && (
+        <fieldset>
+          <legend className={LEGEND}>{t("form.departments")}</legend>
+          <p className="mb-3 text-body-sm text-neutral-600">{t("form.departmentsHelper")}</p>
+          <DepartmentsSection departments={record.departments} words={words} />
+        </fieldset>
+      )}
+
+      {(others.length > 0 || field("notes_75")) && (
+        <fieldset>
+          <legend className={LEGEND}>{t("form.more")}</legend>
+          <div className={GROUP}>
+            {others.map((row) => (
+              <ChurchField key={row.key} field={row} value={extra[row.key] ?? ""} words={words} />
+            ))}
+            {field("notes_75") && (
+              <div className="md:col-span-2">
+                <Textarea id="cf_notes_75" name="cf_notes_75" rows={3} label={field("notes_75")!.label} optionalLabel={optional} defaultValue={extra.notes_75 ?? ""} maxLength={300} />
+              </div>
+            )}
+          </div>
+        </fieldset>
+      )}
     </>
   );
 }

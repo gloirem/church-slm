@@ -6,6 +6,8 @@ import type { Json } from "@/services/supabase/types";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "./context";
 import { withWork } from "./model";
+import { loadDefinitions, saveRecordDetails } from "./record-details";
+import { recordProblems } from "./record-fields";
 import {
   memberStatusSchema,
   memberTransferSchema,
@@ -23,17 +25,24 @@ export interface DuplicateMatch {
 }
 export type RegisterResult = ActionResult | { ok: false; error: "duplicates"; duplicates: DuplicateMatch[] };
 
+/** One day of margin: the church's date can be ahead of the server's. */
+const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
 /**
  * Registers a new member: person record and member facet in one database
  * transaction. Possible duplicates (same phone, e-mail or names) are shown
  * first; the user registers anyway by confirming.
  */
 export async function registerMember(formData: FormData): Promise<RegisterResult> {
-  const parsed = registerMemberSchema.safeParse(readForm(formData));
+  const form = readForm(formData);
+  const parsed = registerMemberSchema.safeParse(form);
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
   if (!context.ok) return context.result;
   const values = parsed.data;
+  const definitions = await loadDefinitions(context.supabase, context.organizationId);
+  const problems = recordProblems(form, definitions, tomorrow());
+  if (Object.keys(problems).length > 0) return fail("invalid", problems);
 
   if (!values.confirm_new) {
     const { data: matches, error } = await context.supabase.rpc("person_duplicates", {
@@ -77,21 +86,22 @@ export async function registerMember(formData: FormData): Promise<RegisterResult
   });
   if (error) return failure(error);
   if (!data) return fail("notAllowed");
-  // The wedding date and the work answers are not parameters of register_member:
-  // they are written on the new person afterwards.
+  // What register_member does not take is written on the new person afterwards.
+  // If that is refused, the member exists all the same: the record opens for
+  // completion instead of being registered twice.
+  const incomplete = { ok: true, id: `${data}/edit?incomplete=1` } as const;
   const work = { situation_pro: values.situation_pro, profession: values.profession, activite: values.activite };
-  if (values.married_on || work.situation_pro || work.profession || work.activite) {
-    const member = await context.supabase.from("members").select("person_id").eq("id", data).maybeSingle();
-    if (member.data) {
-      const person = await context.supabase.from("persons").select("custom_fields").eq("id", member.data.person_id).maybeSingle();
-      await context.supabase
-        .from("persons")
-        .update({
-          ...(values.married_on ? { married_on: values.married_on } : {}),
-          custom_fields: withWork(person.data?.custom_fields, work) as Json,
-        })
-        .eq("id", member.data.person_id);
-    }
+  const member = await context.supabase.from("members").select("person_id").eq("id", data).maybeSingle();
+  if (!member.data) return incomplete;
+  const person = await context.supabase.from("persons").select("custom_fields").eq("id", member.data.person_id).maybeSingle();
+  const saved = await context.supabase
+    .from("persons")
+    .update({ ...(values.married_on ? { married_on: values.married_on } : {}), custom_fields: withWork(person.data?.custom_fields, work) as Json })
+    .eq("id", member.data.person_id);
+  const refused = saved.error ?? (await saveRecordDetails(context, member.data.person_id, form, definitions.map((row) => row.key)));
+  if (refused) {
+    console.error("[people] details", refused.code, refused.message);
+    return incomplete;
   }
   return { ok: true, id: data };
 }
@@ -99,10 +109,14 @@ export async function registerMember(formData: FormData): Promise<RegisterResult
 /** Edits the person's details and the member's dates. Status and branch have their own actions. */
 export async function updateMember(memberId: string, formData: FormData): Promise<ActionResult> {
   if (!UUID_SCHEMA.safeParse(memberId).success) return fail("invalid");
-  const parsed = updateMemberSchema.safeParse(readForm(formData));
+  const form = readForm(formData);
+  const parsed = updateMemberSchema.safeParse(form);
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
   if (!context.ok) return context.result;
+  const definitions = await loadDefinitions(context.supabase, context.organizationId);
+  const problems = recordProblems(form, definitions, tomorrow());
+  if (Object.keys(problems).length > 0) return fail("invalid", problems);
   const { joined_on, first_visit_on, situation_pro, profession, activite, ...person } = parsed.data;
 
   // The member row first: it is the one the permission is checked on. A write
@@ -128,6 +142,8 @@ export async function updateMember(memberId: string, formData: FormData): Promis
     .maybeSingle();
   if (saved.error) return failure(saved.error);
   if (!saved.data) return fail("notAllowed");
+  const refused = await saveRecordDetails(context, member.data.person_id, form, definitions.map((row) => row.key));
+  if (refused) return failure(refused);
   refresh();
   return { ok: true, id: memberId };
 }

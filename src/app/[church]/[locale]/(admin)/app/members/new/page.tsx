@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { registerMember } from "@/modules/members/actions";
+import { loadRecordForm } from "@/modules/members/record-details";
 import { RegisterForm } from "@/modules/members/register-form";
 import { getMemberStatusLabels, MemberFields } from "@/modules/members/ui";
 
@@ -17,8 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewMemberPage() {
-  const [church, t, formLabels, statusLabels] = await Promise.all([
+  const [church, locale, t, formLabels, statusLabels] = await Promise.all([
     getCurrentChurch(),
+    getCurrentLocale(),
     getTranslations("members"),
     getFormLabels(),
     getMemberStatusLabels(),
@@ -27,6 +30,8 @@ export default async function NewMemberPage() {
   if (!access.can("persons.create")) return <NoAccess />;
   // Only the branches where this user may register: the database would refuse the others.
   const branches = access.branchesFor("persons.create");
+  await connection();
+  const record = await loadRecordForm(access, locale);
 
   return (
     <>
@@ -56,7 +61,7 @@ export default async function NewMemberPage() {
             confirmNew: t("new.confirmNew"),
           }}
         >
-          <MemberFields membership={{ branches, statusLabels }} />
+          <MemberFields membership={{ branches, statusLabels }} record={record} locale={locale} />
         </RegisterForm>
       </Panel>
     </>

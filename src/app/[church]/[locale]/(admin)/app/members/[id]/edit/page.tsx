@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
@@ -12,6 +14,7 @@ import { getMembersAccess } from "@/modules/members/access";
 import { updateMember } from "@/modules/members/actions";
 import { displayName } from "@/modules/members/model";
 import { loadMember } from "@/modules/members/queries";
+import { loadRecordForm } from "@/modules/members/record-details";
 import { MemberFields } from "@/modules/members/ui";
 
 type Props = PageProps<"/[church]/[locale]/app/members/[id]/edit">;
@@ -24,10 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function EditMemberPage({ params }: Props) {
-  const [{ id }, church, t, formLabels] = await Promise.all([
+export default async function EditMemberPage({ params, searchParams }: Props) {
+  const [{ id }, query, church, locale, t, formLabels] = await Promise.all([
     params,
+    searchParams,
     getCurrentChurch(),
+    getCurrentLocale(),
     getTranslations("members"),
     getFormLabels(),
   ]);
@@ -40,6 +45,9 @@ export default async function EditMemberPage({ params }: Props) {
   const extra = (person.custom_fields && typeof person.custom_fields === "object" && !Array.isArray(person.custom_fields) ? person.custom_fields : {}) as Record<string, unknown>;
   const text = (key: string) => (typeof extra[key] === "string" ? (extra[key] as string) : null);
   if (!access.branchesFor("persons.edit").some((branch) => branch.id === member.branch_id)) return <NoAccess />;
+  await connection();
+  const form = await loadRecordForm(access, locale, person.id);
+  const answers = Object.fromEntries(Object.entries(extra).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
 
   return (
     <>
@@ -53,6 +61,7 @@ export default async function EditMemberPage({ params }: Props) {
           </Link>
         }
       />
+      {query.incomplete === "1" && <Notice tone="error" title={t("form.incompleteTitle")}>{t("form.incomplete")}</Notice>}
       <Panel>
         <ActionForm
           action={updateMember.bind(null, member.id)}
@@ -72,6 +81,9 @@ export default async function EditMemberPage({ params }: Props) {
               profession: text("profession"),
               activite: text("activite"),
             }}
+            record={form}
+            extra={answers}
+            locale={locale}
           />
         </ActionForm>
       </Panel>
