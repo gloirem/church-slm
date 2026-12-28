@@ -13,13 +13,6 @@ export const FORM_LISTS: Record<string, readonly string[]> = {
   forme_bapteme: ["Immersion", "Aspersion", "Autre forme", "Pas encore baptisé(e)"],
   affermissement: ["Oui", "Non"],
 };
-export const PROVINCES = [
-  "Bas-Uele", "Équateur", "Haut-Katanga", "Haut-Lomami", "Haut-Uele", "Ituri", "Kasaï", "Kasaï-Central", "Kasaï-Oriental", "Kinshasa", "Kongo-Central", "Kwango", "Kwilu",
-  "Lomami", "Lualaba", "Mai-Ndombe", "Maniema", "Mongala", "Nord-Kivu", "Nord-Ubangi", "Sankuru", "Sud-Kivu", "Sud-Ubangi", "Tanganyika", "Tshopo", "Tshuapa",
-];
-/** Two-letter codes, as the earlier form kept them. Congo first, then neighbours and the usual ones. */
-export const COUNTRIES = ["CD", "CG", "AO", "BI", "RW", "UG", "TZ", "ZM", "CF", "SS", "ZA", "KE", "CM", "GA", "CI", "SN", "NG", "ZW", "MZ", "NA", "BE", "FR", "CA", "US", "GB", "CH", "CN", "IN", "LB"];
-
 /** Where each field sits on the form; the church's other fields come last. */
 export const FORM_SECTIONS = {
   place: ["quartier", "commune", "ville", "province", "pays"],

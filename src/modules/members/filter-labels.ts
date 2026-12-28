@@ -4,7 +4,8 @@ interface Words {
   status: Record<MemberStatus, string>;
   branches: { id: string; name: string }[];
   fields: { key: string; label: string; answers: { value: string; label: string }[] }[];
-  text: Record<"search" | "male" | "female" | "ageMin" | "ageMax" | "from" | "to" | "archived", string>;
+  text: Record<"search" | "male" | "female" | "ageMin" | "ageMax" | "from" | "to" | "archived" | "incomplete" | "complete" | "noDepartment", string>;
+  departments: { id: string; name: string }[];
   date(value: string): string;
 }
 
@@ -25,6 +26,8 @@ export function activeFilters(query: DirectoryQuery, words: Words): { name: stri
   }
   if (query.joinedFrom) list.push({ name: "from", label: `${text.from} ${words.date(query.joinedFrom)}` });
   if (query.joinedTo) list.push({ name: "to", label: `${text.to} ${words.date(query.joinedTo)}` });
+  if (query.records) list.push({ name: "records", label: text[query.records] });
+  if (query.department) list.push({ name: "department", label: query.department === "none" ? text.noDepartment : (words.departments.find((row) => row.id === query.department)?.name ?? "—") });
   if (query.archived) list.push({ name: "archived", label: text.archived });
   return list;
 }

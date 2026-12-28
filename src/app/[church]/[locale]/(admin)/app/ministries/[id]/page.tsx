@@ -698,6 +698,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
                   <option value="archived">{t("inactive")}</option>
                 </Select>
               </div>
+              <Input id="st_meeting" name="meeting_time" label={t("meetingTime")} helper={t("meetingTimeHelper")} maxLength={120} defaultValue={ministry.meeting_time ?? ""} />
               <Textarea id="st_purpose" name="purpose" label={t("create.purpose")} maxLength={1000} rows={2} defaultValue={ministry.purpose ?? ""} />
             </ActionForm>
           </Panel>
@@ -974,7 +975,7 @@ export default async function MinistryPage({ params, searchParams }: { params: P
   const sections: Record<WorkspaceTab, () => React.ReactNode> = { overview, activities, tasks, members, plan, reports, budget };
   return (
     <>
-      <PageHeader title={ministry.name} description={[t(`kinds.${ministry.kind}`), branch, ministry.purpose].filter(Boolean).join(" · ")} />
+      <PageHeader title={ministry.name} description={[t(`kinds.${ministry.kind}`), branch, ministry.meeting_time, ministry.purpose].filter(Boolean).join(" · ")} />
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/app/ministries" className="text-body-sm text-link underline-offset-2 hover:underline">← {t("back")}</Link>
         {board.my_roles.map((role) => <Badge key={role} tone="info">{t(`roles.${role}`)}</Badge>)}

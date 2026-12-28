@@ -8,7 +8,10 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
+import { formatLongDate } from "@/lib/format";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { ageOn } from "@/modules/members/age";
+import { todayIn } from "@/modules/members/celebrations";
 import { ActionForm } from "@/modules/cms/action-form";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
@@ -30,10 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** One household: its details, the people in it and their roles, adding a person. */
 export default async function HouseholdPage({ params, searchParams }: Props) {
-  const [{ id }, query, church, t, formLabels] = await Promise.all([
+  const [{ id }, query, church, locale, t, formLabels] = await Promise.all([
     params,
     searchParams,
     getCurrentChurch(),
+    getCurrentLocale(),
     getTranslations("households"),
     getFormLabels(),
   ]);
@@ -47,6 +51,11 @@ export default async function HouseholdPage({ params, searchParams }: Props) {
   if (!record) notFound();
   const { household, people, candidates } = record;
   const canEdit = access.branchesFor("persons.edit").some((branch) => branch.id === household.branch_id);
+  const today = todayIn(church.timeZone);
+  const couple = people.filter((person) => person.household_role === "head" || person.household_role === "spouse");
+  const married = couple.find((person) => person.married_on)?.married_on ?? null;
+  const said = couple.map((person) => (person.custom_fields as Record<string, unknown> | null)?.nb_enfants).find((value) => typeof value === "string" && value !== "") as string | undefined;
+  const children = people.filter((person) => person.household_role === "child");
   const roleOptions = HOUSEHOLD_ROLES.map((role) => (
     <option key={role} value={role}>
       {t(`roles.${role}`)}
@@ -66,6 +75,23 @@ export default async function HouseholdPage({ params, searchParams }: Props) {
         }
       />
 
+      <Panel title={t("detail.summary")}>
+        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+          {(
+            [
+              [t("detail.married"), married ? formatLongDate(married, locale, "UTC") : null],
+              [t("detail.childrenSaid"), said ?? null],
+              [t("detail.childrenOnFile"), String(children.length)],
+            ] as [string, string | null][]
+          ).map(([term, value]) => (
+            <div key={term} className="flex flex-col gap-0.5">
+              <dt className="text-body-sm text-neutral-600">{term}</dt>
+              <dd className="text-body font-medium text-neutral-900">{value ?? "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      </Panel>
+
       <Panel title={t("detail.people")}>
         {people.length === 0 ? (
           <p className="text-body-sm text-neutral-600">{t("detail.peopleEmpty")}</p>
@@ -82,6 +108,7 @@ export default async function HouseholdPage({ params, searchParams }: Props) {
                         {t("detail.member", { number: person.member.member_number })}
                       </Link>
                     )}
+                    {person.date_of_birth && <span>{t("detail.age", { count: ageOn(person.date_of_birth, today) })}</span>}
                     {person.phone && <span>{person.phone}</span>}
                   </div>
                 </div>

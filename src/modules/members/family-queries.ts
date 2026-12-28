@@ -36,6 +36,13 @@ export async function loadHouseholdDirectory(access: MembersAccess, search: stri
   };
 }
 
+/** Families still bearing the name worked out from the husband. */
+export async function loadAutomaticNames(access: MembersAccess, ids: string[]): Promise<Set<string>> {
+  if (!access.supabase || ids.length === 0) return new Set();
+  const { data } = await access.supabase.from("households").select("id").in("id", ids).eq("named_by_hand", false);
+  return new Set((data ?? []).map((row) => row.id));
+}
+
 export async function loadHousehold(access: MembersAccess, householdId: string, search: string) {
   if (!access.supabase || !access.organizationId) return null;
   const { data: household } = await access.supabase
@@ -48,7 +55,7 @@ export async function loadHousehold(access: MembersAccess, householdId: string, 
   const [{ data: people }, found] = await Promise.all([
     access.supabase
       .from("persons")
-      .select("id, first_name, last_name, other_names, phone, person_type, household_role")
+      .select("id, first_name, last_name, other_names, phone, person_type, household_role, date_of_birth, married_on, custom_fields")
       .eq("household_id", householdId)
       .is("archived_at", null)
       .order("last_name"),

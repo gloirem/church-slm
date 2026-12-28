@@ -12,6 +12,11 @@ import { NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { dashboardDays, loadDashboard } from "@/modules/members/lifecycle-queries";
 import { DASHBOARD_PERIODS } from "@/modules/members/model";
+import { todayIn } from "@/modules/members/celebrations";
+import { statistics, STATISTICS } from "@/modules/members/people";
+import { peopleLabels } from "@/modules/members/people-labels";
+import { loadPeople } from "@/modules/members/people-queries";
+import { HBars } from "@/components/ui/charts";
 
 type Props = PageProps<"/[church]/[locale]/app/members/dashboard">;
 
@@ -39,7 +44,11 @@ export default async function PeopleDashboardPage({ searchParams }: Props) {
   if (!access.connected) return <Notice tone="info">{m("list.preview")}</Notice>;
 
   const days = dashboardDays(Array.isArray(query.days) ? query.days[0] : query.days);
-  const { rows, failed } = await loadDashboard(access, days);
+  const [{ rows, failed }, people] = await Promise.all([loadDashboard(access, days), loadPeople(access)]);
+  const now = todayIn(church.timeZone);
+  const stats = people && statistics(people, now);
+  const words = peopleLabels(m as Parameters<typeof peopleLabels>[0], locale);
+  const shareOf = (count: number) => (stats && stats.total > 0 ? `${Math.round((count * 100) / stats.total)}\u00a0%` : "");
   const total = (key: (typeof NOW)[number] | (typeof PERIOD)[number]) => rows.reduce((sum, row) => sum + Number(row[key]), 0);
   const tiles = (keys: readonly ((typeof NOW)[number] | (typeof PERIOD)[number])[]) => (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3">
@@ -79,6 +88,28 @@ export default async function PeopleDashboardPage({ searchParams }: Props) {
         </nav>
         {tiles(PERIOD)}
       </Panel>
+
+      {stats && stats.total > 0 && (
+        <section aria-labelledby="statistics" className="flex flex-col gap-4">
+          <div>
+            <h2 id="statistics" className="font-display text-h2 font-semibold text-neutral-900">{t("statistics.title")}</h2>
+            <p className="text-body-sm text-neutral-600">{t("statistics.body", { count: stats.total })}</p>
+          </div>
+          <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+            {STATISTICS.map((key) => {
+              const all = stats.tallies[key];
+              const most = { department: 12, ville: 8, joinYear: 12 }[key as string] ?? 10;
+              // By year, the last ones; otherwise the largest ones.
+              const shown = key === "joinYear" ? all.slice(-most) : all.slice(0, most);
+              return (
+                <Panel key={key} title={t(`statistics.${key}`)}>
+                  <HBars rows={shown.map((row) => ({ label: row.value === "" ? t(`statistics.empty.${key === "department" ? "department" : "other"}`) : words.answer(key, row.value), value: row.count, hint: shareOf(row.count) }))} format={(value) => formatNumber(value, locale)} />
+                </Panel>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {rows.length > 1 && (
         <Card className="overflow-x-auto p-4 md:p-6">

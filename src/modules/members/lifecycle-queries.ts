@@ -91,6 +91,7 @@ export async function loadApplications(access: MembersAccess) {
 }
 
 export interface WebsiteRequest {
+  acknowledged_at: string | null;
   id: string;
   first_name: string;
   last_name: string;
@@ -112,6 +113,15 @@ export async function loadRequests(access: MembersAccess): Promise<{ rows: Websi
     return { rows: [], failed: true };
   }
   return { rows: (data ?? []) as unknown as WebsiteRequest[], failed: false };
+}
+
+/** The member just accepted, for the welcome message. */
+export async function loadWelcome(access: MembersAccess, personId: string): Promise<{ name: string; first: string; phone: string | null; number: string; memberId: string } | null> {
+  if (!access.supabase) return null;
+  const { data } = await access.supabase.from("members").select("id, member_number, persons!inner(first_name, last_name, other_names, phone)").eq("person_id", personId).is("archived_at", null).maybeSingle();
+  const person = data && (Array.isArray(data.persons) ? data.persons[0] : data.persons);
+  if (!data || !person) return null;
+  return { name: displayName({ firstName: person.first_name, lastName: person.last_name, otherNames: person.other_names }), first: person.first_name || person.last_name, phone: person.phone, number: data.member_number, memberId: data.id };
 }
 
 /** People who could apply: found by name or phone, not yet active members. */

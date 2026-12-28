@@ -67,6 +67,18 @@ export interface Church {
   printFonts?: { title?: string; signature?: string };
   /** Letterhead of the church's printed sheets (as in its earlier tool): the line under the name, the address, the city of "Fait à …". */
   letterhead?: { line: string; address: string; city: string; stripBranchPrefix?: string };
+  /** Front and back of the membership card, where the church has its own design. */
+  memberCard?: {
+    title: string;
+    subtitle: string;
+    dark: string;
+    accent: string;
+    contact: string[];
+    signatory: { fr: string; en: string };
+    verse?: { fr: { text: string; reference: string }; en: { text: string; reference: string } };
+  };
+  /** Address of the online membership form, added to `externalSite`. */
+  joinForm?: string;
   /** When the pastors receive, and who: the times a member may choose. Omitted: any day and time. */
   receiving?: { weekday: number; from: string; to: string; stepMinutes: number; pastors: string[] };
   /**

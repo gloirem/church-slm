@@ -37,6 +37,9 @@ export async function loadDirectory(access: MembersAccess, query: DirectoryQuery
       p_age_min: query.ageMin ?? undefined,
       p_age_max: query.ageMax ?? undefined,
       p_fields: Object.keys(query.fields).length > 0 ? query.fields : undefined,
+      p_incomplete: query.records === "incomplete" || undefined,
+      p_complete: query.records === "complete" || undefined,
+      p_department: query.department ?? undefined,
       p_limit: PAGE_SIZE,
       p_offset: (query.page - 1) * PAGE_SIZE,
     }),
@@ -72,6 +75,7 @@ export async function loadDirectory(access: MembersAccess, query: DirectoryQuery
       householdName: row.household_name,
       photoPath: row.photo_path,
       extra: (row.extra ?? {}) as Record<string, string>,
+      missing: row.missing ?? [],
     })),
     total: Number(list.data?.[0]?.total_count ?? 0),
     counts: counts.error ? null : tally,
@@ -152,4 +156,18 @@ export async function loadExtraFields(access: MembersAccess, locale: string, wit
   for (const row of data ?? []) answers.set(row.field, [...(answers.get(row.field) ?? []), row.answer]);
   const work = WORK_KEYS.filter((key) => !fields.some((field) => field.key === key)).map((key) => ({ key: key as string, label: "", answers: [] as string[] }));
   return [...work, ...fields].map((field) => ({ ...field, answers: answers.get(field.key) ?? [] }));
+}
+
+/** Departments in use, by name, for the filter of the register. */
+export async function loadDepartmentNames(access: MembersAccess): Promise<{ id: string; name: string }[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.from("ministries").select("id, name").eq("organization_id", access.organizationId).eq("status", "active").order("name");
+  return data ?? [];
+}
+
+/** How many members have a record with something missing. */
+export async function countIncomplete(access: MembersAccess): Promise<number | null> {
+  if (!access.supabase || !access.organizationId) return null;
+  const { data, error } = await access.supabase.rpc("member_directory", { p_organization_id: access.organizationId, p_incomplete: true, p_limit: 1 });
+  return error ? null : Number(data?.[0]?.total_count ?? 0);
 }

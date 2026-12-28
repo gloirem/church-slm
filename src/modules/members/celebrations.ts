@@ -3,7 +3,7 @@
 export const CELEBRATION_KINDS = ["birthday", "wedding", "baptism"] as const;
 export type CelebrationKind = (typeof CELEBRATION_KINDS)[number];
 
-export const CELEBRATION_PERIODS = [0, 7, 30, 90] as const;
+export const CELEBRATION_PERIODS = [0, 7, 30, 90, 365] as const;
 export type CelebrationPeriod = (typeof CELEBRATION_PERIODS)[number];
 
 /** Children under this age get the Sunday-school wording. */
@@ -19,6 +19,9 @@ export interface Celebration {
   phone: string | null;
   occurs_on: string;
   years: number;
+  partner_phone?: string | null;
+  /** The day the wish was sent, when it was. */
+  sent_on?: string | null;
 }
 
 export function celebrationPeriod(value: string | undefined): CelebrationPeriod {
@@ -61,6 +64,13 @@ export function whatsappNumber(phone: string | null | undefined, countryCode = "
 export function whatsappLink(phone: string | null | undefined, message: string, countryCode = "243"): string | null {
   const number = whatsappNumber(phone, countryCode);
   return number ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null;
+}
+
+/** Who can receive the wish: the person, and for a wedding the husband or the wife. Two identical numbers count once. */
+export function wishContacts(row: Pick<Celebration, "first_name" | "last_name" | "phone" | "partner_name" | "partner_phone" | "kind">): { label: string; phone: string }[] {
+  const list = row.phone ? [{ label: `${row.first_name} ${row.last_name}`, phone: row.phone }] : [];
+  if (row.kind === "wedding" && row.partner_phone && whatsappNumber(row.partner_phone) !== whatsappNumber(row.phone)) list.push({ label: row.partner_name ?? row.partner_phone, phone: row.partner_phone });
+  return list;
 }
 
 /** Which message wording a celebration takes. */

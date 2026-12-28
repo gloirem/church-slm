@@ -49,6 +49,18 @@ const FIELD_ERRORS = [
   "sameAccount",
   "referenceInvalid",
   "referenceUsed",
+  "criterionRequired",
+  "nameTaken",
+  "nameLetters",
+  "nameShort",
+  "phoneCountry",
+  "yearUnlikely",
+  "tooOld",
+  "tooYoungToMarry",
+  "beforeBirth",
+  "baptismAge",
+  "childrenCount",
+  "samePhone",
 ] as const;
 
 /** Labels every CMS form needs, resolved once per page on the server. */

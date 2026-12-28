@@ -70,7 +70,7 @@ export async function createMinistry(formData: FormData): Promise<ActionResult> 
 export async function createDefaultMinistries(): Promise<ActionResult> {
   return write(null, null, (context) => context.supabase.rpc("ministries_create_defaults", { p_organization_id: context.organizationId }));
 }
-const editSchema = z.object({ name: required(120), purpose: text(1000), status: option(["active", "archived"] as const) });
+const editSchema = z.object({ name: required(120), purpose: text(1000), meeting_time: text(120), status: option(["active", "archived"] as const) });
 export async function updateMinistry(ministryId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(ministryId)) return fail("invalid");
   return write(editSchema, formData, (context, values) => context.supabase.from("ministries").update(values).eq("id", ministryId).select("id").maybeSingle());

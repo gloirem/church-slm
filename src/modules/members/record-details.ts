@@ -2,6 +2,7 @@ import "server-only";
 import type { Json } from "@/services/supabase/types";
 import type { MembersAccess } from "./access";
 import type { staffContext } from "./context";
+import { FAMILY_STATUSES } from "./people";
 import { fieldName, familyName, MARRIED, readChildren, sameName, withFormFields, type FormField } from "./record-fields";
 import { loadExtraFields } from "./queries";
 
@@ -138,7 +139,7 @@ export async function saveRecordDetails(context: Client, personId: string, form:
   let household = person.household_id;
   if (form.household_id !== undefined && form.household_id !== (household ?? "")) {
     household = form.household_id || null;
-  } else if (!household && ((spouse.last && fields.etat_civil === MARRIED) || children.length > 0)) {
+  } else if (!household && (FAMILY_STATUSES.includes(String(fields.etat_civil ?? "")) || children.length > 0)) {
     const self = { last: person.last_name, other: person.other_names, first: person.first_name };
     const name = familyName(person.gender === "female" && spouse.last ? spouse : self);
     household = spouseHousehold;

@@ -1988,6 +1988,12 @@ export type Database = {
       }
       branches: {
         Row: {
+          addr_number: string | null
+          addr_avenue: string | null
+          addr_quarter: string | null
+          addr_commune: string | null
+          addr_city: string | null
+          addr_country: string | null
           address: string | null
           email: string | null
           founded_on: string | null
@@ -2010,6 +2016,12 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          addr_number?: string | null
+          addr_avenue?: string | null
+          addr_quarter?: string | null
+          addr_commune?: string | null
+          addr_city?: string | null
+          addr_country?: string | null
           address?: string | null
           email?: string | null
           founded_on?: string | null
@@ -2032,6 +2044,12 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          addr_number?: string | null
+          addr_avenue?: string | null
+          addr_quarter?: string | null
+          addr_commune?: string | null
+          addr_city?: string | null
+          addr_country?: string | null
           address?: string | null
           email?: string | null
           founded_on?: string | null
@@ -2438,6 +2456,7 @@ export type Database = {
       }
       households: {
         Row: {
+          named_by_hand: boolean
           address: string | null
           archived_at: string | null
           archived_by: string | null
@@ -2451,6 +2470,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          named_by_hand?: boolean
           address?: string | null
           archived_at?: string | null
           archived_by?: string | null
@@ -2464,6 +2484,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          named_by_hand?: boolean
           address?: string | null
           archived_at?: string | null
           archived_by?: string | null
@@ -2651,6 +2672,7 @@ export type Database = {
       }
       ministries: {
         Row: {
+          meeting_time: string | null
           branch_id: string | null
           code: string
           created_at: string
@@ -2665,6 +2687,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          meeting_time?: string | null
           branch_id?: string | null
           code: string
           created_at?: string
@@ -2679,6 +2702,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          meeting_time?: string | null
           branch_id?: string | null
           code?: string
           created_at?: string
@@ -7982,6 +8006,7 @@ export type Database = {
       }
       members: {
         Row: {
+          card_valid_until: string | null
           archived_at: string | null
           archived_by: string | null
           assigned_pastor_profile_id: string | null
@@ -7999,6 +8024,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          card_valid_until?: string | null
           archived_at?: string | null
           archived_by?: string | null
           assigned_pastor_profile_id?: string | null
@@ -8016,6 +8042,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          card_valid_until?: string | null
           archived_at?: string | null
           archived_by?: string | null
           assigned_pastor_profile_id?: string | null
@@ -10266,6 +10293,102 @@ export type Database = {
           updated_at?: string
           created_by?: string | null
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      people_filters: {
+        Row: {
+          id: string
+          organization_id: string
+          name: string
+          query: Json
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          name: string
+          query: Json
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          name?: string
+          query?: Json
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      person_files: {
+        Row: {
+          id: string
+          organization_id: string
+          person_id: string
+          name: string
+          data: string
+          added_by: string | null
+          added_by_name: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          person_id: string
+          name: string
+          data: string
+          added_by?: string | null
+          added_by_name?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          person_id?: string
+          name?: string
+          data?: string
+          added_by?: string | null
+          added_by_name?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      celebration_sends: {
+        Row: {
+          id: string
+          organization_id: string
+          person_id: string
+          kind: string
+          occurs_on: string
+          sent_by: string | null
+          sent_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          person_id: string
+          kind: string
+          occurs_on: string
+          sent_by?: string | null
+          sent_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          person_id?: string
+          kind?: string
+          occurs_on?: string
+          sent_by?: string | null
+          sent_at?: string
         }
         Relationships: []
       }
@@ -12581,6 +12704,8 @@ export type Database = {
       }
       membership_requests: {
         Row: {
+          acknowledged_at: string | null
+          refusal_reason: string | null
           branch_id: string
           created_at: string
           created_by: string | null
@@ -12599,6 +12724,8 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          acknowledged_at?: string | null
+          refusal_reason?: string | null
           branch_id: string
           created_at?: string
           created_by?: string | null
@@ -12617,6 +12744,8 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          acknowledged_at?: string | null
+          refusal_reason?: string | null
           branch_id?: string
           created_at?: string
           created_by?: string | null
@@ -13792,9 +13921,21 @@ export type Database = {
           p_age_min?: number
           p_age_max?: number
           p_fields?: Json
+          p_incomplete?: boolean
+          p_complete?: boolean
+          p_department?: string
         }
         Returns: Json
       }
+      people_sheet: { Args: { p_organization_id: string }; Returns: Json }
+      log_people_extract: { Args: { p_organization_id: string; p_what: string; p_rows: number; p_query: Json }; Returns: string[] }
+      create_families: { Args: { p_organization_id: string; p_plan: Json }; Returns: number }
+      add_person_file: { Args: { p_person: string; p_name: string; p_data: string }; Returns: string }
+      remove_person_file: { Args: { p_file: string }; Returns: string }
+      mark_celebration: { Args: { p_person: string; p_kind: string; p_occurs_on: string; p_sent: boolean }; Returns: boolean }
+      renew_member_card: { Args: { p_member: string }; Returns: string }
+      acknowledge_membership_request: { Args: { p_id: string }; Returns: string }
+      refuse_membership_request: { Args: { p_id: string; p_reason: string }; Returns: string }
       member_field_values: {
         Args: { p_organization_id: string; p_keys: string[] }
         Returns: { field: string; answer: string; people: number }[]
@@ -13854,6 +13995,9 @@ export type Database = {
           p_field_key?: string
           p_field_value?: string
           p_fields?: Json
+          p_incomplete?: boolean
+          p_complete?: boolean
+          p_department?: string
           p_limit?: number
           p_offset?: number
         }
@@ -13877,6 +14021,7 @@ export type Database = {
           household_name: string | null
           photo_path: string | null
           extra: Json
+          missing: string[]
           total_count: number
         }[]
       }
@@ -13954,6 +14099,8 @@ export type Database = {
           phone: string | null
           occurs_on: string
           years: number
+          partner_phone: string | null
+          sent_on: string | null
         }[]
       }
       people_dashboard: {

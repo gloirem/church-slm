@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,9 +13,15 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { getMemberStatusLabels } from "@/modules/members/ui";
 import { isMemberStatus } from "@/modules/members/model";
+import { UUID_SCHEMA } from "@/modules/cms/schemas";
+import { AcknowledgeLink } from "@/modules/members/acknowledge-link";
+import { refuseRequest } from "@/modules/members/people-actions";
+import { ShareForm } from "@/modules/members/share-form";
+import { getWhatsappLabels } from "@/modules/members/whatsapp-labels";
+import { WhatsappMessage } from "@/modules/members/whatsapp-message";
 import { whatsappNumber } from "@/modules/ministries/home";
 import { decideApplication, decideRequest, recordApplication, withdrawApplication } from "@/modules/members/lifecycle-actions";
-import { findApplicants, loadApplications, loadRequests } from "@/modules/members/lifecycle-queries";
+import { findApplicants, loadApplications, loadRequests, loadWelcome } from "@/modules/members/lifecycle-queries";
 
 type Props = PageProps<"/[church]/[locale]/app/members/applications">;
 
@@ -43,7 +49,9 @@ export default async function ApplicationsPage({ searchParams }: Props) {
 
   const raw = Array.isArray(query.q) ? query.q[0] : query.q;
   const search = (raw ?? "").trim().slice(0, 80);
-  const [pending, found, requests] = await Promise.all([loadApplications(access), findApplicants(access, search), loadRequests(access)]);
+  const accepted = typeof query.welcome === "string" && UUID_SCHEMA.safeParse(query.welcome).success ? query.welcome : null;
+  const [pending, found, requests, welcome, whatsapp] = await Promise.all([loadApplications(access), findApplicants(access, search), loadRequests(access), accepted ? loadWelcome(access, accepted) : null, getWhatsappLabels()]);
+  const joinLink = church.externalSite && church.joinForm ? `${church.externalSite}${church.joinForm}` : null;
   const deciders = access.branchesFor("persons.edit").map((branch) => branch.id);
 
   return (
@@ -58,6 +66,16 @@ export default async function ApplicationsPage({ searchParams }: Props) {
         }
       />
 
+      {welcome && (
+        <Panel title={t("welcome.title", { name: welcome.name })} description={t("welcome.body", { number: welcome.number })}>
+          {welcome.phone ? <WhatsappMessage contacts={[{ label: welcome.name, phone: welcome.phone }]} message={t("welcome.message", { first: welcome.first, church: church.name, number: welcome.number })} labels={whatsapp} /> : <p className="text-body-sm text-neutral-600">{t("welcome.noPhone")}</p>}
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/app/members/${welcome.memberId}/edit`} className={buttonClasses("secondary")}>{t("welcome.complete")}</Link>
+            <Link href="/app/members/applications" className={buttonClasses("ghost")}>{t("welcome.close")}</Link>
+          </div>
+        </Panel>
+      )}
+
       <Panel title={t("website")} description={t("websiteBody")}>
         {requests.failed ? (
           <Notice tone="error">{m("list.failedBody")}</Notice>
@@ -66,7 +84,7 @@ export default async function ApplicationsPage({ searchParams }: Props) {
         ) : (
           <ul className="flex flex-col divide-y divide-neutral-200">
             {requests.rows.map((row) => {
-              const whatsapp = whatsappNumber(row.phone);
+              const number = whatsappNumber(row.phone);
               return (
                 <li key={row.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-col gap-1">
@@ -75,8 +93,12 @@ export default async function ApplicationsPage({ searchParams }: Props) {
                     {row.message && <p className="text-body-sm whitespace-pre-line text-neutral-800">{row.message}</p>}
                     <p className="flex flex-wrap gap-4 text-body-sm">
                       <a href={`tel:${row.phone.replace(/[^+0-9]/g, "")}`} className="font-medium text-link underline">{row.phone}</a>
-                      {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline">WhatsApp</a>}
                     </p>
+                    {number && row.can_decide && (
+                      <div>
+                        <AcknowledgeLink requestId={row.id} done={Boolean(row.acknowledged_at)} href={`https://wa.me/${number}?text=${encodeURIComponent(t("acknowledge.message", { first: row.first_name, church: church.name }))}`} labels={{ confirm: t("acknowledge.confirm"), done: t("acknowledge.done") }} />
+                      </div>
+                    )}
                   </div>
                   {row.can_decide && row.matches.length > 0 && (
                     <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
@@ -87,7 +109,7 @@ export default async function ApplicationsPage({ searchParams }: Props) {
                             <p className="text-body-sm text-neutral-800">
                               {[match.name, match.phone, match.status && isMemberStatus(match.status) ? statusLabels[match.status] : t("notMember")].filter(Boolean).join(" · ")}
                             </p>
-                            <ActionForm action={decideRequest.bind(null, row.id, true, match.person_id)} labels={formLabels} submitLabel={t("samePerson")} variant="secondary" confirm={t("samePersonConfirm", { name: match.name })} connected quiet />
+                            <ActionForm action={decideRequest.bind(null, row.id, true, match.person_id)} labels={formLabels} submitLabel={t("samePerson")} variant="secondary" confirm={t("samePersonConfirm", { name: match.name })} redirectTo="/app/members/applications?welcome={id}" connected quiet />
                           </li>
                         ))}
                       </ul>
@@ -95,8 +117,17 @@ export default async function ApplicationsPage({ searchParams }: Props) {
                   )}
                   {row.can_decide && (
                     <div className="flex flex-wrap items-start gap-3">
-                      <ActionForm action={decideRequest.bind(null, row.id, true, null)} labels={formLabels} submitLabel={t("acceptNew")} confirm={t("acceptNewConfirm")} connected quiet />
-                      <ActionForm action={decideRequest.bind(null, row.id, false, null)} labels={formLabels} submitLabel={t("reject")} variant="ghost" confirm={t("rejectConfirm")} connected quiet />
+                      <ActionForm action={decideRequest.bind(null, row.id, true, null)} labels={formLabels} submitLabel={t("acceptNew")} confirm={t("acceptNewConfirm")} redirectTo="/app/members/applications?welcome={id}" connected quiet />
+                      <details className="rounded-md border border-neutral-200 px-4 py-2.5">
+                        <summary className="cursor-pointer text-body-sm font-semibold text-neutral-800">{t("reject")}</summary>
+                        <div className="mt-3">
+                          <ActionForm action={refuseRequest.bind(null, row.id)} labels={formLabels} submitLabel={t("refuse.submit")} variant="secondary" connected quiet>
+                            <Select id={`reason_${row.id}`} name="reason" label={t("refuse.reason")} optionalLabel={m("fields.optional")} defaultValue={t("refuse.reasons.duplicate")}>
+                              {(["duplicate", "done", "incomplete", "other"] as const).map((key) => <option key={key} value={t(`refuse.reasons.${key}`)}>{t(`refuse.reasons.${key}`)}</option>)}
+                            </Select>
+                          </ActionForm>
+                        </div>
+                      </details>
                     </div>
                   )}
                 </li>
@@ -105,6 +136,16 @@ export default async function ApplicationsPage({ searchParams }: Props) {
           </ul>
         )}
       </Panel>
+
+      {joinLink && (
+        <Panel title={t("share.title")} description={t("share.body")}>
+          <ShareForm
+            link={joinLink}
+            labels={{ whatsapp: t("share.whatsapp"), message: t("share.message", { church: church.name, link: joinLink }), copy: t("share.copy"), copied: t("share.copied"), download: t("share.download"), poster: t("share.poster"), code: t("share.code") }}
+            poster={{ church: church.name, logo: church.staff?.logo ?? null, title: t("share.posterTitle"), lines: [t("share.posterScan"), t("share.posterFill")] }}
+          />
+        </Panel>
+      )}
 
       <Panel title={t("pending")}>
         {pending.failed ? (

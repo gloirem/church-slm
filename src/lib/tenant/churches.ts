@@ -25,6 +25,20 @@ const SLM: Church = {
   printFonts: { title: "/churches/slm/fonts/the-chairman.otf", signature: "/churches/slm/fonts/crustaceans-signature.otf" },
   // Letterhead of SLM App 7.5's interview sheet, kept as it was (owner, 21 Dec 2026).
   letterhead: { line: "Église Sel & Lumière", address: "904, Av. Kabinda, Q/Joli Site, Kolwezi – RDC · Réf. : derrière le Gouvernorat", city: "Kolwezi", stripBranchPrefix: "Sel & Lumière - " },
+  // The card of the church's own file (owner, 28 Dec 2026), with the church's own mailbox.
+  memberCard: {
+    title: "Salt and Light",
+    subtitle: "Ministries",
+    dark: "#14284a",
+    accent: "#c9a24a",
+    contact: ["904, avenue Kabinda, Q/Joli Site, Kolwezi — RD Congo", "+243 974 280 960", "info@saltnlightm.com"],
+    signatory: { fr: "Pasteur principal", en: "Senior pastor" },
+    verse: {
+      fr: { text: "« Vous êtes le sel de la terre... Vous êtes la lumière du monde. »", reference: "Matthieu 5 : 13-14" },
+      en: { text: "“Ye are the salt of the earth... Ye are the light of the world.”", reference: "Matthew 5:13-14" },
+    },
+  },
+  joinForm: "#devenir-membre",
   // Owner, 22 Dec 2026: this platform's public site is switched off for SLM; visitors use SLM's own site, which reads its events from here (/site-feed.json).
   // As published on SLM's own site: every Tuesday, 17:00 to 21:00, 20 minutes each.
   receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },

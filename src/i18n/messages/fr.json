@@ -698,7 +698,19 @@
       "serialUsed": "ce numéro est déjà celui d’un autre bien",
       "gapReason": "le compte n’est pas juste : expliquez l’écart",
       "belowPaid": "moins que ce qui est déjà versé",
-      "percentInvalid": "un pourcentage (ex. : 10 ou -5)"
+      "percentInvalid": "un pourcentage (ex. : 10 ou -5)",
+      "criterionRequired": "Choisissez au moins un critère.",
+      "nameTaken": "Ce nom est déjà pris.",
+      "nameLetters": "Un nom ne contient ni chiffre ni signe spécial.",
+      "nameShort": "Écrivez au moins 2 lettres.",
+      "phoneCountry": "Ce numéro ne correspond pas au pays choisi.",
+      "yearUnlikely": "Vérifiez l’année.",
+      "tooOld": "Vérifiez la date : plus de 120 ans.",
+      "tooYoungToMarry": "Cette personne aurait moins de 15 ans au mariage : vérifiez les dates.",
+      "beforeBirth": "Cette date vient avant la naissance.",
+      "baptismAge": "Baptême avant 5 ans : vérifiez les dates.",
+      "childrenCount": "Vérifiez le nombre d’enfants : il est trop grand, ou plus petit que les enfants inscrits.",
+      "samePhone": "C’est le numéro du membre : indiquez celui du conjoint, ou laissez vide."
     },
     "status": {
       "draft": "Brouillon",
@@ -1113,7 +1125,14 @@
         "address": "Adresse",
         "church": "Vie d’église",
         "other": "Autres informations"
-      }
+      },
+      "records": "Fiches",
+      "allRecords": "Toutes les fiches",
+      "incomplete": "Fiches à compléter",
+      "complete": "Fiches complètes",
+      "department": "Département",
+      "allDepartments": "Tous les départements",
+      "noDepartment": "Sans département"
     },
     "list": {
       "empty": "Aucun membre inscrit",
@@ -1267,7 +1286,8 @@
       "exportFiltered": "Exporter cette liste vers Excel",
       "v75": "Depuis SLM App 7.5",
       "cards": "Cartes de membre",
-      "duplicates": "Doublons"
+      "duplicates": "Doublons",
+      "extractions": "Extractions"
     },
     "baptism": {
       "title": "Baptême",
@@ -1316,7 +1336,7 @@
     },
     "applications": {
       "website": "Reçues du site de l’église",
-      "websiteBody": "Envoyées avec le formulaire « Devenir membre ». Appelez la personne, puis acceptez ou refusez.",
+      "websiteBody": "Envoyées avec le formulaire « Devenir membre ». Confirmez la réception, puis acceptez ou refusez.",
       "websiteNone": "Aucune demande du site n’attend.",
       "maybeKnown": "Cette personne est peut-être déjà enregistrée :",
       "notMember": "Pas encore membre",
@@ -1340,7 +1360,44 @@
       "find": "Nom ou téléphone",
       "findSubmit": "Chercher",
       "noResult": "Aucune personne trouvée. Enregistrez-la d’abord comme visiteur.",
-      "record": "Enregistrer sa demande"
+      "record": "Enregistrer sa demande",
+      "acknowledge": {
+        "confirm": "Confirmer la réception (WhatsApp)",
+        "done": "Réception confirmée",
+        "message": "Shalom {first} 🙏\n\nVotre demande est bien arrivée.\n\nMerci d’avoir rempli votre fiche membre de {church} : elle sera traitée très bientôt et nous reviendrons vers vous.\n\nQue Dieu vous bénisse !"
+      },
+      "refuse": {
+        "submit": "Refuser la demande",
+        "reason": "Motif",
+        "reasons": {
+          "duplicate": "Fiche en double ou déjà membre",
+          "done": "Déjà traitée",
+          "incomplete": "Fiche incomplète ou erronée",
+          "other": "Autre"
+        }
+      },
+      "welcome": {
+        "title": "{name} est maintenant membre",
+        "body": "Numéro de membre : {number}. Envoyez la bienvenue, puis complétez la fiche.",
+        "message": "Shalom {first} 🙏\n\nBienvenue dans la famille de {church} ! Votre demande d’adhésion a été acceptée et votre numéro de membre est {number}.\n\nNous sommes heureux de marcher avec vous. Que Dieu vous bénisse !",
+        "noPhone": "Pas de téléphone sur la fiche : pas de message de bienvenue.",
+        "complete": "Compléter la fiche",
+        "close": "Fermer"
+      },
+      "share": {
+        "title": "Partager la fiche d’adhésion",
+        "body": "Le candidat remplit la fiche sur son téléphone, sans compte. Elle arrive ici.",
+        "whatsapp": "Envoyer par WhatsApp",
+        "message": "Shalom ! 🙏 Voici la fiche d’adhésion de {church}. Remplissez-la en quelques minutes, elle arrive directement à l’église :\n{link}",
+        "copy": "Copier le lien",
+        "copied": "Lien copié",
+        "download": "Télécharger le code QR",
+        "poster": "Imprimer une affiche",
+        "code": "Code QR de la fiche d’adhésion",
+        "posterTitle": "Devenir membre",
+        "posterScan": "Scannez ce code avec l’appareil photo de votre téléphone.",
+        "posterFill": "Remplissez votre fiche en quelques minutes : elle arrive directement à l’église."
+      }
     },
     "dashboard": {
       "title": "Tableau de bord des personnes",
@@ -1363,6 +1420,22 @@
         "baptisms": "Baptêmes",
         "restorations": "Restaurations",
         "transfers_in": "Transferts reçus"
+      },
+      "statistics": {
+        "title": "Statistiques des fiches",
+        "body": "Sur {count} personnes : membres et visiteurs, sans les transférés ni les décédés.",
+        "state": "Statut",
+        "gender": "Sexe",
+        "band": "Tranches d’âge",
+        "etat_civil": "Situation matrimoniale",
+        "department": "Départements",
+        "ville": "Villes",
+        "forme_bapteme": "Baptême",
+        "joinYear": "Adhésions par année",
+        "empty": {
+          "department": "Sans département",
+          "other": "Non précisé"
+        }
       }
     },
     "import": {
@@ -1447,15 +1520,29 @@
       "emptyBody": "Les dates viennent des fiches : date de naissance, date de mariage et baptêmes enregistrés.",
       "privacy": "Le bouton ouvre WhatsApp avec un message prêt : rien n’est envoyé tant que vous n’appuyez pas sur Envoyer, depuis votre propre téléphone.",
       "messages": {
-        "birthday": "Joyeux anniversaire {first} ! 🎉\n\nToute la famille de {church} se réjouit avec vous en ce jour. Que l’Éternel vous bénisse et vous garde (Nombres 6:24).\n\nAvec toute notre affection,\n{church}",
+        "birthday": "Joyeux anniversaire {first} ! 🎉\n\nToute la famille de {church} se réjouit avec vous en ce jour où vous célébrez vos {years} ans. Que l’Éternel vous bénisse et vous garde, qu’il fasse luire sa face sur vous et vous accorde sa grâce (Nombres 6:24-25).\n\nAvec toute notre affection,\nVos pasteurs",
         "child": "Joyeux anniversaire {first} ! 🎈\n\nToute l’école du dimanche de {church} te souhaite une très belle journée. Que Dieu te fasse grandir en sagesse et en grâce !",
-        "wedding": "Joyeux anniversaire de mariage ! 💍\n\n{years, plural, one {# an} other {# ans}} d’alliance : nous rendons grâce à Dieu pour votre foyer. Que le Seigneur continue de fortifier votre amour et de bénir votre maison.\n\n{church}",
+        "wedding": "Joyeux anniversaire de mariage, {first} ! 💍\n\n{years, plural, one {# an} other {# ans}} d’alliance : nous rendons grâce à Dieu pour votre foyer. Que le Seigneur continue de fortifier votre amour et de bénir votre maison (Ecclésiaste 4:12).\n\nAvec toute notre affection,\n{church}\nVos pasteurs",
         "baptism": "Shalom {first} 🙏\n\nIl y a {years, plural, one {# an} other {# ans}}, vous passiez par les eaux du baptême. Nous rendons grâce pour votre marche avec le Seigneur.\n\n{church}"
+      },
+      "months": "{count} mois",
+      "find": "Rechercher un nom",
+      "findSubmit": "Chercher",
+      "both": "{first} et {partner}",
+      "sentOn": "Envoyé le {date}",
+      "dialog": {
+        "birthday": "Anniversaire de {name}",
+        "wedding": "Anniversaire de mariage : {name}",
+        "baptism": "Anniversaire de baptême de {name}",
+        "body": "{date}, {when}. Envoyez le message tel quel ou modifiez-le.",
+        "close": "Fermer",
+        "markSent": "Marquer comme envoyé",
+        "unmark": "Enlever la marque « envoyé »"
       }
     },
     "cards": {
       "title": "Cartes de membre",
-      "description": "La carte de chaque membre : photo, nom, numéro, église locale, date de validité et code QR. Une carte ou toute une feuille à imprimer.",
+      "description": "La carte de l’église, recto et verso, remplie depuis la fiche. Les membres qui ont une photo sont prêts à imprimer.",
       "back": "Retour aux membres",
       "preview": "Aperçu : les cartes s’affichent quand l’application est reliée.",
       "branch": "Église locale",
@@ -1466,17 +1553,45 @@
         "inactive": "Inactifs",
         "candidate": "Candidats"
       },
-      "valid": "Valable jusqu’au",
       "prepare": "Préparer les cartes",
-      "howTo": "Choisissez l’église et la date de validité, puis « Préparer les cartes ». Pour une seule carte, ouvrez la fiche du membre et cliquez sur « Carte de membre ».",
       "none": "Aucun membre pour ce choix",
       "noneBody": "Changez l’église locale ou le statut.",
-      "count": "{count, plural, one {# carte} other {# cartes}}",
-      "withoutPhoto": "{count, plural, one {# sans photo} other {# sans photo}} : ajoutez la photo depuis la fiche du membre",
+      "count": "{count, plural, =0 {Aucune carte prête} one {# carte prête} other {# cartes prêtes}}",
+      "withoutPhoto": "{count, plural, one {# membre sans photo} other {# membres sans photo}}",
       "print": "Imprimer les cartes",
       "cardTitle": "Carte de membre",
       "number": "N°",
-      "validUntil": "Valable jusqu’au {date}"
+      "validUntil": "Valable jusqu’au {date}",
+      "oneTitle": "Carte de membre : {name}",
+      "oneBody": "Remplie depuis la fiche. Le code QR permet de vérifier le membre.",
+      "backToRecord": "Retour à la fiche",
+      "needsPhoto": "Ajoutez la photo du membre, visage bien visible : la carte pourra alors être imprimée ou téléchargée.",
+      "renew": "Renouveler jusqu’au {date}",
+      "noPhotos": "Aucune photo pour ce choix",
+      "noPhotosBody": "Ouvrez la fiche d’un membre et ajoutez sa photo : sa carte paraît ici.",
+      "preparing": "Préparation des cartes…",
+      "failed": "Les cartes n’ont pas pu être dessinées. Rechargez la page.",
+      "download": "Télécharger l’image",
+      "front": "Recto",
+      "reverse": "Verso",
+      "sheets": "Feuilles de cartes",
+      "sheet": "Feuille {number}",
+      "code": {
+        "church": "Église : {church}",
+        "status": "Statut : {status}"
+      },
+      "words": {
+        "card": "Carte de",
+        "member": "Membre",
+        "number": "N° membre",
+        "since": "Membre depuis",
+        "department": "Département",
+        "valid": "Valide jusqu’au",
+        "check": "Vérification",
+        "check1": "Scannez ce code pour vérifier",
+        "check2": "l’identité du membre auprès de",
+        "check3": "l’église."
+      }
     },
     "photo": {
       "alt": "Photo du membre",
@@ -1487,10 +1602,21 @@
       "saving": "Envoi…",
       "saved": "Photo enregistrée.",
       "failed": "La photo n’a pas été enregistrée. Réessayez.",
-      "hint": "Prenez la photo ou choisissez-la dans la galerie. Elle est réduite avant l’envoi.",
+      "hint": "Prenez la photo ou choisissez-la, puis placez le visage dans le cadre de la carte.",
       "card": "Carte de membre",
       "remove": "Retirer la photo",
-      "removeConfirm": "Retirer cette photo ?"
+      "removeConfirm": "Retirer cette photo ?",
+      "short": "Photo",
+      "crop": "Recadrer",
+      "unreadable": "Image illisible : choisissez une photo JPG ou PNG.",
+      "cropping": {
+        "title": "Cadrer la photo",
+        "help": "Faites glisser la photo pour placer le visage au centre, puis zoomez. Le cadre est exactement celui de la carte.",
+        "zoom": "Zoom",
+        "area": "Zone de cadrage : flèches du clavier pour déplacer",
+        "confirm": "Valider le cadrage",
+        "cancel": "Annuler"
+      }
     },
     "work": {
       "legend": "Travail",
@@ -1635,7 +1761,7 @@
       "removeChild": "Retirer",
       "household": "Famille",
       "householdNone": "— Aucune ou créée automatiquement —",
-      "householdHelper": "Laissez vide : la famille est créée au nom de l’époux dès que le conjoint ou un enfant est indiqué.",
+      "householdHelper": "Laissez vide : la famille est créée au nom de l’époux pour toute personne mariée, veuve ou divorcée, ou dès qu’un enfant est indiqué.",
       "baptizedOn": "Date de baptême",
       "departmentDuty": "Fonction exercée",
       "incompleteTitle": "Le membre est inscrit, mais sa fiche n’est pas complète",
@@ -1663,7 +1789,241 @@
         "eglise_provenance": "L’assemblée fréquentée avant de nous rejoindre.",
         "fonction": "Le service rendu dans l’église. Choisissez une suggestion si elle apparaît.",
         "affermissement": "A suivi les cours d’affermissement."
+      },
+      "places": {
+        "choose": "— Sélectionner —",
+        "usual": "Pays habituels",
+        "every": "Tous les pays",
+        "other": "Autre…",
+        "typeIt": "Écrivez le nom",
+        "provinceFirst": "Choisissez d’abord la province pour voir ses villes.",
+        "countryCode": "indicatif du pays",
+        "phoneHelp": "{digits} chiffres. Ex. : {example}",
+        "phoneAny": "Entre 6 et 12 chiffres.",
+        "phoneWrong": "Ce numéro ne correspond pas : {country}. Vérifiez les chiffres."
       }
+    },
+    "extractions": {
+      "title": "Extractions",
+      "description": "Choisissez des critères : la liste des personnes se met à jour, prête pour Excel, WhatsApp ou l’imprimante.",
+      "models": "Listes toutes prêtes",
+      "presets": {
+        "men": "Hommes adultes",
+        "women": "Femmes adultes",
+        "youth": "Jeunes",
+        "sunday": "École du dimanche",
+        "couples": "Couples mariés",
+        "unbaptized": "Pas encore baptisés",
+        "birthdays": "Anniversaires du mois",
+        "incomplete": "Fiches à compléter"
+      },
+      "mine": "Mes filtres enregistrés",
+      "mineNone": "Aucun pour le moment. Composez une liste, puis enregistrez-la pour la retrouver.",
+      "update": "Mettre à jour « {name} »",
+      "delete": "Supprimer « {name} »",
+      "deleteConfirm": "Supprimer le filtre « {name} » ? Les fiches ne changent pas.",
+      "save": "Enregistrer ces critères",
+      "saveSubmit": "Enregistrer le filtre",
+      "name": "Nom du filtre",
+      "namePlaceholder": "Ex. : Infirmiers de Kolwezi",
+      "criteriaTitle": "Critères",
+      "every": "Tous ces critères à la fois (et)",
+      "oneOf": "Et au moins un de ces cas (ou)",
+      "caseTitle": "Cas {n}",
+      "add": "Ajouter un critère",
+      "addInCase": "Ajouter un critère à ce cas",
+      "addCase": "Ajouter un cas (ou)",
+      "clear": "Tout effacer",
+      "remove": "Retirer le critère",
+      "removeCase": "Retirer ce cas",
+      "criterion": "Critère",
+      "condition": "Condition",
+      "value": "Valeur",
+      "second": "Deuxième valeur",
+      "and": "et",
+      "years": "ans",
+      "text": "Tapez un mot",
+      "working": "Mise à jour…",
+      "groups": {
+        "identity": "Identité",
+        "contact": "Adresse et contact",
+        "family": "Famille",
+        "church": "Vie dans l’église",
+        "work": "Formation et métier",
+        "follow": "Suivi"
+      },
+      "notSaid": "Non précisé",
+      "range": "{from} et {to}",
+      "joinAnd": " et ",
+      "joinOr": " ; ou ",
+      "everybody": "Toutes les personnes enregistrées",
+      "cases": ", dans un de ces cas : {cases}",
+      "quick": "Filtres rapides",
+      "quickBody": "Touchez une réponse pour l’ajouter à la liste ; touchez encore pour l’enlever.",
+      "noValue": "Aucune réponse sur les fiches de cette liste.",
+      "fewer": "Voir moins",
+      "seeAll": "Voir les {count} réponses",
+      "printTitle": "{church} : extraction des membres",
+      "printedOn": "Imprimé le {date}",
+      "count": "{count, plural, =0 {Personne} one {# personne} other {# personnes}}",
+      "excel": "Excel",
+      "copy": "Copier les numéros",
+      "copied": "{count} numéros copiés",
+      "byHand": "Copiez ces numéros :",
+      "copyFailed": "Les numéros n’ont pas pu être lus. Réessayez.",
+      "print": "Imprimer",
+      "unsure": "{count, plural, one {# personne pourrait en faire partie : il manque un âge ou un nombre sur sa fiche.} other {# personnes pourraient en faire partie : il manque un âge ou un nombre sur leur fiche.}}",
+      "backToFound": "Revenir à la liste",
+      "showUnsure": "Voir ces fiches",
+      "none": "Personne ne répond à tous ces critères. Retirez-en un.",
+      "columns": {
+        "name": "Nom",
+        "gender": "Sexe",
+        "age": "Âge",
+        "situation": "Situation",
+        "phone": "Téléphone",
+        "church": "Église",
+        "departments": "Départements",
+        "quarter": "Quartier"
+      },
+      "short": {
+        "male": "H",
+        "female": "F"
+      },
+      "criteria": {
+        "last": "Nom",
+        "other": "Postnom",
+        "first": "Prénom",
+        "gender": "Sexe",
+        "age": "Âge",
+        "band": "Tranche d’âge",
+        "birthYear": "Année de naissance",
+        "birthMonth": "Mois de naissance",
+        "birthdayIn": "Anniversaire dans (jours)",
+        "number": "N° de membre",
+        "pays": "Pays",
+        "province": "Province",
+        "ville": "Ville",
+        "commune": "Commune",
+        "quartier": "Quartier",
+        "address": "Adresse",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "etat_civil": "Situation matrimoniale",
+        "type_mariage": "Type de mariage",
+        "spouse": "Nom du conjoint",
+        "marriageYear": "Année de mariage",
+        "nb_enfants": "Nombre d’enfants",
+        "childrenOnFile": "Enfants enregistrés",
+        "family": "Famille",
+        "state": "Statut",
+        "branch": "Église",
+        "joinYear": "Année d’adhésion",
+        "joinMonth": "Mois d’adhésion",
+        "forme_bapteme": "Baptême",
+        "baptismYear": "Année de baptême",
+        "affermissement": "Affermissement",
+        "eglise_provenance": "Église de provenance",
+        "fonction": "Fonction exercée",
+        "department": "Département",
+        "departmentDuty": "Fonction dans un département",
+        "departmentCount": "Nombre de départements",
+        "situation_pro": "Situation professionnelle",
+        "profession": "Profession",
+        "activite": "Activité ou entreprise",
+        "qualification": "Qualification",
+        "niveau_etudes": "Niveau d’études",
+        "complete": "Fiche",
+        "card": "Carte de membre",
+        "notes": "Notes"
+      },
+      "operators": {
+        "enum_is": "est",
+        "enum_not": "n’est pas",
+        "enum_empty": "est vide",
+        "enum_filled": "est renseigné",
+        "multi_has": "inclut",
+        "multi_lacks": "n’inclut pas",
+        "multi_empty": "aucun",
+        "multi_filled": "au moins un",
+        "number_min": "au moins",
+        "number_max": "au plus",
+        "number_eq": "égal à",
+        "number_between": "entre",
+        "number_empty": "inconnu",
+        "number_filled": "connu",
+        "text_contains": "contient",
+        "text_exact": "est exactement",
+        "text_empty": "est vide",
+        "text_filled": "est renseigné"
+      },
+      "answers": {
+        "gender": {
+          "male": "Homme",
+          "female": "Femme"
+        },
+        "band": {
+          "child": "Enfants (0-12 ans)",
+          "teen": "Adolescents (13-15 ans)",
+          "young": "Jeunes (16-29 ans)",
+          "adult": "Adultes (30-59 ans)",
+          "senior": "Aînés (60 ans et plus)",
+          "unknown": "Âge inconnu"
+        },
+        "state": {
+          "active": "Actif",
+          "inactive": "Inactif",
+          "candidate": "Candidat",
+          "visitor": "Visiteur",
+          "moved": "Transféré",
+          "deceased": "Décédé"
+        },
+        "complete": {
+          "yes": "Complète",
+          "no": "À compléter"
+        },
+        "card": {
+          "ready": "Prête (photo chargée)",
+          "noPhoto": "Photo manquante"
+        }
+      }
+    },
+    "incomplete": {
+      "count": "{count, plural, one {# fiche à compléter} other {# fiches à compléter}}",
+      "see": "Voir la liste",
+      "missing": "À compléter : {list}",
+      "fill": "Compléter la fiche",
+      "details": {
+        "gender": "sexe",
+        "phone": "téléphone",
+        "branch": "église locale",
+        "born": "date de naissance",
+        "spouse": "conjoint",
+        "children": "nombre d’enfants"
+      }
+    },
+    "files": {
+      "title": "Documents",
+      "body": "Pièces gardées avec la fiche : acte de mariage, certificat, lettre… Visibles seulement par ceux qui peuvent modifier la fiche.",
+      "none": "Aucun document.",
+      "add": "Ajouter un document",
+      "saving": "Enregistrement…",
+      "open": "Ouvrir",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer « {name} » ? Le document est effacé pour de bon.",
+      "failed": "Le document n’a pas pu être traité. Réessayez.",
+      "type": "Choisissez une photo ou un fichier PDF.",
+      "tooLarge": "Le fichier PDF dépasse 2 Mo."
+    },
+    "whatsapp": {
+      "to": "Envoyer à",
+      "number": "Numéro WhatsApp",
+      "message": "Message",
+      "original": "Message d’origine",
+      "copy": "Copier",
+      "copied": "Copié",
+      "open": "Ouvrir WhatsApp",
+      "noNumber": "Indiquez un numéro avec l’indicatif, par exemple +243 97 000 00 00."
     }
   },
   "visitors": {
@@ -1820,7 +2180,10 @@
       "pager": "Pages des foyers",
       "previous": "Précédente",
       "next": "Suivante",
-      "page": "Page {page} sur {pages}"
+      "page": "Page {page} sur {pages}",
+      "children": "{count, plural, =0 {sans enfant enregistré} one {# enfant} other {# enfants}}",
+      "married": "mariés le {date}",
+      "automatic": "Nom automatique"
     },
     "fields": {
       "name": "Nom du foyer",
@@ -1850,7 +2213,12 @@
       "findSubmit": "Chercher",
       "noResult": "Aucune personne trouvée. Enregistrez-la d’abord comme membre ou visiteur.",
       "elsewhere": "Déjà dans un autre foyer : l’ajouter ici la déplace.",
-      "addSubmit": "Ajouter"
+      "addSubmit": "Ajouter",
+      "summary": "Résumé",
+      "married": "Date de mariage",
+      "childrenSaid": "Enfants déclarés",
+      "childrenOnFile": "Enfants enregistrés",
+      "age": "{count, plural, =0 {moins d’un an} one {# an} other {# ans}}"
     },
     "roles": {
       "head": "Chef de famille",
@@ -1894,7 +2262,15 @@
     },
     "searchPlaceholderPeople": "Nom de la famille ou d’une personne",
     "branch": "Église locale",
-    "allBranches": "Toutes les églises locales"
+    "allBranches": "Toutes les églises locales",
+    "missing": {
+      "title": "{count, plural, one {# famille à créer} other {# familles à créer}}",
+      "body": "Des personnes mariées, veuves ou divorcées n’ont pas encore de famille. L’application la crée au nom de l’époux et y place le couple.",
+      "see": "Voir les familles proposées",
+      "existing": "famille déjà créée",
+      "create": "{count, plural, one {Créer cette famille} other {Créer ces # familles}}",
+      "confirm": "Créer ces familles et y placer ces personnes ?"
+    }
   },
   "portal": {
     "title": "Mon espace",
@@ -5033,7 +5409,10 @@
           "body": "Le calendrier de l’église et les inscriptions."
         }
       }
-    }
+    },
+    "meetingTime": "Jour et heure de réunion",
+    "meetingTimeHelper": "Ex. : mercredi à 17 h 30",
+    "assistantIs": "Adjoint : {name}"
   },
   "social": {
     "title": "Département social",
@@ -10429,7 +10808,14 @@
       "headquarters": "Siège",
       "extension": "Extension",
       "edit": "Modifier",
-      "save": "Enregistrer"
+      "save": "Enregistrer",
+      "addr_number": "Numéro",
+      "avenue": "Avenue",
+      "quarter": "Quartier",
+      "commune": "Commune",
+      "city": "Ville",
+      "country": "Pays",
+      "addressHelper": "Écrite toute seule quand les cases ci-dessus sont remplies."
     },
     "settings": {
       "identityTitle": "L’église",
@@ -10488,10 +10874,10 @@
         "steps": [
           "Tapez 2 lettres du nom ou du prénom : la liste se filtre toute seule.",
           "Cliquez sur un nom pour ouvrir sa fiche.",
-          "« Plus de filtres » pour combiner plusieurs critères : profession et qualification et quartier, par exemple.",
+          "« Plus de filtres » combine profession, qualification, quartier, département… « Extractions » va plus loin, avec « et » et « ou ».",
           "Pour une nouvelle personne, cliquez sur « Inscrire un membre »."
         ],
-        "tip": "Le numéro de membre est donné automatiquement."
+        "tip": "« À compléter » sous un nom dit ce qui manque sur la fiche. Le numéro de membre est donné automatiquement."
       },
       "membersNew": {
         "title": "Inscrire un membre",
@@ -10510,6 +10896,7 @@
           "« Modifier » pour corriger les coordonnées.",
           "« Ajouter une photo » pour la carte de membre, puis « Carte de membre » pour l’imprimer.",
           "Changez le statut ou l’église locale dans les cadres prévus.",
+          "« Documents » garde les pièces de la personne : photos ou fichiers PDF.",
           "« Archiver » si la personne n’est plus là ; rien n’est effacé."
         ],
         "tip": "Chaque changement est noté dans l’historique."
@@ -10528,7 +10915,8 @@
         "purpose": "Les familles : qui vit ensemble et le rôle de chacun.",
         "steps": [
           "Ouvrez un foyer pour voir ses membres.",
-          "« Nouveau foyer » pour créer une famille, puis « Ajouter une personne »."
+          "« Nouveau foyer » pour créer une famille, puis « Ajouter une personne ».",
+          "« Familles à créer » : l’application propose celles qui manquent, vous confirmez."
         ]
       },
       "applications": {
@@ -10544,7 +10932,8 @@
         "purpose": "Combien de membres, de visiteurs, de baptêmes et de transferts, sur la période choisie.",
         "steps": [
           "Choisissez la période en haut.",
-          "Cliquez sur un chiffre pour voir les personnes concernées, quand c’est possible."
+          "Cliquez sur un chiffre pour voir les personnes concernées, quand c’est possible.",
+          "Plus bas : âges, sexe, situation, villes, départements, baptêmes et adhésions par année."
         ]
       },
       "celebrations": {
@@ -11158,13 +11547,14 @@
       },
       "memberCards": {
         "title": "Cartes de membre",
-        "purpose": "Imprimer la carte des membres : photo, nom, numéro, église et code QR.",
+        "purpose": "La carte de l’église, recto et verso, à imprimer ou à garder en image.",
         "steps": [
-          "Ajoutez d’abord les photos depuis la fiche de chaque membre (« Ajouter une photo »).",
-          "Choisissez l’église locale et la date de validité, puis « Préparer les cartes ».",
-          "Cliquez sur « Imprimer les cartes » : 10 cartes par feuille A4."
+          "Ouvrez la carte d’un membre depuis sa fiche, puis ajoutez sa photo et cadrez le visage.",
+          "« Imprimer les cartes » sort le recto et le verso côte à côte, à la taille réelle.",
+          "« Télécharger l’image » garde la carte sur l’appareil.",
+          "« Renouveler » prolonge la carte jusqu’à la fin de l’année prochaine."
         ],
-        "tip": "Le code QR ouvre la fiche du membre pour le secrétariat (connexion nécessaire)."
+        "tip": "Le code QR donne le nom, le numéro, l’église, le statut et la validité."
       },
       "memberDuplicates": {
         "title": "Doublons",
@@ -11359,6 +11749,17 @@
           "« Organigramme » montre qui rend compte à qui.",
           "« Qui décide » suit les rôles réels de l’application."
         ]
+      },
+      "memberExtractions": {
+        "title": "Extractions",
+        "purpose": "Sortir la liste des personnes qui répondent à vos critères : âge, quartier, profession, département et bien d’autres.",
+        "steps": [
+          "Prenez une liste toute prête, ou composez la vôtre avec « Ajouter un critère ».",
+          "« Ajouter un cas (ou) » garde les personnes qui répondent à l’un ou à l’autre.",
+          "« Filtres rapides » : touchez une réponse pour l’ajouter à la liste.",
+          "Enregistrez vos critères pour les retrouver, puis sortez la liste en Excel, en numéros à copier ou sur papier."
+        ],
+        "tip": "Quand l’âge ou un nombre manque sur une fiche, la personne est montrée à part : elle n’est pas oubliée."
       }
     },
     "tour": {

@@ -4,6 +4,8 @@ import * as z from "zod";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
+import { joinPhones } from "@/modules/members/coherence";
+import { fullAddress } from "./address";
 import { roleCode } from "./permission-labels";
 
 /*
@@ -173,11 +175,26 @@ const branchSchema = z.object({
   location: optionalText(200),
   address: optionalText(500),
   founded_on: optionalDate,
+  addr_number: optionalText(20),
+  addr_avenue: optionalText(120),
+  addr_quarter: optionalText(120),
+  addr_commune: optionalText(120),
+  addr_city: optionalText(120),
+  addr_country: z.string().trim().default("").refine((value) => value === "" || /^[A-Z]{2}$/.test(value), "optionInvalid").transform((value) => value || null),
 });
+
+/** Checks the telephone for its country, then writes the full address from its parts when they are given. */
+async function writeBranch(formData: FormData, run: (context: Context, values: z.infer<typeof branchSchema>) => PromiseLike<Run>): Promise<ActionResult> {
+  const { form, problems } = joinPhones(readForm(formData));
+  if (Object.keys(problems).length > 0) return fail("invalid", problems);
+  const checked = new FormData();
+  for (const [key, value] of Object.entries(form)) checked.set(key, value);
+  return write(branchSchema, checked, (context, values) => run(context, { ...values, address: fullAddress(values) ?? values.address }));
+}
 
 /** Adds a local church (an extension of the headquarters). */
 export async function createBranch(formData: FormData): Promise<ActionResult> {
-  return write(branchSchema, formData, (context, values) =>
+  return writeBranch(formData, (context, values) =>
     context.supabase
       .from("branches")
       .insert({ ...values, organization_id: context.organizationId, is_headquarters: false })
@@ -190,7 +207,7 @@ export async function createBranch(formData: FormData): Promise<ActionResult> {
 /** Updates a local church's details. */
 export async function updateBranch(branchId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(branchId)) return fail("invalid");
-  return write(branchSchema, formData, (context, values) =>
+  return writeBranch(formData, (context, values) =>
     context.supabase
       .from("branches")
       .update(values)

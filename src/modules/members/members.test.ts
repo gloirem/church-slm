@@ -59,8 +59,8 @@ describe("member directory helpers", () => {
   });
 
   it("reads filters from the address and ignores anything unknown", () => {
-    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fields: {}, page: 3 });
-    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fields: {}, page: 1 });
+    expect(parseDirectoryQuery({ q: "  kab ", status: "active", branch: BRANCH, archived: "1", page: "3" })).toEqual({ search: "kab", status: "active", branchId: BRANCH, archived: true, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fields: {}, records: null, department: null, page: 3 });
+    expect(parseDirectoryQuery({ status: "vip", branch: "1 or 1=1", page: "-4", q: ["a", "b"] })).toEqual({ search: "a", status: null, branchId: null, archived: false, joinedFrom: null, joinedTo: null, gender: null, ageMin: null, ageMax: null, fields: {}, records: null, department: null, page: 1 });
   });
 
   it("combines several extra fields, and keeps links made with the former single one", () => {
@@ -71,6 +71,8 @@ describe("member directory helpers", () => {
   });
 
   it("keeps the filters when paging", () => {
+    expect(directoryHref(parseDirectoryQuery({ records: "incomplete", department: "none" }), 1)).toBe("/app/members?records=incomplete&department=none");
+    expect(isFiltered(parseDirectoryQuery({ records: "x", department: "y" }))).toBe(false);
     const query = parseDirectoryQuery({ q: "kab", status: "active" });
     expect(directoryHref(query, 2)).toBe("/app/members?q=kab&status=active&page=2");
     expect(directoryHref(parseDirectoryQuery({}), 1)).toBe("/app/members");

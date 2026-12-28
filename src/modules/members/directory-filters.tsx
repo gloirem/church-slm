@@ -33,6 +33,13 @@ export interface DirectoryFilterLabels {
   joinedFrom: string;
   joinedTo: string;
   archived: string;
+  records: string;
+  allRecords: string;
+  incomplete: string;
+  complete: string;
+  department: string;
+  allDepartments: string;
+  noDepartment: string;
   apply: string;
   more: string;
   reset: string;
@@ -50,6 +57,8 @@ export interface DirectoryFilterValues {
   from: string;
   to: string;
   archived: boolean;
+  records: string;
+  department: string;
 }
 
 export interface FilterField {
@@ -76,6 +85,7 @@ export function DirectoryFilters({
   statuses,
   branches,
   fields,
+  departments,
   active,
   labels,
 }: {
@@ -83,6 +93,7 @@ export function DirectoryFilters({
   statuses: { value: string; label: string }[];
   branches: { id: string; name: string }[];
   fields: FilterField[];
+  departments: { id: string; name: string }[];
   /** Filters in use: the name of the box and what to write on the button that removes it. */
   active: { name: string; label: string }[];
   labels: DirectoryFilterLabels;
@@ -237,6 +248,20 @@ export function DirectoryFilters({
                     <Input id="agemin" name="agemin" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMin} defaultValue={values.agemin} />
                     <Input id="agemax" name="agemax" type="number" min={0} max={120} inputMode="numeric" label={labels.ageMax} defaultValue={values.agemax} />
                   </>
+                )}
+                {group === "person" && (
+                  <Select id="records" name="records" label={labels.records} defaultValue={values.records} onChange={go}>
+                    <option value="">{labels.allRecords}</option>
+                    <option value="incomplete">{labels.incomplete}</option>
+                    <option value="complete">{labels.complete}</option>
+                  </Select>
+                )}
+                {group === "church" && departments.length > 0 && (
+                  <Select id="department" name="department" label={labels.department} defaultValue={values.department} onChange={go}>
+                    <option value="">{labels.allDepartments}</option>
+                    {departments.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+                    <option value="none">{labels.noDepartment}</option>
+                  </Select>
                 )}
                 {boxes}
                 {group === "church" && (

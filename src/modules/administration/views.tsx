@@ -1,3 +1,5 @@
+import { CountryField, PhoneField, PlaceProvider } from "@/modules/members/place-fields";
+import { getPlaceWords } from "@/modules/members/place-words";
 import { getTranslations } from "next-intl/server";
 import { Kpi } from "@/components/ui/charts";
 import { cn } from "@/components/ui/cn";
@@ -295,10 +297,10 @@ export async function RolesView({ context, data }: { context: AdminContext; data
 
 // Églises -----------------------------------------------------------------------------------------
 
-function BranchFields({ t, branch, idPrefix }: { t: Awaited<ReturnType<typeof getTranslations<"administration">>>; branch?: ChurchBranch; idPrefix: string }) {
+function BranchFields({ t, branch, idPrefix, place }: { t: Awaited<ReturnType<typeof getTranslations<"administration">>>; branch?: ChurchBranch; idPrefix: string; place: Awaited<ReturnType<typeof getPlaceWords>> }) {
   const f = (name: string) => `${idPrefix}_${name}`;
   return (
-    <>
+    <PlaceProvider country={branch?.addr_country ?? "CD"} province="" names={place.names} words={place.words}>
       <div className="grid gap-4 md:grid-cols-3">
         <Input id={f("name")} name="name" label={t("churches.name")} defaultValue={branch?.name} maxLength={120} required />
         <Input id={f("code")} name="code" label={t("churches.code")} helper={t("churches.codeHelper")} defaultValue={branch?.code} maxLength={20} required />
@@ -307,13 +309,21 @@ function BranchFields({ t, branch, idPrefix }: { t: Awaited<ReturnType<typeof ge
           <option value="inactive">{t("churches.statusInactive")}</option>
         </Select>
         <Input id={f("pastor")} name="pastor_name" label={t("churches.pastor")} defaultValue={branch?.pastor_name ?? ""} maxLength={120} />
-        <Input id={f("phone")} name="phone" type="tel" label={t("churches.phone")} defaultValue={branch?.phone ?? ""} maxLength={40} />
+        <PhoneField id={f("phone")} name="phone" label={t("churches.phone")} value={branch?.phone ?? ""} />
         <Input id={f("email")} name="email" type="email" label={t("churches.email")} defaultValue={branch?.email ?? ""} maxLength={200} />
         <Input id={f("location")} name="location" label={t("churches.location")} defaultValue={branch?.location ?? ""} maxLength={200} />
         <Input id={f("founded")} name="founded_on" type="date" label={t("churches.founded")} defaultValue={branch?.founded_on ?? ""} />
       </div>
-      <Textarea id={f("address")} name="address" label={t("churches.address")} defaultValue={branch?.address ?? ""} rows={2} maxLength={500} />
-    </>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Input id={f("addr_number")} name="addr_number" label={t("churches.addr_number")} defaultValue={branch?.addr_number ?? ""} maxLength={20} />
+        <Input id={f("avenue")} name="addr_avenue" label={t("churches.avenue")} defaultValue={branch?.addr_avenue ?? ""} maxLength={120} />
+        <Input id={f("quarter")} name="addr_quarter" label={t("churches.quarter")} defaultValue={branch?.addr_quarter ?? ""} maxLength={120} />
+        <Input id={f("commune")} name="addr_commune" label={t("churches.commune")} defaultValue={branch?.addr_commune ?? ""} maxLength={120} />
+        <Input id={f("city")} name="addr_city" label={t("churches.city")} defaultValue={branch?.addr_city ?? ""} maxLength={120} />
+        <CountryField id={f("country")} name="addr_country" label={t("churches.country")} />
+      </div>
+      <Textarea id={f("address")} name="address" label={t("churches.address")} helper={t("churches.addressHelper")} defaultValue={branch?.address ?? ""} rows={2} maxLength={500} />
+    </PlaceProvider>
   );
 }
 
@@ -322,6 +332,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
   const { locale, timeZone, formLabels, access } = context;
   const canEdit = access.can("structure.manage");
   const total = data.reduce((sum, branch) => sum + branch.members, 0);
+  const place = await getPlaceWords(locale);
 
   return (
     <>
@@ -337,7 +348,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
             <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("churches.createOpen")}</summary>
             <div className="mt-4">
               <ActionForm action={createBranch} labels={formLabels} submitLabel={t("churches.create")} resetOnSuccess connected>
-                <BranchFields t={t} idPrefix="new_branch" />
+                <BranchFields t={t} place={place} idPrefix="new_branch" />
               </ActionForm>
             </div>
           </details>
@@ -350,7 +361,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="text-h3 font-semibold text-neutral-900">{branch.name}</h2>
-                <p className="text-body-sm text-neutral-600">{branch.code} · {t("churches.members", { count: branch.members })}</p>
+                <p className="text-body-sm text-neutral-600">{branch.code} · <Link href={`/app/members?branch=${branch.id}`} className="text-link underline underline-offset-4">{t("churches.members", { count: branch.members })}</Link></p>
               </div>
               <div className="flex gap-2">
                 <Badge tone={branch.is_headquarters ? "info" : "neutral"}>{branch.is_headquarters ? t("churches.headquarters") : t("churches.extension")}</Badge>
@@ -379,7 +390,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
                 <summary className="cursor-pointer text-body-sm font-semibold text-brand">{t("churches.edit")}</summary>
                 <div className="mt-4">
                   <ActionForm action={updateBranch.bind(null, branch.id)} labels={formLabels} submitLabel={t("churches.save")} connected>
-                    <BranchFields t={t} branch={branch} idPrefix={`b_${branch.id.slice(0, 8)}`} />
+                    <BranchFields t={t} place={place} branch={branch} idPrefix={`b_${branch.id.slice(0, 8)}`} />
                   </ActionForm>
                 </div>
               </details>

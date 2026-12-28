@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Badge } from "@/components/ui/status-chip";
 import { ACTIVITY_SITUATIONS, GENDERS, MEMBER_STATUS_STYLE, MEMBER_STATUSES, WORK_SITUATIONS, type BranchOption, type MemberStatus, type WorkSituation } from "./model";
-import { COUNTRIES, FORM_SECTIONS, isPlaced, PROVINCES, type FormField } from "./record-fields";
+import { CityField, CountryField, PhoneField, PlaceProvider, ProvinceField } from "./place-fields";
+import { getPlaceWords } from "./place-words";
+import { FORM_SECTIONS, isPlaced, type FormField } from "./record-fields";
 import type { RecordForm } from "./record-details";
 import { ChurchField, DepartmentsSection, FamilySection, type FormWords } from "./record-sections";
 import { WorkFields, type WorkFieldLabels } from "./work-fields";
@@ -91,25 +93,29 @@ export async function MemberFields({
     return found && { ...found, label: t.has(`form.labels.${key}`) ? t(`form.labels.${key}`) : found.label };
   };
   const helper = (key: string) => (t.has(`form.helpers.${key}`) ? t(`form.helpers.${key}`) : undefined);
-  const show = (key: string, suggestions?: readonly string[]) => {
+  const show = (key: string) => {
     const found = field(key);
-    return found && <ChurchField key={key} field={found} value={extra[key] ?? ""} words={words} helper={helper(key)} suggestions={suggestions} />;
+    return found && <ChurchField key={key} field={found} value={extra[key] ?? ""} words={words} helper={helper(key)} />;
   };
   const familyFields = FORM_SECTIONS.family.map(field).filter((row): row is FormField => Boolean(row));
   const others = record.fields.filter((row) => !isPlaced(row.key));
   const country = field("pays");
-  const countryNames = new Intl.DisplayNames([locale], { type: "region" });
   const countryCode = extra.pays ?? "CD";
+  const place = await getPlaceWords(locale);
+  const province = field("province");
+  const city = field("ville");
+  // A church that keeps the marital status uses the whole form: the post-nom and the sex are then asked for.
+  const full = Boolean(field("etat_civil"));
 
   return (
-    <>
+    <PlaceProvider country={countryCode} province={extra.province ?? ""} names={place.names} words={place.words}>
       <fieldset>
         <legend className={LEGEND}>{t("new.identity")}</legend>
         <div className={GROUP}>
           <Input id="last_name" name="last_name" label={t("fields.lastName")} defaultValue={values.last_name ?? ""} required maxLength={80} autoComplete="off" />
-          <Input id="other_names" name="other_names" label={t("fields.otherNames")} helper={t("fields.otherNamesHelper")} optionalLabel={optional} defaultValue={values.other_names ?? ""} maxLength={80} autoComplete="off" />
+          <Input id="other_names" name="other_names" label={t("fields.otherNames")} helper={t("fields.otherNamesHelper")} optionalLabel={full ? undefined : optional} required={full} defaultValue={values.other_names ?? ""} maxLength={80} autoComplete="off" />
           <Input id="first_name" name="first_name" label={t("fields.firstName")} defaultValue={values.first_name ?? ""} required maxLength={80} autoComplete="off" />
-          <Select id="gender" name="gender" label={t("fields.gender")} optionalLabel={optional} defaultValue={values.gender ?? ""}>
+          <Select id="gender" name="gender" label={t("fields.gender")} optionalLabel={full ? undefined : optional} required={full} defaultValue={values.gender ?? ""}>
             <option value="">{t("fields.genderNone")}</option>
             {GENDERS.map((gender) => (
               <option key={gender} value={gender}>
@@ -124,24 +130,16 @@ export async function MemberFields({
       <fieldset>
         <legend className={LEGEND}>{t("new.contact")}</legend>
         <div className={GROUP}>
-          <Input id="phone" name="phone" type="tel" inputMode="tel" label={t("fields.phone")} helper={t("fields.phoneHelper")} optionalLabel={optional} defaultValue={values.phone ?? ""} maxLength={32} autoComplete="off" />
+          <PhoneField id="phone" label={t("fields.phone")} value={values.phone ?? ""} />
           <Input id="email" name="email" type="email" label={t("fields.email")} optionalLabel={optional} defaultValue={values.email ?? ""} maxLength={254} autoComplete="off" />
           <div className="md:col-span-2">
             <Textarea id="address" name="address" rows={2} label={t("fields.address")} helper={t("form.addressHelper")} optionalLabel={optional} defaultValue={values.address ?? ""} maxLength={300} />
           </div>
-          {show("quartier")}
+          {country && <CountryField id="cf_pays" label={country.label} />}
+          {province && <ProvinceField id="cf_province" label={province.label} value={extra.province ?? ""} />}
+          {city && <CityField id="cf_ville" label={city.label} value={extra.ville ?? ""} country={countryCode} province={extra.province ?? ""} />}
           {show("commune")}
-          {show("ville")}
-          {show("province", PROVINCES)}
-          {country && (
-            <Select id="cf_pays" name="cf_pays" label={country.label} optionalLabel={optional} defaultValue={countryCode}>
-              {[...new Set([countryCode, ...COUNTRIES])].map((code) => (
-                <option key={code} value={code}>
-                  {/^[A-Z]{2}$/.test(code) ? (countryNames.of(code) ?? code) : code}
-                </option>
-              ))}
-            </Select>
-          )}
+          {show("quartier")}
           <Select id="preferred_locale" name="preferred_locale" label={t("fields.language")} optionalLabel={optional} defaultValue={values.preferred_locale ?? ""}>
             <option value="">{t("fields.languageNone")}</option>
             <option value="fr">{t("fields.fr")}</option>
@@ -233,6 +231,6 @@ export async function MemberFields({
           </div>
         </fieldset>
       )}
-    </>
+    </PlaceProvider>
   );
 }

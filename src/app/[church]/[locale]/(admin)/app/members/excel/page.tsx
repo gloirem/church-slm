@@ -15,7 +15,7 @@ import { ExportForm } from "@/modules/members/export-form";
 import { activeFilters } from "@/modules/members/filter-labels";
 import { canExport } from "@/modules/members/lifecycle-queries";
 import { directoryHref, isWorkSituation, parseDirectoryQuery } from "@/modules/members/model";
-import { loadDirectory, loadExtraFields } from "@/modules/members/queries";
+import { loadDepartmentNames, loadDirectory, loadExtraFields } from "@/modules/members/queries";
 import { getMemberStatusLabels } from "@/modules/members/ui";
 
 type Props = PageProps<"/[church]/[locale]/app/members/excel">;
@@ -32,7 +32,7 @@ export default async function MembersExcelPage({ searchParams }: Props) {
   if (!access.can("persons.view") || (access.connected && !(await canExport(access)))) return <NoAccess />;
 
   const query = { ...parseDirectoryQuery(params), archived: false, page: 1 };
-  const [directory, fields] = await Promise.all([loadDirectory(access, query), loadExtraFields(access, locale, false)]);
+  const [directory, fields, departments] = await Promise.all([loadDirectory(access, query), loadExtraFields(access, locale, false), query.department ? loadDepartmentNames(access) : []]);
   const label = (key: string) => {
     if (!key.startsWith("f_")) return t(`columns.${key as "phone"}`);
     return fields.find((field) => field.key === key.slice(2))?.label ?? m(`filters.fields.${key.slice(2) as "profession"}`);
@@ -47,7 +47,8 @@ export default async function MembersExcelPage({ searchParams }: Props) {
     fields: fields.map((field) => ({ key: field.key, label: field.label, answers: [] })).concat(
       ["situation_pro", "profession", "activite"].filter((key) => !fields.some((field) => field.key === key)).map((key) => ({ key, label: m(`filters.fields.${key as "profession"}`), answers: [] })),
     ),
-    text: { search: m("filters.search"), male: m("filters.male"), female: m("filters.female"), ageMin: m("filters.ageMin"), ageMax: m("filters.ageMax"), from: m("filters.joinedFrom"), to: m("filters.joinedTo"), archived: m("filters.archived") },
+    text: { search: m("filters.search"), male: m("filters.male"), female: m("filters.female"), ageMin: m("filters.ageMin"), ageMax: m("filters.ageMax"), from: m("filters.joinedFrom"), to: m("filters.joinedTo"), archived: m("filters.archived"), incomplete: m("filters.incomplete"), complete: m("filters.complete"), noDepartment: m("filters.noDepartment") },
+    departments,
     date: (value) => formatLongDate(value, locale, "UTC"),
   }).map((filter) => {
     const situation = query.fields.situation_pro?.replace(/^=/, "");

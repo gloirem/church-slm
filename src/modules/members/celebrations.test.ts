@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { celebrationKind, celebrationPeriod, daysUntil, messageKey, todayIn, whatsappLink, whatsappNumber } from "./celebrations";
+import { celebrationKind, celebrationPeriod, daysUntil, messageKey, todayIn, whatsappLink, whatsappNumber, wishContacts } from "./celebrations";
 
 describe("whatsappNumber", () => {
   it("adds the DRC code to a local number", () => {
@@ -29,6 +29,7 @@ describe("periods, kinds and dates", () => {
   it("reads the period and the kind from the address", () => {
     expect(celebrationPeriod("7")).toBe(7);
     expect(celebrationPeriod("0")).toBe(0);
+    expect(celebrationPeriod("365")).toBe(365);
     expect(celebrationPeriod("")).toBe(30);
     expect(celebrationPeriod("12")).toBe(30);
     expect(celebrationPeriod(undefined)).toBe(30);
@@ -47,5 +48,15 @@ describe("periods, kinds and dates", () => {
     expect(messageKey({ kind: "birthday", years: 8 })).toBe("child");
     expect(messageKey({ kind: "birthday", years: 30 })).toBe("birthday");
     expect(messageKey({ kind: "wedding", years: 2 })).toBe("wedding");
+  });
+});
+
+describe("wishContacts", () => {
+  const couple = { kind: "wedding" as const, first_name: "Paul", last_name: "KALALA", phone: "0970000001", partner_name: "Anne NGOY", partner_phone: "+243970000002" };
+  it("offers husband and wife for a wedding, once when they share a number", () => {
+    expect(wishContacts(couple).map((row) => row.phone)).toEqual(["0970000001", "+243970000002"]);
+    expect(wishContacts({ ...couple, partner_phone: "+243970000001" })).toHaveLength(1);
+    expect(wishContacts({ ...couple, kind: "birthday" })).toHaveLength(1);
+    expect(wishContacts({ ...couple, phone: null, partner_phone: null })).toEqual([]);
   });
 });

@@ -36,6 +36,12 @@ export async function uploadMemberPhoto(personId: string, formData: FormData): P
     return saved.error ? failure(saved.error) : fail("notAllowed");
   }
   if (person.photo_path) await context.supabase.storage.from(BUCKET).remove([person.photo_path]);
+  // The first photo makes the card: it is then valid to the end of next year.
+  const { data: member } = await context.supabase.from("members").select("id, card_valid_until").eq("person_id", person.id).is("archived_at", null).maybeSingle();
+  if (member && !member.card_valid_until) {
+    const card = await context.supabase.rpc("renew_member_card", { p_member: member.id });
+    if (card.error) console.error("[members] card validity", card.error.code, card.error.message);
+  }
   refresh();
   return { ok: true, id: person.id };
 }

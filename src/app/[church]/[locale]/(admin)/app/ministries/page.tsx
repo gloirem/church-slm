@@ -37,7 +37,7 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
   const year = Number.isInteger(asked) && asked >= 2020 && asked <= 2100 ? asked : thisYear;
   const data = await loadMinistries(access, year);
   if (!data) return <NoAccess />;
-  const { registry, mine, overview } = data;
+  const { registry, mine, overview, assistants } = data;
   const canManage = access.can("ministries.manage");
   const manageBranches = access.branchesFor("ministries.manage");
   const churchWide = canManage && manageBranches.length === access.branches.length;
@@ -82,6 +82,8 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
                   </span>
                   {figures && <span className="text-body-sm text-neutral-600">{[figures.leader, t("hq.count", { count: figures.members + figures.volunteers })].filter(Boolean).join(", ")}</span>}
                   {row.branch_id && <span className="text-caption text-neutral-600">{branchName.get(row.branch_id)}</span>}
+                  {assistants.has(row.id) && <span className="text-body-sm text-neutral-600">{t("assistantIs", { name: assistants.get(row.id)! })}</span>}
+                  {row.meeting_time && <span className="text-body-sm text-neutral-600">{row.meeting_time}</span>}
                   {row.purpose && <span className="line-clamp-2 text-body-sm text-neutral-700">{row.purpose}</span>}
                 </>
               );

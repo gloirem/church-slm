@@ -110,6 +110,12 @@ export interface ChurchBranch {
   pastor_name: string | null;
   location: string | null;
   founded_on: string | null;
+  addr_number: string | null;
+  addr_avenue: string | null;
+  addr_quarter: string | null;
+  addr_commune: string | null;
+  addr_city: string | null;
+  addr_country: string | null;
   members: number;
 }
 
@@ -119,7 +125,7 @@ export async function loadBranches(access: MembersAccess) {
   const [branches, members] = await Promise.all([
     access.supabase
       .from("branches")
-      .select("id, name, code, is_headquarters, status, address, phone, email, pastor_name, location, founded_on")
+      .select("id, name, code, is_headquarters, status, address, phone, email, pastor_name, location, founded_on, addr_number, addr_avenue, addr_quarter, addr_commune, addr_city, addr_country")
       .eq("organization_id", access.organizationId)
       .is("archived_at", null)
       .order("is_headquarters", { ascending: false })

@@ -5,6 +5,7 @@ import type { ActionResult } from "@/modules/cms/actions";
 import type { Json } from "@/services/supabase/types";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "./context";
+import { coherenceProblems, joinPhones } from "./coherence";
 import { withWork } from "./model";
 import { loadDefinitions, saveRecordDetails } from "./record-details";
 import { recordProblems } from "./record-fields";
@@ -34,14 +35,16 @@ const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10
  * first; the user registers anyway by confirming.
  */
 export async function registerMember(formData: FormData): Promise<RegisterResult> {
-  const form = readForm(formData);
+  const phones = joinPhones(readForm(formData));
+  if (Object.keys(phones.problems).length > 0) return fail("invalid", phones.problems);
+  const form = phones.form;
   const parsed = registerMemberSchema.safeParse(form);
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
   if (!context.ok) return context.result;
   const values = parsed.data;
   const definitions = await loadDefinitions(context.supabase, context.organizationId);
-  const problems = recordProblems(form, definitions, tomorrow());
+  const problems = { ...coherenceProblems(form, tomorrow(), definitions.some((row) => row.key === "etat_civil")), ...recordProblems(form, definitions, tomorrow()) };
   if (Object.keys(problems).length > 0) return fail("invalid", problems);
 
   if (!values.confirm_new) {
@@ -109,13 +112,15 @@ export async function registerMember(formData: FormData): Promise<RegisterResult
 /** Edits the person's details and the member's dates. Status and branch have their own actions. */
 export async function updateMember(memberId: string, formData: FormData): Promise<ActionResult> {
   if (!UUID_SCHEMA.safeParse(memberId).success) return fail("invalid");
-  const form = readForm(formData);
+  const phones = joinPhones(readForm(formData));
+  if (Object.keys(phones.problems).length > 0) return fail("invalid", phones.problems);
+  const form = phones.form;
   const parsed = updateMemberSchema.safeParse(form);
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
   if (!context.ok) return context.result;
   const definitions = await loadDefinitions(context.supabase, context.organizationId);
-  const problems = recordProblems(form, definitions, tomorrow());
+  const problems = { ...coherenceProblems(form, tomorrow(), definitions.some((row) => row.key === "etat_civil")), ...recordProblems(form, definitions, tomorrow()) };
   if (Object.keys(problems).length > 0) return fail("invalid", problems);
   const { joined_on, first_visit_on, situation_pro, profession, activite, ...person } = parsed.data;
 

@@ -8,12 +8,20 @@ import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
-import { NoAccess } from "@/modules/cms/ui";
+import { formatLongDate } from "@/lib/format";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { Badge } from "@/components/ui/status-chip";
+import { ActionForm } from "@/modules/cms/action-form";
+import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
-import { loadHouseholdDirectory } from "@/modules/members/family-queries";
+import { loadAutomaticNames, loadHouseholdDirectory } from "@/modules/members/family-queries";
+import { missingFamilies } from "@/modules/members/people";
+import { createMissingFamilies } from "@/modules/members/people-actions";
+import { loadPeople } from "@/modules/members/people-queries";
 
 type Props = PageProps<"/[church]/[locale]/app/members/households">;
+
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("households");
@@ -21,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HouseholdsPage({ searchParams }: Props) {
-  const [params, church, t] = await Promise.all([searchParams, getCurrentChurch(), getTranslations("households")]);
+  const [params, church, locale, t, formLabels] = await Promise.all([searchParams, getCurrentChurch(), getCurrentLocale(), getTranslations("households"), getFormLabels()]);
   const access = await getMembersAccess(church.slug);
   if (!access.can("persons.view")) return <NoAccess />;
   const raw = Array.isArray(params.q) ? params.q[0] : params.q;
@@ -30,7 +38,15 @@ export default async function HouseholdsPage({ searchParams }: Props) {
   const pageNumber = Number.parseInt(one(params.page), 10);
   const page = Number.isInteger(pageNumber) && pageNumber > 1 ? Math.min(pageNumber, 1000) : 1;
   const branchId = access.branches.some((branch) => branch.id === one(params.branch)) ? one(params.branch) : null;
-  const data = await loadHouseholdDirectory(access, search, page, branchId);
+  const [data, people] = await Promise.all([loadHouseholdDirectory(access, search, page, branchId), loadPeople(access)]);
+  const automatic = await loadAutomaticNames(access, data.rows.map((row) => row.household_id));
+  const plan = access.can("persons.edit") && access.can("persons.create") && people ? missingFamilies(people) : [];
+  /** The wedding day and the number of children, from the husband's record, then the wife's. */
+  const facts = (household: string) => {
+    const couple = (people ?? []).filter((person) => person.household === household && person.familyRole !== "child").sort((a, b) => Number(b.gender === "male") - Number(a.gender === "male"));
+    const onFile = Math.max(0, ...couple.map((person) => person.children));
+    return { married: couple.find((person) => person.married)?.married ?? null, children: onFile || Number(couple.find((person) => person.fields.nb_enfants)?.fields.nb_enfants ?? 0) || 0 };
+  };
   const pages = Math.max(1, Math.ceil(data.total / 50));
   const href = (target: number) => {
     const query = new URLSearchParams();
@@ -78,6 +94,22 @@ export default async function HouseholdsPage({ searchParams }: Props) {
           </button>
         </form>
       </Card>
+      {plan.length > 0 && (
+        <Panel title={t("missing.title", { count: plan.length })} description={t("missing.body")}>
+          <details>
+            <summary className="cursor-pointer text-body-sm font-semibold text-link">{t("missing.see")}</summary>
+            <ul className="mt-3 flex flex-col divide-y divide-neutral-200 text-body-sm">
+              {plan.map((family) => (
+                <li key={`${family.household ?? ""}${family.name}`} className="flex flex-col gap-0.5 py-2">
+                  <span className="font-semibold text-neutral-900">{family.name}{family.household && <span className="font-normal text-neutral-600"> · {t("missing.existing")}</span>}</span>
+                  <span className="text-neutral-700">{family.people.map((person) => person.label).join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <ActionForm action={createMissingFamilies} labels={formLabels} submitLabel={t("missing.create", { count: plan.length })} confirm={t("missing.confirm")} connected quiet />
+        </Panel>
+      )}
       {!access.connected ? (
         <Notice tone="info">{t("list.preview")}</Notice>
       ) : data.failed ? (
@@ -99,7 +131,12 @@ export default async function HouseholdsPage({ searchParams }: Props) {
                     </Link>
                     <p className="text-body-sm font-medium text-neutral-600">{t("list.people", { count: row.people.length })}</p>
                   </div>
-                  <p className="truncate text-body-sm text-neutral-600">{[row.branch_name, row.address].filter(Boolean).join(" · ")}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-neutral-600">
+                    <span>{[row.branch_name, row.address].filter(Boolean).join(" · ")}</span>
+                    <span>{t("list.children", { count: facts(row.household_id).children })}</span>
+                    {facts(row.household_id).married && <span>{t("list.married", { date: formatLongDate(facts(row.household_id).married!, locale, "UTC") })}</span>}
+                    {automatic.has(row.household_id) && <Badge>{t("list.automatic")}</Badge>}
+                  </p>
                   {row.people.length > 0 && (
                     <ul className="flex flex-wrap gap-2">
                       {row.people.map((person) => (

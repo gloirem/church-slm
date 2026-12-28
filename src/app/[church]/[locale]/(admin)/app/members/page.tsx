@@ -17,7 +17,7 @@ import { canExport } from "@/modules/members/lifecycle-queries";
 import { DirectoryFilters } from "@/modules/members/directory-filters";
 import { directoryHref, displayName, groupOfField, isFiltered, isFilterField, isWorkSituation, MEMBER_STATUSES, pageCount, parseDirectoryQuery, WORK_KEYS, WORK_SITUATIONS } from "@/modules/members/model";
 import { activeFilters } from "@/modules/members/filter-labels";
-import { loadDirectory, loadExtraFields, loadPeopleTotals, photoLinks } from "@/modules/members/queries";
+import { countIncomplete, loadDepartmentNames, loadDirectory, loadExtraFields, loadPeopleTotals, photoLinks } from "@/modules/members/queries";
 import { ageOn } from "@/modules/members/age";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
 
@@ -45,11 +45,13 @@ export default async function MembersPage({ searchParams }: Props) {
   if (!access.can("persons.view")) return <NoAccess />;
 
   const query = parseDirectoryQuery(params);
-  const [directory, exportable, totals, extraFields] = await Promise.all([
+  const [directory, exportable, totals, extraFields, departments, toComplete] = await Promise.all([
     loadDirectory(access, query),
     canExport(access),
     loadPeopleTotals(access),
     loadExtraFields(access, locale),
+    loadDepartmentNames(access),
+    countIncomplete(access),
   ]);
   const photos = await photoLinks(access, directory.rows.map((row) => row.photoPath));
   const pages = pageCount(directory.total);
@@ -65,7 +67,8 @@ export default async function MembersPage({ searchParams }: Props) {
     status: statusLabels,
     branches: access.branches,
     fields: filterFields,
-    text: { search: t("filters.search"), male: t("filters.male"), female: t("filters.female"), ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), from: t("filters.joinedFrom"), to: t("filters.joinedTo"), archived: t("filters.archived") },
+    text: { search: t("filters.search"), male: t("filters.male"), female: t("filters.female"), ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), from: t("filters.joinedFrom"), to: t("filters.joinedTo"), archived: t("filters.archived"), incomplete: t("filters.incomplete"), complete: t("filters.complete"), noDepartment: t("filters.noDepartment") },
+    departments,
     date: (value) => formatLongDate(value, locale, "UTC"),
   });
   const situationLabel = (value: string | undefined) => (isWorkSituation(value) ? w(`situations.${value}`) : null);
@@ -94,6 +97,10 @@ export default async function MembersPage({ searchParams }: Props) {
       />
 
       <nav aria-label={t("tools.label")} className="flex flex-wrap gap-2">
+        <Link href="/app/members/extractions" className={buttonClasses("primary")}>
+          <Icon name="list" className="size-4" />
+          {t("tools.extractions")}
+        </Link>
         <Link href="/app/members/dashboard" className={buttonClasses("secondary")}>
           {t("tools.dashboard")}
         </Link>
@@ -157,6 +164,13 @@ export default async function MembersPage({ searchParams }: Props) {
                 </Link>
               ))}
             </div>
+            {toComplete !== null && toComplete > 0 && (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-warning-soft px-4 py-3 text-body-sm text-neutral-900">
+                <Icon name="alert" className="size-4 shrink-0 text-warning-ink" />
+                <span>{t("incomplete.count", { count: toComplete })}</span>
+                <Link href="/app/members?records=incomplete" className="font-semibold text-link underline underline-offset-4">{t("incomplete.see")}</Link>
+              </p>
+            )}
             {membersTotal !== null && totals.visitors !== null && (
               <p className="text-body-sm text-neutral-600">
                 {t("stats.people.explain", { members: membersTotal, visitors: totals.visitors, total: membersTotal + totals.visitors, children: totals.children ?? 0 })}
@@ -179,7 +193,10 @@ export default async function MembersPage({ searchParams }: Props) {
             from: query.joinedFrom ?? "",
             to: query.joinedTo ?? "",
             archived: query.archived,
+            records: query.records ?? "",
+            department: query.department ?? "",
           }}
+          departments={departments}
           statuses={MEMBER_STATUSES.map((status) => ({ value: status, label: statusLabels[status] }))}
           branches={access.branches}
           fields={filterFields}
@@ -190,7 +207,8 @@ export default async function MembersPage({ searchParams }: Props) {
             gender: t("filters.gender"), allGenders: t("filters.allGenders"), male: t("filters.male"), female: t("filters.female"),
             ageMin: t("filters.ageMin"), ageMax: t("filters.ageMax"), any: t("filters.any"), combine: t("filters.combine"), active: t("filters.active"), remove: t("filters.remove"),
             groups: { person: t("filters.groups.person"), work: t("filters.groups.work"), family: t("filters.groups.family"), address: t("filters.groups.address"), church: t("filters.groups.church"), other: t("filters.groups.other") },
-            joinedFrom: t("filters.joinedFrom"), joinedTo: t("filters.joinedTo"), archived: t("filters.archived"), apply: t("filters.apply"),
+            joinedFrom: t("filters.joinedFrom"), joinedTo: t("filters.joinedTo"), archived: t("filters.archived"), records: t("filters.records"), allRecords: t("filters.allRecords"), incomplete: t("filters.incomplete"), complete: t("filters.complete"),
+            department: t("filters.department"), allDepartments: t("filters.allDepartments"), noDepartment: t("filters.noDepartment"), apply: t("filters.apply"),
             more: t("filters.more"), reset: t("filters.reset"), searching: t("filters.searching"),
           }}
         />
@@ -260,6 +278,11 @@ export default async function MembersPage({ searchParams }: Props) {
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                    {row.missing && row.missing.length > 0 && (
+                      <Badge tone="warning" icon="alert">
+                        {t("incomplete.missing", { list: row.missing.map((key) => t(`incomplete.details.${key as "phone"}`)).join(", ") })}
+                      </Badge>
+                    )}
                     {row.archivedAt && <Badge icon="file">{t("list.archived")}</Badge>}
                     <MemberStatusChip status={row.status} label={statusLabels[row.status]} />
                     {row.joinedOn && (
@@ -267,6 +290,9 @@ export default async function MembersPage({ searchParams }: Props) {
                         {t("list.since", { date: formatLongDate(row.joinedOn, locale, "UTC") })}
                       </span>
                     )}
+                    <Link href={`/app/members/cards?ids=${row.memberId}`} className={buttonClasses("secondary", "relative z-10 min-h-9 px-3 py-1 text-body-sm")}>
+                      {row.photoPath ? t("photo.card") : t("photo.short")}
+                    </Link>
                   </div>
                 </li>
               ))}

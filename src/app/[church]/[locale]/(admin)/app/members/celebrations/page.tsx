@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { buttonClasses } from "@/components/ui/button";
 import { Kpi } from "@/components/ui/charts";
+import { Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
@@ -11,6 +12,7 @@ import { NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { CelebrationList } from "@/modules/members/celebration-list";
 import { CELEBRATION_KINDS, CELEBRATION_PERIODS, celebrationKind, celebrationPeriod, todayIn } from "@/modules/members/celebrations";
+import { fold } from "@/modules/members/people";
 import { loadCelebrations } from "@/modules/members/celebrations-queries";
 
 type Props = PageProps<"/[church]/[locale]/app/members/celebrations">;
@@ -35,7 +37,9 @@ export default async function CelebrationsPage({ searchParams }: Props) {
   const kind = celebrationKind(first(query.kind));
   const { rows, failed } = await loadCelebrations(access, days);
   const today = todayIn(church.timeZone);
-  const shown = kind ? rows.filter((row) => row.kind === kind) : rows;
+  const search = (first(query.q) ?? "").trim().slice(0, 80);
+  const wanted = fold(search).split(" ").filter(Boolean);
+  const shown = rows.filter((row) => (!kind || row.kind === kind) && wanted.every((word) => fold(`${row.first_name} ${row.last_name} ${row.partner_name ?? ""}`).includes(word)));
   const todays = rows.filter((row) => row.occurs_on === today);
   const count = (value: (typeof CELEBRATION_KINDS)[number]) => rows.filter((row) => row.kind === value).length;
   const href = (next: { days?: number; kind?: string | null }) => {
@@ -43,6 +47,7 @@ export default async function CelebrationsPage({ searchParams }: Props) {
     params.set("days", String(next.days ?? days));
     const k = next.kind === undefined ? kind : next.kind;
     if (k) params.set("kind", k);
+    if (search) params.set("q", search);
     return `/app/members/celebrations?${params.toString()}`;
   };
   const chip = (active: boolean) => `rounded-full px-4 py-2 text-body-sm font-semibold transition-colors ${active ? "text-white shadow-elev-1" : "bg-neutral-0 text-neutral-700 hover:bg-neutral-100"}`;
@@ -73,7 +78,7 @@ export default async function CelebrationsPage({ searchParams }: Props) {
           <nav aria-label={t("choosePeriod")} className="flex flex-wrap gap-2">
             {CELEBRATION_PERIODS.map((option) => (
               <Link key={option} href={href({ days: option })} aria-current={option === days ? "page" : undefined} className={chip(option === days)} style={option === days ? activeStyle : undefined}>
-                {option === 0 ? t("today") : t("period", { days: option })}
+                {option === 0 ? t("today") : option >= 90 ? t("months", { count: option === 90 ? 3 : 12 }) : t("period", { days: option })}
               </Link>
             ))}
           </nav>
@@ -88,6 +93,12 @@ export default async function CelebrationsPage({ searchParams }: Props) {
             ))}
           </nav>
         </div>
+        <form method="get" role="search" aria-label={t("find")} className="grid items-end gap-3 sm:grid-cols-[minmax(0,24rem)_auto]">
+          <input type="hidden" name="days" value={days} />
+          {kind && <input type="hidden" name="kind" value={kind} />}
+          <Input id="q" name="q" type="search" label={t("find")} defaultValue={search} maxLength={80} />
+          <button type="submit" className={buttonClasses("secondary", "justify-self-start")}>{t("findSubmit")}</button>
+        </form>
         {shown.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-center">
             <p className="text-body font-semibold text-neutral-800">{t("empty")}</p>

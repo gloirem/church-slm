@@ -23,6 +23,9 @@ import { loadBaptism, loadFieldDefinitions } from "@/modules/members/lifecycle-q
 import { photoLinks, loadMember } from "@/modules/members/queries";
 import { InvitePanel } from "@/modules/portal/invite-panel";
 import { removeMemberPhoto } from "@/modules/members/photo-actions";
+import { loadMissing, loadPersonFiles } from "@/modules/members/people-queries";
+import { PersonFiles } from "@/modules/members/person-files";
+import { getPhotoLabels } from "@/modules/members/photo-labels";
 import { PhotoUpload } from "@/modules/members/photo-upload";
 import { loadPortalAccess } from "@/modules/portal/queries";
 import { getMemberStatusLabels, MemberStatusChip } from "@/modules/members/ui";
@@ -58,12 +61,15 @@ export default async function MemberPage({ params }: Props) {
   const record = await loadMember(access, id);
   if (!record) notFound();
   const { member, person, history } = record;
-  const [family, online, baptism, extraFields, photos] = await Promise.all([
+  const [family, online, baptism, extraFields, photos, photoLabels, files, missing] = await Promise.all([
     loadFamily(access, person.id, person.household_id),
     loadPortalAccess(access, person.id),
     loadBaptism(access, person.id),
     loadFieldDefinitions(access, locale),
     photoLinks(access, [person.photo_path]),
+    getPhotoLabels(),
+    loadPersonFiles(access, person.id),
+    loadMissing(access, member.id, member.member_number),
   ]);
   const photoUrl = person.photo_path ? photos[person.photo_path] : undefined;
   const extraValues = (person.custom_fields && typeof person.custom_fields === "object" && !Array.isArray(person.custom_fields)
@@ -148,9 +154,9 @@ export default async function MemberPage({ params }: Props) {
           {canEdit && (
             <PhotoUpload
               personId={person.id}
-              hasPhoto={Boolean(person.photo_path)}
+              current={photoUrl ?? null}
               errors={{ ...formLabels.errors, ...formLabels.fields }}
-              labels={{ choose: t("photo.choose"), change: t("photo.change"), saving: t("photo.saving"), saved: t("photo.saved"), failed: t("photo.failed"), hint: t("photo.hint") }}
+              labels={photoLabels}
             />
           )}
           {canEdit && person.photo_path && <ActionForm action={removeMemberPhoto.bind(null, person.id)} labels={formLabels} submitLabel={t("photo.remove")} confirm={t("photo.removeConfirm")} variant="ghost" connected quiet />}
@@ -161,6 +167,13 @@ export default async function MemberPage({ params }: Props) {
         </div>
       </div>
       {member.archived_at && <Notice tone="pending">{t("profile.archivedNotice")}</Notice>}
+
+      {missing.length > 0 && (
+        <Notice tone="pending">
+          {t("incomplete.missing", { list: missing.map((key) => (t.has(`incomplete.details.${key}`) ? t(`incomplete.details.${key}` as "incomplete.details.gender") : key)).join(", ") })}
+          {canEdit && <> <Link href={`/app/members/${member.id}/edit`} className="font-semibold underline underline-offset-4">{t("incomplete.fill")}</Link></>}
+        </Notice>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={t("profile.details")}>
@@ -363,6 +376,16 @@ export default async function MemberPage({ params }: Props) {
           </Panel>
         )}
       </div>
+
+      {canEdit && (
+        <Panel title={t("files.title")} description={t("files.body")}>
+          <PersonFiles
+            personId={person.id}
+            files={files.map((file) => ({ id: file.id, name: file.name, detail: [formatLongDate(file.added, locale, church.timeZone), file.by].filter(Boolean).join(" · ") }))}
+            labels={{ none: t("files.none"), add: t("files.add"), saving: t("files.saving"), open: t("files.open"), remove: t("files.remove"), removeConfirm: t.raw("files.removeConfirm") as string, failed: t("files.failed"), type: t("files.type"), tooLarge: t("files.tooLarge") }}
+          />
+        </Panel>
+      )}
 
       {canEdit && (status === "inactive" || status === "moved") && (
         <Panel title={t("restoration.title")} description={t("restoration.body")}>

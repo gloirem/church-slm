@@ -120,6 +120,8 @@ export interface MemberListItem {
   householdName?: string | null;
   photoPath?: string | null;
   extra?: Record<string, string>;
+  /** What the record still lacks: "gender", "phone", "born", "spouse", "children"… */
+  missing?: string[];
 }
 
 export interface BranchOption {
@@ -146,6 +148,10 @@ export interface DirectoryQuery {
   ageMax: number | null;
   /** Extra fields (profession, qualification, quartier…), all of which must match. "=" in front: exactly this answer. */
   fields: Record<string, string>;
+  /** Records with something missing, or with nothing missing. */
+  records: "incomplete" | "complete" | null;
+  /** A department, or "none" for the people who are in none. */
+  department: string | null;
   page: number;
 }
 
@@ -258,6 +264,8 @@ export function parseDirectoryQuery(params: Record<string, string | string[] | u
     ageMin: age(first(params.agemin)),
     ageMax: age(first(params.agemax)),
     fields,
+    records: first(params.records) === "incomplete" ? "incomplete" : first(params.records) === "complete" ? "complete" : null,
+    department: first(params.department) === "none" || UUID.test(first(params.department)) ? first(params.department) : null,
     page: Number.isInteger(page) && page > 1 ? Math.min(page, 10_000) : 1,
   };
 }
@@ -275,6 +283,8 @@ export function directoryHref(query: DirectoryQuery, page: number, base = "/app/
   if (query.ageMin !== null) params.set("agemin", String(query.ageMin));
   if (query.ageMax !== null) params.set("agemax", String(query.ageMax));
   for (const [key, value] of Object.entries(query.fields)) params.set(`f_${key}`, value);
+  if (query.records) params.set("records", query.records);
+  if (query.department) params.set("department", query.department);
   if (page > 1) params.set("page", String(page));
   const text = params.toString();
   return text ? `${base}?${text}` : base;
@@ -286,7 +296,7 @@ export const isFiltered = (query: DirectoryQuery) => directoryHref({ ...query, p
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
 /** Screens of the members module besides the register and the records. */
-export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "excel", "celebrations", "cards", "duplicates"] as const;
+export const MEMBER_TOOLS = ["applications", "dashboard", "import", "fields", "export", "excel", "celebrations", "cards", "duplicates", "extractions"] as const;
 
 /** Route below `/app/members`: the list, `new`, one member (`<uuid>` and `<uuid>/edit`), or `households/…`. */
 export function isMembersRoute(parts: readonly string[]): boolean {

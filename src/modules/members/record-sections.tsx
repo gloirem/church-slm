@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
+import { PhoneField } from "./place-fields";
 import { fieldName, FORM_LISTS, MARRIED, type FormField } from "./record-fields";
 
 export type FormWords = Record<
@@ -13,7 +14,7 @@ export type FormWords = Record<
 >;
 
 /** One of the church's fields: a list where the earlier form had one, otherwise a box that suggests answers already given. */
-export function ChurchField({ field, value, words, helper, onChange, suggestions }: { field: FormField; value: string; words: Pick<FormWords, "optional" | "choose">; helper?: string; onChange?: (value: string) => void; suggestions?: readonly string[] }) {
+export function ChurchField({ field, value, words, helper, onChange, required = false }: { field: FormField; value: string; words: Pick<FormWords, "optional" | "choose">; helper?: string; onChange?: (value: string) => void; required?: boolean }) {
   const id = fieldName(field.key);
   const list = field.type === "choice" ? field.options : FORM_LISTS[field.key];
   if (list) {
@@ -28,7 +29,7 @@ export function ChurchField({ field, value, words, helper, onChange, suggestions
       </Select>
     );
   }
-  const known = [...new Set([...(suggestions ?? []), ...field.answers])].slice(0, 200);
+  const known = [...new Set(field.answers)].slice(0, 200);
   const free = field.type === "text" && known.length > 0;
   return (
     <>
@@ -39,7 +40,8 @@ export function ChurchField({ field, value, words, helper, onChange, suggestions
         inputMode={field.type === "number" ? "numeric" : field.key.startsWith("tel_") ? "tel" : undefined}
         label={field.label}
         helper={helper}
-        optionalLabel={words.optional}
+        required={required}
+        optionalLabel={required ? undefined : words.optional}
         defaultValue={value}
         maxLength={300}
         autoComplete="off"
@@ -90,7 +92,7 @@ export function FamilySection({
   const asked = Boolean(field("etat_civil"));
   const married = !asked || status === MARRIED;
   const family = asked && status !== "" && status !== "Célibataire";
-  const input = (id: string, label: string, type = "text") => <Input id={id} name={id} label={label} type={type} max={type === "date" ? today : undefined} maxLength={type === "date" ? undefined : 80} optionalLabel={words.optional} autoComplete="off" />;
+  const input = (id: string, label: string, type = "text", required = false) => <Input id={id} name={id} label={label} type={type} required={required} max={type === "date" ? today : undefined} maxLength={type === "date" ? undefined : 80} optionalLabel={required ? undefined : words.optional} autoComplete="off" />;
 
   return (
     <div className="flex flex-col gap-5">
@@ -99,7 +101,7 @@ export function FamilySection({
         {married && show("type_mariage")}
         {married && <Input id="married_on" name="married_on" type="date" max={today} label={words.marriedOn} helper={words.marriedOnHelper} optionalLabel={words.optional} defaultValue={marriedOn} />}
         {!married && <input type="hidden" name="married_on" value={marriedOn} />}
-        {married && asked && show("tel_conjoint")}
+        {married && asked && field("tel_conjoint") && <PhoneField id={fieldName("tel_conjoint")} label={field("tel_conjoint")!.label} value={values.tel_conjoint ?? ""} />}
       </div>
       {married && asked && (
         <div className="flex flex-col gap-3">
@@ -109,9 +111,9 @@ export function FamilySection({
           ) : (
             <>
               <div className="grid gap-5 md:grid-cols-3">
-                {input("spouse_last", words.spouseLast)}
-                {input("spouse_other", words.spouseOther)}
-                {input("spouse_first", words.spouseFirst)}
+                {input("spouse_last", words.spouseLast, "text", true)}
+                {input("spouse_other", words.spouseOther, "text", true)}
+                {input("spouse_first", words.spouseFirst, "text", true)}
               </div>
               <p className="text-body-sm text-neutral-600">{words.spouseHelper}</p>
             </>
@@ -120,7 +122,7 @@ export function FamilySection({
       )}
       {family && (
         <div className="flex flex-col gap-3">
-          <div className={GRID}>{show("nb_enfants", words.childrenCountHelper)}</div>
+          <div className={GRID}>{field("nb_enfants") && <ChurchField field={field("nb_enfants")!} value={values.nb_enfants ?? ""} words={words} helper={words.childrenCountHelper} required={married} />}</div>
           <p className="text-body font-semibold text-neutral-900">{words.children}</p>
           {childrenOnFile.length > 0 && <p className="text-body-sm text-neutral-700">{words.childrenOnFile.replace("{names}", childrenOnFile.join(", "))}</p>}
           {rows.map((row) => (

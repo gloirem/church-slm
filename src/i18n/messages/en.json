@@ -698,7 +698,19 @@
       "serialUsed": "another asset already has this number",
       "gapReason": "the count does not match: explain the gap",
       "belowPaid": "less than what is already paid",
-      "percentInvalid": "a percentage (e.g. 10 or -5)"
+      "percentInvalid": "a percentage (e.g. 10 or -5)",
+      "criterionRequired": "Pick at least one criterion.",
+      "nameTaken": "This name is already taken.",
+      "nameLetters": "A name has no digits or special signs.",
+      "nameShort": "Write at least 2 letters.",
+      "phoneCountry": "This number does not fit the country chosen.",
+      "yearUnlikely": "Check the year.",
+      "tooOld": "Check the date: over 120 years.",
+      "tooYoungToMarry": "This person would be under 15 when married: check the dates.",
+      "beforeBirth": "This date is before the birth.",
+      "baptismAge": "Baptism before the age of 5: check the dates.",
+      "childrenCount": "Check the number of children: too high, or lower than the children listed.",
+      "samePhone": "This is the member’s number: give the spouse’s, or leave it empty."
     },
     "status": {
       "draft": "Draft",
@@ -1113,7 +1125,14 @@
         "address": "Address",
         "church": "Church life",
         "other": "Other information"
-      }
+      },
+      "records": "Records",
+      "allRecords": "All records",
+      "incomplete": "Records to complete",
+      "complete": "Complete records",
+      "department": "Department",
+      "allDepartments": "All departments",
+      "noDepartment": "No department"
     },
     "list": {
       "empty": "No member registered yet",
@@ -1267,7 +1286,8 @@
       "exportFiltered": "Export this list to Excel",
       "v75": "From SLM App 7.5",
       "cards": "Membership cards",
-      "duplicates": "Duplicates"
+      "duplicates": "Duplicates",
+      "extractions": "Extractions"
     },
     "baptism": {
       "title": "Baptism",
@@ -1316,7 +1336,7 @@
     },
     "applications": {
       "website": "Received from the church website",
-      "websiteBody": "Sent with the “Become a member” form. Call the person, then accept or reject.",
+      "websiteBody": "Sent with the “Become a member” form. Confirm you received it, then accept or refuse.",
       "websiteNone": "No request from the website is waiting.",
       "maybeKnown": "This person may already be recorded:",
       "notMember": "Not a member yet",
@@ -1340,7 +1360,44 @@
       "find": "Name or phone",
       "findSubmit": "Search",
       "noResult": "Nobody found. Register them as a visitor first.",
-      "record": "Record their application"
+      "record": "Record their application",
+      "acknowledge": {
+        "confirm": "Confirm it arrived (WhatsApp)",
+        "done": "Arrival confirmed",
+        "message": "Shalom {first} 🙏\n\nYour request has arrived.\n\nThank you for filling in the {church} membership form: we will look at it very soon and come back to you.\n\nGod bless you!"
+      },
+      "refuse": {
+        "submit": "Refuse the request",
+        "reason": "Reason",
+        "reasons": {
+          "duplicate": "Duplicate, or already a member",
+          "done": "Already handled",
+          "incomplete": "Incomplete or wrong details",
+          "other": "Other"
+        }
+      },
+      "welcome": {
+        "title": "{name} is now a member",
+        "body": "Member number: {number}. Send the welcome message, then complete the record.",
+        "message": "Shalom {first} 🙏\n\nWelcome to the {church} family! Your membership request has been accepted and your member number is {number}.\n\nWe are happy to walk with you. God bless you!",
+        "noPhone": "No phone on the record: no welcome message.",
+        "complete": "Complete the record",
+        "close": "Close"
+      },
+      "share": {
+        "title": "Share the membership form",
+        "body": "The candidate fills in the form on their phone, without an account. It arrives here.",
+        "whatsapp": "Send by WhatsApp",
+        "message": "Shalom! 🙏 Here is the {church} membership form. It takes a few minutes and goes straight to the church:\n{link}",
+        "copy": "Copy the link",
+        "copied": "Link copied",
+        "download": "Download the QR code",
+        "poster": "Print a poster",
+        "code": "QR code of the membership form",
+        "posterTitle": "Become a member",
+        "posterScan": "Scan this code with your phone’s camera.",
+        "posterFill": "Fill in your form in a few minutes: it goes straight to the church."
+      }
     },
     "dashboard": {
       "title": "People dashboard",
@@ -1363,6 +1420,22 @@
         "baptisms": "Baptisms",
         "restorations": "Restorations",
         "transfers_in": "Transfers received"
+      },
+      "statistics": {
+        "title": "Statistics from the records",
+        "body": "Out of {count} people: members and visitors, leaving out those who moved away or died.",
+        "state": "Status",
+        "gender": "Sex",
+        "band": "Age groups",
+        "etat_civil": "Marital status",
+        "department": "Departments",
+        "ville": "Cities",
+        "forme_bapteme": "Baptism",
+        "joinYear": "Joined, by year",
+        "empty": {
+          "department": "No department",
+          "other": "Not given"
+        }
       }
     },
     "import": {
@@ -1447,15 +1520,29 @@
       "emptyBody": "Dates come from the records: date of birth, wedding date and recorded baptisms.",
       "privacy": "The button opens WhatsApp with a ready message: nothing is sent until you press Send, from your own phone.",
       "messages": {
-        "birthday": "Happy birthday {first}! 🎉\n\nThe whole {church} family rejoices with you today. The Lord bless you and keep you (Numbers 6:24).\n\nWith all our love,\n{church}",
+        "birthday": "Happy birthday {first}! 🎉\n\nThe whole family of {church} rejoices with you today as you turn {years}. May the Lord bless you and keep you, and make his face shine upon you (Numbers 6:24-25).\n\nWith all our affection,\nYour pastors",
         "child": "Happy birthday {first}! 🎈\n\nEveryone at {church} Sunday school wishes you a wonderful day. May God help you grow in wisdom and grace!",
-        "wedding": "Happy wedding anniversary! 💍\n\n{years, plural, one {# year} other {# years}} of covenant: we thank God for your home. May the Lord keep strengthening your love and blessing your house.\n\n{church}",
+        "wedding": "Happy wedding anniversary, {first}! 💍\n\n{years, plural, one {# year} other {# years}} together: we thank God for your home. May the Lord keep strengthening your love and blessing your house (Ecclesiastes 4:12).\n\nWith all our affection,\n{church}\nYour pastors",
         "baptism": "Shalom {first} 🙏\n\n{years, plural, one {# year} other {# years}} ago you went through the waters of baptism. We give thanks for your walk with the Lord.\n\n{church}"
+      },
+      "months": "{count} months",
+      "find": "Search for a name",
+      "findSubmit": "Search",
+      "both": "{first} and {partner}",
+      "sentOn": "Sent on {date}",
+      "dialog": {
+        "birthday": "{name}’s birthday",
+        "wedding": "Wedding anniversary: {name}",
+        "baptism": "{name}’s baptism anniversary",
+        "body": "{date}, {when}. Send the message as it is, or change it.",
+        "close": "Close",
+        "markSent": "Mark as sent",
+        "unmark": "Take the “sent” mark off"
       }
     },
     "cards": {
       "title": "Membership cards",
-      "description": "Each member’s card: photo, name, number, local church, validity date and QR code. One card or a whole sheet to print.",
+      "description": "The church’s card, front and back, filled in from the record. Members with a photo are ready to print.",
       "back": "Back to members",
       "preview": "Preview: cards show once the app is connected.",
       "branch": "Local church",
@@ -1466,17 +1553,45 @@
         "inactive": "Inactive",
         "candidate": "Candidates"
       },
-      "valid": "Valid until",
       "prepare": "Prepare the cards",
-      "howTo": "Choose the church and the validity date, then “Prepare the cards”. For one card, open the member’s record and click “Membership card”.",
       "none": "No member for this choice",
       "noneBody": "Change the local church or status.",
-      "count": "{count, plural, one {# card} other {# cards}}",
-      "withoutPhoto": "{count, plural, one {# without photo} other {# without photo}}: add the photo from the member’s record",
+      "count": "{count, plural, =0 {No card ready} one {# card ready} other {# cards ready}}",
+      "withoutPhoto": "{count, plural, one {# member without a photo} other {# members without a photo}}",
       "print": "Print the cards",
       "cardTitle": "Membership card",
       "number": "No.",
-      "validUntil": "Valid until {date}"
+      "validUntil": "Valid until {date}",
+      "oneTitle": "Membership card: {name}",
+      "oneBody": "Filled in from the record. The QR code lets the church check the member.",
+      "backToRecord": "Back to the record",
+      "needsPhoto": "Add the member’s photo, face clearly visible: the card can then be printed or downloaded.",
+      "renew": "Renew until {date}",
+      "noPhotos": "No photo for this choice",
+      "noPhotosBody": "Open a member’s record and add the photo: the card shows here.",
+      "preparing": "Preparing the cards…",
+      "failed": "The cards could not be drawn. Reload the page.",
+      "download": "Download the picture",
+      "front": "Front",
+      "reverse": "Back",
+      "sheets": "Card sheets",
+      "sheet": "Sheet {number}",
+      "code": {
+        "church": "Church: {church}",
+        "status": "Status: {status}"
+      },
+      "words": {
+        "card": "Membership",
+        "member": "Card",
+        "number": "Member no.",
+        "since": "Member since",
+        "department": "Department",
+        "valid": "Valid until",
+        "check": "Verification",
+        "check1": "Scan this code to check",
+        "check2": "the member’s identity with",
+        "check3": "the church."
+      }
     },
     "photo": {
       "alt": "Member’s photo",
@@ -1487,10 +1602,21 @@
       "saving": "Sending…",
       "saved": "Photo saved.",
       "failed": "The photo was not saved. Try again.",
-      "hint": "Take the photo or choose it from the gallery. It is made smaller before it is sent.",
+      "hint": "Take the photo or choose one, then place the face in the card’s frame.",
       "card": "Membership card",
       "remove": "Remove the photo",
-      "removeConfirm": "Remove this photo?"
+      "removeConfirm": "Remove this photo?",
+      "short": "Photo",
+      "crop": "Reframe",
+      "unreadable": "This picture cannot be read: choose a JPG or PNG photo.",
+      "cropping": {
+        "title": "Frame the photo",
+        "help": "Drag the photo to centre the face, then zoom. The frame is exactly the one on the card.",
+        "zoom": "Zoom",
+        "area": "Framing area: arrow keys to move",
+        "confirm": "Use this framing",
+        "cancel": "Cancel"
+      }
     },
     "work": {
       "legend": "Work",
@@ -1635,7 +1761,7 @@
       "removeChild": "Remove",
       "household": "Family",
       "householdNone": "— None, or created automatically —",
-      "householdHelper": "Leave empty: the family is created in the husband’s name once a spouse or a child is given.",
+      "householdHelper": "Leave empty: the family is created in the husband’s name for anyone married, widowed or divorced, or once a child is given.",
       "baptizedOn": "Date of baptism",
       "departmentDuty": "Duty held",
       "incompleteTitle": "The member is registered, but the record is not complete",
@@ -1663,7 +1789,241 @@
         "eglise_provenance": "The church attended before joining us.",
         "fonction": "The duty held in the church. Pick a suggestion if it appears.",
         "affermissement": "Has followed the foundations course."
+      },
+      "places": {
+        "choose": "— Select —",
+        "usual": "Usual countries",
+        "every": "All countries",
+        "other": "Other…",
+        "typeIt": "Type the name",
+        "provinceFirst": "Choose the province first to see its cities.",
+        "countryCode": "country code",
+        "phoneHelp": "{digits} digits. E.g. {example}",
+        "phoneAny": "Between 6 and 12 digits.",
+        "phoneWrong": "This number does not fit {country}. Check the digits."
       }
+    },
+    "extractions": {
+      "title": "Extractions",
+      "description": "Pick your criteria: the list of people follows, ready for Excel, WhatsApp or the printer.",
+      "models": "Ready-made lists",
+      "presets": {
+        "men": "Adult men",
+        "women": "Adult women",
+        "youth": "Youth",
+        "sunday": "Sunday school",
+        "couples": "Married couples",
+        "unbaptized": "Not yet baptised",
+        "birthdays": "Birthdays this month",
+        "incomplete": "Records to complete"
+      },
+      "mine": "My saved filters",
+      "mineNone": "None yet. Build a list, then save it to find it again.",
+      "update": "Update “{name}”",
+      "delete": "Delete “{name}”",
+      "deleteConfirm": "Delete the filter “{name}”? The records do not change.",
+      "save": "Save these criteria",
+      "saveSubmit": "Save the filter",
+      "name": "Filter name",
+      "namePlaceholder": "E.g. Nurses in Kolwezi",
+      "criteriaTitle": "Criteria",
+      "every": "All of these at once (and)",
+      "oneOf": "And at least one of these cases (or)",
+      "caseTitle": "Case {n}",
+      "add": "Add a criterion",
+      "addInCase": "Add a criterion to this case",
+      "addCase": "Add a case (or)",
+      "clear": "Clear all",
+      "remove": "Remove the criterion",
+      "removeCase": "Remove this case",
+      "criterion": "Criterion",
+      "condition": "Condition",
+      "value": "Value",
+      "second": "Second value",
+      "and": "and",
+      "years": "years",
+      "text": "Type a word",
+      "working": "Updating…",
+      "groups": {
+        "identity": "Identity",
+        "contact": "Address and contact",
+        "family": "Family",
+        "church": "Church life",
+        "work": "Training and work",
+        "follow": "Follow-up"
+      },
+      "notSaid": "Not given",
+      "range": "{from} and {to}",
+      "joinAnd": " and ",
+      "joinOr": " ; or ",
+      "everybody": "Everyone on file",
+      "cases": ", in one of these cases: {cases}",
+      "quick": "Quick filters",
+      "quickBody": "Tap an answer to add it to the list; tap again to remove it.",
+      "noValue": "No answer on the records of this list.",
+      "fewer": "Show fewer",
+      "seeAll": "See all {count} answers",
+      "printTitle": "{church}: members’ extraction",
+      "printedOn": "Printed on {date}",
+      "count": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
+      "excel": "Excel",
+      "copy": "Copy the numbers",
+      "copied": "{count} numbers copied",
+      "byHand": "Copy these numbers:",
+      "copyFailed": "The numbers could not be read. Try again.",
+      "print": "Print",
+      "unsure": "{count, plural, one {# person might belong here: an age or a number is missing on the record.} other {# people might belong here: an age or a number is missing on their record.}}",
+      "backToFound": "Back to the list",
+      "showUnsure": "See these records",
+      "none": "Nobody meets all these criteria. Remove one.",
+      "columns": {
+        "name": "Name",
+        "gender": "Sex",
+        "age": "Age",
+        "situation": "Marital status",
+        "phone": "Phone",
+        "church": "Church",
+        "departments": "Departments",
+        "quarter": "Neighbourhood"
+      },
+      "short": {
+        "male": "M",
+        "female": "F"
+      },
+      "criteria": {
+        "last": "Surname",
+        "other": "Middle name",
+        "first": "First name",
+        "gender": "Sex",
+        "age": "Age",
+        "band": "Age group",
+        "birthYear": "Year of birth",
+        "birthMonth": "Month of birth",
+        "birthdayIn": "Birthday in (days)",
+        "number": "Member no.",
+        "pays": "Country",
+        "province": "Province",
+        "ville": "City",
+        "commune": "Commune",
+        "quartier": "Neighbourhood",
+        "address": "Address",
+        "phone": "Phone",
+        "email": "Email",
+        "etat_civil": "Marital status",
+        "type_mariage": "Type of marriage",
+        "spouse": "Spouse’s name",
+        "marriageYear": "Year of marriage",
+        "nb_enfants": "Number of children",
+        "childrenOnFile": "Children on file",
+        "family": "Family",
+        "state": "Status",
+        "branch": "Church",
+        "joinYear": "Year of joining",
+        "joinMonth": "Month of joining",
+        "forme_bapteme": "Baptism",
+        "baptismYear": "Year of baptism",
+        "affermissement": "Foundations course",
+        "eglise_provenance": "Previous church",
+        "fonction": "Duty held",
+        "department": "Department",
+        "departmentDuty": "Duty in a department",
+        "departmentCount": "Number of departments",
+        "situation_pro": "Work situation",
+        "profession": "Profession",
+        "activite": "Activity or business",
+        "qualification": "Qualification",
+        "niveau_etudes": "Level of studies",
+        "complete": "Record",
+        "card": "Membership card",
+        "notes": "Notes"
+      },
+      "operators": {
+        "enum_is": "is",
+        "enum_not": "is not",
+        "enum_empty": "is empty",
+        "enum_filled": "is filled in",
+        "multi_has": "includes",
+        "multi_lacks": "does not include",
+        "multi_empty": "none",
+        "multi_filled": "at least one",
+        "number_min": "at least",
+        "number_max": "at most",
+        "number_eq": "equal to",
+        "number_between": "between",
+        "number_empty": "unknown",
+        "number_filled": "known",
+        "text_contains": "contains",
+        "text_exact": "is exactly",
+        "text_empty": "is empty",
+        "text_filled": "is filled in"
+      },
+      "answers": {
+        "gender": {
+          "male": "Male",
+          "female": "Female"
+        },
+        "band": {
+          "child": "Children (0-12)",
+          "teen": "Teenagers (13-15)",
+          "young": "Young people (16-29)",
+          "adult": "Adults (30-59)",
+          "senior": "Seniors (60 and over)",
+          "unknown": "Age unknown"
+        },
+        "state": {
+          "active": "Active",
+          "inactive": "Inactive",
+          "candidate": "Candidate",
+          "visitor": "Visitor",
+          "moved": "Moved away",
+          "deceased": "Deceased"
+        },
+        "complete": {
+          "yes": "Complete",
+          "no": "To complete"
+        },
+        "card": {
+          "ready": "Ready (photo added)",
+          "noPhoto": "Photo missing"
+        }
+      }
+    },
+    "incomplete": {
+      "count": "{count, plural, one {# record to complete} other {# records to complete}}",
+      "see": "See the list",
+      "missing": "To complete: {list}",
+      "fill": "Complete the record",
+      "details": {
+        "gender": "sex",
+        "phone": "phone",
+        "branch": "local church",
+        "born": "date of birth",
+        "spouse": "spouse",
+        "children": "number of children"
+      }
+    },
+    "files": {
+      "title": "Documents",
+      "body": "Papers kept with the record: marriage certificate, letter… Seen only by those who may edit the record.",
+      "none": "No document.",
+      "add": "Add a document",
+      "saving": "Saving…",
+      "open": "Open",
+      "remove": "Remove",
+      "removeConfirm": "Remove “{name}”? The document is deleted for good.",
+      "failed": "The document could not be handled. Try again.",
+      "type": "Choose a photo or a PDF file.",
+      "tooLarge": "The PDF file is over 2 MB."
+    },
+    "whatsapp": {
+      "to": "Send to",
+      "number": "WhatsApp number",
+      "message": "Message",
+      "original": "Original message",
+      "copy": "Copy",
+      "copied": "Copied",
+      "open": "Open WhatsApp",
+      "noNumber": "Give a number with its country code, for example +243 97 000 00 00."
     }
   },
   "visitors": {
@@ -1820,7 +2180,10 @@
       "pager": "Household pages",
       "previous": "Previous",
       "next": "Next",
-      "page": "Page {page} of {pages}"
+      "page": "Page {page} of {pages}",
+      "children": "{count, plural, =0 {no child on file} one {# child} other {# children}}",
+      "married": "married on {date}",
+      "automatic": "Automatic name"
     },
     "fields": {
       "name": "Household name",
@@ -1850,7 +2213,12 @@
       "findSubmit": "Search",
       "noResult": "No person found. Register them first as a member or a visitor.",
       "elsewhere": "Already in another household: adding them here moves them.",
-      "addSubmit": "Add"
+      "addSubmit": "Add",
+      "summary": "Summary",
+      "married": "Wedding date",
+      "childrenSaid": "Children stated",
+      "childrenOnFile": "Children on file",
+      "age": "{count, plural, =0 {under one year} one {# year old} other {# years old}}"
     },
     "roles": {
       "head": "Head of family",
@@ -1894,7 +2262,15 @@
     },
     "searchPlaceholderPeople": "Family name or a person’s name",
     "branch": "Local church",
-    "allBranches": "All local churches"
+    "allBranches": "All local churches",
+    "missing": {
+      "title": "{count, plural, one {# family to create} other {# families to create}}",
+      "body": "Some married, widowed or divorced people have no family yet. The app creates it in the husband’s name and places the couple in it.",
+      "see": "See the suggested families",
+      "existing": "family already created",
+      "create": "{count, plural, one {Create this family} other {Create these # families}}",
+      "confirm": "Create these families and place these people in them?"
+    }
   },
   "portal": {
     "title": "My space",
@@ -5033,7 +5409,10 @@
           "body": "The church calendar and registrations."
         }
       }
-    }
+    },
+    "meetingTime": "Meeting day and time",
+    "meetingTimeHelper": "E.g. Wednesday at 5:30 pm",
+    "assistantIs": "Deputy: {name}"
   },
   "social": {
     "title": "Social department",
@@ -10429,7 +10808,14 @@
       "headquarters": "Headquarters",
       "extension": "Extension",
       "edit": "Edit",
-      "save": "Save"
+      "save": "Save",
+      "addr_number": "Number",
+      "avenue": "Avenue",
+      "quarter": "Neighbourhood",
+      "commune": "Commune",
+      "city": "City",
+      "country": "Country",
+      "addressHelper": "Written automatically when the boxes above are filled in."
     },
     "settings": {
       "identityTitle": "The church",
@@ -10488,10 +10874,10 @@
         "steps": [
           "Use “More filters” to combine several criteria: profession and qualification and neighbourhood, for example.",
           "Click a name to open their record.",
-          "“More filters” to search by gender, age, profession, qualification or studies.",
+          "“More filters” combines profession, qualification, neighbourhood, department… “Extractions” goes further, with “and” and “or”.",
           "For a new person, click “Register a member”."
         ],
-        "tip": "The member number is given automatically."
+        "tip": "“To complete” under a name says what is missing on the record. The member number is given automatically."
       },
       "membersNew": {
         "title": "Register a member",
@@ -10510,6 +10896,7 @@
           "“Edit” to correct contact details.",
           "“Add a photo” for the membership card, then “Membership card” to print it.",
           "Change the status or local church in their boxes.",
+          "“Documents” keeps the person’s papers: photos or PDF files.",
           "“Archive” if the person has left; nothing is erased."
         ],
         "tip": "Every change is noted in the history."
@@ -10528,7 +10915,8 @@
         "purpose": "Families: who lives together and each person’s role.",
         "steps": [
           "Open a household to see its people.",
-          "“New household” to create a family, then “Add a person”."
+          "“New household” to create a family, then “Add a person”.",
+          "“Families to create”: the app suggests the missing ones, you confirm."
         ]
       },
       "applications": {
@@ -10544,7 +10932,8 @@
         "purpose": "How many members, visitors, baptisms and transfers over the period chosen.",
         "steps": [
           "Choose the period at the top.",
-          "Click a figure to see the people, where available."
+          "Click a figure to see the people, where available.",
+          "Further down: ages, sex, marital status, cities, departments, baptisms and joinings by year."
         ]
       },
       "celebrations": {
@@ -11158,13 +11547,14 @@
       },
       "memberCards": {
         "title": "Membership cards",
-        "purpose": "Print members’ cards: photo, name, number, church and QR code.",
+        "purpose": "The church’s card, front and back, to print or keep as a picture.",
         "steps": [
-          "First add photos from each member’s record (“Add a photo”).",
-          "Choose the local church and validity date, then “Prepare the cards”.",
-          "Click “Print the cards”: 10 cards per A4 sheet."
+          "Open a member’s card from the record, then add the photo and frame the face.",
+          "“Print the cards” gives front and back side by side, at real size.",
+          "“Download the picture” keeps the card on your device.",
+          "“Renew” extends the card to the end of next year."
         ],
-        "tip": "The QR code opens the member’s record for the church office (sign-in needed)."
+        "tip": "The QR code gives the name, number, church, status and validity."
       },
       "memberDuplicates": {
         "title": "Duplicates",
@@ -11359,6 +11749,17 @@
           "“Organisation chart” shows who reports to whom.",
           "“Who decides” follows the app’s real roles."
         ]
+      },
+      "memberExtractions": {
+        "title": "Extractions",
+        "purpose": "Draw the list of people who meet your criteria: age, neighbourhood, profession, department and many more.",
+        "steps": [
+          "Take a ready-made list, or build your own with “Add a criterion”.",
+          "“Add a case (or)” keeps the people who meet one or the other.",
+          "“Quick filters”: tap an answer to add it to the list.",
+          "Save your criteria to find them again, then take the list out to Excel, as numbers to copy, or on paper."
+        ],
+        "tip": "When an age or a number is missing on a record, the person is shown apart, so nobody is forgotten."
       }
     },
     "tour": {

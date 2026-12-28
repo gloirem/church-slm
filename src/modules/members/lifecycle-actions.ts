@@ -87,10 +87,11 @@ export async function decideRequest(requestId: string, accept: boolean, personId
   if (!validId(requestId) || (personId !== null && !validId(personId))) return fail("invalid");
   const context = await staffContext();
   if (!context.ok) return context.result;
-  const { error } = await context.supabase.rpc("decide_membership_request", { p_id: requestId, p_accept: accept, p_person_id: personId ?? undefined });
+  const { data: person, error } = await context.supabase.rpc("decide_membership_request", { p_id: requestId, p_accept: accept, p_person_id: personId ?? undefined });
   if (error) return failure(error);
   refresh();
-  return { ok: true, id: requestId };
+  // The new member's record: the page then prepares the welcome message.
+  return { ok: true, id: person ?? requestId };
 }
 
 /** Creates the person's baptism record, or corrects the one they have. */

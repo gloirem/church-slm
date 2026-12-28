@@ -7,12 +7,19 @@ import type { MinistryDashboard, MinistryOverviewRow, WorkspaceTab } from "./mod
 export async function loadMinistries(access: MembersAccess, year: number) {
   if (!access.supabase || !access.organizationId) return null;
   const { supabase, organizationId } = access;
-  const [registry, mine, overview] = await Promise.all([
-    supabase.from("ministries").select("id, name, kind, branch_id, purpose, status").eq("organization_id", organizationId).order("name"),
+  const [registry, mine, overview, leaders] = await Promise.all([
+    supabase.from("ministries").select("id, name, kind, branch_id, purpose, meeting_time, status").eq("organization_id", organizationId).order("name"),
     supabase.rpc("ministries_mine", { p_organization_id: organizationId }),
     access.can("ministries.view") ? supabase.rpc("ministries_overview", { p_organization_id: organizationId, p_year: year }) : Promise.resolve({ data: [] }),
+    supabase.from("ministry_members").select("ministry_id, persons!inner(first_name, last_name)").eq("organization_id", organizationId).eq("role", "assistant").is("left_on", null),
   ]);
+  const assistants = new Map<string, string>();
+  for (const row of leaders.data ?? []) {
+    const person = Array.isArray(row.persons) ? row.persons[0] : row.persons;
+    if (person) assistants.set(row.ministry_id, [assistants.get(row.ministry_id), `${person.first_name} ${person.last_name}`].filter(Boolean).join(", "));
+  }
   return {
+    assistants,
     registry: registry.data ?? [],
     mine: mine.data ?? [],
     overview: ((overview.data ?? []) as unknown as MinistryOverviewRow[]) ?? [],
@@ -24,7 +31,7 @@ export async function loadWorkspace(access: MembersAccess, ministryId: string, y
   if (!access.supabase || !access.organizationId) return null;
   const { supabase, organizationId } = access;
   const [{ data: ministry }, { data: dashboard }, { data: roster }, { data: home }] = await Promise.all([
-    supabase.from("ministries").select("id, name, kind, branch_id, purpose, status").eq("id", ministryId).maybeSingle(),
+    supabase.from("ministries").select("id, name, kind, branch_id, purpose, meeting_time, status").eq("id", ministryId).maybeSingle(),
     supabase.rpc("ministry_dashboard", { p_ministry: ministryId, p_year: year }),
     supabase.rpc("ministry_roster", { p_ministry: ministryId, p_history: tab === "members" }),
     tab === "overview" ? supabase.rpc("ministry_home", { p_ministry: ministryId }) : Promise.resolve({ data: null }),

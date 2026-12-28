@@ -7,12 +7,26 @@ import { getRequestChurch } from "@/lib/tenant/request";
 import { xlsxFile, type Cell } from "@/lib/xlsx";
 import { ageOn } from "@/modules/members/age";
 import { chosenColumns, databaseColumns, exportColumns, streetOf } from "@/modules/members/export-columns";
+import { todayIn } from "@/modules/members/celebrations";
+import { extract, readQuery, type Person } from "@/modules/members/people";
+import { peopleLabels } from "@/modules/members/people-labels";
+import { loadPeople } from "@/modules/members/people-queries";
+import type { Json } from "@/services/supabase/types";
 import { isMemberStatus, isWorkSituation, parseDirectoryQuery } from "@/modules/members/model";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { lookupOrganization } from "@/services/supabase/lookups";
 
 const refuse = (status: number, text: string) =>
   new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+
+const download = (file: ReturnType<typeof xlsxFile>, name: string) =>
+  new Response(file, {
+    headers: {
+      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": `attachment; filename="${name}"`,
+      "cache-control": "no-store",
+    },
+  });
 
 /**
  * The register as an Excel file: the filters and the columns come from the
@@ -31,6 +45,32 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!organizationId) return refuse(404, "Not found.");
 
   const search = request.nextUrl.searchParams;
+  if (search.has("x")) return extraction();
+
+  /** The list of an extraction, with the columns of the church's file. */
+  async function extraction() {
+    if (!supabase || !church) return refuse(503, "Not connected.");
+    const query = readQuery(search.get("x"));
+    const day = todayIn(church.timeZone);
+    const people = await loadPeople({ supabase, organizationId: organizationId! });
+    if (!people) return refuse(500, t("excel.failed"));
+    const result = extract(people, query, day);
+    const list = search.get("unsure") === "1" ? result.unsure : result.found;
+    const { data: branches, error } = await supabase.rpc("log_people_extract", { p_organization_id: organizationId!, p_what: "extraction", p_rows: list.length, p_query: query as unknown as Json });
+    if (error) return error.code === "42501" ? refuse(403, t("excel.refused")) : refuse(500, t("excel.failed"));
+    const { answer, criterion } = peopleLabels(t as Parameters<typeof peopleLabels>[0], locale);
+    const text = (person: Person, key: string) => (typeof person.fields[key] === "string" ? (person.fields[key] as string) : null);
+    const header = [
+      ...(["number", "last", "other", "first", "gender", "age", "etat_civil", "phone", "email", "branch", "department", "quartier", "ville", "state"] as const).map(criterion),
+    ];
+    const lines = list
+      .filter((person) => (branches ?? []).includes(person.branchId))
+      .map((person): Cell[] => [
+        person.number ?? "", person.last, person.other, person.first, person.gender ? answer("gender", person.gender) : null, person.born ? ageOn(person.born, day) : null, text(person, "etat_civil"), person.phone, person.email,
+        person.branch, person.departments.map((row) => row.name).join(", "), text(person, "quartier"), text(person, "ville"), answer("state", person.state),
+      ]);
+    return download(xlsxFile(t("extractions.title"), header, lines), `extraction-${day}.xlsx`);
+  }
   const query = parseDirectoryQuery(Object.fromEntries(search));
   const { data: definitions } = await supabase.from("person_field_definitions").select("key, label").eq("organization_id", organizationId).is("archived_at", null);
   const labels = new Map((definitions ?? []).map((row) => [row.key, row.label as Record<string, string> | null]));
@@ -49,6 +89,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     p_age_min: query.ageMin ?? undefined,
     p_age_max: query.ageMax ?? undefined,
     p_fields: Object.keys(query.fields).length > 0 ? query.fields : undefined,
+    p_incomplete: query.records === "incomplete" || undefined,
+    p_complete: query.records === "complete" || undefined,
+    p_department: query.department ?? undefined,
   });
   if (error) {
     console.error("[export]", error.code, error.message);
@@ -74,11 +117,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   };
   const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
   const file = xlsxFile(t("title"), columns.map(title), rows.map((row) => columns.map((key) => write(row, key))));
-  return new Response(file, {
-    headers: {
-      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "content-disposition": `attachment; filename="${locale === "fr" ? "membres" : "members"}-${today}.xlsx"`,
-      "cache-control": "no-store",
-    },
-  });
+  return download(file, `${locale === "fr" ? "membres" : "members"}-${today}.xlsx`);
 }
