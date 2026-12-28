@@ -23,6 +23,7 @@ export interface AdminSection {
     | "evangelism"
     | "hr"
     | "finance"
+    | "assets"
     | "academy"
     | "communications"
     | "activities"
@@ -63,6 +64,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "evangelism", segment: "evangelism", icon: "megaphone", group: "operations", module: "ministries" },
   { key: "hr", segment: "hr", icon: "file", group: "people", module: "hr" },
   { key: "finance", segment: "finance", icon: "wallet", group: "operations", module: "finance" },
+  { key: "assets", segment: "assets", icon: "box", group: "operations", module: "finance" },
   { key: "reports", segment: "reports", icon: "chart", group: "reports", module: "reports" },
   { key: "governance", segment: "governance", icon: "file", group: "reports", module: "reports" },
   // Administration, as in SLM App v7.5: Comptes, Rôles, Églises, Paramètres.
@@ -99,6 +101,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   evangelism: { any: ["evangelism.view", "evangelism.manage", "evangelism.approve"], department: true },
   hr: { any: ["hr.view", "hr.manage", "hr.payroll", "hr.approve"] },
   finance: { any: ["finance.view", "finance.enter", "finance.validate", "finance.giving", "finance.request", "finance.approve", "finance.authorize", "finance.manage", "logistics.manage"] },
+  assets: { any: ["facilities.view", "facilities.manage", "logistics.manage", "finance.view"] },
   website: { any: ["cms.view", "cms.create", "cms.edit", "cms.approve", "cms.publish", "cms.archive", "inquiries.view", "inquiries.manage"] },
   reports: { any: ["persons.view", "attendance.view", "finance.view", "reading.view", "ministries.view", "care.dashboard", "governance.view", "events.view", "academy.view", "comms.view", "hr.view"] },
   governance: { any: ["governance.view", "governance.manage", "governance.approve", "access.view", "audit.view", "privacy.manage", "facilities.view", "facilities.manage"] },
@@ -181,6 +184,8 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules" |
   // Pastoral interviews: the register, `new`, or one interview sheet.
   if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || UUID.test(deeper[1]));
   if (segment === "activities" && deeper[0] === "new") return enabled && deeper.length === 1;
+  // Assets: the register, `new`, the Excel file, one asset, its works or its running sheet.
+  if (segment === "assets") return enabled && (deeper.length === 0 || (deeper.length === 1 && (deeper[0] === "new" || deeper[0] === "export" || UUID.test(deeper[0]))) || (deeper.length === 2 && UUID.test(deeper[0]) && (deeper[1] === "work" || deeper[1] === "sheet")));
   if (segment === "ministries" && deeper[0] === "couples") return enabled && deeper.length === 1;
   // Reports of the week, and one department's questions.
   if (segment === "ministries" && deeper[0] === "service") return enabled && (deeper.length === 1 || (deeper.length === 2 && UUID.test(deeper[1])));

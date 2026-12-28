@@ -1147,6 +1147,23 @@ export type Database = {
       }
       gov_assets: {
         Row: {
+          kind: string
+          state: string
+          ministry_id: string | null
+          lead: string | null
+          brand: string | null
+          model: string | null
+          serial: string | null
+          quantity: number
+          supplier: string | null
+          warranty_until: string | null
+          life_years: number | null
+          power: string | null
+          tank_litres: number | null
+          meter_unit: string | null
+          meter_start: number | null
+          meter_since: string | null
+          source_key: string | null
           acquired_on: string | null
           branch_id: string | null
           category: string
@@ -1174,6 +1191,23 @@ export type Database = {
           valued_on: string | null
         }
         Insert: {
+          kind?: string
+          state?: string
+          ministry_id?: string | null
+          lead?: string | null
+          brand?: string | null
+          model?: string | null
+          serial?: string | null
+          quantity?: number
+          supplier?: string | null
+          warranty_until?: string | null
+          life_years?: number | null
+          power?: string | null
+          tank_litres?: number | null
+          meter_unit?: string | null
+          meter_start?: number | null
+          meter_since?: string | null
+          source_key?: string | null
           acquired_on?: string | null
           branch_id?: string | null
           category: string
@@ -1201,6 +1235,23 @@ export type Database = {
           valued_on?: string | null
         }
         Update: {
+          kind?: string
+          state?: string
+          ministry_id?: string | null
+          lead?: string | null
+          brand?: string | null
+          model?: string | null
+          serial?: string | null
+          quantity?: number
+          supplier?: string | null
+          warranty_until?: string | null
+          life_years?: number | null
+          power?: string | null
+          tank_litres?: number | null
+          meter_unit?: string | null
+          meter_start?: number | null
+          meter_since?: string | null
+          source_key?: string | null
           acquired_on?: string | null
           branch_id?: string | null
           category?: string
@@ -9441,6 +9492,381 @@ export type Database = {
         }
         Relationships: []
       }
+      asset_photos: {
+        Row: {
+          asset_id: string
+          organization_id: string
+          data: string
+        }
+        Insert: {
+          asset_id: string
+          organization_id: string
+          data: string
+        }
+        Update: {
+          asset_id?: string
+          organization_id?: string
+          data?: string
+        }
+        Relationships: []
+      }
+      asset_plans: {
+        Row: {
+          id: string
+          organization_id: string
+          asset_id: string
+          label: string
+          every: number | null
+          unit: string
+          every_meter: number | null
+          once: boolean
+          last_on: string | null
+          last_meter: number | null
+          starts_on: string | null
+          done_on: string | null
+          lead: string | null
+          active: boolean
+          checklist: string[]
+          cost: number | null
+          currency: string
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          asset_id: string
+          label: string
+          every?: number | null
+          unit?: string
+          every_meter?: number | null
+          once?: boolean
+          last_on?: string | null
+          last_meter?: number | null
+          starts_on?: string | null
+          done_on?: string | null
+          lead?: string | null
+          active?: boolean
+          checklist?: string[]
+          cost?: number | null
+          currency?: string
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          asset_id?: string
+          label?: string
+          every?: number | null
+          unit?: string
+          every_meter?: number | null
+          once?: boolean
+          last_on?: string | null
+          last_meter?: number | null
+          starts_on?: string | null
+          done_on?: string | null
+          lead?: string | null
+          active?: boolean
+          checklist?: string[]
+          cost?: number | null
+          currency?: string
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      asset_interventions: {
+        Row: {
+          id: string
+          organization_id: string
+          asset_id: string
+          plan_id: string | null
+          kind: string
+          status: string
+          on_date: string
+          description: string
+          provider: string | null
+          cost: number | null
+          currency: string
+          stop_days: number | null
+          meter: number | null
+          checks: number[]
+          already_paid: boolean
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          asset_id: string
+          plan_id?: string | null
+          kind: string
+          status: string
+          on_date: string
+          description: string
+          provider?: string | null
+          cost?: number | null
+          currency?: string
+          stop_days?: number | null
+          meter?: number | null
+          checks?: number[]
+          already_paid?: boolean
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          asset_id?: string
+          plan_id?: string | null
+          kind?: string
+          status?: string
+          on_date?: string
+          description?: string
+          provider?: string | null
+          cost?: number | null
+          currency?: string
+          stop_days?: number | null
+          meter?: number | null
+          checks?: number[]
+          already_paid?: boolean
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      asset_readings: {
+        Row: {
+          id: string
+          organization_id: string
+          asset_id: string
+          on_date: string
+          started_at: string | null
+          stopped_at: string | null
+          meter: number
+          usage: string
+          litres: number | null
+          litre_price: number | null
+          currency: string
+          oil: string | null
+          operator: string | null
+          checks_done: boolean | null
+          notes: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          asset_id: string
+          on_date: string
+          started_at?: string | null
+          stopped_at?: string | null
+          meter: number
+          usage?: string
+          litres?: number | null
+          litre_price?: number | null
+          currency?: string
+          oil?: string | null
+          operator?: string | null
+          checks_done?: boolean | null
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          asset_id?: string
+          on_date?: string
+          started_at?: string | null
+          stopped_at?: string | null
+          meter?: number
+          usage?: string
+          litres?: number | null
+          litre_price?: number | null
+          currency?: string
+          oil?: string | null
+          operator?: string | null
+          checks_done?: boolean | null
+          notes?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      asset_parts: {
+        Row: {
+          id: string
+          organization_id: string
+          branch_id: string
+          asset_id: string | null
+          name: string
+          part_number: string
+          unit: string
+          quantity: number
+          minimum: number | null
+          price: number | null
+          currency: string
+          supplier: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          branch_id: string
+          asset_id?: string | null
+          name: string
+          part_number?: string
+          unit?: string
+          quantity?: number
+          minimum?: number | null
+          price?: number | null
+          currency?: string
+          supplier?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          branch_id?: string
+          asset_id?: string | null
+          name?: string
+          part_number?: string
+          unit?: string
+          quantity?: number
+          minimum?: number | null
+          price?: number | null
+          currency?: string
+          supplier?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      asset_parts_used: {
+        Row: {
+          id: string
+          organization_id: string
+          intervention_id: string
+          part_id: string
+          quantity: number
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          intervention_id: string
+          part_id: string
+          quantity: number
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          intervention_id?: string
+          part_id?: string
+          quantity?: number
+        }
+        Relationships: []
+      }
+      asset_fund_requests: {
+        Row: {
+          id: string
+          organization_id: string
+          branch_id: string
+          need_key: string
+          source: string
+          asset_id: string | null
+          subject: string
+          amount: number | null
+          currency: string
+          beneficiary: string | null
+          due_on: string | null
+          justification: string | null
+          status: string
+          reason: string | null
+          request_id: string | null
+          decided_on: string | null
+          decided_by_name: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          branch_id: string
+          need_key: string
+          source: string
+          asset_id?: string | null
+          subject: string
+          amount?: number | null
+          currency?: string
+          beneficiary?: string | null
+          due_on?: string | null
+          justification?: string | null
+          status?: string
+          reason?: string | null
+          request_id?: string | null
+          decided_on?: string | null
+          decided_by_name?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          branch_id?: string
+          need_key?: string
+          source?: string
+          asset_id?: string | null
+          subject?: string
+          amount?: number | null
+          currency?: string
+          beneficiary?: string | null
+          due_on?: string | null
+          justification?: string | null
+          status?: string
+          reason?: string | null
+          request_id?: string | null
+          decided_on?: string | null
+          decided_by_name?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       church_activities: {
         Row: {
           id: string
@@ -9674,6 +10100,7 @@ export type Database = {
       }
       fin_supplier_payments: {
         Row: {
+          asset_id: string | null
           amount: number
           branch_id: string
           created_at: string
@@ -9694,6 +10121,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          asset_id?: string | null
           amount: number
           branch_id: string
           created_at?: string
@@ -9714,6 +10142,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          asset_id?: string | null
           amount?: number
           branch_id?: string
           created_at?: string
@@ -13471,6 +13900,22 @@ export type Database = {
       act_request_funds: { Args: { p_activity: string; p_account: string; p_currency: string; p_amount: number; p_due_on: string | null; p_subject: string; p_justification: string }; Returns: string }
       act_finance: { Args: { p_organization_id: string }; Returns: { activity_id: string; request_id: string; reference: string; subject: string; amount: number; currency: string; usd: number; status: string; created_at: string }[] }
       act_budget: { Args: { p_organization_id: string; p_year: number }; Returns: { id: string; title: string; starts_on: string; proposed: boolean; expense: number; income: number }[] }
+      asset_save: { Args: { p_asset: string | null; p_branch: string | null; p: Json }; Returns: string }
+      asset_photo_save: { Args: { p_asset: string; p_data: string | null }; Returns: string }
+      asset_remove: { Args: { p_asset: string }; Returns: undefined }
+      asset_plan_save: { Args: { p_asset: string; p_plan: string | null; p: Json }; Returns: string }
+      asset_plan_remove: { Args: { p_plan: string }; Returns: undefined }
+      asset_report_breakdown: { Args: { p_asset: string; p_description: string }; Returns: string }
+      asset_intervention_save: { Args: { p_asset: string; p_intervention: string | null; p: Json }; Returns: string }
+      asset_intervention_remove: { Args: { p_intervention: string }; Returns: undefined }
+      asset_reading_save: { Args: { p_asset: string; p_reading: string | null; p: Json }; Returns: string }
+      asset_reading_remove: { Args: { p_reading: string }; Returns: undefined }
+      asset_part_save: { Args: { p_part: string | null; p_branch: string | null; p: Json }; Returns: string }
+      asset_part_remove: { Args: { p_part: string }; Returns: undefined }
+      asset_need_save: { Args: { p_branch: string; p: Json }; Returns: string }
+      asset_need_send: { Args: { p_branch: string; p: Json; p_account: string }; Returns: string }
+      asset_need_set_aside: { Args: { p_branch: string; p: Json; p_reason: string }; Returns: string }
+      asset_needs_state: { Args: { p_organization_id: string }; Returns: { id: string; reference: string; status: string; step_code: number | null }[] }
       fin_account_names: { Args: { p_organization_id: string }; Returns: { id: string; name: string }[] }
       fin_sign_request: { Args: { p_request: string; p_decision: string; p_note: string | null }; Returns: string }
       fin_pay_request: { Args: { p_request: string; p_on: string }; Returns: string }

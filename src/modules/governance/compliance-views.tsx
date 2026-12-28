@@ -510,6 +510,7 @@ export async function AssetsView({ context, data }: { context: GovContext; data:
             <Fact label={t("assets.resource")} value={resource?.name ?? null} />
             {a.disposed_on && <Fact label={t("assets.disposedOn")} value={day(a.disposed_on)} />}
           </dl>
+          {a.branch_id && <Link href={`/app/assets/${a.id}`} className="w-max text-body-sm text-link underline">{t("assets.openUpkeep")}</Link>}
           {doc && <Link href={href("documents", { doc: doc.id })} className="w-max text-body-sm text-link underline">{t("assets.openDocument")}</Link>}
         </Panel>
         {resource && (
