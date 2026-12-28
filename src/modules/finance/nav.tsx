@@ -9,6 +9,8 @@ const TABS = [
   { key: "mobile", href: "/app/finance/mobile", manage: true },
   { key: "requests", href: "/app/finance/requests" },
   { key: "recurring", href: "/app/finance/recurring" },
+  { key: "suppliers", href: "/app/finance/suppliers", logistics: true },
+  { key: "accounts", href: "/app/finance/accounts" },
   { key: "transfers", href: "/app/finance/transfers" },
   { key: "reconciliation", href: "/app/finance/reconciliation" },
   { key: "budget", href: "/app/finance/budget" },
@@ -26,10 +28,12 @@ export async function FinanceNav({ current, access }: { current: FinanceTab; acc
   const canManage = access.can("finance.manage");
   const canAudit = access.can("audit.view");
   const canGiving = access.can("finance.giving");
+  // Logistics follows supplier payments without seeing the rest of the finances.
+  const canView = access.can("finance.view");
   const t = await getTranslations("finance");
   return (
     <nav aria-label={t("nav.label")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
-      {TABS.filter((tab) => (!("manage" in tab) || canManage) && (!("audit" in tab) || canAudit) && (!("giving" in tab) || canGiving)).map((tab) => (
+      {TABS.filter((tab) => (canView || "logistics" in tab) && (!("manage" in tab) || canManage) && (!("audit" in tab) || canAudit) && (!("giving" in tab) || canGiving)).map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}

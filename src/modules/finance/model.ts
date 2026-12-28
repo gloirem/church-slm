@@ -308,3 +308,52 @@ export const fullName = (person: { first_name: string; last_name: string; other_
 
 /** Signed sum of entries (income positive), rounded to the cent. */
 export const signedSum = (rows: { direction: string; amount: number }[]) => Math.round(rows.reduce((sum, row) => sum + (row.direction === "in" ? 1 : -1) * Number(row.amount), 0) * 100) / 100;
+
+export const ACCOUNT_KINDS = ["cash", "bank", "mobile_money"] as const;
+
+/** Days before its date when a supplier payment is offered to logistics for validation. */
+export const SUPPLIER_NOTICE_DAYS = 14;
+export interface SupplierPayment {
+  id: string;
+  purchase: string;
+  supplier: string;
+  label: string;
+  due_on: string;
+  amount: number;
+  currency: string;
+  rubric: string;
+  set_aside_reason: string | null;
+  request_id: string | null;
+  request_reference: string | null;
+  request_status: string | null;
+  request_amount: number | null;
+}
+export type SupplierState = "upcoming" | "toValidate" | "sent" | "paid" | "refused" | "setAside";
+
+/** Where one supplier payment stands. */
+export function supplierState(payment: Pick<SupplierPayment, "due_on" | "request_status" | "set_aside_reason">, today: string): SupplierState {
+  if (payment.set_aside_reason) return "setAside";
+  if (payment.request_status === "paid") return "paid";
+  if (payment.request_status === "rejected") return "refused";
+  if (payment.request_status) return "sent";
+  return payment.due_on <= addDays(today, SUPPLIER_NOTICE_DAYS) ? "toValidate" : "upcoming";
+}
+
+/** The schedule of each purchase, with what was paid and what is still owed. Payments set aside are not owed. */
+export function supplierPurchases(payments: SupplierPayment[]) {
+  const purchases = new Map<string, { purchase: string; supplier: string; currency: string; total: number; paid: number; left: number; payments: SupplierPayment[] }>();
+  for (const payment of payments) {
+    const key = `${payment.purchase}|${payment.currency}`;
+    const row = purchases.get(key) ?? { purchase: payment.purchase, supplier: payment.supplier, currency: payment.currency, total: 0, paid: 0, left: 0, payments: [] };
+    const paid = payment.request_status === "paid";
+    const amount = paid ? (payment.request_amount ?? payment.amount) : payment.amount;
+    if (!payment.set_aside_reason) {
+      row.total += amount;
+      if (paid) row.paid += amount;
+    }
+    row.left = Math.round((row.total - row.paid) * 100) / 100;
+    row.payments.push(payment);
+    purchases.set(key, row);
+  }
+  return [...purchases.values()];
+}

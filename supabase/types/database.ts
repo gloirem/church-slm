@@ -8942,6 +8942,7 @@ export type Database = {
       }
       fin_requests: {
         Row: {
+          round: number
           payroll_run_id: string | null
           mission_id: string | null
           account_id: string
@@ -8976,6 +8977,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          round?: number
           payroll_run_id?: string | null
           mission_id?: string | null
           account_id: string
@@ -9010,6 +9012,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          round?: number
           payroll_run_id?: string | null
           mission_id?: string | null
           account_id?: string
@@ -9047,6 +9050,7 @@ export type Database = {
       }
       fin_request_events: {
         Row: {
+          round: number
           action: string
           actor: string | null
           actor_name: string | null
@@ -9058,6 +9062,7 @@ export type Database = {
           step_code: number | null
         }
         Insert: {
+          round?: number
           action: string
           actor?: string | null
           actor_name?: string | null
@@ -9069,6 +9074,7 @@ export type Database = {
           step_code?: number | null
         }
         Update: {
+          round?: number
           action?: string
           actor?: string | null
           actor_name?: string | null
@@ -9396,6 +9402,102 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           year?: number
+        }
+        Relationships: []
+      }
+      fin_request_files: {
+        Row: {
+          added_by: string | null
+          added_by_name: string | null
+          created_at: string
+          data: string
+          id: string
+          name: string
+          organization_id: string
+          request_id: string
+        }
+        Insert: {
+          added_by?: string | null
+          added_by_name?: string | null
+          created_at?: string
+          data: string
+          id?: string
+          name: string
+          organization_id: string
+          request_id: string
+        }
+        Update: {
+          added_by?: string | null
+          added_by_name?: string | null
+          created_at?: string
+          data?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
+      fin_supplier_payments: {
+        Row: {
+          amount: number
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          due_on: string
+          id: string
+          label: string
+          organization_id: string
+          purchase: string
+          request_id: string | null
+          rubric: string
+          sent_at: string | null
+          sent_by_name: string | null
+          set_aside_reason: string | null
+          supplier: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount: number
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          due_on: string
+          id?: string
+          label: string
+          organization_id: string
+          purchase: string
+          request_id?: string | null
+          rubric?: string
+          sent_at?: string | null
+          sent_by_name?: string | null
+          set_aside_reason?: string | null
+          supplier: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          due_on?: string
+          id?: string
+          label?: string
+          organization_id?: string
+          purchase?: string
+          request_id?: string | null
+          rubric?: string
+          sent_at?: string | null
+          sent_by_name?: string | null
+          set_aside_reason?: string | null
+          supplier?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -13111,6 +13213,16 @@ export type Database = {
       fin_record_collection: { Args: { p_account: string; p_received_on: string; p_occasion: string; p_witness: string | null; p_handed_by: string | null; p_lines: Json }; Returns: string }
       fin_transfer: { Args: { p_from: string; p_to: string; p_on: string; p_from_currency: string; p_amount: number; p_to_currency: string; p_rate: number | null; p_note: string | null }; Returns: string }
       fin_submit_request: { Args: { p_account: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
+      fin_resubmit_request: { Args: { p_request: string; p_amount: number; p_beneficiary: string | null; p_justification: string }; Returns: string }
+      fin_attach_file: { Args: { p_request: string; p_name: string; p_data: string }; Returns: string }
+      fin_create_account: { Args: { p_branch: string; p_name: string; p_description: string | null; p_kind: string; p_usd: number | null; p_cdf: number | null }; Returns: string }
+      fin_accounts_overview: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: { id: string; name: string; description: string | null; kind: string; balance_usd: number; balance_cdf: number; in_usd: number; out_usd: number; in_cdf: number; out_cdf: number }[] }
+      fin_remove_rate: { Args: { p_rate: string }; Returns: undefined }
+      fin_supplier_schedule: { Args: { p_organization_id: string }; Returns: { id: string; purchase: string; supplier: string; label: string; due_on: string; amount: number; currency: string; rubric: string; set_aside_reason: string | null; request_id: string | null; request_reference: string | null; request_status: string | null; request_amount: number | null }[] }
+      fin_supplier_save: { Args: { p_payment: string | null; p_branch: string | null; p_purchase: string; p_supplier: string; p_label: string; p_due_on: string; p_amount: number; p_currency: string; p_rubric: string }; Returns: string }
+      fin_supplier_send: { Args: { p_payment: string; p_account: string }; Returns: string }
+      fin_supplier_set_aside: { Args: { p_payment: string; p_reason: string | null }; Returns: string }
+      fin_account_names: { Args: { p_organization_id: string }; Returns: { id: string; name: string }[] }
       fin_sign_request: { Args: { p_request: string; p_decision: string; p_note: string | null }; Returns: string }
       fin_pay_request: { Args: { p_request: string; p_on: string }; Returns: string }
       fin_generate_due: { Args: { p_organization_id: string }; Returns: number }

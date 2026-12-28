@@ -3508,7 +3508,9 @@
       "audit": "Audit",
       "giving": "Giving by member",
       "reconciliation": "Reconciliation",
-      "mobile": "Mobile money"
+      "mobile": "Mobile money",
+      "suppliers": "Suppliers",
+      "accounts": "Cash boxes and rates"
     },
     "occasions": {
       "sunday": "Sunday service",
@@ -3579,7 +3581,9 @@
         "generated": "Opened automatically, 2 days before the due date",
         "approved": "Signed, {step}",
         "rejected": "Rejected, {step}",
-        "paid": "Payment made"
+        "paid": "Payment made",
+        "resubmitted": "Corrected and sent again",
+        "attached": "Document added"
       },
       "new": "New one-off request",
       "newBody": "It will follow the circuit its amount calls for.",
@@ -3589,7 +3593,18 @@
       "dueOn": "Due date (optional)",
       "beneficiary": "Beneficiary (optional)",
       "justification": "Justification",
-      "justificationHelper": "At least 15 characters; 30 for “Other expenses”."
+      "justificationHelper": "At least 15 characters; 30 for “Other expenses”.",
+      "files": "Supporting documents",
+      "filesNone": "No document attached.",
+      "addFile": "Attach a photo",
+      "savingFile": "Sending the photo…",
+      "fileFailed": "The photo was not added. Check the network, then try again.",
+      "openFile": "View",
+      "closeFile": "Close",
+      "correct": "Correct and send again",
+      "correctBody": "The request starts its circuit again: signatures already given no longer count.",
+      "correctReason": "Corrected justification",
+      "resubmit": "Send round the circuit again"
     },
     "recurring": {
       "title": "Fixed costs and current expenses",
@@ -3939,6 +3954,93 @@
       "add": "Add a number",
       "save": "Save the number",
       "confirm": "Gifts will be sent to this number. Is it right?"
+    },
+    "accountsPage": {
+      "title": "Cash boxes and exchange rates",
+      "body": "What each cash box holds, in dollars and in francs, and the rate used to convert francs.",
+      "from": "From",
+      "to": "To",
+      "apply": "Show",
+      "balance": "Balance on {date}",
+      "usd": "Dollars",
+      "cdf": "Francs",
+      "came": "Income",
+      "went": "Expenses",
+      "open": "See the movements",
+      "back": "All cash boxes",
+      "movements": "Movements of the cash box",
+      "shown": "{shown} of {total} movements in the period. The rest is in the Journal.",
+      "noMovement": "No movement in this period.",
+      "filter": "Currency of the movements",
+      "all": "All",
+      "totals": "All cash boxes",
+      "equivalent": "In dollars: {amount}",
+      "kinds": {
+        "cash": "Cash box",
+        "bank": "Bank",
+        "mobile_money": "Mobile money",
+        "project": "Project"
+      },
+      "new": "New cash box",
+      "newBody": "Each cash box has a dollar side and a franc side. The opening balance does not count as income.",
+      "name": "Name of the cash box",
+      "use": "Use (optional)",
+      "kind": "Type",
+      "branch": "Local church",
+      "openUsd": "Opening balance in USD",
+      "openCdf": "Opening balance in CDF",
+      "create": "Create the cash box",
+      "edit": "Change the name or the use",
+      "save": "Save",
+      "rates": "Exchange rate by period",
+      "ratesBody": "Each amount in francs is converted at the rate in force on its date.",
+      "since": "From {date}",
+      "value": "1 USD = {rate} FC",
+      "current": "in force",
+      "removeRate": "Remove",
+      "removeConfirm": "Remove this rate? Francs of this period will be converted at the previous rate.",
+      "rateFrom": "From",
+      "ratePerUsd": "Francs for 1 dollar",
+      "addRate": "Save the rate",
+      "noRates": "No rate recorded."
+    },
+    "suppliersPage": {
+      "title": "Supplier payments",
+      "body": "What the church owes its suppliers, date by date. The logistics and maintenance manager validates each payment, then the request follows the usual circuit.",
+      "none": "No supplier payment planned.",
+      "summary": "{supplier} · total {total} · paid {paid} · left {left}",
+      "due": "Due on {date}",
+      "late": "late",
+      "refusedNote": "Refused by Finance. It is corrected under “Requests”.",
+      "states": {
+        "upcoming": "Upcoming",
+        "toValidate": "To validate",
+        "sent": "With Finance",
+        "paid": "Paid",
+        "refused": "Refused",
+        "setAside": "Set aside"
+      },
+      "upcomingNote": "To validate from {date}.",
+      "account": "Cash box",
+      "send": "Validate and send to Finance",
+      "sendConfirm": "Send {amount} to Finance? The request will follow the approval circuit.",
+      "setAside": "Set aside",
+      "reason": "Reason (e.g. paid another way, postponed)",
+      "setAsideFor": "Set aside: {reason}",
+      "bringBack": "Put back in the schedule",
+      "whoValidates": "Only the logistics and maintenance manager can validate these payments.",
+      "edit": "Change",
+      "save": "Save",
+      "new": "Add a planned payment",
+      "newBody": "One line per date. Write exactly the same purchase for all its payments.",
+      "purchase": "Purchase or asset",
+      "supplier": "Supplier",
+      "label": "Payment (e.g. Instalment 1 of 7)",
+      "dueOn": "Date",
+      "branch": "Local church",
+      "add": "Add to the schedule",
+      "alert": "{count, plural, one {# supplier payment to validate} other {# supplier payments to validate}} within 14 days: {amount}.",
+      "see": "See the schedule"
     }
   },
   "ministries": {
@@ -9921,6 +10023,26 @@
           "Click “Download the Excel file”."
         ],
         "tip": "“My last choice” ticks the information of your last file on this device."
+      },
+      "financeAccounts": {
+        "title": "Cash boxes and exchange rates",
+        "purpose": "See what each cash box holds, open a new one, and keep the dollar rate.",
+        "steps": [
+          "Tap a cash box to see its movements.",
+          "To create one, write its name and what it already holds.",
+          "When the rate changes, write the date and the new rate."
+        ],
+        "tip": "A new rate only changes amounts from its date on."
+      },
+      "financeSuppliers": {
+        "title": "Supplier payments",
+        "purpose": "Follow what is owed to each supplier and send it to Finance in time.",
+        "steps": [
+          "Add one line per payment date.",
+          "14 days before the date, the payment becomes “To validate”.",
+          "Choose the cash box, then “Validate and send to Finance”."
+        ],
+        "tip": "The request then follows the usual circuit under “Requests”."
       }
     },
     "tour": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractFinanceState, periodRange, summarizeFinanceState, topSlices, cleanReference, isOperator, isReference, spacedPhone } from "./model";
+import { extractFinanceState, periodRange, summarizeFinanceState, topSlices, cleanReference, isOperator, isReference, spacedPhone, supplierPurchases, supplierState, type SupplierPayment } from "./model";
 import { budgetRows, circuitFor, lastMonths, occurrences, parseAmount, readPayment, signedSum } from "./model";
 
 describe("finance periods", () => {
@@ -108,5 +108,20 @@ describe("gifts by mobile money", () => {
   it("offers mobile money operators only", () => {
     expect(isOperator("orange_money")).toBe(true);
     expect(isOperator("bank")).toBe(false);
+  });
+});
+
+describe("supplier payments", () => {
+  const row = (label: string, due_on: string, amount: number, extra: Partial<SupplierPayment> = {}): SupplierPayment => ({
+    id: label, purchase: "Solaire", supplier: "V", label, due_on, amount, currency: "USD", rubric: "logis", set_aside_reason: null, request_id: null, request_reference: null, request_status: null, request_amount: null, ...extra,
+  });
+  it("offers a payment for validation 14 days before its date", () => {
+    expect(supplierState(row("a", "2027-01-11", 1), "2026-12-28")).toBe("toValidate");
+    expect(supplierState(row("a", "2027-01-12", 1), "2026-12-28")).toBe("upcoming");
+    expect(supplierState(row("a", "2027-01-12", 1, { request_status: "authorized" }), "2026-12-28")).toBe("sent");
+  });
+  it("counts what was paid at the amount paid, and leaves out what was set aside", () => {
+    const [solar] = supplierPurchases([row("a", "2027-01-05", 3000, { request_status: "paid", request_amount: 2900 }), row("b", "2027-02-05", 1000), row("c", "2027-03-05", 1000, { set_aside_reason: "x" })]);
+    expect(solar).toMatchObject({ total: 3900, paid: 2900, left: 1000 });
   });
 });

@@ -215,3 +215,95 @@ select tests.login('org2_admin');
 select tests.rejects('FH12 [-] another church cannot transfer from this church''s account',
   $q$ select public.fin_transfer(tests.account('Caisse test'), tests.account('Banque test'), current_date, 'USD', 10, 'USD', null, null) $q$);
 rollback;
+
+\echo
+\echo == FK. Corrected requests, supporting documents
+begin;
+select tests.finops_setup();
+select tests.login('outsider');
+select tests.affects('FK01 [+] the treasurer asks for 200 USD', $q$ select public.fin_submit_request(tests.account('Caisse test'), 'logis', 'Pompe à eau', null, 'USD', 200, null, 'Remplacer la pompe du forage') $q$, 1);
+select tests.rejects('FK02 [-] a request still in its circuit is not corrected', $q$ select public.fin_resubmit_request(tests.req('Pompe à eau'), 150, null, 'Remplacer la pompe du forage') $q$, '23514');
+select tests.login('invitee');
+select tests.affects('FK03 [+] the finance officer signs', $q$ select public.fin_sign_request(tests.req('Pompe à eau'), 'approved', null) $q$, 1);
+select tests.login('overseer');
+select tests.affects('FK04 [+] the pastor refuses with a reason', $q$ select public.fin_sign_request(tests.req('Pompe à eau'), 'rejected', 'Trop cher') $q$, 1);
+select tests.login('delegate');
+select tests.rejects('FK05 [-] the auditor does not correct it', $q$ select public.fin_resubmit_request(tests.req('Pompe à eau'), 1500, null, 'Remplacer la pompe du forage') $q$, '42501');
+select tests.login('outsider');
+select tests.rejects('FK06 [-] a justification that is too short is refused', $q$ select public.fin_resubmit_request(tests.req('Pompe à eau'), 1500, null, 'court') $q$, '23514');
+select tests.affects('FK07 [+] the treasurer corrects the amount and sends it again', $q$ select public.fin_resubmit_request(tests.req('Pompe à eau'), 1500, 'Quincaillerie', 'Pompe plus puissante, devis joint') $q$, 1);
+select tests.row_count('FK08 [+] … from the first step, with the circuit its new amount calls for', $q$ select 1 from public.fin_requests where subject = 'Pompe à eau' and status = 'in_progress' and step = 0 and round = 2 and cardinality(circuit) = 4 and reject_reason is null $q$, 1);
+select tests.row_count('FK09 [+] … the change of amount is in the history', $q$ select 1 from public.fin_request_events where action = 'resubmitted' and note = '200.00 USD → 1500.00 USD' and round = 2 $q$, 1);
+select tests.login('invitee');
+select tests.affects('FK10 [+] whoever signed the first round signs the new one', $q$ select public.fin_sign_request(tests.req('Pompe à eau'), 'approved', null) $q$, 1);
+select tests.rejects('FK11 [-] … but only once', $q$ select public.fin_sign_request(tests.req('Pompe à eau'), 'approved', null) $q$, '42501');
+select tests.affects('FK12 [+] a photo is attached', $q$ select public.fin_attach_file(tests.req('Pompe à eau'), 'devis.jpg', 'data:image/jpeg;base64,AAAA') $q$, 1);
+select tests.rejects('FK13 [-] anything but a photo is refused', $q$ select public.fin_attach_file(tests.req('Pompe à eau'), 'x', 'data:text/html;base64,AAAA') $q$, '23514');
+select tests.rejects('FK14 [-] a file is never removed', $q$ delete from public.fin_request_files $q$);
+select tests.login('delegate');
+select tests.row_count('FK15 [+] the auditor sees the photo', $q$ select 1 from public.fin_request_files $q$, 1);
+select tests.rejects('FK16 [-] … and adds none', $q$ select public.fin_attach_file(tests.req('Pompe à eau'), 'x', 'data:image/jpeg;base64,AAAA') $q$, '42501');
+select tests.login('member1');
+select tests.sees_nothing('FK17 [-] a member sees no file', $q$ select 1 from public.fin_request_files $q$);
+select tests.login('org2_admin');
+select tests.sees_nothing('FK18 [-] another church sees no file', $q$ select 1 from public.fin_request_files $q$);
+select tests.anon();
+select tests.rejects('FK19 [-] anon attaches nothing', $q$ select public.fin_attach_file(gen_random_uuid(), 'x', 'data:image/jpeg;base64,AAAA') $q$);
+rollback;
+
+\echo
+\echo == FL. Cash boxes, exchange rates
+begin;
+select tests.finops_setup();
+select tests.login('outsider');
+select tests.rejects('FL01 [-] the treasurer opens no cash box', $q$ select public.fin_create_account(tests.branch('B1'), 'Caisse jeunesse', null, 'cash', 10, null) $q$, '42501');
+select tests.login('invitee');
+select tests.affects('FL02 [+] the finance officer opens one with its opening balance', $q$ select public.fin_create_account(tests.branch('B1'), 'Caisse jeunesse', 'Sorties', 'cash', 100, 50000) $q$, 1);
+select tests.rejects('FL03 [-] a name already used is refused', $q$ select public.fin_create_account(tests.branch('B1'), ' caisse JEUNESSE', null, 'cash', null, null) $q$, '23505');
+select tests.rejects('FL04 [-] a negative opening balance is refused', $q$ select public.fin_create_account(tests.branch('B1'), 'Autre', null, 'cash', -5, null) $q$, '23514');
+select tests.row_count('FL05 [+] the opening balance is in the balance and not in the income',
+  $q$ select 1 from public.fin_accounts_overview(tests.org('org1'), current_date - 1, current_date) where name = 'Caisse jeunesse' and balance_usd = 100 and balance_cdf = 50000 and in_usd = 0 and in_cdf = 0 $q$, 1);
+select tests.affects('FL06 [+] a new rate from today', $q$ insert into public.fin_exchange_rates (organization_id, effective_on, cdf_per_usd) values (tests.org('org1'), current_date, 2500), (tests.org('org1'), current_date - 900, 2300) on conflict (organization_id, effective_on) do update set cdf_per_usd = excluded.cdf_per_usd $q$, 2);
+select tests.affects('FL07 [+] a rate can be withdrawn', $q$ select public.fin_remove_rate((select id from public.fin_exchange_rates where effective_on = current_date)) $q$, 1);
+reset role; delete from public.fin_exchange_rates where organization_id = tests.org('org1') and effective_on <> current_date - 900;
+select tests.login('invitee');
+select tests.rejects('FL08 [-] … but not the last one', $q$ select public.fin_remove_rate((select id from public.fin_exchange_rates limit 1)) $q$, '23514');
+select tests.login('delegate');
+select tests.row_count('FL09 [+] the auditor sees every cash box', $q$ select 1 from public.fin_accounts_overview(tests.org('org1'), current_date, current_date) $q$, (select count(*)::integer from public.fin_accounts where archived_at is null and organization_id = tests.org('org1')));
+select tests.login('member1');
+select tests.sees_nothing('FL10 [-] a member sees none', $q$ select 1 from public.fin_accounts_overview(tests.org('org1'), current_date, current_date) $q$);
+select tests.login('org2_admin');
+select tests.sees_nothing('FL11 [-] nor does another church', $q$ select 1 from public.fin_accounts_overview(tests.org('org1'), current_date, current_date) $q$);
+rollback;
+
+\echo
+\echo == FM. Supplier payments
+begin;
+select tests.finops_setup();
+insert into public.role_assignments (organization_id, profile_id, role_id, scope_type, granted_by) values
+  (tests.org('org1'), tests.uid('member1'), tests.role('logistics_manager'), 'organization', tests.uid('org1_admin'));
+create function tests.pay(p_label text) returns uuid language sql stable security definer set search_path = '' as $$ select id from public.fin_supplier_payments where label = p_label $$;
+grant execute on function tests.pay(text) to authenticated;
+select tests.login('member1');
+select tests.affects('FM01 [+] logistics records two payments', $q$ select public.fin_supplier_save(null, tests.branch('B1'), 'Système solaire', 'VIEDGREEN', x.l, current_date + x.d, x.a, 'USD', 'logis') from (values ('Acompte', 5, 3000), ('Mensualité 1', 40, 1000)) as x(l, d, a) $q$, 2);
+select tests.affects('FM02 [+] … and corrects a date', $q$ select public.fin_supplier_save(tests.pay('Mensualité 1'), null, 'Système solaire', 'VIEDGREEN', 'Mensualité 1', current_date + 45, 1000, 'USD', 'logis') $q$, 1);
+select tests.sees_nothing('FM03 [-] logistics does not see the journal', $q$ select 1 from public.fin_entries $q$);
+select tests.row_count('FM04 [+] … only the names of the cash boxes', $q$ select 1 from public.fin_account_names(tests.org('org1')) where name = 'Caisse test' $q$, 1);
+select tests.login('invitee');
+select tests.rejects('FM05 [-] the finance officer does not send it in the place of logistics', $q$ select public.fin_supplier_send(tests.pay('Acompte'), tests.account('Caisse test')) $q$, '42501');
+select tests.login('member1');
+select tests.affects('FM06 [+] logistics sends the deposit to finance', $q$ select public.fin_supplier_send(tests.pay('Acompte'), (select id from public.fin_account_names(tests.org('org1')) where name = 'Caisse test')) $q$, 1);
+select tests.rejects('FM07 [-] … once only', $q$ select public.fin_supplier_send(tests.pay('Acompte'), (select id from public.fin_account_names(tests.org('org1')) limit 1)) $q$, '23514');
+select tests.rejects('FM08 [-] a payment with finance is no longer changed', $q$ select public.fin_supplier_save(tests.pay('Acompte'), null, 'Système solaire', 'VIEDGREEN', 'Acompte', current_date, 1, 'USD', 'logis') $q$, '23514');
+select tests.row_count('FM09 [+] logistics follows its state', $q$ select 1 from public.fin_supplier_schedule(tests.org('org1')) where label = 'Acompte' and request_status = 'in_progress' and request_reference like 'DD-%' $q$, 1);
+select tests.affects('FM10 [+] a payment is set aside with a reason', $q$ select public.fin_supplier_set_aside(tests.pay('Mensualité 1'), 'Reporté') $q$, 1);
+select tests.rejects('FM11 [-] … then it is not sent', $q$ select public.fin_supplier_send(tests.pay('Mensualité 1'), (select id from public.fin_account_names(tests.org('org1')) limit 1)) $q$, '23514');
+select tests.affects('FM12 [+] … until it is brought back', $q$ select public.fin_supplier_set_aside(tests.pay('Mensualité 1'), null) $q$, 1);
+select tests.login('outsider');
+select tests.row_count('FM13 [+] the treasurer finds the request with its amount and the usual circuit', $q$ select 1 from public.fin_requests where subject = 'Acompte · Système solaire' and amount = 3000 and cardinality(circuit) = 4 and beneficiary = 'VIEDGREEN' and status = 'in_progress' $q$, 1);
+select tests.login('org2_admin');
+select tests.sees_nothing('FM14 [-] another church sees no schedule', $q$ select 1 from public.fin_supplier_schedule(tests.org('org1')) $q$);
+select tests.sees_nothing('FM15 [-] … nor the rows', $q$ select 1 from public.fin_supplier_payments $q$);
+select tests.anon();
+select tests.rejects('FM16 [-] anon cannot read it', $q$ select 1 from public.fin_supplier_schedule(tests.org('org1')) $q$);
+rollback;

@@ -3508,7 +3508,9 @@
       "audit": "Audit",
       "giving": "Dons par fidèle",
       "reconciliation": "Rapprochement",
-      "mobile": "Mobile money"
+      "mobile": "Mobile money",
+      "suppliers": "Fournisseurs",
+      "accounts": "Caisses et taux"
     },
     "occasions": {
       "sunday": "Culte du dimanche",
@@ -3579,7 +3581,9 @@
         "generated": "Ouverte automatiquement, 2 jours avant l’échéance",
         "approved": "Signée, {step}",
         "rejected": "Rejetée, {step}",
-        "paid": "Décaissement effectué"
+        "paid": "Décaissement effectué",
+        "resubmitted": "Corrigée et resoumise",
+        "attached": "Pièce ajoutée"
       },
       "new": "Nouvelle demande ponctuelle",
       "newBody": "Elle suivra le circuit que son montant impose.",
@@ -3589,7 +3593,18 @@
       "dueOn": "Échéance (facultatif)",
       "beneficiary": "Bénéficiaire (facultatif)",
       "justification": "Justification",
-      "justificationHelper": "Au moins 15 caractères ; 30 pour « Autres dépenses »."
+      "justificationHelper": "Au moins 15 caractères ; 30 pour « Autres dépenses ».",
+      "files": "Pièces justificatives",
+      "filesNone": "Aucune pièce jointe.",
+      "addFile": "Joindre une photo",
+      "savingFile": "Envoi de la photo…",
+      "fileFailed": "La photo n’a pas été ajoutée. Vérifiez le réseau, puis réessayez.",
+      "openFile": "Voir",
+      "closeFile": "Fermer",
+      "correct": "Corriger et resoumettre",
+      "correctBody": "La demande repart au début du circuit : les signatures déjà données ne comptent plus.",
+      "correctReason": "Justification corrigée",
+      "resubmit": "Resoumettre au circuit"
     },
     "recurring": {
       "title": "Coûts fixes et dépenses courantes",
@@ -3939,6 +3954,93 @@
       "add": "Ajouter un numéro",
       "save": "Enregistrer le numéro",
       "confirm": "Les dons seront envoyés à ce numéro. Est-il exact ?"
+    },
+    "accountsPage": {
+      "title": "Caisses et taux de change",
+      "body": "Le contenu de chaque caisse, en dollars et en francs, et le taux qui sert à convertir les francs.",
+      "from": "Du",
+      "to": "Au",
+      "apply": "Afficher",
+      "balance": "Solde au {date}",
+      "usd": "Dollars",
+      "cdf": "Francs",
+      "came": "Entrées",
+      "went": "Sorties",
+      "open": "Voir les mouvements",
+      "back": "Toutes les caisses",
+      "movements": "Mouvements de la caisse",
+      "shown": "{shown} sur {total} mouvements de la période. Le reste est dans le Journal.",
+      "noMovement": "Aucun mouvement sur cette période.",
+      "filter": "Monnaie des mouvements",
+      "all": "Tout",
+      "totals": "Toutes les caisses",
+      "equivalent": "Équivalent en dollars : {amount}",
+      "kinds": {
+        "cash": "Caisse",
+        "bank": "Banque",
+        "mobile_money": "Mobile money",
+        "project": "Projet"
+      },
+      "new": "Nouvelle caisse",
+      "newBody": "Chaque caisse a une partie en dollars et une partie en francs. Le solde d’ouverture n’est pas compté comme une recette.",
+      "name": "Nom de la caisse",
+      "use": "Usage (facultatif)",
+      "kind": "Type",
+      "branch": "Église locale",
+      "openUsd": "Solde d’ouverture en USD",
+      "openCdf": "Solde d’ouverture en CDF",
+      "create": "Créer la caisse",
+      "edit": "Modifier le nom ou l’usage",
+      "save": "Enregistrer",
+      "rates": "Taux de change par période",
+      "ratesBody": "Chaque montant en francs est converti au taux en vigueur à sa date.",
+      "since": "À partir du {date}",
+      "value": "1 USD = {rate} FC",
+      "current": "en vigueur",
+      "removeRate": "Retirer",
+      "removeConfirm": "Retirer ce taux ? Les francs de cette période seront convertis au taux précédent.",
+      "rateFrom": "À partir du",
+      "ratePerUsd": "Francs pour 1 dollar",
+      "addRate": "Enregistrer le taux",
+      "noRates": "Aucun taux enregistré."
+    },
+    "suppliersPage": {
+      "title": "Paiements aux fournisseurs",
+      "body": "Ce que l’église doit à ses fournisseurs, date par date. Le responsable logistique et maintenance valide chaque paiement, puis la demande suit le circuit habituel.",
+      "none": "Aucun paiement prévu à un fournisseur.",
+      "summary": "{supplier} · total {total} · payé {paid} · reste {left}",
+      "due": "Échéance du {date}",
+      "late": "en retard",
+      "refusedNote": "Refusée par les Finances. Elle se corrige dans « Demandes ».",
+      "states": {
+        "upcoming": "À venir",
+        "toValidate": "À valider",
+        "sent": "Aux Finances",
+        "paid": "Payé",
+        "refused": "Refusé",
+        "setAside": "Mis de côté"
+      },
+      "upcomingNote": "À valider à partir du {date}.",
+      "account": "Caisse",
+      "send": "Valider et envoyer aux Finances",
+      "sendConfirm": "Envoyer {amount} aux Finances ? La demande suivra le circuit d’approbation.",
+      "setAside": "Mettre de côté",
+      "reason": "Raison (ex. : payé autrement, reporté)",
+      "setAsideFor": "Mis de côté : {reason}",
+      "bringBack": "Remettre dans l’échéancier",
+      "whoValidates": "Seul le responsable logistique et maintenance peut valider ces paiements.",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "new": "Ajouter un paiement prévu",
+      "newBody": "Une ligne par date. Reprenez exactement le même achat pour toutes ses échéances.",
+      "purchase": "Achat ou bien",
+      "supplier": "Fournisseur",
+      "label": "Échéance (ex. : Mensualité 1 sur 7)",
+      "dueOn": "Date",
+      "branch": "Église locale",
+      "add": "Ajouter à l’échéancier",
+      "alert": "{count, plural, one {# paiement fournisseur à valider} other {# paiements fournisseurs à valider}} dans les 14 jours : {amount}.",
+      "see": "Voir l’échéancier"
     }
   },
   "ministries": {
@@ -9921,6 +10023,26 @@
           "Cliquez sur « Télécharger le fichier Excel »."
         ],
         "tip": "« Mon dernier choix » recoche les informations de votre dernier fichier sur cet appareil."
+      },
+      "financeAccounts": {
+        "title": "Caisses et taux de change",
+        "purpose": "Voir ce que contient chaque caisse, en créer une, et tenir le taux du dollar.",
+        "steps": [
+          "Touchez une caisse pour voir ses mouvements.",
+          "Pour en créer une, écrivez son nom et ce qu’elle contient déjà.",
+          "Quand le taux change, écrivez la date et le nouveau taux."
+        ],
+        "tip": "Un nouveau taux ne change que les montants à partir de sa date."
+      },
+      "financeSuppliers": {
+        "title": "Paiements aux fournisseurs",
+        "purpose": "Suivre ce qui est dû à chaque fournisseur et l’envoyer aux Finances à temps.",
+        "steps": [
+          "Ajoutez une ligne par date de paiement.",
+          "14 jours avant la date, le paiement passe à « À valider ».",
+          "Choisissez la caisse, puis « Valider et envoyer aux Finances »."
+        ],
+        "tip": "La demande suit ensuite le circuit habituel dans « Demandes »."
       }
     },
     "tour": {

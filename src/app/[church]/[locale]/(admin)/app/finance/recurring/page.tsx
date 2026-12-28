@@ -10,9 +10,9 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { saveRecurringItem } from "@/modules/finance/actions";
-import { CURRENCIES, EXPENSE_KINDS, FREQUENCIES, isFrequency, isRubric, occurrences, RUBRICS } from "@/modules/finance/model";
+import { CURRENCIES, EXPENSE_KINDS, FREQUENCIES, isFrequency, isRubric, occurrences, RUBRICS, supplierState } from "@/modules/finance/model";
 import { FinanceNav } from "@/modules/finance/nav";
-import { loadAccounts, loadRecurringItems } from "@/modules/finance/queries";
+import { loadAccounts, loadRecurringItems, loadSupplierSchedule } from "@/modules/finance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
@@ -35,13 +35,15 @@ export default async function FinanceRecurringPage() {
   await connection();
   const today = todayIn(church.timeZone);
   const horizon = new Date(Date.parse(`${today}T00:00:00Z`) + 60 * 86400000).toISOString().slice(0, 10);
-  const [accounts, items] = await Promise.all([loadAccounts(access), loadRecurringItems(access)]);
+  const [accounts, items, suppliers] = await Promise.all([loadAccounts(access), loadRecurringItems(access), loadSupplierSchedule(access)]);
   const accountName = new Map(accounts.map((account) => [account.id, account.name]));
   const canManage = access.can("finance.manage");
   const money = (amount: number, currency: string) => formatMoney(amount, currency === "CDF" ? "CDF" : "USD", locale);
+  const owed = suppliers.filter((payment) => payment.due_on <= horizon && ["upcoming", "toValidate"].includes(supplierState(payment, today)));
   const due = items
     .filter((item) => item.active)
-    .flatMap((item) => occurrences(item, today, horizon).map((date) => ({ date, item })))
+    .flatMap((item) => occurrences(item, today, horizon).map((date) => ({ date, item: { label: item.label, amount: item.amount, currency: item.currency } })))
+    .concat(owed.map((payment) => ({ date: payment.due_on, item: { label: `${payment.label} · ${payment.purchase}`, amount: payment.amount, currency: payment.currency } })))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.item.label.localeCompare(b.item.label)));
   const total = (currency: string) => due.filter((row) => row.item.currency === currency).reduce((sum, row) => sum + row.item.amount, 0);
   const fields = (item: Item | null) => (

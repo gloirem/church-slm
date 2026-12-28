@@ -58,6 +58,7 @@ export const MEMBER_PERMISSIONS = [
   "finance.enter",
   "finance.validate",
   "finance.manage", "finance.request", "finance.approve", "finance.authorize", "finance.giving",
+  "logistics.manage",
   "ministries.view",
   "ministries.manage",
   "social.view",

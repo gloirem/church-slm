@@ -2,7 +2,7 @@ import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { connection } from "next/server";
-import { DEFAULT_THRESHOLDS, PAGE_SIZE, type GivingStatement, type Receipt, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds, type GiftDesk } from "./model";
+import { DEFAULT_THRESHOLDS, PAGE_SIZE, type GivingStatement, type Receipt, type BudgetReport, type EntryStatus, type FinanceDashboard, type FinanceReport, type ProjectReport, type Thresholds, type GiftDesk, type SupplierPayment } from "./model";
 import { lookupOrganization } from "@/services/supabase/lookups";
 
 export async function loadFinanceDashboard(access: MembersAccess, from: string, to: string): Promise<FinanceDashboard | null> {
@@ -84,17 +84,25 @@ export async function loadRequests(access: MembersAccess) {
   await access.supabase.rpc("fin_generate_due", { p_organization_id: access.organizationId });
   const { data: requests } = await access.supabase
     .from("fin_requests")
-    .select("id, reference, kind, rubric, subject, beneficiary, currency, amount, due_on, justification, auto, circuit, step, status, requested_by_name, reject_reason, paid_on, account_id, created_at")
+    .select("id, reference, kind, rubric, subject, beneficiary, currency, amount, due_on, justification, auto, circuit, step, round, status, requested_by_name, reject_reason, paid_on, account_id, created_at")
     .eq("organization_id", access.organizationId)
     .order("created_at", { ascending: false })
     .limit(200);
   if (!requests || requests.length === 0) return [];
-  const { data: events } = await access.supabase
+  const ids = requests.map((request) => request.id);
+  const [{ data: events }, { data: files }] = await Promise.all([access.supabase
     .from("fin_request_events")
-    .select("request_id, action, step_code, actor, actor_name, note, created_at")
-    .in("request_id", requests.map((request) => request.id))
-    .order("created_at");
-  return requests.map((request) => ({ ...request, amount: Number(request.amount), events: (events ?? []).filter((event) => event.request_id === request.id) }));
+    .select("request_id, action, step_code, actor, actor_name, note, round, created_at")
+    .in("request_id", ids)
+    .order("created_at"),
+    access.supabase.from("fin_request_files").select("id, request_id, name, added_by_name, created_at").in("request_id", ids).order("created_at"),
+  ]);
+  return requests.map((request) => ({
+    ...request,
+    amount: Number(request.amount),
+    events: (events ?? []).filter((event) => event.request_id === request.id),
+    files: (files ?? []).filter((file) => file.request_id === request.id),
+  }));
 }
 export type RequestRow = Awaited<ReturnType<typeof loadRequests>>[number];
 
@@ -281,4 +289,51 @@ export async function loadReconciliations(access: MembersAccess) {
     .order("created_at", { ascending: false })
     .limit(30);
   return (data ?? []).map((row) => ({ ...row, statement_balance: Number(row.statement_balance), book_balance: Number(row.book_balance), cleared_balance: Number(row.cleared_balance), difference: Number(row.difference) }));
+}
+
+/** Every cash box with its balances at `to` and what came in and went out since `from`. */
+export async function loadAccountsOverview(access: MembersAccess, from: string, to: string) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.rpc("fin_accounts_overview", { p_organization_id: access.organizationId, p_from: from, p_to: to });
+  return data ?? [];
+}
+
+export async function loadRates(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.from("fin_exchange_rates").select("id, effective_on, cdf_per_usd").eq("organization_id", access.organizationId).order("effective_on", { ascending: false });
+  return (data ?? []).map((row) => ({ ...row, cdf_per_usd: Number(row.cdf_per_usd) }));
+}
+
+export async function loadBranchChoices(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.from("branches").select("id, name").eq("organization_id", access.organizationId).is("archived_at", null).order("is_headquarters", { ascending: false }).order("name");
+  return data ?? [];
+}
+
+/** The movements of one cash box over a period, newest first. */
+export async function loadAccountMovements(access: MembersAccess, accountId: string, from: string, to: string, currency?: string) {
+  if (!access.supabase || !access.organizationId) return { rows: [], total: 0 };
+  let query = access.supabase
+    .from("fin_entries")
+    .select("id, entry_date, direction, currency, amount, category, note, status", { count: "exact" })
+    .eq("organization_id", access.organizationId)
+    .eq("account_id", accountId)
+    .gte("entry_date", from)
+    .lte("entry_date", to);
+  if (currency) query = query.eq("currency", currency);
+  const { data, count } = await query.order("entry_date", { ascending: false }).order("created_at", { ascending: false }).limit(100);
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export async function loadSupplierSchedule(access: MembersAccess): Promise<SupplierPayment[]> {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.rpc("fin_supplier_schedule", { p_organization_id: access.organizationId });
+  return (data ?? []).map((row) => ({ ...row, amount: Number(row.amount), request_amount: row.request_amount === null ? null : Number(row.request_amount) }));
+}
+
+/** Names only: logistics chooses a cash box without seeing what it holds. */
+export async function loadAccountNames(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.rpc("fin_account_names", { p_organization_id: access.organizationId });
+  return data ?? [];
 }

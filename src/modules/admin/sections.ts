@@ -95,7 +95,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   social: { any: ["social.view", "social.approve", "social.manage", "social.treasury"], department: true },
   evangelism: { any: ["evangelism.view", "evangelism.manage", "evangelism.approve"], department: true },
   hr: { any: ["hr.view", "hr.manage", "hr.payroll", "hr.approve"] },
-  finance: { any: ["finance.view", "finance.enter", "finance.validate", "finance.giving", "finance.request", "finance.approve", "finance.authorize", "finance.manage"] },
+  finance: { any: ["finance.view", "finance.enter", "finance.validate", "finance.giving", "finance.request", "finance.approve", "finance.authorize", "finance.manage", "logistics.manage"] },
   website: { any: ["cms.view", "cms.create", "cms.edit", "cms.approve", "cms.publish", "cms.archive", "inquiries.view", "inquiries.manage"] },
   reports: { any: ["persons.view", "attendance.view", "finance.view", "reading.view", "ministries.view", "care.dashboard", "governance.view", "events.view", "academy.view", "comms.view", "hr.view"] },
   governance: { any: ["governance.view", "governance.manage", "governance.approve", "access.view", "audit.view", "privacy.manage", "facilities.view", "facilities.manage"] },
@@ -131,7 +131,7 @@ export const CARE_TOOLS = ["discipleship", "groups", "appointments"];
 /** Screens of Division 04 below `/app/reading`. */
 export const READING_TOOLS = ["dashboard", "devotionals", "formation", "messages"];
 /** Screens of Division 07 below `/app/finance`. */
-export const FINANCE_TOOLS = ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "mobile", "budget", "projects", "reports", "closing", "audit", "entries", "import"];
+export const FINANCE_TOOLS = ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "mobile", "budget", "projects", "reports", "closing", "audit", "entries", "import", "accounts", "suppliers"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Records below `/app/academy`. */
 export const ACADEMY_RECORDS = ["courses", "classes", "students"];

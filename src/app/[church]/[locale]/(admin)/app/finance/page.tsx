@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { localizePath } from "@/lib/routing";
 import { buttonClasses } from "@/components/ui/button";
 import { AreaLines, Donut, HBars, Kpi } from "@/components/ui/charts";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,8 +16,8 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { recordEntry } from "@/modules/finance/actions";
-import { CURRENCIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, isPeriod, isRubric, PERIODS, periodRange, RUBRICS, topSlices } from "@/modules/finance/model";
-import { loadFinanceDashboard } from "@/modules/finance/queries";
+import { CURRENCIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, isPeriod, isRubric, PERIODS, periodRange, RUBRICS, supplierState, topSlices } from "@/modules/finance/model";
+import { loadFinanceDashboard, loadSupplierSchedule } from "@/modules/finance/queries";
 import { FinanceNav } from "@/modules/finance/nav";
 import { PaymentFields } from "@/modules/finance/payment-fields";
 import { getMembersAccess } from "@/modules/members/access";
@@ -32,13 +34,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FinancePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [query, church, locale, t, formLabels] = await Promise.all([searchParams, getCurrentChurch(), getCurrentLocale(), getTranslations("finance"), getFormLabels()]);
   const access = await getMembersAccess(church.slug);
+  if (!access.can("finance.view") && access.can("logistics.manage")) redirect(localizePath(locale, "/app/finance/suppliers"));
   if (!access.can("finance.view")) return <NoAccess />;
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
   await connection();
   const today = todayIn(church.timeZone);
   const period = isPeriod(query.p) ? query.p : "year";
   const range = periodRange(period, today);
-  const data = await loadFinanceDashboard(access, range.from, range.to);
+  const [data, suppliers] = await Promise.all([loadFinanceDashboard(access, range.from, range.to), loadSupplierSchedule(access)]);
+  const owed = suppliers.filter((payment) => supplierState(payment, today) === "toValidate");
+  const owedIn = (currency: "USD" | "CDF") => owed.filter((payment) => payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
   const usd = (value: number) => formatMoney(value, "USD", locale);
   const short = (value: number) => formatNumber(Math.round(value), locale);
   const round = (value: number) => `${short(value)} USD`;
@@ -76,6 +81,13 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           </Link>
         ))}
       </nav>
+
+      {owed.length > 0 && (
+        <Notice tone="pending">
+          {t("suppliersPage.alert", { count: owed.length, amount: (["USD", "CDF"] as const).filter((currency) => owedIn(currency) > 0).map((currency) => formatMoney(owedIn(currency), currency, locale)).join(" + ") })}{" "}
+          <Link href="/app/finance/suppliers" className="font-semibold underline">{t("suppliersPage.see")}</Link>
+        </Notice>
+      )}
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label={t("kpi.income")} value={round(data.income_usd)} trend={data.months.map((month) => Number(month.income))} />

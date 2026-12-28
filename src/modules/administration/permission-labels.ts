@@ -94,6 +94,7 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
       "finance.request": ["Demander un décaissement", "Submit a disbursement request"],
       "finance.approve": ["Donner l’accord pastoral sur un décaissement", "Give the pastoral approval on a disbursement"],
       "finance.authorize": ["Autoriser ou contresigner un décaissement", "Authorize or counter-sign a disbursement"],
+      "logistics.manage": ["Suivre les paiements aux fournisseurs et les envoyer aux Finances", "Follow supplier payments and send them to Finance"],
       "finance.manage": ["Gérer comptes, taux, budget, projets et imports", "Manage accounts, rates, budget, projects and imports"],
     },
   },

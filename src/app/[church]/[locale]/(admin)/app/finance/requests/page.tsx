@@ -12,6 +12,8 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { payRequest, saveThresholds, signRequest, submitRequest } from "@/modules/finance/actions";
+import { resubmitRequest } from "@/modules/finance/desk-actions";
+import { RequestFiles } from "@/modules/finance/request-files";
 import { CURRENCIES, isRequestFilter, isRequestStatus, isRubric, REQUEST_FILTERS, RUBRICS, STEP_KEYS, STEP_PERMISSIONS, type RequestFilter } from "@/modules/finance/model";
 import { FinanceNav } from "@/modules/finance/nav";
 import { loadAccounts, loadRequests, loadThresholds, type RequestRow } from "@/modules/finance/queries";
@@ -37,7 +39,7 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
   const accountName = new Map(accounts.map((account) => [account.id, account.name]));
   const stepCode = (request: RequestRow) => request.circuit[request.step] ?? 0;
   const canSign = (request: RequestRow) =>
-    request.status === "in_progress" && access.can(STEP_PERMISSIONS[stepCode(request)] ?? "finance.authorize") && !request.events.some((event) => event.action === "approved" && event.actor === access.userId);
+    request.status === "in_progress" && access.can(STEP_PERMISSIONS[stepCode(request)] ?? "finance.authorize") && !request.events.some((event) => event.action === "approved" && event.round === request.round && event.actor === access.userId);
   const canPay = (request: RequestRow) => request.status === "authorized" && access.can("finance.enter");
   const matches: Record<RequestFilter, (request: RequestRow) => boolean> = {
     mine: (request) => canSign(request) || canPay(request),
@@ -47,6 +49,8 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
     rejected: (request) => request.status === "rejected",
     all: () => true,
   };
+  const canAttach = (["finance.request", "finance.enter", "finance.validate", "finance.approve", "finance.authorize"] as const).some((permission) => access.can(permission));
+  const fileLabels = { title: t("requests.files"), none: t("requests.filesNone"), add: t("requests.addFile"), saving: t("requests.savingFile"), failed: t("requests.fileFailed"), open: t("requests.openFile"), close: t("requests.closeFile") };
   const mine = requests.filter(matches.mine).length;
   const filter: RequestFilter = isRequestFilter(query.f) ? query.f : mine > 0 ? "mine" : "in_progress";
   const shown = requests.filter(matches[filter]);
@@ -118,6 +122,25 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
                   </li>
                 </ol>
                 {status === "rejected" && request.reject_reason && <Notice tone="error">{t("requests.rejectedFor", { reason: request.reject_reason })}</Notice>}
+                <RequestFiles
+                  requestId={request.id}
+                  canAdd={canAttach && status !== "paid" && request.files.length < 8}
+                  labels={fileLabels}
+                  files={request.files.map((file) => ({ id: file.id, name: file.name, detail: `${file.added_by_name ?? "—"} · ${formatShortDate(file.created_at, locale, church.timeZone)}` }))}
+                />
+                {status === "rejected" && access.can("finance.request") && (
+                  <details className="border-t border-neutral-200 pt-3">
+                    <summary className="cursor-pointer py-2 text-body-sm font-semibold text-link">{t("requests.correct")}</summary>
+                    <p className="mb-3 text-body-sm text-neutral-700">{t("requests.correctBody")}</p>
+                    <ActionForm action={resubmitRequest.bind(null, request.id, request.rubric)} labels={formLabels} submitLabel={t("requests.resubmit")} connected>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Input id={`ra_${request.id}`} name="amount" inputMode="decimal" label={`${t("record.amount")} (${request.currency})`} defaultValue={String(request.amount)} required autoComplete="off" />
+                        <Input id={`rb_${request.id}`} name="beneficiary" label={t("requests.beneficiary")} defaultValue={request.beneficiary ?? ""} maxLength={160} autoComplete="off" />
+                      </div>
+                      <Textarea id={`rj_${request.id}`} name="justification" rows={3} label={t("requests.correctReason")} helper={t("requests.justificationHelper")} defaultValue={request.justification} maxLength={600} required />
+                    </ActionForm>
+                  </details>
+                )}
                 {canSign(request) && (
                   <div className="flex flex-wrap items-start gap-3 border-t border-neutral-200 pt-3">
                     <ActionForm action={signRequest.bind(null, request.id, "approved")} labels={formLabels} submitLabel={t("requests.approve", { step: t(`steps.${STEP_KEYS[stepCode(request)] ?? "council"}`) })} connected quiet>
@@ -146,7 +169,7 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
                         <span className="text-neutral-600 tabular-nums">{formatShortDate(event.created_at, locale, church.timeZone)}</span> ·{" "}
                         {event.action === "approved" || event.action === "rejected"
                           ? t(`requests.events.${event.action}`, { step: t(`steps.${STEP_KEYS[event.step_code ?? 0] ?? "council"}`) })
-                          : t(`requests.events.${event.action === "generated" ? "generated" : event.action === "paid" ? "paid" : "submitted"}`)}{" "}
+                          : t(`requests.events.${event.action === "generated" ? "generated" : event.action === "paid" || event.action === "resubmitted" || event.action === "attached" ? event.action : "submitted"}`)}{" "}
                         · {event.actor_name ?? "—"}
                         {event.note && ` · « ${event.note} »`}
                       </li>
