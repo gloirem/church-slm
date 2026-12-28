@@ -11,6 +11,7 @@ import { formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
+import { loadActivityBudget } from "@/modules/activities/queries";
 import { saveBudget } from "@/modules/finance/actions";
 import { BUDGET_EXPENSE, BUDGET_INCOME, budgetRows, isRubric, occurrences, type BudgetRow } from "@/modules/finance/model";
 import { FinanceNav } from "@/modules/finance/nav";
@@ -39,13 +40,13 @@ export default async function FinanceBudgetPage({ searchParams }: { searchParams
   const thisYear = Number(todayIn(church.timeZone).slice(0, 4));
   const asked = Number(typeof query.year === "string" ? query.year : "");
   const year = Number.isInteger(asked) && asked >= 2020 && asked <= 2100 ? asked : thisYear;
-  const [report, items, ministryBudgets, tm] = await Promise.all([loadBudgetReport(access, year), loadRecurringItems(access), loadMinistryBudgets(access, year), getTranslations("ministries")]);
+  const [activities, report, items, ministryBudgets, tm] = await Promise.all([loadActivityBudget(access, year), loadBudgetReport(access, year), loadRecurringItems(access), loadMinistryBudgets(access, year), getTranslations("ministries")]);
   if (!report) return <NoAccess />;
   const rate = report.rate ?? 0;
   const fixed = items
     .filter((item) => item.active && item.rubric === "fixes")
     .reduce((sum, item) => sum + occurrences(item, `${year}-01-01`, `${year}-12-31`).length * (item.currency === "USD" ? item.amount : rate > 0 ? item.amount / rate : 0), 0);
-  const { income, expense } = budgetRows(report, fixed);
+  const { income, expense } = budgetRows(report, fixed, activities);
   const sum = (rows: BudgetRow[], field: "budget" | "actual") => rows.reduce((total, row) => total + row[field], 0);
   const usd = (value: number) => `${formatNumber(Math.round(value), locale)}\u00a0USD`;
   const line = (direction: "in" | "out", key: string) => report.lines.find((row) => row.direction === direction && row.key === key)?.amount ?? 0;
@@ -70,6 +71,11 @@ export default async function FinanceBudgetPage({ searchParams }: { searchParams
                 <td className="py-2.5 pr-3 font-medium text-neutral-900">
                   {label(direction, row.key)}
                   {row.computed && <span className="block text-caption font-normal text-neutral-600">{t(`budgetPage.computed.${row.key === "fixes" ? "fixes" : "dimes"}`)}</span>}
+                  {row.activities !== undefined && (
+                    <span className="block text-caption font-normal text-neutral-600">
+                      {direction === "in" ? t("budgetPage.fromActivities", { amount: usd(row.activities) }) : t("budgetPage.forActivities", { count: activities.count, amount: usd(row.activities), left: usd(row.budget - row.activities) })}
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-2.5 text-right">{formatNumber(Math.round(row.budget), locale)}</td>
                 <td className="px-3 py-2.5 text-right font-semibold">{formatNumber(Math.round(row.actual), locale)}</td>

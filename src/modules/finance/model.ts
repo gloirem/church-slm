@@ -179,16 +179,21 @@ export interface BudgetRow {
   budget: number;
   actual: number;
   computed?: boolean;
+  /** The part of this row that comes from the calendar of activities. */
+  activities?: number;
 }
 /**
  * Budget against actual for one year, in dollars. `fixed` is the year's total of
- * scheduled fixed costs. Income categories with no budget line are listed after the budgeted ones.
+ * scheduled fixed costs. Activities are paid from the special programmes line, which grows only
+ * when they cost more than it; what they bring in adds to the other contributions. Income categories with no budget line are listed after the budgeted ones.
  */
-export function budgetRows(report: BudgetReport, fixed: number): { income: BudgetRow[]; expense: BudgetRow[] } {
+export function budgetRows(report: BudgetReport, fixed: number, activities = { expense: 0, income: 0 }): { income: BudgetRow[]; expense: BudgetRow[] } {
   const line = (direction: string, key: string) => Number(report.lines.find((row) => row.direction === direction && row.key === key)?.amount ?? 0);
   const actualIn = new Map(report.income.map((row) => [row.key, Number(row.usd)]));
   const actualOut = new Map(report.expense.map((row) => [row.key, Number(row.usd)]));
   const income: BudgetRow[] = BUDGET_INCOME.map((key) => ({ key, budget: line("in", key), actual: actualIn.get(key) ?? 0 }));
+  const other = income.find((row) => row.key === "Autre contribution");
+  if (other && activities.income > 0) Object.assign(other, { budget: other.budget + activities.income, activities: activities.income });
   for (const [key, actual] of actualIn) if (!(BUDGET_INCOME as readonly string[]).includes(key)) income.push({ key, budget: 0, actual });
   const tithes = Math.round((line("in", "Dîme") + line("in", "Offrande")) * TITHE_OF_TITHES * 100) / 100;
   const expense: BudgetRow[] = [
@@ -196,6 +201,8 @@ export function budgetRows(report: BudgetReport, fixed: number): { income: Budge
     { key: "dimes", budget: tithes, actual: actualOut.get("dimes") ?? 0, computed: true },
     ...BUDGET_EXPENSE.map((key) => ({ key, budget: line("out", key), actual: actualOut.get(key) ?? 0 })),
   ];
+  const programmes = expense.find((row) => row.key === "prog");
+  if (programmes && activities.expense > 0) Object.assign(programmes, { budget: Math.max(programmes.budget, activities.expense), activities: activities.expense });
   if ((actualOut.get("none") ?? 0) > 0) expense.push({ key: "none", budget: 0, actual: actualOut.get("none") ?? 0 });
   return { income, expense };
 }

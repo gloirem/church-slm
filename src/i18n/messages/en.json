@@ -402,6 +402,7 @@
       "evangelism": "Evangelism",
       "hr": "Human resources",
       "communications": "Communications",
+      "activities": "Activities",
       "events": "Events",
       "governance": "Governance",
       "interviews": "Pastoral interviews",
@@ -680,7 +681,8 @@
       "phoneTaken": "this number already opens another account",
       "phoneOnlyLogin": "this account has no e-mail address, so it must keep a number",
       "referenceUsed": "already recorded",
-      "referenceInvalid": "copy the code as it is in the message"
+      "referenceInvalid": "copy the code as it is in the message",
+      "periodOutside": "a speaker’s days must fall within the dates of the activity"
     },
     "status": {
       "draft": "Draft",
@@ -3726,7 +3728,9 @@
       },
       "edit": "Set the {year} budget",
       "editBody": "Yearly amounts in dollars. Fixed costs and the tithe of tithes are computed by themselves.",
-      "save": "Save the budget"
+      "save": "Save the budget",
+      "forActivities": "including {amount} for {count, plural, one {# activity} other {# activities}} · {left} left",
+      "fromActivities": "including {amount} of contributions to activities"
     },
     "projectsPage": {
       "title": "Special projects and pledges",
@@ -7808,6 +7812,247 @@
       "invitationHelp": "The message that makes people want to come. It shows on the website under the poster."
     }
   },
+  "activities": {
+    "title": "Activities",
+    "one": "Activity",
+    "yearTitle": "Activities calendar {year}",
+    "body": "Everything the church plans for the year: dates, speakers, budget and what is left to prepare.",
+    "preview": "Sign in to see the activities calendar.",
+    "notFound": "This activity does not exist, or no longer does.",
+    "back": "See the calendar",
+    "backTo": "Calendar {year}",
+    "new": "New activity",
+    "newBody": "Give at least the name and the date. The usual actions (budget, place, posters, review…) are created with their dates.",
+    "print": "Print",
+    "download": "Add to my calendar",
+    "fileName": "{church}, activities {year}",
+    "yearLabel": "Year",
+    "viewLabel": "View",
+    "categoryLabel": "Category",
+    "allCategories": "All",
+    "views": {
+      "year": "Year",
+      "month": "Month",
+      "list": "List"
+    },
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthEmpty": "No activity this month.",
+    "yearNote": "Dashed: a proposal, or dates to confirm.",
+    "yearNoteToday": "Red line: today. Dashed: a proposal, or dates to confirm.",
+    "categories": {
+      "priere": "Prayer and consecration",
+      "seminaire": "Seminar and teaching",
+      "fete": "Christian feast",
+      "retraite": "Retreat",
+      "evang": "Evangelism",
+      "famille": "Couples and families",
+      "jeunesse": "Youth",
+      "culte": "Special service"
+    },
+    "states": {
+      "upcoming": "Upcoming",
+      "ongoing": "Under way",
+      "ended": "Over",
+      "done": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "proposed": "Proposed",
+    "toConfirm": "dates to confirm",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "inDays": "{count, plural, =0 {today} one {tomorrow} other {in # days}}",
+    "budgetOf": "budget {amount}",
+    "tasksDone": "{done}/{total} actions done",
+    "nextUp": "Next activity:",
+    "datesToConfirm": "{count, plural, one {# activity still has dates to confirm.} other {# activities still have dates to confirm.}}",
+    "kpi": {
+      "activities": "Activities",
+      "budget": "Planned budget",
+      "net": "{income} expected in, {net} net",
+      "tasks": "Actions done",
+      "late": "{count, plural, one {# late} other {# late}}",
+      "noLate": "nothing late",
+      "paid": "Paid by Finance",
+      "engaged": "{amount} committed",
+      "toConfirm": "Dates to confirm",
+      "start": "Start"
+    },
+    "proposal": {
+      "title": "{count, plural, one {# proposed activity is waiting for approval} other {# proposed activities are waiting for approval}}",
+      "body": "Check the dates and budgets, then approve the whole calendar at once.",
+      "wait": "The pastor still has to approve this calendar.",
+      "validate": "Approve the {year} calendar",
+      "confirm": "{count, plural, one {Approve the activity proposed for {year}?} other {Approve the # activities proposed for {year}?}}"
+    },
+    "ended": {
+      "title": "{count, plural, one {# past activity is still open} other {# past activities are still open}}",
+      "body": "Open each one to write its results, or close them all now: the results can be written later.",
+      "close": "Close them all",
+      "confirm": "{count, plural, one {Close this activity?} other {Close these # activities?}}"
+    },
+    "empty": {
+      "title": "No activity in {year}",
+      "body": "Add the first one with “New activity”.",
+      "copyBody": "Start from the {last} calendar: same activities and budgets, one year later. The dates will be to confirm.",
+      "copy": "Take the {last} calendar"
+    },
+    "week": {
+      "title": "To do within 7 days",
+      "body": "Late actions are included.",
+      "none": "Nothing to prepare this week.",
+      "more": "{count, plural, one {See one more action} other {See # more actions}}"
+    },
+    "upcoming": "Coming up",
+    "upcomingNone": "No upcoming activity.",
+    "table": {
+      "title": "Budget follow-up",
+      "body": "Amounts in dollars. Cancelled activities do not count.",
+      "activity": "Activity",
+      "budget": "Budget",
+      "income": "Expected income",
+      "paid": "Paid",
+      "engaged": "Committed",
+      "tasks": "Actions",
+      "state": "Status",
+      "total": "Total"
+    },
+    "edit": "Edit",
+    "save": "Save",
+    "add": "Add",
+    "remove": "Remove",
+    "delete": "Delete the activity",
+    "deleteConfirm": "Delete “{title}” with its budget and actions? This cannot be undone.",
+    "sheet": "Details",
+    "sheetEmpty": "Only the name and the dates are known so far.",
+    "editSheet": "Edit the details",
+    "noPeriod": "days to be set",
+    "daysFree": "{count, plural, one {One day has no speaker: {days}} other {# days have no speaker: {days}}}",
+    "form": {
+      "title": "Name of the activity",
+      "category": "Category",
+      "lead": "Person in charge",
+      "startsOn": "First day",
+      "startsOnNote": "If you change this day, actions not done yet and speakers’ days follow.",
+      "endsOn": "Last day",
+      "endsOnNote": "Leave empty for a single day.",
+      "datesToConfirm": "The dates are still to be confirmed",
+      "theme": "Theme",
+      "place": "Place",
+      "audience": "Who it is for",
+      "expected": "Expected participants",
+      "goal": "Goal",
+      "description": "Description",
+      "notes": "Notes",
+      "speakers": "Speakers",
+      "speakersNote": "Leave the name empty to save nothing.",
+      "speakerName": "Name",
+      "speakerFrom": "From",
+      "speakerTo": "To",
+      "speakerTopic": "Topic",
+      "speakerContact": "Phone",
+      "speakerAdd": "Add a speaker",
+      "speakerRemove": "Remove",
+      "status": "Status",
+      "statusPlanned": "Planned",
+      "statusCancelled": "Cancelled",
+      "branch": "Local church",
+      "create": "Create the activity",
+      "save": "Save the details"
+    },
+    "lines": {
+      "title": "Budget of the activity",
+      "body": "In dollars. This spending is taken from the “Special programmes” line of the church’s budget.",
+      "out": "Planned spending",
+      "in": "Expected income",
+      "outNone": "No spending planned.",
+      "inNone": "No contribution expected.",
+      "outAdd": "Add spending",
+      "inAdd": "Add income",
+      "label": "Item",
+      "amount": "Amount in dollars",
+      "removeConfirm": "Remove “{label}”?"
+    },
+    "tasks": {
+      "title": "Actions",
+      "body": "Tick what is done. Dates are counted from the start of the activity.",
+      "none": "No action yet.",
+      "standard": "Create the usual actions",
+      "tick": "Mark as done",
+      "untick": "Put back to do",
+      "label": "Action",
+      "owner": "Person in charge",
+      "due": "To do by",
+      "add": "Add an action",
+      "removeConfirm": "Remove “{label}”?",
+      "doneOn": "done on {date} by {name}",
+      "dueOn": "by {date}",
+      "states": {
+        "done": "Done",
+        "late": "{count, plural, one {# day late} other {# days late}}",
+        "today": "Today",
+        "soon": "{count, plural, one {Tomorrow} other {In # days}}",
+        "undated": "No date"
+      }
+    },
+    "funds": {
+      "title": "Money asked from Finance",
+      "body": "Each request follows the usual signatures.",
+      "planned": "Planned budget",
+      "paid": "Paid",
+      "engaged": "Committed (asked or authorised)",
+      "left": "Left to ask for",
+      "over": "Over budget",
+      "ask": "Ask for a payment",
+      "send": "Send to Finance",
+      "account": "Cash box",
+      "dueOn": "Needed by",
+      "subjectAdvance": "Advance · {title} {year}",
+      "subjectOther": "Expenses · {title} {year}",
+      "reason": "{title}, {period}."
+    },
+    "results": {
+      "title": "Results",
+      "body": "Write what happened, then close the activity.",
+      "closed": "Closed on {date} by {name}.",
+      "write": "Write the results",
+      "participants": "Participants",
+      "new": "New people",
+      "cost": "Actual cost in dollars",
+      "good": "What went well",
+      "improve": "To improve",
+      "close": "Save and close",
+      "reopen": "Reopen the activity",
+      "of": "{count} expected",
+      "above": "{amount} more than planned",
+      "within": "{amount} less than planned",
+      "each": "{amount} per participant"
+    },
+    "log": {
+      "title": "History",
+      "none": "Nothing to show yet.",
+      "actions": {
+        "added": "Activity added",
+        "changed": "Details changed",
+        "removed": "Activity deleted",
+        "line_added": "Budget: item added",
+        "line_changed": "Budget: amount changed",
+        "line_removed": "Budget: item removed",
+        "task_added": "Action added",
+        "task_changed": "Action changed",
+        "task_done": "Action done",
+        "task_reopened": "Action put back to do",
+        "task_removed": "Action removed",
+        "tasks_created": "Usual actions created",
+        "results": "Results saved",
+        "closed": "Activity closed",
+        "reopened": "Activity reopened",
+        "validated": "Calendar approved",
+        "copied": "Calendar copied",
+        "closed_past": "Past activities closed",
+        "funds": "Money asked from Finance"
+      }
+    }
+  },
   "governance": {
     "title": "Insights",
     "description": "The leadership dashboard, analytics by period and saved reports. Every figure follows your access rights.",
@@ -10105,6 +10350,36 @@
           "Choose the cash box, then “Validate and send to Finance”."
         ],
         "tip": "The request then follows the usual circuit under “Requests”."
+      },
+      "activities": {
+        "title": "Activities",
+        "purpose": "The calendar of the year: each activity with its dates, budget and preparations.",
+        "steps": [
+          "Choose the year, then the Year, Month or List view.",
+          "Tap an activity to open it.",
+          "Tick what is done in “To do within 7 days”."
+        ],
+        "tip": "The activities’ budget goes into Finance → Budget by itself."
+      },
+      "activityNew": {
+        "title": "New activity",
+        "purpose": "Add an activity to the church’s calendar.",
+        "steps": [
+          "Give the name, the category and the date.",
+          "Add the speakers if you know them.",
+          "“Create the activity”: the usual actions appear with their dates."
+        ]
+      },
+      "activity": {
+        "title": "One activity",
+        "purpose": "All about one activity: details, budget, actions, money asked and results.",
+        "steps": [
+          "Add the planned spending and the expected income.",
+          "Tick each action when it is done.",
+          "“Ask for a payment” sends the request to Finance.",
+          "At the end, write the results and close it."
+        ],
+        "tip": "If you change the first day, actions not done yet follow."
       }
     },
     "tour": {

@@ -8942,6 +8942,7 @@ export type Database = {
       }
       fin_requests: {
         Row: {
+          activity_id: string | null
           round: number
           payroll_run_id: string | null
           mission_id: string | null
@@ -8977,6 +8978,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          activity_id?: string | null
           round?: number
           payroll_run_id?: string | null
           mission_id?: string | null
@@ -9012,6 +9014,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          activity_id?: string | null
           round?: number
           payroll_run_id?: string | null
           mission_id?: string | null
@@ -9435,6 +9438,237 @@ export type Database = {
           name?: string
           organization_id?: string
           request_id?: string
+        }
+        Relationships: []
+      }
+      church_activities: {
+        Row: {
+          id: string
+          organization_id: string
+          branch_id: string
+          title: string
+          category: string
+          starts_on: string
+          ends_on: string
+          dates_to_confirm: boolean
+          proposed: boolean
+          status: string
+          goal: string | null
+          description: string | null
+          theme: string | null
+          place: string | null
+          audience: string | null
+          lead: string | null
+          expected: number | null
+          notes: string | null
+          result_participants: number | null
+          result_new: number | null
+          result_cost: number | null
+          result_good: string | null
+          result_improve: string | null
+          closed_on: string | null
+          closed_by_name: string | null
+          source_key: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          branch_id: string
+          title: string
+          category: string
+          starts_on: string
+          ends_on: string
+          dates_to_confirm?: boolean
+          proposed?: boolean
+          status?: string
+          goal?: string | null
+          description?: string | null
+          theme?: string | null
+          place?: string | null
+          audience?: string | null
+          lead?: string | null
+          expected?: number | null
+          notes?: string | null
+          result_participants?: number | null
+          result_new?: number | null
+          result_cost?: number | null
+          result_good?: string | null
+          result_improve?: string | null
+          closed_on?: string | null
+          closed_by_name?: string | null
+          source_key?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          branch_id?: string
+          title?: string
+          category?: string
+          starts_on?: string
+          ends_on?: string
+          dates_to_confirm?: boolean
+          proposed?: boolean
+          status?: string
+          goal?: string | null
+          description?: string | null
+          theme?: string | null
+          place?: string | null
+          audience?: string | null
+          lead?: string | null
+          expected?: number | null
+          notes?: string | null
+          result_participants?: number | null
+          result_new?: number | null
+          result_cost?: number | null
+          result_good?: string | null
+          result_improve?: string | null
+          closed_on?: string | null
+          closed_by_name?: string | null
+          source_key?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      activity_speakers: {
+        Row: {
+          id: string
+          organization_id: string
+          activity_id: string
+          name: string
+          from_on: string | null
+          to_on: string | null
+          topic: string | null
+          contact: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          activity_id: string
+          name: string
+          from_on?: string | null
+          to_on?: string | null
+          topic?: string | null
+          contact?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          activity_id?: string
+          name?: string
+          from_on?: string | null
+          to_on?: string | null
+          topic?: string | null
+          contact?: string | null
+        }
+        Relationships: []
+      }
+      activity_lines: {
+        Row: {
+          id: string
+          organization_id: string
+          activity_id: string
+          direction: string
+          label: string
+          amount: number
+          position: number
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          activity_id: string
+          direction: string
+          label: string
+          amount: number
+          position?: number
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          activity_id?: string
+          direction?: string
+          label?: string
+          amount?: number
+          position?: number
+        }
+        Relationships: []
+      }
+      activity_tasks: {
+        Row: {
+          id: string
+          organization_id: string
+          activity_id: string
+          label: string
+          owner: string | null
+          due_on: string | null
+          done_on: string | null
+          done_by_name: string | null
+          reference: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          activity_id: string
+          label: string
+          owner?: string | null
+          due_on?: string | null
+          done_on?: string | null
+          done_by_name?: string | null
+          reference?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          activity_id?: string
+          label?: string
+          owner?: string | null
+          due_on?: string | null
+          done_on?: string | null
+          done_by_name?: string | null
+          reference?: string | null
+        }
+        Relationships: []
+      }
+      activity_log: {
+        Row: {
+          id: string
+          organization_id: string
+          branch_id: string
+          activity_id: string | null
+          actor_name: string
+          action: string
+          detail: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          branch_id: string
+          activity_id?: string | null
+          actor_name: string
+          action: string
+          detail: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          branch_id?: string
+          activity_id?: string | null
+          actor_name?: string
+          action?: string
+          detail?: string
+          created_at?: string
         }
         Relationships: []
       }
@@ -13222,6 +13456,21 @@ export type Database = {
       fin_supplier_save: { Args: { p_payment: string | null; p_branch: string | null; p_purchase: string; p_supplier: string; p_label: string; p_due_on: string; p_amount: number; p_currency: string; p_rubric: string }; Returns: string }
       fin_supplier_send: { Args: { p_payment: string; p_account: string }; Returns: string }
       fin_supplier_set_aside: { Args: { p_payment: string; p_reason: string | null }; Returns: string }
+      act_save: { Args: { p_activity: string | null; p_branch: string | null; p: Json }; Returns: string }
+      act_remove: { Args: { p_activity: string }; Returns: undefined }
+      act_line_save: { Args: { p_activity: string; p_line: string | null; p_direction: string; p_label: string; p_amount: number }; Returns: string }
+      act_line_remove: { Args: { p_line: string }; Returns: undefined }
+      act_task_save: { Args: { p_activity: string; p_task: string | null; p_label: string; p_owner: string | null; p_due_on: string | null }; Returns: string }
+      act_task_done: { Args: { p_task: string; p_done: boolean }; Returns: undefined }
+      act_task_remove: { Args: { p_task: string }; Returns: undefined }
+      act_tasks_standard: { Args: { p_activity: string }; Returns: undefined }
+      act_results: { Args: { p_activity: string; p: Json | null; p_status: string | null }; Returns: undefined }
+      act_validate_year: { Args: { p_organization_id: string; p_year: number }; Returns: number }
+      act_close_past: { Args: { p_organization_id: string; p_year: number }; Returns: number }
+      act_copy_year: { Args: { p_organization_id: string; p_year: number }; Returns: number }
+      act_request_funds: { Args: { p_activity: string; p_account: string; p_currency: string; p_amount: number; p_due_on: string | null; p_subject: string; p_justification: string }; Returns: string }
+      act_finance: { Args: { p_organization_id: string }; Returns: { activity_id: string; request_id: string; reference: string; subject: string; amount: number; currency: string; usd: number; status: string; created_at: string }[] }
+      act_budget: { Args: { p_organization_id: string; p_year: number }; Returns: { id: string; title: string; starts_on: string; proposed: boolean; expense: number; income: number }[] }
       fin_account_names: { Args: { p_organization_id: string }; Returns: { id: string; name: string }[] }
       fin_sign_request: { Args: { p_request: string; p_decision: string; p_note: string | null }; Returns: string }
       fin_pay_request: { Args: { p_request: string; p_on: string }; Returns: string }

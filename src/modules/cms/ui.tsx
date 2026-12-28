@@ -20,6 +20,7 @@ const FIELD_ERRORS = [
   "numberInvalid",
   "optionInvalid",
   "endBeforeStart",
+  "periodOutside",
   "hrefInvalid",
   "colourInvalid",
   "phoneInvalid",

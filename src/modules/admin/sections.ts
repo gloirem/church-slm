@@ -25,6 +25,7 @@ export interface AdminSection {
     | "finance"
     | "academy"
     | "communications"
+    | "activities"
     | "events"
     | "website"
     | "reports"
@@ -54,6 +55,7 @@ const SECTIONS: readonly AdminSection[] = [
   { key: "academy", segment: "academy", icon: "cap", group: "growth", module: "academy" },
   { key: "planning", segment: "planning", icon: "list", group: "growth", module: "planning" },
   { key: "communications", segment: "communications", icon: "mail", group: "operations", module: "messaging" },
+  { key: "activities", segment: "activities", icon: "calendar", group: "operations", module: "events" },
   { key: "events", segment: "events", icon: "calendar", group: "operations", module: "events" },
   { key: "attendance", segment: "attendance", icon: "calendar", group: "operations", module: "attendance" },
   { key: "ministries", segment: "ministries", icon: "users", group: "operations", module: "ministries" },
@@ -89,6 +91,7 @@ const SECTION_RULES: Record<AdminSection["key"], { any: readonly string[]; depar
   academy: { any: ["academy.view", "academy.manage", "academy.finance", "academy.certify"] },
   planning: { any: ["planning.view", "planning.manage", "planning.calendar", "sermons.draft"] },
   communications: { any: ["comms.view", "comms.send", "comms.approve", "comms.manage"], department: true },
+  activities: { any: ["events.view", "events.manage", "events.approve"] },
   events: { any: ["events.view", "events.manage", "events.approve", "events.checkin"] },
   attendance: { any: ["attendance.view", "attendance.record", "attendance.manage", "services.plan", "children.checkin", "children.care", "facilities.view", "facilities.book", "facilities.manage", "tasks.manage"] },
   ministries: { any: ["ministries.view", "ministries.manage"], department: true },
@@ -123,7 +126,7 @@ export const WEBSITE_SEGMENT = "website";
 export const MEMBERS_SEGMENT = "members";
 export const VISITORS_SEGMENT = "visitors";
 /** Divisions 02 and 04: a list, and one record addressed by its id. */
-export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "finance", "ministries", "social", "evangelism", "hr", "communications", "events"];
+export const RECORD_SEGMENTS = ["attendance", "reading", "care", "planning", "finance", "ministries", "social", "evangelism", "hr", "communications", "events", "activities"];
 /** Screens of Division 02 below `/app/attendance`. */
 export const OPERATIONS_TOOLS = ["volunteers", "facilities", "tasks", "dashboard"];
 /** Screens of Division 03 below `/app/care`. */
@@ -177,6 +180,7 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules" |
   if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
   // Pastoral interviews: the register, `new`, or one interview sheet.
   if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || UUID.test(deeper[1]));
+  if (segment === "activities" && deeper[0] === "new") return enabled && deeper.length === 1;
   if (segment === "ministries" && deeper[0] === "couples") return enabled && deeper.length === 1;
   // Reports of the week, and one department's questions.
   if (segment === "ministries" && deeper[0] === "service") return enabled && (deeper.length === 1 || (deeper.length === 2 && UUID.test(deeper[1])));

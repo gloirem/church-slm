@@ -402,6 +402,7 @@
       "evangelism": "Évangélisation",
       "hr": "Ressources humaines",
       "communications": "Communication",
+      "activities": "Activités",
       "events": "Événements",
       "governance": "Gouvernance",
       "interviews": "Entretiens pastoraux",
@@ -680,7 +681,8 @@
       "phoneTaken": "ce numéro ouvre déjà un autre compte",
       "phoneOnlyLogin": "ce compte n’a pas d’adresse e-mail : il doit garder un numéro",
       "referenceUsed": "déjà enregistrée",
-      "referenceInvalid": "copiez le code tel qu’il est dans le message"
+      "referenceInvalid": "copiez le code tel qu’il est dans le message",
+      "periodOutside": "les jours d’un intervenant doivent être compris dans les dates de l’activité"
     },
     "status": {
       "draft": "Brouillon",
@@ -3726,7 +3728,9 @@
       },
       "edit": "Établir le budget {year}",
       "editBody": "Montants annuels en dollars. Les charges fixes et la dîme des dîmes se calculent toutes seules.",
-      "save": "Enregistrer le budget"
+      "save": "Enregistrer le budget",
+      "forActivities": "dont {amount} pour {count, plural, one {# activité} other {# activités}} · reste {left}",
+      "fromActivities": "dont {amount} de participations aux activités"
     },
     "projectsPage": {
       "title": "Projets spéciaux et souscriptions",
@@ -7808,6 +7812,247 @@
       "invitationHelp": "Le message qui donne envie de venir. Il s’affiche sur le site sous l’affiche."
     }
   },
+  "activities": {
+    "title": "Activités",
+    "one": "Activité",
+    "yearTitle": "Calendrier des activités {year}",
+    "body": "Tout ce que l’église prévoit dans l’année : les dates, les intervenants, le budget et ce qu’il reste à préparer.",
+    "preview": "Connectez-vous pour voir le calendrier des activités.",
+    "notFound": "Cette activité n’existe pas ou plus.",
+    "back": "Voir le calendrier",
+    "backTo": "Calendrier {year}",
+    "new": "Nouvelle activité",
+    "newBody": "Donnez au moins le nom et la date. Les actions habituelles (budget, lieu, affiches, bilan…) sont créées avec leurs dates.",
+    "print": "Imprimer",
+    "download": "Ajouter à mon agenda",
+    "fileName": "{church}, activités {year}",
+    "yearLabel": "Année",
+    "viewLabel": "Affichage",
+    "categoryLabel": "Catégorie",
+    "allCategories": "Toutes",
+    "views": {
+      "year": "Année",
+      "month": "Mois",
+      "list": "Liste"
+    },
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "monthEmpty": "Aucune activité ce mois-ci.",
+    "yearNote": "En pointillés : proposition ou dates à confirmer.",
+    "yearNoteToday": "Trait rouge : aujourd’hui. En pointillés : proposition ou dates à confirmer.",
+    "categories": {
+      "priere": "Prière et consécration",
+      "seminaire": "Séminaire et enseignement",
+      "fete": "Fête chrétienne",
+      "retraite": "Retraite",
+      "evang": "Évangélisation",
+      "famille": "Couples et familles",
+      "jeunesse": "Jeunesse",
+      "culte": "Culte spécial"
+    },
+    "states": {
+      "upcoming": "À venir",
+      "ongoing": "En cours",
+      "ended": "Terminée",
+      "done": "Réalisée",
+      "cancelled": "Annulée"
+    },
+    "proposed": "Proposée",
+    "toConfirm": "dates à confirmer",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "inDays": "{count, plural, =0 {aujourd’hui} one {demain} other {dans # jours}}",
+    "budgetOf": "budget {amount}",
+    "tasksDone": "{done}/{total} actions faites",
+    "nextUp": "Prochaine activité :",
+    "datesToConfirm": "{count, plural, one {# activité a encore des dates à confirmer.} other {# activités ont encore des dates à confirmer.}}",
+    "kpi": {
+      "activities": "Activités",
+      "budget": "Budget prévu",
+      "net": "{income} attendus, soit {net} net",
+      "tasks": "Actions faites",
+      "late": "{count, plural, one {# en retard} other {# en retard}}",
+      "noLate": "rien en retard",
+      "paid": "Payé par les Finances",
+      "engaged": "{amount} engagés",
+      "toConfirm": "Dates à confirmer",
+      "start": "Début"
+    },
+    "proposal": {
+      "title": "{count, plural, one {# activité proposée attend la validation} other {# activités proposées attendent la validation}}",
+      "body": "Vérifiez les dates et les budgets, puis validez tout le calendrier d’un coup.",
+      "wait": "Le pasteur doit encore valider ce calendrier.",
+      "validate": "Valider le calendrier {year}",
+      "confirm": "{count, plural, one {Valider l’activité proposée pour {year} ?} other {Valider les # activités proposées pour {year} ?}}"
+    },
+    "ended": {
+      "title": "{count, plural, one {# activité terminée reste à clôturer} other {# activités terminées restent à clôturer}}",
+      "body": "Ouvrez chacune pour écrire son bilan, ou clôturez-les toutes maintenant : le bilan pourra être écrit plus tard.",
+      "close": "Tout clôturer",
+      "confirm": "{count, plural, one {Clôturer cette activité ?} other {Clôturer ces # activités ?}}"
+    },
+    "empty": {
+      "title": "Aucune activité en {year}",
+      "body": "Ajoutez la première avec « Nouvelle activité ».",
+      "copyBody": "Partez du calendrier {last} : mêmes activités et mêmes budgets, un an plus tard. Les dates seront à confirmer.",
+      "copy": "Reprendre le calendrier {last}"
+    },
+    "week": {
+      "title": "À faire dans les 7 jours",
+      "body": "Les actions en retard y figurent aussi.",
+      "none": "Rien à préparer cette semaine.",
+      "more": "{count, plural, one {Voir une autre action} other {Voir les # autres actions}}"
+    },
+    "upcoming": "Prochainement",
+    "upcomingNone": "Aucune activité à venir.",
+    "table": {
+      "title": "Suivi des budgets",
+      "body": "Montants en dollars. Les activités annulées ne comptent pas.",
+      "activity": "Activité",
+      "budget": "Budget",
+      "income": "Recettes attendues",
+      "paid": "Payé",
+      "engaged": "Engagé",
+      "tasks": "Actions",
+      "state": "État",
+      "total": "Total"
+    },
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "add": "Ajouter",
+    "remove": "Retirer",
+    "delete": "Supprimer l’activité",
+    "deleteConfirm": "Supprimer « {title} » avec son budget et ses actions ? On ne peut pas revenir en arrière.",
+    "sheet": "Fiche",
+    "sheetEmpty": "La fiche n’a que le nom et les dates pour l’instant.",
+    "editSheet": "Modifier la fiche",
+    "noPeriod": "jours à préciser",
+    "daysFree": "{count, plural, one {Un jour n’a pas d’intervenant : {days}} other {# jours n’ont pas d’intervenant : {days}}}",
+    "form": {
+      "title": "Nom de l’activité",
+      "category": "Catégorie",
+      "lead": "Responsable",
+      "startsOn": "Premier jour",
+      "startsOnNote": "Si vous changez ce jour, les actions non faites et les jours des intervenants suivent.",
+      "endsOn": "Dernier jour",
+      "endsOnNote": "Laissez vide pour une seule journée.",
+      "datesToConfirm": "Les dates restent à confirmer",
+      "theme": "Thème",
+      "place": "Lieu",
+      "audience": "Public visé",
+      "expected": "Participants attendus",
+      "goal": "Objectif",
+      "description": "Description",
+      "notes": "Notes",
+      "speakers": "Intervenants",
+      "speakersNote": "Laissez le nom vide pour ne rien enregistrer.",
+      "speakerName": "Nom",
+      "speakerFrom": "Du",
+      "speakerTo": "Au",
+      "speakerTopic": "Sujet",
+      "speakerContact": "Téléphone",
+      "speakerAdd": "Ajouter un intervenant",
+      "speakerRemove": "Retirer",
+      "status": "État",
+      "statusPlanned": "Prévue",
+      "statusCancelled": "Annulée",
+      "branch": "Église locale",
+      "create": "Créer l’activité",
+      "save": "Enregistrer la fiche"
+    },
+    "lines": {
+      "title": "Budget de l’activité",
+      "body": "En dollars. Ces dépenses sont prises sur la ligne « Programmes spéciaux » du budget de l’église.",
+      "out": "Dépenses prévues",
+      "in": "Recettes attendues",
+      "outNone": "Aucune dépense prévue.",
+      "inNone": "Aucune participation attendue.",
+      "outAdd": "Ajouter une dépense",
+      "inAdd": "Ajouter une recette",
+      "label": "Libellé",
+      "amount": "Montant en dollars",
+      "removeConfirm": "Retirer « {label} » ?"
+    },
+    "tasks": {
+      "title": "Actions à mener",
+      "body": "Cochez ce qui est fait. Les dates se comptent à partir du début de l’activité.",
+      "none": "Aucune action pour l’instant.",
+      "standard": "Créer les actions habituelles",
+      "tick": "Marquer comme fait",
+      "untick": "Remettre à faire",
+      "label": "Action",
+      "owner": "Responsable",
+      "due": "À faire pour le",
+      "add": "Ajouter une action",
+      "removeConfirm": "Retirer « {label} » ?",
+      "doneOn": "fait le {date} par {name}",
+      "dueOn": "pour le {date}",
+      "states": {
+        "done": "Fait",
+        "late": "{count, plural, one {En retard de # jour} other {En retard de # jours}}",
+        "today": "Aujourd’hui",
+        "soon": "{count, plural, one {Demain} other {Dans # jours}}",
+        "undated": "Sans date"
+      }
+    },
+    "funds": {
+      "title": "Argent demandé aux Finances",
+      "body": "Chaque demande suit le circuit de signatures habituel.",
+      "planned": "Budget prévu",
+      "paid": "Payé",
+      "engaged": "Engagé (demandé ou autorisé)",
+      "left": "Reste à demander",
+      "over": "Dépassement",
+      "ask": "Demander un décaissement",
+      "send": "Envoyer aux Finances",
+      "account": "Caisse",
+      "dueOn": "Pour le",
+      "subjectAdvance": "Avance · {title} {year}",
+      "subjectOther": "Dépenses · {title} {year}",
+      "reason": "{title}, {period}."
+    },
+    "results": {
+      "title": "Bilan",
+      "body": "Écrivez ce qui s’est passé, puis clôturez l’activité.",
+      "closed": "Clôturée le {date} par {name}.",
+      "write": "Écrire le bilan",
+      "participants": "Participants",
+      "new": "Nouvelles personnes",
+      "cost": "Coût réel en dollars",
+      "good": "Ce qui a bien marché",
+      "improve": "À améliorer",
+      "close": "Enregistrer et clôturer",
+      "reopen": "Rouvrir l’activité",
+      "of": "{count} attendus",
+      "above": "{amount} de plus que prévu",
+      "within": "{amount} de moins que prévu",
+      "each": "{amount} par participant"
+    },
+    "log": {
+      "title": "Historique",
+      "none": "Rien à montrer pour l’instant.",
+      "actions": {
+        "added": "Activité ajoutée",
+        "changed": "Fiche modifiée",
+        "removed": "Activité supprimée",
+        "line_added": "Budget : ligne ajoutée",
+        "line_changed": "Budget : montant modifié",
+        "line_removed": "Budget : ligne retirée",
+        "task_added": "Action ajoutée",
+        "task_changed": "Action modifiée",
+        "task_done": "Action faite",
+        "task_reopened": "Action remise à faire",
+        "task_removed": "Action retirée",
+        "tasks_created": "Actions habituelles créées",
+        "results": "Bilan enregistré",
+        "closed": "Activité clôturée",
+        "reopened": "Activité rouverte",
+        "validated": "Calendrier validé",
+        "copied": "Calendrier repris",
+        "closed_past": "Activités passées clôturées",
+        "funds": "Argent demandé aux Finances"
+      }
+    }
+  },
   "governance": {
     "title": "Pilotage",
     "description": "Tableau de bord de la direction, analyses par période et rapports enregistrés. Chaque chiffre respecte vos droits d’accès.",
@@ -10105,6 +10350,36 @@
           "Choisissez la caisse, puis « Valider et envoyer aux Finances »."
         ],
         "tip": "La demande suit ensuite le circuit habituel dans « Demandes »."
+      },
+      "activities": {
+        "title": "Activités",
+        "purpose": "Le calendrier de l’année : chaque activité avec ses dates, son budget et ses préparatifs.",
+        "steps": [
+          "Choisissez l’année, puis l’affichage Année, Mois ou Liste.",
+          "Touchez une activité pour ouvrir sa fiche.",
+          "Cochez les actions faites dans « À faire dans les 7 jours »."
+        ],
+        "tip": "Le budget des activités est repris tout seul dans Finances → Budget."
+      },
+      "activityNew": {
+        "title": "Nouvelle activité",
+        "purpose": "Ajouter une activité au calendrier de l’église.",
+        "steps": [
+          "Donnez le nom, la catégorie et la date.",
+          "Ajoutez les intervenants si vous les connaissez.",
+          "« Créer l’activité » : les actions habituelles apparaissent avec leurs dates."
+        ]
+      },
+      "activity": {
+        "title": "Une activité",
+        "purpose": "Tout sur une activité : fiche, budget, actions, argent demandé et bilan.",
+        "steps": [
+          "Ajoutez les dépenses prévues et les recettes attendues.",
+          "Cochez chaque action quand elle est faite.",
+          "« Demander un décaissement » envoie la demande aux Finances.",
+          "À la fin, écrivez le bilan et clôturez."
+        ],
+        "tip": "Si vous changez le premier jour, les actions non faites suivent."
       }
     },
     "tour": {

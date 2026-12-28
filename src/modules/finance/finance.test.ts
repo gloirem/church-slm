@@ -78,6 +78,14 @@ describe("finance control", () => {
     expect(rows.expense.find((row) => row.key === "logis")).toEqual({ key: "logis", budget: 6000, actual: 5400 });
     expect(rows.expense.at(-1)).toEqual({ key: "none", budget: 0, actual: 20 });
   });
+  it("takes activities out of the special programmes line and adds what they bring in", () => {
+    const report: Parameters<typeof budgetRows>[0] = { allowed: true, rate: 2500, lines: [{ direction: "out", key: "prog", amount: 40000 }, { direction: "in", key: "Autre contribution", amount: 27000 }], income: [], expense: [] };
+    const linked = budgetRows(report, 0, { expense: 39850, income: 4400 });
+    expect(linked.expense.find((row) => row.key === "prog")).toMatchObject({ budget: 40000, activities: 39850 });
+    expect(linked.income.find((row) => row.key === "Autre contribution")).toMatchObject({ budget: 31400, activities: 4400 });
+    expect(budgetRows(report, 0, { expense: 45000, income: 0 }).expense.find((row) => row.key === "prog")?.budget).toBe(45000);
+    expect(budgetRows(report, 0).expense.find((row) => row.key === "prog")).toEqual({ key: "prog", budget: 40000, actual: 0 });
+  });
   it("lists the last months, newest first", () => {
     expect(lastMonths("2027-02-10", 4)).toEqual(["2027-02", "2027-01", "2026-12", "2026-11"]);
   });
