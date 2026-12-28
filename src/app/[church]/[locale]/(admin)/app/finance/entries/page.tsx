@@ -14,6 +14,8 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { decideEntry } from "@/modules/finance/actions";
 import { isEntryStatus, isRubric, PAGE_SIZE } from "@/modules/finance/model";
 import { loadAccounts, loadEntries } from "@/modules/finance/queries";
+import { cancelEntry } from "@/modules/finance/detail-actions";
+import { ExplainForm } from "@/modules/finance/parts";
 import { FinanceNav } from "@/modules/finance/nav";
 import { paymentLabel } from "@/modules/finance/payment-fields";
 import { getMembersAccess } from "@/modules/members/access";
@@ -123,6 +125,14 @@ export default async function FinanceEntriesPage({ searchParams }: { searchParam
                         )}
                         {entry.note && <span className="block text-caption text-neutral-600">{entry.note}</span>}
                         {(paid.get(entry.id) || entry.receipt_number) && <span className="block text-caption text-neutral-600">{[paid.get(entry.id), entry.receipt_number ? t("entries.receiptNumber", { number: entry.receipt_number }) : null, entry.person_id ? t("entries.namedGift") : null].filter(Boolean).join(" · ")}</span>}
+                        {entry.explained_on && <span className="block text-caption text-neutral-600">{t("explain.by", { name: entry.explained_by ?? "—", date: formatShortDate(entry.explained_on, locale, "UTC") })}</span>}
+                        {entry.unjustified && status === "validated" && (canDecide || access.can("finance.manage")) && <ExplainForm id={entry.id} rubric={entry.rubric} labels={formLabels} />}
+                        {status === "pending" && entry.entered_by === access.userId && !entry.collection_id && access.can("finance.enter") && (
+                          <span className="mt-2 block">
+                            <span className="block text-caption text-neutral-600">{t("entries.yours")}</span>
+                            <ActionForm action={cancelEntry.bind(null, entry.id)} labels={formLabels} submitLabel={t("entries.takeBack")} variant="ghost" connected quiet confirm={t("entries.takeBackConfirm")} />
+                          </span>
+                        )}
                         {status === "pending" && canDecide && entry.entered_by !== access.userId && (
                           <span className="mt-2 flex flex-wrap items-start gap-2">
                             <ActionForm action={decideEntry.bind(null, entry.id, "validated")} labels={formLabels} submitLabel={t("entries.validate")} variant="secondary" connected quiet />

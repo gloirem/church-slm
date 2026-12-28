@@ -75,6 +75,8 @@ const ROUTES: readonly (readonly [pattern: string, key: string])[] = [
   ["/app/finance", "finance"],
   ["/app/finance/entries", "financeEntries"],
   ["/app/finance/income", "financeIncome"],
+  ["/app/finance/grid", "financeGrid"],
+  ["/app/finance/team", "financeTeam"],
   ["/app/finance/requests", "financeRequests"],
   ["/app/finance/accounts", "financeAccounts"],
   ["/app/finance/suppliers", "financeSuppliers"],

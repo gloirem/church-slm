@@ -695,7 +695,10 @@
       "checksMissing": "some points are not ticked: tick them, or tick this box",
       "hoursDisagree": "the time does not match the meter: correct it, or tick this box",
       "stockShort": "there are not enough parts in stock",
-      "serialUsed": "another asset already has this number"
+      "serialUsed": "another asset already has this number",
+      "gapReason": "the count does not match: explain the gap",
+      "belowPaid": "less than what is already paid",
+      "percentInvalid": "a percentage (e.g. 10 or -5)"
     },
     "status": {
       "draft": "Draft",
@@ -3427,7 +3430,10 @@
       "month": "This month",
       "quarter": "This quarter",
       "year": "This year",
-      "all": "All"
+      "all": "All",
+      "week": "This week",
+      "last_month": "Last month",
+      "custom": "Other dates"
     },
     "kpi": {
       "income": "Income",
@@ -3540,7 +3546,10 @@
       "previous": "Previous",
       "next": "Next",
       "receiptNumber": "receipt {number}",
-      "namedGift": "named gift"
+      "namedGift": "named gift",
+      "yours": "Recorded by you: another person must validate it.",
+      "takeBack": "Cancel my entry",
+      "takeBackConfirm": "Cancel this entry? It stays in the journal as refused."
     },
     "import": {
       "title": "Import finance data",
@@ -3587,7 +3596,9 @@
       "reconciliation": "Reconciliation",
       "mobile": "Mobile money",
       "suppliers": "Suppliers",
-      "accounts": "Cash boxes and rates"
+      "accounts": "Cash boxes and rates",
+      "grid": "Monthly grid",
+      "team": "Team"
     },
     "occasions": {
       "sunday": "Sunday service",
@@ -3660,7 +3671,9 @@
         "rejected": "Rejected, {step}",
         "paid": "Payment made",
         "resubmitted": "Corrected and sent again",
-        "attached": "Document added"
+        "attached": "Document added",
+        "changed": "Amount changed",
+        "cancelled": "Cancelled before checking"
       },
       "new": "New one-off request",
       "newBody": "It will follow the circuit its amount calls for.",
@@ -3681,7 +3694,12 @@
       "correct": "Correct and send again",
       "correctBody": "The request starts its circuit again: signatures already given no longer count.",
       "correctReason": "Corrected justification",
-      "resubmit": "Send round the circuit again"
+      "resubmit": "Send round the circuit again",
+      "activity": "Activity of the calendar",
+      "activityHelper": "Optional. The expense is then followed with the activity’s budget.",
+      "noActivity": "None",
+      "impactActivity": "“{name}”: {percent}% of its budget used, counting open requests ({used} of {planned}).",
+      "impactKind": "{year} budget, {kind}: {percent}% used, counting open requests ({used} of {planned})."
     },
     "recurring": {
       "title": "Fixed costs and current expenses",
@@ -3704,7 +3722,16 @@
       "nothingDue": "Nothing falls due in the next 60 days.",
       "new": "Schedule an expense",
       "newBody": "Rent, salaries, subscriptions, weekly fuel…",
-      "add": "Schedule"
+      "add": "Schedule",
+      "month": "Calendar of due dates",
+      "monthBody": "Tap a day to see what is to be paid. The request opens by itself two days before.",
+      "monthList": "Due this month",
+      "dayTitle": "Due on {day}",
+      "dayLabel": "{day}, {count, plural, =0 {nothing due} one {# payment due} other {# payments due}}",
+      "monthNone": "Nothing due.",
+      "supplier": "Supplier",
+      "opensOn": "The request opens on {date}",
+      "notOpened": "Request not opened yet"
     },
     "transfers": {
       "title": "Transfers and exchange",
@@ -3775,7 +3802,76 @@
       "addPledgeSubmit": "Save the pledge",
       "edit": "Edit the project",
       "new": "New special project",
-      "create": "Create the project"
+      "create": "Create the project",
+      "ownAccount": "Create a cash box named after the project",
+      "openCount": "Open projects",
+      "closedCount": "{count, plural, =0 {none closed} one {# closed} other {# closed}}",
+      "pledgedShare": "Pledged",
+      "collectedShare": "Collected",
+      "received": "{amount} received",
+      "pledgers": "Pledgers",
+      "keptShare": "Pledges kept",
+      "stillToCome": "Still to receive",
+      "givers": "Have already paid ({count})",
+      "giversNone": "No payment yet.",
+      "lastPaid": "last payment on {date}",
+      "neverPaid": "no payment",
+      "promisedShort": "pledged {amount}",
+      "toConfirm": "To confirm",
+      "waitingShort": "to validate",
+      "copy": "Copy the list for WhatsApp",
+      "copied": "List copied",
+      "copyManual": "Copy this text and paste it in WhatsApp.",
+      "shareTitle": "Pledges paid as of {date}",
+      "reminders": "To remind ({count})",
+      "remindersNone": "Every pledge is kept.",
+      "reminderText": "Hello {name}. Thank you for your pledge to “{project}”. {amount} is still to be paid. God bless you.",
+      "sixMonths": "Payments by month",
+      "sixMonthsBody": "Last six months, in dollars, once validated.",
+      "largest": "Main pledgers",
+      "largestBody": "Total pledged, all projects.",
+      "noPledge": "No pledge with an amount.",
+      "show": {
+        "open": "Open",
+        "closed": "Closed",
+        "all": "All"
+      },
+      "noneHere": "No project in this list.",
+      "pledgerCount": "{count, plural, =0 {no pledger} one {# pledger} other {# pledgers}}",
+      "unconfirmedCount": "{count} to confirm",
+      "kept": "{percent} of pledges paid",
+      "pendingAmount": "{amount} waiting for validation",
+      "progressTitle": "Progress of the project",
+      "stepBy": "Updated on {date} by {name}: “{comment}”",
+      "closedBy": "Closed on {date} by {name}: {note}",
+      "steps": "Steps recorded ({count})",
+      "corrected": "Corrected on {date} by {name}: before {percent}%, “{comment}”. Reason: {reason}",
+      "correctStep": "Correct",
+      "correctSave": "Save the correction",
+      "correctReason": "Reason for the correction",
+      "percent": "Progress (%)",
+      "stepComment": "Step reached",
+      "stepHelper": "Example: deposit paid to the seller.",
+      "addStep": "Record progress",
+      "stepSave": "Save the step",
+      "close": "Close the project",
+      "closeBody": "Once closed, no pledge can be added; payments are still possible.",
+      "closeSubmit": "Close",
+      "finalPercent": "Final progress (%)",
+      "closing": "Review",
+      "pledgedOn": "Pledged on {date}",
+      "takeBack": "Cancel my entry of {amount}",
+      "changePledge": "Change",
+      "zeroHelper": "Empty or 0: amount to confirm later.",
+      "changeReason": "Reason",
+      "anonymise": "Make anonymous",
+      "anonymiseConfirm": "Replace the name of “{name}” in the list and the entries, and erase the phone number? Amounts do not change. The history of changes keeps the former name.",
+      "settled": "Settled",
+      "unconfirm": "Put several pledges back to “to confirm”",
+      "unconfirmBody": "Tick those who have not confirmed their amount yet: it goes back to “to confirm”.",
+      "unconfirmSubmit": "Put back to confirm",
+      "payNow": "Pays right away, in cash",
+      "payNowAccount": "Cash box for this payment"
     },
     "reports": {
       "title": "Financial report",
@@ -3811,7 +3907,8 @@
       "closeConfirm": "Close {month}? No entry can be added to it afterwards.",
       "reopen": "Reopen this month",
       "reopenConfirm": "Reopen",
-      "reason": "Reason for reopening"
+      "reason": "Reason for reopening",
+      "totals": "income {income}, expenses {expense}"
     },
     "counts": {
       "new": "Count an account",
@@ -3829,7 +3926,14 @@
       "noGap": "No gap",
       "gap": "Gap {gap}",
       "by": "counted by {name}, witness {witness}",
-      "check": "Check"
+      "check": "Check",
+      "expected": "The journal expects on {date}:",
+      "gapNow": "Gap:",
+      "reason": "Explanation of the gap",
+      "reasonHelper": "Required when the count does not match.",
+      "regularise": "Regularise the gap",
+      "regulariseConfirm": "Add {gap} to the journal so that it follows the money really counted? This entry is neither income nor expense.",
+      "regularised": "Gap regularised on {date} by {name}"
     },
     "audit": {
       "title": "Audit trail",
@@ -3883,7 +3987,17 @@
       "witnessShort": "witness {name}",
       "handedByShort": "handed over by {name}",
       "pending": "{count, plural, one {# entry to validate} other {# entries to validate}}",
-      "rejected": "{count, plural, one {# rejected} other {# rejected}}"
+      "rejected": "{count, plural, one {# rejected} other {# rejected}}",
+      "attendance": "People present",
+      "remark": "Remark",
+      "optional": "Optional.",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "by": "recorded by {name}",
+      "validateAll": "Validate all",
+      "cancel": "Cancel this sheet",
+      "cancelConfirm": "Cancel this whole sheet? Its amounts will not count.",
+      "cancelled": "Sheet cancelled",
+      "cancelledBy": "Cancelled by {name} on {date}: {detail}"
     },
     "payment": {
       "method": "Payment method",
@@ -4120,6 +4234,357 @@
       "add": "Add to the schedule",
       "alert": "{count, plural, one {# supplier payment to validate} other {# supplier payments to validate}} within 14 days: {amount}.",
       "see": "See the schedule"
+    },
+    "overview": {
+      "todo": "To do",
+      "toValidate": "{count, plural, one {entry to validate} other {entries to validate}}",
+      "toSign": "{count, plural, one {request waiting for your signature} other {requests waiting for your signature}}",
+      "toPay": "{count, plural, one {authorised payment to make} other {authorised payments to make}}",
+      "strained": "“{kind}” budget {percent}% used: {used} of {planned}.",
+      "balance": "Money held over time",
+      "balanceBody": "All cash boxes, in dollars, at the rate of each date.",
+      "balanceNegative": "The money held went below zero during the period: check the entries.",
+      "boxes": "Balance of each cash box",
+      "boxesBody": "Dollars and francs together, in dollars.",
+      "due": "Due in the next 14 days",
+      "dueNone": "Nothing to pay in the next 14 days.",
+      "opened": "request opened",
+      "openCalendar": "See the calendar of due dates",
+      "categories": "Income by category",
+      "categoriesBody": "Over the period, in dollars.",
+      "budgetIn": "Contributions received",
+      "budgetOut": "Expenses paid or requested",
+      "of": "of {amount}",
+      "openBudget": "See the detailed budget"
+    },
+    "notes": {
+      "open": "Count the banknotes",
+      "help": "Type how many of each note there are: the amount is worked out for you.",
+      "note": "Number of {note} notes",
+      "counted": "Banknotes:"
+    },
+    "grid": {
+      "title": "Monthly grid",
+      "body": "One month of one cash box on a single page: a day by row, a category by column.",
+      "before": "Previous month",
+      "after": "Next month",
+      "opening": "Balance at the start",
+      "received": "Income of the month",
+      "spent": "Expenses of the month",
+      "toValidate": "{amount} still to validate",
+      "toSign": "{amount} being signed",
+      "closed": "This month is closed: the grid can be read but no longer changed.",
+      "closedHow": "To correct a closed month, the council must reopen it first (Closing).",
+      "howTo": "Type an amount and move to the next cell: it saves itself. Enter goes down one day, 0 clears. Income waits for validation; an expense becomes a request to sign.",
+      "readOnly": "Read only: the treasurer fills in the grid.",
+      "day": "Day",
+      "totalIn": "Total income",
+      "totalOut": "Total expenses",
+      "balance": "Balance",
+      "other": "Transfers and exchanges",
+      "cell": "{category}, {day}",
+      "expenseTitle": "{category}, {day}",
+      "expenseBody": "This expense becomes a payment request. Say what it is for: it then goes through the usual signatures.",
+      "cancel": "Cancel",
+      "legendPending": "waiting for validation or signature",
+      "legendDone": "validated or paid, no longer changes",
+      "legendSunday": "Sunday"
+    },
+    "explain": {
+      "title": "Expenses without justification",
+      "body": "Open a month, then “Explain”: the expense goes under its heading and the explanation stays in the journal.",
+      "bodyRead": "To present to the committee.",
+      "open": "Explain",
+      "save": "Save the explanation",
+      "what": "What this expense paid for",
+      "whatHelper": "At least 15 characters, 30 for “Other expenses”. Example: cement and builders for the wall, receipts found.",
+      "left": "{count, plural, =0 {Every expense has an explanation.} one {# expense without explanation, {amount}.} other {# expenses without explanation, {amount}.}}",
+      "found": "{count, plural, one {# explained, {amount}.} other {# explained, {amount}.}}",
+      "share": "{percent}% explained",
+      "month": "{count, plural, one {# expense} other {# expenses}} · {amount}",
+      "done": "Already explained ({count})",
+      "by": "Explained by {name} on {date}"
+    },
+    "detail": {
+      "kinds": {
+        "fixe": "Fixed costs",
+        "courante": "Current expenses",
+        "ponctuelle": "One-off expenses"
+      },
+      "lines": {
+        "proj": "Gifts for projects outside the budget",
+        "rec": "Staff and fixed charges",
+        "act": "Activities",
+        "project": "Special project expenses",
+        "oth": "Unclassified expenses",
+        "start": "Opening balance",
+        "end": "Closing balance",
+        "adjust": "Openings and adjustments",
+        "planned": "Planned result",
+        "actual": "Actual result"
+      },
+      "projectLine": "Project: {name}",
+      "partLabel": "Part of the year",
+      "wholeYear": "Whole year",
+      "quarter": "Quarter {n}",
+      "ofYear": "for {year}",
+      "line": "Line",
+      "gap": "Gap",
+      "summary": {
+        "title": "Budget {period}",
+        "body": "In dollars. Francs converted at {rate} FC for 1 USD.",
+        "income": "Total contributions",
+        "recurring": "− Recurring charges",
+        "activities": "− Activities ({count})",
+        "envelopes": "− Expenses by heading",
+        "projects": "− Special project expenses",
+        "expense": "Total expenses",
+        "balance": "Balance",
+        "note": "The balance is what is left once every expense is taken out of the contributions.",
+        "outside": "Gifts received for projects outside the budget ({amount}) are followed in Projects and are not counted here.",
+        "trend": "A month’s planned amount comes from the months typed, otherwise from the trend of {year}."
+      },
+      "monthlyExpense": "Expenses by month",
+      "monthlyIncome": "Contributions by month",
+      "gapsTitle": "Gaps by line",
+      "gapsBody": "A positive gap is good news: less spent, or more received than planned.",
+      "splitTitle": "How planned expenses are split",
+      "splitBody": "Total planned: {amount}.",
+      "nothingPlanned": "No expense planned.",
+      "boxesTitle": "Expenses paid by cash box",
+      "activitiesTitle": "Activities ({count})",
+      "activitiesBody": "They come from the activities calendar, with their budget and what is already spent or requested.",
+      "proposed": "{count, plural, one {# activity is still proposed: the calendar is not approved.} other {# activities are still proposed: the calendar is not approved.}}",
+      "noActivities": "No activity over this period.",
+      "spentSoFar": "Spent or requested: {amount}",
+      "items": "{count, plural, one {Detail: # item} other {Detail: # items}}",
+      "openCalendar": "Open the activities calendar",
+      "recurringTitle": "Planned recurring charges",
+      "recurringBody": "Worked out from the scheduled costs.",
+      "recurringEdit": "Worked out from the scheduled costs. The change adjusts the amount for this year only (10 for 10% more, -5 for 5% less), including in the requests that open by themselves.",
+      "noItems": "Nothing due.",
+      "occurrences": "Due dates",
+      "change": "Change {year}",
+      "changeFor": "Change in % for",
+      "baseAmount": "starting from {amount}",
+      "changesSave": "Save the changes",
+      "dates": "{count, plural, one {# due date} other {# due dates}}",
+      "envelopesTitle": "Expenses by heading",
+      "envelopesBody": "Spent / planned. Whatever is neither scheduled nor linked to an activity.",
+      "incomeTitle": "Planned contributions",
+      "incomeBody": "Received / planned, by category.",
+      "tithes": "Tithes",
+      "offerings": "Offerings",
+      "progNote": "Left once the calendar’s activities are taken out ({amount}).",
+      "otherNote": "Includes {amount} of contributions expected from activities.",
+      "projectNote": "Target {target}, spread over the project’s dates.",
+      "months": "Spread by month",
+      "monthsTyped": "Months typed: change",
+      "monthsTypedBody": "Months typed by hand.",
+      "monthsTrend": "Proposal from the trend of {year}.",
+      "monthsEven": "Proposal in twelve equal parts.",
+      "monthsSum": "The year’s total becomes the sum of the 12 months.",
+      "monthsSave": "Save the months",
+      "monthsClear": "Go back to the trend",
+      "monthsTotal": "Total:",
+      "editBody": "The year’s amounts, in dollars. Recurring charges and the tithe of tithes are worked out for you.",
+      "withoutActivities": "Without the contributions expected from activities, which are added.",
+      "withActivities": "With the calendar’s activities, which are taken out.",
+      "prepare": {
+        "open": "Prepare {year} from {before}",
+        "back": "Back to the budget",
+        "title": "Prepare the {year} budget from {before}",
+        "body": "Every {before} line is carried over. Type an increase (10) or a decrease (-5) for each, or the same everywhere. A line with no {before} budget starts from what was really received or spent.",
+        "bodyPartial": "Every {before} line is carried over. Type an increase (10) or a decrease (-5) for each, or the same everywhere. A line with no {before} budget starts from the real amounts of January to {month}, brought to 12 months.",
+        "real": "real amount",
+        "scaled": "real amount brought to 12 months",
+        "replace": "The {year} budget already holds amounts: these will replace them.",
+        "submit": "Create the {year} budget",
+        "confirm": "Write these amounts in the {year} budget? Those already there will be replaced.",
+        "everywhere": "Same change everywhere (%)",
+        "apply": "Apply",
+        "change": "Change",
+        "none": "Nothing in {year}.",
+        "items": "Recurring charges, by due date",
+        "activities": "{count, plural, =0 {No activity in the calendar.} one {# activity is already in the calendar, for {amount}.} other {# activities are already in the calendar, for {amount}.}} They count in the total."
+      }
+    },
+    "report": {
+      "future": "This period has not started yet.",
+      "received": "Contributions",
+      "spent": "Expenses",
+      "cashEnd": "Money held at the end",
+      "ofPlanned": "{share} of {amount}",
+      "noBudget": "no budget",
+      "plannedHint": "planned {amount}",
+      "overPeriod": "{amount} over the period",
+      "summary": "In short",
+      "sum": {
+        "surplus": "The church received {income} and spent {expense}: a surplus of {result}.",
+        "deficit": "The church received {income} and spent {expense}: a deficit of {result}.",
+        "budget": "The budget planned {income} of contributions ({incomeShare} reached) and {expense} of expenses ({expenseShare} used), for a result of {result}.",
+        "noBudget": "No budget is recorded for this period: the report only shows what happened.",
+        "gaps": "Widest gaps: {list}.",
+        "cash": "The money held goes from {before} to {after}.",
+        "unexplained": "{count, plural, one {# expense of {amount} has no justification.} other {# expenses, {amount} in all, have no justification.}}"
+      },
+      "good": "favourable",
+      "bad": "unfavourable",
+      "cashFlow": "From the opening to the closing balance",
+      "gapFlow": "From the planned to the actual result",
+      "gapNone": "No budget over this period, so no gap to show. Enter it in:",
+      "key": {
+        "balance": "Balance",
+        "in": "In",
+        "out": "Out",
+        "good": "Favourable gap",
+        "bad": "Unfavourable gap"
+      },
+      "table": "Budget, actual and gaps",
+      "tableBody": "In dollars. A positive gap is favourable: more received, or less spent than planned.",
+      "until": "The budget is counted up to {date}.",
+      "explanation": "Explanation",
+      "comment": "Comment:",
+      "commentAdd": "Add a comment",
+      "commentEdit": "Change the comment",
+      "commentLabel": "Comment of the person in charge",
+      "commentHelper": "Kept for this period. Empty it to remove it.",
+      "commentSave": "Save the comment",
+      "why": {
+        "outsideProject": "Gifts followed in Projects, outside the budget.",
+        "unplannedIn": "Nothing planned for this category.",
+        "onTarget": "On target ({percent}%).",
+        "above": "{amount} above target ({percent}% of the plan).",
+        "below": "{amount} below target ({percent}% of the plan).",
+        "unplannedOut": "Expense not in the budget.",
+        "onBudget": "On budget ({percent}%).",
+        "over": "{amount} over budget (+{percent}%).",
+        "saved": "{amount} saved: {percent}% of the budget used.",
+        "best": "Best month: {month} ({amount}).",
+        "tops": "Main items: {list}.",
+        "unexplained": "{count, plural, one {Includes # expense without justification ({amount}).} other {Includes # expenses without justification ({amount}).}}"
+      },
+      "byMonth": "Month by month",
+      "byWeek": "Week by week",
+      "figures": "See the figures",
+      "byExpense": "Expenses by line",
+      "byIncome": "Contributions by category",
+      "forecast": "Forecast for the end of {year}",
+      "forecastBudget": "The rest of the year follows the budget of the days left.",
+      "forecastPace": "No {year} budget: the rest of the year follows the pace since January.",
+      "doneBy": "Actual on {date}",
+      "rest": "Rest of the year",
+      "expected": "Forecast",
+      "yearBudget": "Year’s budget",
+      "boxes": "Money by cash box on {date}",
+      "inDollars": "In dollars",
+      "activities": "Activities of the period",
+      "unexplainedShare": "They make up {share} of the period’s expenses."
+    },
+    "team": {
+      "title": "Team and responsibilities",
+      "body": "Who does what in the finances, and who decides.",
+      "views": {
+        "posts": "Posts",
+        "chart": "Organisation chart",
+        "decisions": "Who decides"
+      },
+      "start": "No post recorded",
+      "startBody": "Start with the six usual posts: administration, senior pastor, head of finance, treasurer, assistant pastor and auditor. Then add the names.",
+      "startSubmit": "Create the usual posts",
+      "post": "Post",
+      "holder": "Name of the person",
+      "holderHelper": "Empty if the post is vacant.",
+      "duty": "Responsibility",
+      "duties": {
+        "treasurer": "Treasury",
+        "finance": "Finance",
+        "pastor": "Pastoral",
+        "council": "Administration and council",
+        "auditor": "Audit"
+      },
+      "reportsTo": "Reports to",
+      "nobody": "Nobody (top)",
+      "phone": "Phone",
+      "active": "Active post",
+      "inactive": "Inactive",
+      "dutiesLabel": "What this post does",
+      "dutiesHelper": "One task per line.",
+      "vacant": "Vacant",
+      "under": "reports to: {post}",
+      "top": "top of the chart",
+      "new": "Add a post",
+      "add": "Add",
+      "chartBody": "The auditor answers to the administration, not to finance, to stay independent.",
+      "decisionsBody": "What each role can do in the app. The table follows the real roles.",
+      "decision": "Decision",
+      "letters": {
+        "E": "D",
+        "V": "C",
+        "A": "A",
+        "C": "R"
+      },
+      "levels": {
+        "E": "Does it",
+        "V": "Checks or validates",
+        "A": "Approves or authorises",
+        "C": "Reads only"
+      },
+      "separation": "Whoever records an entry never validates it, and nobody signs the same request twice.",
+      "people": "Who has these roles today",
+      "peopleBody": "The names come from the app’s accounts.",
+      "nobodyYet": "nobody yet",
+      "openRoles": "Change the roles",
+      "decisions": {
+        "enter": "Record income",
+        "validate": "Validate or refuse an entry",
+        "request": "Ask for a payment",
+        "verify": "Check a request",
+        "pastoral": "Give the pastoral approval",
+        "authorize": "Authorise a request, counter-sign",
+        "pay": "Pay an authorised request",
+        "recurring": "Schedule regular costs",
+        "transfer": "Transfer or exchange between cash boxes",
+        "count": "Count a cash box",
+        "regularise": "Regularise a gap in a cash box",
+        "budget": "Draw up the budget",
+        "close": "Close a month",
+        "reopen": "Reopen a closed month",
+        "thresholds": "Set the signature thresholds",
+        "project": "Create or change a project",
+        "progress": "Record progress, close a project",
+        "pledge": "Record or change a pledge",
+        "release": "Receive a pledge payment",
+        "account": "Create a cash box",
+        "rate": "Set the exchange rate",
+        "explain": "Explain an expense without justification"
+      },
+      "posts": {
+        "administration": {
+          "post": "Head of administration",
+          "duties": "Give the final authorisation of payments\nApprove the yearly budget, closings and regularisations\nAppoint those in charge and set their roles\nSettle disagreements"
+        },
+        "pastor": {
+          "post": "Senior pastor",
+          "duties": "Approve expenses in light of the church’s vision\nStart requests linked to the ministry"
+        },
+        "finance": {
+          "post": "Head of finance",
+          "duties": "Check and validate income\nCheck requests: budget, quote, money available\nSchedule fixed costs and current expenses\nProduce the monthly report"
+        },
+        "treasurer": {
+          "post": "Treasurer",
+          "duties": "Count offerings with a witness\nRecord each receipt the same day\nMake authorised payments\nFile the supporting documents"
+        },
+        "assistant": {
+          "post": "Assistant pastor",
+          "duties": "Counter-sign large payments\nReplace the administration for authorisations when absent"
+        },
+        "auditor": {
+          "post": "Internal auditor",
+          "duties": "Check the journal and balances afterwards\nCheck the history of changes\nReport to the council, with no power to act"
+        }
+      }
     }
   },
   "ministries": {
@@ -10469,10 +10934,13 @@
       },
       "financeBudget": {
         "title": "Budget",
-        "purpose": "What the church plans to receive and spend this year.",
+        "purpose": "What the church plans and what really happens, for the year, a quarter or a month.",
         "steps": [
-          "Enter planned amounts per line.",
-          "“Save the budget”."
+          "Choose the year, then a part of it.",
+          "“Spread by month” sets a line’s 12 months; otherwise last year’s trend is used.",
+          "“Change” adjusts a recurring charge for this year only.",
+          "“Prepare” carries over the year before with an increase or a decrease.",
+          "“Explain” traces an expense without justification."
         ]
       },
       "financeProjects": {
@@ -10500,19 +10968,22 @@
         ]
       },
       "financeReports": {
-        "title": "Financial report",
-        "purpose": "The month’s or year’s summary, to print or share.",
+        "title": "Reports",
+        "purpose": "The report of a period: summary, gaps with the budget, forecast for the end of the year.",
         "steps": [
-          "Choose the period.",
-          "Print with the browser’s print button."
+          "Choose the period, or “Other dates”.",
+          "Add a comment under a line: it stays with this period.",
+          "“Print” for paper or a PDF."
         ]
       },
       "financeClosing": {
         "title": "Closing",
-        "purpose": "Close a month once cash boxes are counted.",
+        "purpose": "Count the cash boxes and close finished months.",
         "steps": [
-          "“Count a cash box” and note any difference.",
-          "Close the month: it can no longer change without a reason."
+          "Type how many of each banknote there are: the total and the gap are worked out.",
+          "Another person checks the count.",
+          "“Regularise the gap” makes the journal follow the money really counted.",
+          "Close the month: it no longer changes, unless the council reopens it."
         ]
       },
       "financeImport": {
@@ -10868,6 +11339,25 @@
           "“Print”, then choose A4 paper.",
           "Fill in one line at each use.",
           "Copy the lines into the app."
+        ]
+      },
+      "financeGrid": {
+        "title": "Monthly grid",
+        "purpose": "Enter or read a whole month of one cash box on a single page.",
+        "steps": [
+          "Choose the month, the cash box and the currency.",
+          "Type an amount and move to the next cell: it saves itself.",
+          "For an expense, say what it is for: it goes to be signed.",
+          "0 clears a cell that is not validated yet."
+        ]
+      },
+      "financeTeam": {
+        "title": "Team",
+        "purpose": "Who does what in the finances, and who decides.",
+        "steps": [
+          "“Create the usual posts”, then add the names.",
+          "“Organisation chart” shows who reports to whom.",
+          "“Who decides” follows the app’s real roles."
         ]
       }
     },

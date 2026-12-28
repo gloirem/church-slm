@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { Input, Select } from "@/components/ui/field";
+import { Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { formatMoney, formatMonthYear, formatShortDate } from "@/lib/format";
+import { formatMoney, formatMonthYear, formatNumber, formatShortDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { closeMonth, decideCount, recordCount, reopenMonth } from "@/modules/finance/actions";
-import { CURRENCIES, isEntryStatus, lastMonths } from "@/modules/finance/model";
+import { isEntryStatus, lastMonths } from "@/modules/finance/model";
+import { CountMoney } from "@/modules/finance/count-money";
+import { regulariseCount } from "@/modules/finance/detail-actions";
 import { FinanceNav } from "@/modules/finance/nav";
-import { loadAccounts, loadClosings, loadCounts, loadPendingByMonth } from "@/modules/finance/queries";
+import { loadAccounts, loadAccountsOverview, loadClosings, loadCounts, loadPendingByMonth } from "@/modules/finance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -31,7 +33,7 @@ export default async function FinanceClosingPage() {
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
   await connection();
   const today = todayIn(church.timeZone);
-  const [accounts, closings, pending, counts] = await Promise.all([loadAccounts(access), loadClosings(access), loadPendingByMonth(access), loadCounts(access)]);
+  const [accounts, closings, pending, counts, overview] = await Promise.all([loadAccounts(access), loadClosings(access), loadPendingByMonth(access), loadCounts(access), loadAccountsOverview(access, today, today)]);
   const accountName = new Map(accounts.map((account) => [account.id, account.name]));
   const state = new Map(closings.map((closing) => [closing.month.slice(0, 7), closing]));
   const months = lastMonths(today, 13).slice(1);
@@ -59,6 +61,7 @@ export default async function FinanceClosingPage() {
                       {closed
                         ? t("closing.closedBy", { name: closing.closed_by_name ?? "—", date: formatShortDate(closing.closed_at, locale, church.timeZone) })
                         : t("closing.reopenedBy", { name: closing.reopened_by_name ?? "—", reason: closing.reopen_reason ?? "" })}
+                      {closed && closing.income_usd !== null && ` · ${t("closing.totals", { income: formatMoney(Number(closing.income_usd), "USD", locale), expense: formatMoney(Number(closing.expense_usd), "USD", locale) })}`}
                     </p>
                   )}
                   {!closed && waiting === 0 && access.can("finance.manage") && (
@@ -85,24 +88,20 @@ export default async function FinanceClosingPage() {
           {access.can("finance.enter") && accounts.length > 0 && (
             <Panel title={t("counts.new")} description={t("counts.newBody")}>
               <ActionForm action={recordCount} labels={formLabels} submitLabel={t("counts.submit")} connected resetOnSuccess>
+                <CountMoney
+                  id="count"
+                  amountName="counted"
+                  accounts={accounts.map(({ id, name }) => ({ id, name }))}
+                  balances={Object.fromEntries(overview.map((row) => [row.id, { USD: Number(row.balance_usd), CDF: Number(row.balance_cdf) }]))}
+                  locale={locale}
+                  startOpen
+                  labels={{ account: t("record.account"), currency: t("record.currency"), amount: t("counts.counted"), open: t("notes.open"), help: t("notes.help"), note: t.raw("notes.note") as string, expected: t("counts.expected", { date: formatShortDate(today, locale, "UTC") }), gap: t("counts.gapNow"), exact: t("counts.noGap") }}
+                />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Select id="account_id" name="account_id" label={t("record.account")} defaultValue={accounts[0]?.id}>
-                    {accounts.map((account) => (
-                      <option key={account.id} value={account.id}>
-                        {account.name}
-                      </option>
-                    ))}
-                  </Select>
-                  <Select id="currency" name="currency" label={t("record.currency")} defaultValue="USD">
-                    {CURRENCIES.map((currency) => (
-                      <option key={currency}>{currency}</option>
-                    ))}
-                  </Select>
-                  <Input id="counted" name="counted" inputMode="decimal" label={t("counts.counted")} required autoComplete="off" />
                   <Input id="counted_on" name="counted_on" type="date" label={t("record.date")} defaultValue={today} max={today} required />
                   <Input id="witness" name="witness" label={t("incomeSheet.witness")} maxLength={120} required autoComplete="off" />
-                  <Input id="note" name="note" label={t("transfers.note")} maxLength={300} autoComplete="off" />
                 </div>
+                <Input id="note" name="note" label={t("counts.reason")} helper={t("counts.reasonHelper")} maxLength={300} autoComplete="off" />
               </ActionForm>
             </Panel>
           )}
@@ -129,6 +128,19 @@ export default async function FinanceClosingPage() {
                         {t("counts.by", { name: count.counted_by_name ?? "—", witness: count.witness ?? "—" })}
                         {count.note && ` · ${count.note}`}
                       </p>
+                      {count.bills && typeof count.bills === "object" && (
+                        <p className="text-caption text-neutral-600 tabular-nums">
+                          {t("notes.counted")}{" "}
+                          {Object.entries(count.bills as Record<string, number>)
+                            .sort((a, b) => Number(b[0]) - Number(a[0]))
+                            .map(([note, number]) => `${number} × ${formatNumber(Number(note), locale)}`)
+                            .join(" · ")}
+                        </p>
+                      )}
+                      {count.regularised_on && <p className="text-caption font-semibold text-success-ink">{t("counts.regularised", { date: formatShortDate(count.regularised_on, locale, "UTC"), name: count.regularised_by ?? "—" })}</p>}
+                      {status === "validated" && gap !== 0 && !count.regularised_on && access.can("finance.manage") && count.counted_by !== access.userId && (
+                        <ActionForm action={regulariseCount.bind(null, count.id)} labels={formLabels} submitLabel={t("counts.regularise")} variant="secondary" connected quiet confirm={t("counts.regulariseConfirm", { gap: `${gap > 0 ? "+" : "−"}${money(Math.abs(gap))}` })} />
+                      )}
                       {status === "pending" && access.can("finance.validate") && count.counted_by !== access.userId && (
                         <span className="flex flex-wrap gap-2">
                           <ActionForm action={decideCount.bind(null, count.id, "validated")} labels={formLabels} submitLabel={t("counts.check")} variant="secondary" connected quiet />

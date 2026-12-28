@@ -137,7 +137,7 @@ export const CARE_TOOLS = ["discipleship", "groups", "appointments"];
 /** Screens of Division 04 below `/app/reading`. */
 export const READING_TOOLS = ["dashboard", "devotionals", "formation", "messages"];
 /** Screens of Division 07 below `/app/finance`. */
-export const FINANCE_TOOLS = ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "mobile", "budget", "projects", "reports", "closing", "audit", "entries", "import", "accounts", "suppliers"];
+export const FINANCE_TOOLS = ["income", "grid", "team", "giving", "requests", "recurring", "transfers", "reconciliation", "mobile", "budget", "projects", "reports", "closing", "audit", "entries", "import", "accounts", "suppliers"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Records below `/app/academy`. */
 export const ACADEMY_RECORDS = ["courses", "classes", "students"];

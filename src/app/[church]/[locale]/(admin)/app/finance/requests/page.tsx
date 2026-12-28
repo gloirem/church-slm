@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
-import { formatMoney, formatShortDate } from "@/lib/format";
+import { formatMoney, formatMonthYear, formatShortDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
@@ -16,7 +16,8 @@ import { resubmitRequest } from "@/modules/finance/desk-actions";
 import { RequestFiles } from "@/modules/finance/request-files";
 import { CURRENCIES, isRequestFilter, isRequestStatus, isRubric, REQUEST_FILTERS, RUBRICS, STEP_KEYS, STEP_PERMISSIONS, type RequestFilter } from "@/modules/finance/model";
 import { FinanceNav } from "@/modules/finance/nav";
-import { loadAccounts, loadRequests, loadThresholds, type RequestRow } from "@/modules/finance/queries";
+import { budgetUse } from "@/modules/finance/book";
+import { loadAccounts, loadActivitySpending, loadBook, loadPlanSource, loadRequests, loadThresholds, type RequestRow } from "@/modules/finance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -35,7 +36,27 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
   await connection();
   const today = todayIn(church.timeZone);
-  const [accounts, requests, thresholds] = await Promise.all([loadAccounts(access), loadRequests(access), loadThresholds(access)]);
+  const money = (amount: number, currency: string) => formatMoney(amount, currency === "CDF" ? "CDF" : "USD", locale);
+  const thisYear = Number(today.slice(0, 4));
+  const [accounts, requests, thresholds, { source }, books, spending] = await Promise.all([
+    loadAccounts(access),
+    loadRequests(access),
+    loadThresholds(access),
+    loadPlanSource(access, [thisYear, thisYear + 1], today),
+    Promise.all([thisYear, thisYear + 1].map(async (year) => [year, await loadBook(access, `${year}-01-01`, `${year}-12-31`)] as const)),
+    loadActivitySpending(access),
+  ]);
+  const uses = new Map(books.map(([year, book]) => [year, budgetUse(source, book, year)]));
+  /** How much of its budget a request uses, counting everything already paid or waiting. */
+  const impact = (request: RequestRow) => {
+    const activity = request.activity_id ? source.activities.find((row) => row.id === request.activity_id) : undefined;
+    const year = Number((request.due_on ?? request.created_at).slice(0, 4));
+    const use = activity ? { planned: activity.expense, used: spending.get(activity.id) ?? 0 } : uses.get(year)?.find((row) => row.kind === request.kind);
+    if (!use || use.planned <= 0) return null;
+    const percent = Math.round((use.used * 100) / use.planned);
+    const values = { percent, used: money(use.used, "USD"), planned: money(use.planned, "USD") };
+    return <Notice tone={percent >= 90 ? "pending" : "info"}>{activity ? t("requests.impactActivity", { ...values, name: activity.title }) : t("requests.impactKind", { ...values, year, kind: t(`detail.kinds.${request.kind === "fixe" || request.kind === "courante" ? request.kind : "ponctuelle"}`) })}</Notice>;
+  };
   const accountName = new Map(accounts.map((account) => [account.id, account.name]));
   const stepCode = (request: RequestRow) => request.circuit[request.step] ?? 0;
   const canSign = (request: RequestRow) =>
@@ -55,7 +76,6 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
   const filter: RequestFilter = isRequestFilter(query.f) ? query.f : mine > 0 ? "mine" : "in_progress";
   const shown = requests.filter(matches[filter]);
   const tone = { in_progress: "warning", authorized: "info", paid: "success", rejected: "danger" } as const;
-  const money = (amount: number, currency: string) => formatMoney(amount, currency === "CDF" ? "CDF" : "USD", locale);
 
   return (
     <>
@@ -121,6 +141,7 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
                     {t("steps.payment")}
                   </li>
                 </ol>
+                {(status === "in_progress" || status === "authorized") && impact(request)}
                 {status === "rejected" && request.reject_reason && <Notice tone="error">{t("requests.rejectedFor", { reason: request.reject_reason })}</Notice>}
                 <RequestFiles
                   requestId={request.id}
@@ -157,7 +178,7 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
                 {canPay(request) && (
                   <div className="border-t border-neutral-200 pt-3">
                     <ActionForm action={payRequest.bind(null, request.id)} labels={formLabels} submitLabel={t("requests.pay")} connected quiet confirm={t("requests.payConfirm", { amount: money(request.amount, request.currency), account: accountName.get(request.account_id) ?? "" })}>
-                      <Input id={`p_${request.id}`} name="paid_on" type="date" label={t("requests.paidOn")} defaultValue={today} max={today} required />
+                      <Input id={`p_${request.id}`} name="paid_on" type="date" label={t("requests.paidOn")} defaultValue={request.grid_on && request.grid_on <= today ? request.grid_on : today} max={today} required />
                     </ActionForm>
                   </div>
                 )}
@@ -169,7 +190,7 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
                         <span className="text-neutral-600 tabular-nums">{formatShortDate(event.created_at, locale, church.timeZone)}</span> ·{" "}
                         {event.action === "approved" || event.action === "rejected"
                           ? t(`requests.events.${event.action}`, { step: t(`steps.${STEP_KEYS[event.step_code ?? 0] ?? "council"}`) })
-                          : t(`requests.events.${event.action === "generated" ? "generated" : event.action === "paid" || event.action === "resubmitted" || event.action === "attached" ? event.action : "submitted"}`)}{" "}
+                          : t(`requests.events.${event.action === "generated" ? "generated" : event.action === "paid" || event.action === "resubmitted" || event.action === "attached" || event.action === "changed" || event.action === "cancelled" ? event.action : "submitted"}`)}{" "}
                         · {event.actor_name ?? "—"}
                         {event.note && ` · « ${event.note} »`}
                       </li>
@@ -236,6 +257,16 @@ export default async function FinanceRequestsPage({ searchParams }: { searchPara
                   <Input id="due_on" name="due_on" type="date" label={t("requests.dueOn")} />
                 </div>
                 <Input id="beneficiary" name="beneficiary" label={t("requests.beneficiary")} maxLength={160} autoComplete="off" />
+                {source.activities.length > 0 && (
+                  <Select id="activity_id" name="activity_id" label={t("requests.activity")} helper={t("requests.activityHelper")} defaultValue="">
+                    <option value="">{t("requests.noActivity")}</option>
+                    {source.activities.map((activity) => (
+                      <option key={activity.id} value={activity.id}>
+                        {activity.title} · {formatMonthYear(activity.starts_on.slice(0, 7), locale)}
+                      </option>
+                    ))}
+                  </Select>
+                )}
                 <Textarea id="justification" name="justification" rows={3} label={t("requests.justification")} helper={t("requests.justificationHelper")} maxLength={600} required />
               </ActionForm>
             </Panel>

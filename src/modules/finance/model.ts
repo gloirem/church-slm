@@ -238,10 +238,39 @@ export interface ProjectReport {
   status: string;
   progress: number;
   account_id: string | null;
+  steps: ProjectStep[];
+  closed_on: string | null;
+  closed_by_name: string | null;
+  closing_note: string | null;
   collected: number;
   pending: number;
-  pledges: { id: string; name: string; phone: string | null; amount: number; pledged_on: string | null; paid: number }[];
+  pending_amount: number;
+  /** Dollars received by month (YYYY-MM). */
+  months: Record<string, number>;
+  pledges: Pledge[];
 }
+export interface ProjectStep {
+  at: string;
+  by: string;
+  percent: number;
+  comment: string;
+  corrections?: { at: string; by: string; percent: number; comment: string; reason: string }[];
+}
+export interface Pledge {
+  id: string;
+  name: string;
+  phone: string | null;
+  /** Zero while the pledger has not settled the amount. */
+  amount: number;
+  pledged_on: string | null;
+  anonymous: boolean;
+  history: { at: string; by: string; from: number; to: number; reason: string | null }[];
+  paid: number;
+  payments: { id: string; on: string; amount: number; status: string; entered_by: string | null }[];
+}
+/** What a pledger still has to give; money waiting for validation counts as given. */
+export const pledgeLeft = (pledge: Pick<Pledge, "amount" | "payments">) => Math.max(0, Math.round((Number(pledge.amount) - pledge.payments.reduce((sum, payment) => sum + Number(payment.amount), 0)) * 100) / 100);
+export const PROJECT_KINDS = ["Achat de parcelle", "Construction", "Matériel et équipement", "Implantation d'église", "Évangélisation", "Social", "Autre"] as const;
 /** Twelve months back from the current one, newest first, as YYYY-MM. */
 export function lastMonths(today: string, count = 12): string[] {
   const [year, month] = today.split("-").map(Number);

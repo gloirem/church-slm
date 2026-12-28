@@ -5,11 +5,12 @@ import { Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
-import { formatLongDate, formatMoney } from "@/lib/format";
+import { formatLongDate, formatMoney, formatShortDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { recordCollection } from "@/modules/finance/actions";
+import { cancelCollection, validateTogether } from "@/modules/finance/detail-actions";
 import { INCOME_CATEGORIES, MAIN_INCOME, OCCASIONS, occasionKey } from "@/modules/finance/model";
 import { FinanceNav } from "@/modules/finance/nav";
 import { loadAccounts, loadCollections } from "@/modules/finance/queries";
@@ -94,6 +95,10 @@ export default async function FinanceIncomePage() {
                   <tbody>{INCOME_CATEGORIES.filter((category) => !(MAIN_INCOME as readonly string[]).includes(category)).map(row)}</tbody>
                 </table>
               </details>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input id="attendance" name="attendance" inputMode="numeric" label={t("incomeSheet.attendance")} helper={t("incomeSheet.optional")} autoComplete="off" />
+                <Input id="remark" name="remark" label={t("incomeSheet.remark")} helper={t("incomeSheet.optional")} maxLength={300} autoComplete="off" />
+              </div>
               <p className="text-body-sm text-neutral-600">{t("incomeSheet.afterSave")}</p>
             </ActionForm>
           </Panel>
@@ -119,12 +124,26 @@ export default async function FinanceIncomePage() {
                     {formatLongDate(sheet.received_on, locale, "UTC")} · {accountName.get(sheet.account_id) ?? "—"}
                     {sheet.witness && ` · ${t("incomeSheet.witnessShort", { name: sheet.witness })}`}
                     {sheet.handed_by && ` · ${t("incomeSheet.handedByShort", { name: sheet.handed_by })}`}
+                    {sheet.attendance !== null && ` · ${t("incomeSheet.people", { count: sheet.attendance })}`}
+                    {sheet.recorded_by_name && ` · ${t("incomeSheet.by", { name: sheet.recorded_by_name })}`}
+                    {sheet.remark && ` · ${sheet.remark}`}
                   </p>
+                  {!sheet.cancelled_on && sheet.detail.length > 1 && <p className="text-caption text-neutral-600 tabular-nums">{sheet.detail.map((line) => `${line.category} ${formatMoney(line.amount, line.currency === "CDF" ? "CDF" : "USD", locale)}`).join(" · ")}</p>}
+                  {sheet.cancelled_on && <p className="text-caption text-neutral-600">{t("incomeSheet.cancelledBy", { name: sheet.cancelled_by_name ?? "—", date: formatShortDate(sheet.cancelled_on, locale, "UTC"), detail: sheet.cancelled_detail ?? "" })}</p>}
                   <p className="flex flex-wrap gap-2">
+                    {sheet.cancelled_on && <Badge tone="danger">{t("incomeSheet.cancelled")}</Badge>}
                     {sheet.pending > 0 && <Badge tone="warning">{t("incomeSheet.pending", { count: sheet.pending })}</Badge>}
-                    {sheet.rejected > 0 && <Badge tone="danger">{t("incomeSheet.rejected", { count: sheet.rejected })}</Badge>}
+                    {!sheet.cancelled_on && sheet.rejected > 0 && <Badge tone="danger">{t("incomeSheet.rejected", { count: sheet.rejected })}</Badge>}
                     {sheet.pending === 0 && sheet.rejected === 0 && <Badge tone="success">{t("status.validated")}</Badge>}
                   </p>
+                  {sheet.pending > 0 && (
+                    <div className="flex flex-wrap items-start gap-2 pt-1">
+                      {access.can("finance.validate") && sheet.recorded_by !== access.userId && <ActionForm action={validateTogether.bind(null, "collection_id", sheet.id)} labels={formLabels} submitLabel={t("incomeSheet.validateAll")} variant="secondary" connected quiet />}
+                      {sheet.pending === sheet.lines && (access.can("finance.validate") || (access.can("finance.enter") && sheet.recorded_by === access.userId)) && (
+                        <ActionForm action={cancelCollection.bind(null, sheet.id)} labels={formLabels} submitLabel={t("incomeSheet.cancel")} variant="ghost" connected quiet confirm={t("incomeSheet.cancelConfirm")} />
+                      )}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

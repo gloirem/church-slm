@@ -54,7 +54,7 @@ describe("workspace navigation", () => {
     expect(isAdminRoute({ packageId: "entry" }, "/app/admin/unknown")).toBe(false);
     for (const tool of ["dashboard", "devotionals", "formation", "messages"]) expect(isAdminRoute({ packageId: "growth" }, `/app/reading/${tool}`)).toBe(true);
     expect(isAdminRoute({ packageId: "growth" }, "/app/reading/unknown")).toBe(false);
-    for (const tool of ["income", "giving", "requests", "recurring", "transfers", "reconciliation", "budget", "projects", "reports", "closing", "audit", "entries", "import"]) expect(isAdminRoute({ packageId: "growth" }, `/app/finance/${tool}`)).toBe(true);
+    for (const tool of ["income", "grid", "team", "giving", "requests", "recurring", "transfers", "reconciliation", "budget", "projects", "reports", "closing", "audit", "entries", "import"]) expect(isAdminRoute({ packageId: "growth" }, `/app/finance/${tool}`)).toBe(true);
     expect(isAdminRoute({ packageId: "growth" }, "/app/finance/unknown")).toBe(false);
     const asset = "/app/assets/0b9f6c1e-2f0d-4c36-9f0e-3a8a5f1f2d11";
     for (const page of ["/app/assets", "/app/assets/new", "/app/assets/export", asset, `${asset}/work`, `${asset}/sheet`, "/app/activities/new"]) expect(isAdminRoute({ packageId: "growth" }, page)).toBe(true);

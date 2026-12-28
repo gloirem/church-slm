@@ -8789,6 +8789,10 @@ export type Database = {
       }
       fin_projects: {
         Row: {
+          steps: Json
+          closed_on: string | null
+          closed_by_name: string | null
+          closing_note: string | null
           account_id: string | null
           branch_id: string
           category: string | null
@@ -8810,6 +8814,10 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          steps?: Json
+          closed_on?: string | null
+          closed_by_name?: string | null
+          closing_note?: string | null
           account_id?: string | null
           branch_id: string
           category?: string | null
@@ -8831,6 +8839,10 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          steps?: Json
+          closed_on?: string | null
+          closed_by_name?: string | null
+          closing_note?: string | null
           account_id?: string | null
           branch_id?: string
           category?: string | null
@@ -8855,6 +8867,8 @@ export type Database = {
       }
       fin_pledges: {
         Row: {
+          anonymous: boolean
+          history: Json
           amount: number
           created_at: string
           created_by: string | null
@@ -8870,6 +8884,8 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          anonymous?: boolean
+          history?: Json
           amount?: number
           created_at?: string
           created_by?: string | null
@@ -8885,6 +8901,8 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          anonymous?: boolean
+          history?: Json
           amount?: number
           created_at?: string
           created_by?: string | null
@@ -8942,6 +8960,11 @@ export type Database = {
       }
       fin_collections: {
         Row: {
+          attendance: number | null
+          remark: string | null
+          cancelled_on: string | null
+          cancelled_by_name: string | null
+          cancelled_detail: string | null
           account_id: string
           branch_id: string
           created_at: string
@@ -8958,6 +8981,11 @@ export type Database = {
           witness: string | null
         }
         Insert: {
+          attendance?: number | null
+          remark?: string | null
+          cancelled_on?: string | null
+          cancelled_by_name?: string | null
+          cancelled_detail?: string | null
           account_id: string
           branch_id: string
           created_at?: string
@@ -8974,6 +9002,11 @@ export type Database = {
           witness?: string | null
         }
         Update: {
+          attendance?: number | null
+          remark?: string | null
+          cancelled_on?: string | null
+          cancelled_by_name?: string | null
+          cancelled_detail?: string | null
           account_id?: string
           branch_id?: string
           created_at?: string
@@ -8993,6 +9026,7 @@ export type Database = {
       }
       fin_requests: {
         Row: {
+          grid_on: string | null
           activity_id: string | null
           round: number
           payroll_run_id: string | null
@@ -9029,6 +9063,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          grid_on?: string | null
           activity_id?: string | null
           round?: number
           payroll_run_id?: string | null
@@ -9065,6 +9100,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          grid_on?: string | null
           activity_id?: string | null
           round?: number
           payroll_run_id?: string | null
@@ -9143,6 +9179,8 @@ export type Database = {
       }
       fin_closings: {
         Row: {
+          income_usd: number | null
+          expense_usd: number | null
           closed_at: string
           closed_by: string | null
           closed_by_name: string | null
@@ -9160,6 +9198,8 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          income_usd?: number | null
+          expense_usd?: number | null
           closed_at?: string
           closed_by?: string | null
           closed_by_name?: string | null
@@ -9177,6 +9217,8 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          income_usd?: number | null
+          expense_usd?: number | null
           closed_at?: string
           closed_by?: string | null
           closed_by_name?: string | null
@@ -9197,6 +9239,9 @@ export type Database = {
       }
       fin_counts: {
         Row: {
+          bills: Json | null
+          regularised_on: string | null
+          regularised_by: string | null
           account_id: string
           branch_id: string
           counted: number
@@ -9219,6 +9264,9 @@ export type Database = {
           witness: string | null
         }
         Insert: {
+          bills?: Json | null
+          regularised_on?: string | null
+          regularised_by?: string | null
           account_id: string
           branch_id: string
           counted: number
@@ -9241,6 +9289,9 @@ export type Database = {
           witness?: string | null
         }
         Update: {
+          bills?: Json | null
+          regularised_on?: string | null
+          regularised_by?: string | null
           account_id?: string
           branch_id?: string
           counted?: number
@@ -9362,6 +9413,7 @@ export type Database = {
       }
       fin_recurring_items: {
         Row: {
+          yearly_change: Json
           account_id: string
           active: boolean
           amount: number
@@ -9381,6 +9433,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          yearly_change?: Json
           account_id: string
           active?: boolean
           amount: number
@@ -9400,6 +9453,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          yearly_change?: Json
           account_id?: string
           active?: boolean
           amount?: number
@@ -9422,6 +9476,7 @@ export type Database = {
       }
       fin_budget_lines: {
         Row: {
+          months: number[] | null
           amount: number
           created_at: string
           created_by: string | null
@@ -9434,6 +9489,7 @@ export type Database = {
           year: number
         }
         Insert: {
+          months?: number[] | null
           amount?: number
           created_at?: string
           created_by?: string | null
@@ -9446,6 +9502,7 @@ export type Database = {
           year: number
         }
         Update: {
+          months?: number[] | null
           amount?: number
           created_at?: string
           created_by?: string | null
@@ -10170,8 +10227,107 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      fin_report_comments: {
+        Row: {
+          id: string
+          organization_id: string
+          from_on: string
+          to_on: string
+          line_key: string
+          body: string
+          written_by_name: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          from_on: string
+          to_on: string
+          line_key: string
+          body: string
+          written_by_name?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          from_on?: string
+          to_on?: string
+          line_key?: string
+          body?: string
+          written_by_name?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      fin_team: {
+        Row: {
+          id: string
+          organization_id: string
+          post: string
+          holder: string | null
+          duty: string
+          phone: string | null
+          duties: string | null
+          reports_to: string | null
+          active: boolean
+          position: number
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          post: string
+          holder?: string | null
+          duty: string
+          phone?: string | null
+          duties?: string | null
+          reports_to?: string | null
+          active?: boolean
+          position?: number
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          post?: string
+          holder?: string | null
+          duty?: string
+          phone?: string | null
+          duties?: string | null
+          reports_to?: string | null
+          active?: boolean
+          position?: number
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       fin_entries: {
         Row: {
+          bills: Json | null
+          explained_on: string | null
+          explained_by: string | null
+          explanation: string | null
+          first_rubric: string | null
+          first_note: string | null
           account_id: string
           amount: number
           branch_id: string
@@ -10211,6 +10367,12 @@ export type Database = {
           validated_by_name: string | null
         }
         Insert: {
+          bills?: Json | null
+          explained_on?: string | null
+          explained_by?: string | null
+          explanation?: string | null
+          first_rubric?: string | null
+          first_note?: string | null
           account_id: string
           amount: number
           branch_id?: string
@@ -10250,6 +10412,12 @@ export type Database = {
           validated_by_name?: string | null
         }
         Update: {
+          bills?: Json | null
+          explained_on?: string | null
+          explained_by?: string | null
+          explanation?: string | null
+          first_rubric?: string | null
+          first_note?: string | null
           account_id?: string
           amount?: number
           branch_id?: string
@@ -13873,9 +14041,9 @@ export type Database = {
       reading_dashboard: { Args: { p_organization_id: string }; Returns: Json }
       fin_dashboard: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
       fin_import: { Args: { p_organization_id: string; p_state: Json }; Returns: Json }
-      fin_record_collection: { Args: { p_account: string; p_received_on: string; p_occasion: string; p_witness: string | null; p_handed_by: string | null; p_lines: Json }; Returns: string }
+      fin_record_collection: { Args: { p_account: string; p_received_on: string; p_occasion: string; p_witness: string | null; p_handed_by: string | null; p_lines: Json; p_attendance?: number | null; p_remark?: string | null }; Returns: string }
       fin_transfer: { Args: { p_from: string; p_to: string; p_on: string; p_from_currency: string; p_amount: number; p_to_currency: string; p_rate: number | null; p_note: string | null }; Returns: string }
-      fin_submit_request: { Args: { p_account: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string }; Returns: string }
+      fin_submit_request: { Args: { p_account: string; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_currency: string; p_amount: number; p_due_on: string | null; p_justification: string; p_activity?: string | null }; Returns: string }
       fin_resubmit_request: { Args: { p_request: string; p_amount: number; p_beneficiary: string | null; p_justification: string }; Returns: string }
       fin_attach_file: { Args: { p_request: string; p_name: string; p_data: string }; Returns: string }
       fin_create_account: { Args: { p_branch: string; p_name: string; p_description: string | null; p_kind: string; p_usd: number | null; p_cdf: number | null }; Returns: string }
@@ -13922,7 +14090,24 @@ export type Database = {
       fin_generate_due: { Args: { p_organization_id: string }; Returns: number }
       fin_close_month: { Args: { p_organization_id: string; p_month: string }; Returns: string }
       fin_reopen_month: { Args: { p_organization_id: string; p_month: string; p_reason: string }; Returns: string }
-      fin_record_count: { Args: { p_account: string; p_on: string; p_currency: string; p_counted: number; p_witness: string; p_note: string | null }; Returns: string }
+      fin_cancel_collection: { Args: { p_collection: string }; Returns: undefined }
+      fin_cancel_entry: { Args: { p_entry: string }; Returns: undefined }
+      fin_regularise_count: { Args: { p_count: string }; Returns: string }
+      fin_explain_entry: { Args: { p_entry: string; p_rubric: string; p_explanation: string; p_beneficiary: string | null }; Returns: undefined }
+      fin_grid: { Args: { p_account: string; p_month: string; p_currency: string }; Returns: Json }
+      fin_grid_in: { Args: { p_account: string; p_on: string; p_currency: string; p_category: string; p_amount: number }; Returns: undefined }
+      fin_grid_out: { Args: { p_account: string; p_on: string; p_currency: string; p_kind: string; p_amount: number; p_rubric: string; p_subject: string; p_beneficiary: string | null; p_justification: string }; Returns: string }
+      fin_grid_change: { Args: { p_request: string; p_amount: number }; Returns: undefined }
+      fin_item_change: { Args: { p_item: string; p_year: number; p_percent: number }; Returns: undefined }
+      fin_project_step: { Args: { p_project: string; p_percent: number; p_comment: string; p_close?: boolean }; Returns: undefined }
+      fin_project_correct: { Args: { p_project: string; p_index: number; p_percent: number; p_comment: string; p_reason: string }; Returns: undefined }
+      fin_pledge_change: { Args: { p_pledge: string; p_name: string; p_amount: number; p_phone: string | null; p_reason: string | null }; Returns: undefined }
+      fin_pledges_unconfirm: { Args: { p_project: string; p_pledges: string[]; p_reason: string | null }; Returns: number }
+      fin_pledge_anonymise: { Args: { p_pledge: string }; Returns: string }
+      fin_book: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
+      fin_report_comment: { Args: { p_organization_id: string; p_from: string; p_to: string; p_key: string; p_body: string | null }; Returns: undefined }
+      fin_team_rights: { Args: { p_organization_id: string }; Returns: Json }
+      fin_record_count: { Args: { p_account: string; p_on: string; p_currency: string; p_counted: number; p_witness: string; p_note: string | null; p_bills?: Json | null }; Returns: string }
       fin_decide_count: { Args: { p_count: string; p_decision: string }; Returns: string }
       fin_report: { Args: { p_organization_id: string; p_from: string; p_to: string }; Returns: Json }
       fin_budget_report: { Args: { p_organization_id: string; p_year: number }; Returns: Json }

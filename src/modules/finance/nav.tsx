@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { MembersAccess } from "@/modules/members/access";
+import { ShowCurrentTab } from "./show-current-tab";
 
 const TABS = [
   { key: "overview", href: "/app/finance" },
   { key: "income", href: "/app/finance/income" },
+  { key: "grid", href: "/app/finance/grid" },
   { key: "giving", href: "/app/finance/giving", giving: true },
   { key: "mobile", href: "/app/finance/mobile", manage: true },
   { key: "requests", href: "/app/finance/requests" },
@@ -18,6 +20,7 @@ const TABS = [
   { key: "reports", href: "/app/finance/reports" },
   { key: "closing", href: "/app/finance/closing" },
   { key: "entries", href: "/app/finance/entries" },
+  { key: "team", href: "/app/finance/team" },
   { key: "audit", href: "/app/finance/audit", audit: true },
   { key: "import", href: "/app/finance/import", manage: true },
 ] as const;
@@ -43,6 +46,7 @@ export async function FinanceNav({ current, access }: { current: FinanceTab; acc
           {t(`nav.${tab.key}`)}
         </Link>
       ))}
+      <ShowCurrentTab key={current} />
     </nav>
   );
 }

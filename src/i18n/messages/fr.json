@@ -695,7 +695,10 @@
       "checksMissing": "des points ne sont pas cochés : cochez-les, ou cochez cette case",
       "hoursDisagree": "la durée ne correspond pas au compteur : corrigez, ou cochez cette case",
       "stockShort": "il n’y a pas assez de pièces en stock",
-      "serialUsed": "ce numéro est déjà celui d’un autre bien"
+      "serialUsed": "ce numéro est déjà celui d’un autre bien",
+      "gapReason": "le compte n’est pas juste : expliquez l’écart",
+      "belowPaid": "moins que ce qui est déjà versé",
+      "percentInvalid": "un pourcentage (ex. : 10 ou -5)"
     },
     "status": {
       "draft": "Brouillon",
@@ -3427,7 +3430,10 @@
       "month": "Ce mois",
       "quarter": "Ce trimestre",
       "year": "Cette année",
-      "all": "Tout"
+      "all": "Tout",
+      "week": "Cette semaine",
+      "last_month": "Mois dernier",
+      "custom": "Autres dates"
     },
     "kpi": {
       "income": "Recettes",
@@ -3540,7 +3546,10 @@
       "previous": "Précédent",
       "next": "Suivant",
       "receiptNumber": "reçu {number}",
-      "namedGift": "don nominatif"
+      "namedGift": "don nominatif",
+      "yours": "Saisie par vous : une autre personne doit la valider.",
+      "takeBack": "Annuler ma saisie",
+      "takeBackConfirm": "Annuler cette saisie ? Elle restera dans le journal comme refusée."
     },
     "import": {
       "title": "Importer les données de finances",
@@ -3587,7 +3596,9 @@
       "reconciliation": "Rapprochement",
       "mobile": "Mobile money",
       "suppliers": "Fournisseurs",
-      "accounts": "Caisses et taux"
+      "accounts": "Caisses et taux",
+      "grid": "Grille du mois",
+      "team": "Équipe"
     },
     "occasions": {
       "sunday": "Culte du dimanche",
@@ -3660,7 +3671,9 @@
         "rejected": "Rejetée, {step}",
         "paid": "Décaissement effectué",
         "resubmitted": "Corrigée et resoumise",
-        "attached": "Pièce ajoutée"
+        "attached": "Pièce ajoutée",
+        "changed": "Montant modifié",
+        "cancelled": "Annulée avant vérification"
       },
       "new": "Nouvelle demande ponctuelle",
       "newBody": "Elle suivra le circuit que son montant impose.",
@@ -3681,7 +3694,12 @@
       "correct": "Corriger et resoumettre",
       "correctBody": "La demande repart au début du circuit : les signatures déjà données ne comptent plus.",
       "correctReason": "Justification corrigée",
-      "resubmit": "Resoumettre au circuit"
+      "resubmit": "Resoumettre au circuit",
+      "activity": "Activité du calendrier",
+      "activityHelper": "Facultatif. La dépense est alors suivie avec le budget de l’activité.",
+      "noActivity": "Aucune",
+      "impactActivity": "« {name} » : {percent} % de son budget utilisé avec les demandes en cours ({used} sur {planned}).",
+      "impactKind": "Budget {year}, {kind} : {percent} % utilisés avec les demandes en cours ({used} sur {planned})."
     },
     "recurring": {
       "title": "Coûts fixes et dépenses courantes",
@@ -3704,7 +3722,16 @@
       "nothingDue": "Aucune échéance dans les 60 prochains jours.",
       "new": "Programmer une dépense",
       "newBody": "Loyer, salaires, abonnements, carburant hebdomadaire…",
-      "add": "Programmer"
+      "add": "Programmer",
+      "month": "Calendrier des échéances",
+      "monthBody": "Touchez un jour pour voir ce qu’il y a à payer. La demande s’ouvre seule deux jours avant.",
+      "monthList": "Échéances du mois",
+      "dayTitle": "Échéances du {day}",
+      "dayLabel": "{day}, {count, plural, =0 {aucune échéance} one {# échéance} other {# échéances}}",
+      "monthNone": "Aucune échéance.",
+      "supplier": "Fournisseur",
+      "opensOn": "La demande s’ouvrira le {date}",
+      "notOpened": "Demande pas encore ouverte"
     },
     "transfers": {
       "title": "Transferts et change",
@@ -3775,7 +3802,76 @@
       "addPledgeSubmit": "Enregistrer la souscription",
       "edit": "Modifier le projet",
       "new": "Nouveau projet spécial",
-      "create": "Créer le projet"
+      "create": "Créer le projet",
+      "ownAccount": "Créer une caisse au nom du projet",
+      "openCount": "Projets en cours",
+      "closedCount": "{count, plural, =0 {aucun clôturé} one {# clôturé} other {# clôturés}}",
+      "pledgedShare": "Taux de souscription",
+      "collectedShare": "Taux de perception",
+      "received": "{amount} reçus",
+      "pledgers": "Souscripteurs",
+      "keptShare": "Promesses tenues",
+      "stillToCome": "Reste à recevoir",
+      "givers": "Ont déjà versé ({count})",
+      "giversNone": "Aucun versement pour l’instant.",
+      "lastPaid": "dernier versement le {date}",
+      "neverPaid": "aucun versement",
+      "promisedShort": "a promis {amount}",
+      "toConfirm": "À préciser",
+      "waitingShort": "à valider",
+      "copy": "Copier la liste pour WhatsApp",
+      "copied": "Liste copiée",
+      "copyManual": "Copiez ce texte et collez-le dans WhatsApp.",
+      "shareTitle": "Souscriptions versées au {date}",
+      "reminders": "À relancer ({count})",
+      "remindersNone": "Toutes les promesses sont tenues.",
+      "reminderText": "Bonjour {name}. Merci pour votre souscription au projet « {project} ». Il reste {amount} à verser. Que Dieu vous bénisse.",
+      "sixMonths": "Versements par mois",
+      "sixMonthsBody": "Six derniers mois, en dollars, après validation.",
+      "largest": "Principaux souscripteurs",
+      "largestBody": "Total des promesses, tous projets.",
+      "noPledge": "Aucune promesse chiffrée.",
+      "show": {
+        "open": "En cours",
+        "closed": "Clôturés",
+        "all": "Tous"
+      },
+      "noneHere": "Aucun projet dans cette liste.",
+      "pledgerCount": "{count, plural, =0 {aucun souscripteur} one {# souscripteur} other {# souscripteurs}}",
+      "unconfirmedCount": "dont {count} à préciser",
+      "kept": "{percent} des promesses versées",
+      "pendingAmount": "{amount} en attente de validation",
+      "progressTitle": "Réalisation du projet",
+      "stepBy": "Mis à jour le {date} par {name} : « {comment} »",
+      "closedBy": "Clôturé le {date} par {name} : {note}",
+      "steps": "Étapes enregistrées ({count})",
+      "corrected": "Corrigée le {date} par {name} : avant {percent} %, « {comment} ». Motif : {reason}",
+      "correctStep": "Corriger",
+      "correctSave": "Enregistrer la correction",
+      "correctReason": "Motif de la correction",
+      "percent": "Réalisation (%)",
+      "stepComment": "Étape atteinte",
+      "stepHelper": "Exemple : acompte versé au vendeur.",
+      "addStep": "Noter l’avancement",
+      "stepSave": "Enregistrer l’étape",
+      "close": "Clôturer le projet",
+      "closeBody": "Après la clôture, on ne peut plus ajouter de souscription ; les versements restent possibles.",
+      "closeSubmit": "Clôturer",
+      "finalPercent": "Réalisation finale (%)",
+      "closing": "Bilan",
+      "pledgedOn": "Souscrit le {date}",
+      "takeBack": "Annuler ma saisie de {amount}",
+      "changePledge": "Modifier",
+      "zeroHelper": "Vide ou 0 : montant à préciser plus tard.",
+      "changeReason": "Motif",
+      "anonymise": "Rendre anonyme",
+      "anonymiseConfirm": "Remplacer le nom de « {name} » dans la liste et les écritures, et effacer son téléphone ? Les montants ne changent pas. L’historique des modifications garde l’ancien nom.",
+      "settled": "Soldée",
+      "unconfirm": "Remettre plusieurs souscriptions « à préciser »",
+      "unconfirmBody": "Cochez ceux qui n’ont pas encore confirmé leur montant : il repasse à « à préciser ».",
+      "unconfirmSubmit": "Remettre à préciser",
+      "payNow": "Il verse tout de suite, en espèces",
+      "payNowAccount": "Caisse de ce versement"
     },
     "reports": {
       "title": "Rapport financier",
@@ -3811,7 +3907,8 @@
       "closeConfirm": "Clôturer {month} ? Plus aucune écriture ne pourra y être ajoutée.",
       "reopen": "Rouvrir ce mois",
       "reopenConfirm": "Rouvrir",
-      "reason": "Motif de la réouverture"
+      "reason": "Motif de la réouverture",
+      "totals": "entrées {income}, sorties {expense}"
     },
     "counts": {
       "new": "Compter une caisse",
@@ -3829,7 +3926,14 @@
       "noGap": "Aucun écart",
       "gap": "Écart {gap}",
       "by": "compté par {name}, témoin {witness}",
-      "check": "Vérifier"
+      "check": "Vérifier",
+      "expected": "Le journal prévoit au {date} :",
+      "gapNow": "Écart :",
+      "reason": "Explication de l’écart",
+      "reasonHelper": "Obligatoire si le compte n’est pas juste.",
+      "regularise": "Régulariser l’écart",
+      "regulariseConfirm": "Ajouter {gap} au journal pour qu’il suive l’argent réellement compté ? Cette écriture ne compte ni comme recette ni comme dépense.",
+      "regularised": "Écart régularisé le {date} par {name}"
     },
     "audit": {
       "title": "Journal d’audit",
@@ -3883,7 +3987,17 @@
       "witnessShort": "témoin {name}",
       "handedByShort": "remis par {name}",
       "pending": "{count, plural, one {# écriture à valider} other {# écritures à valider}}",
-      "rejected": "{count, plural, one {# rejetée} other {# rejetées}}"
+      "rejected": "{count, plural, one {# rejetée} other {# rejetées}}",
+      "attendance": "Participants",
+      "remark": "Observation",
+      "optional": "Facultatif.",
+      "people": "{count, plural, one {# participant} other {# participants}}",
+      "by": "saisi par {name}",
+      "validateAll": "Tout valider",
+      "cancel": "Annuler la saisie",
+      "cancelConfirm": "Annuler toute cette feuille ? Ses montants ne compteront pas.",
+      "cancelled": "Saisie annulée",
+      "cancelledBy": "Annulée par {name} le {date} : {detail}"
     },
     "payment": {
       "method": "Moyen de paiement",
@@ -4120,6 +4234,357 @@
       "add": "Ajouter à l’échéancier",
       "alert": "{count, plural, one {# paiement fournisseur à valider} other {# paiements fournisseurs à valider}} dans les 14 jours : {amount}.",
       "see": "Voir l’échéancier"
+    },
+    "overview": {
+      "todo": "À traiter",
+      "toValidate": "{count, plural, one {écriture à valider} other {écritures à valider}}",
+      "toSign": "{count, plural, one {demande en attente de votre signature} other {demandes en attente de votre signature}}",
+      "toPay": "{count, plural, one {décaissement autorisé à payer} other {décaissements autorisés à payer}}",
+      "strained": "Budget « {kind} » engagé à {percent} % : {used} sur {planned}.",
+      "balance": "Évolution de la trésorerie",
+      "balanceBody": "Toutes les caisses, en dollars, au taux de chaque date.",
+      "balanceNegative": "La trésorerie est passée sous zéro pendant la période : vérifiez les écritures.",
+      "boxes": "Solde de chaque caisse",
+      "boxesBody": "Dollars et francs réunis, en dollars.",
+      "due": "Échéances des 14 prochains jours",
+      "dueNone": "Rien à payer dans les 14 jours.",
+      "opened": "demande ouverte",
+      "openCalendar": "Voir le calendrier des échéances",
+      "categories": "Entrées par catégorie",
+      "categoriesBody": "Sur la période, en dollars.",
+      "budgetIn": "Contributions reçues",
+      "budgetOut": "Dépenses payées ou demandées",
+      "of": "sur {amount}",
+      "openBudget": "Voir le budget détaillé"
+    },
+    "notes": {
+      "open": "Compter les billets",
+      "help": "Écrivez combien il y a de billets de chaque valeur : le montant se calcule seul.",
+      "note": "Nombre de billets de {note}",
+      "counted": "Billets :"
+    },
+    "grid": {
+      "title": "Grille du mois",
+      "body": "Un mois d’une caisse sur une seule page : un jour par ligne, une catégorie par colonne.",
+      "before": "Mois précédent",
+      "after": "Mois suivant",
+      "opening": "Solde au début du mois",
+      "received": "Entrées du mois",
+      "spent": "Sorties du mois",
+      "toValidate": "dont {amount} à valider",
+      "toSign": "dont {amount} en cours de signature",
+      "closed": "Ce mois est clôturé : la grille se lit, elle ne se modifie plus.",
+      "closedHow": "Pour corriger un mois clôturé, le conseil doit d’abord le rouvrir (Clôture).",
+      "howTo": "Écrivez un montant puis passez à la case suivante : il s’enregistre seul. Entrée descend d’un jour, 0 efface. Une entrée attend sa validation ; une sortie devient une demande à signer.",
+      "readOnly": "Lecture seule : la grille est remplie par le trésorier.",
+      "day": "Jour",
+      "totalIn": "Total entrées",
+      "totalOut": "Total sorties",
+      "balance": "Solde",
+      "other": "Transferts et changes",
+      "cell": "{category}, {day}",
+      "expenseTitle": "{category} du {day}",
+      "expenseBody": "Cette sortie devient une demande de décaissement. Dites à quoi elle sert : elle suit ensuite les signatures habituelles.",
+      "cancel": "Annuler",
+      "legendPending": "en attente de validation ou de signature",
+      "legendDone": "validé ou payé, ne change plus",
+      "legendSunday": "dimanche"
+    },
+    "explain": {
+      "title": "Dépenses sans justification",
+      "body": "Ouvrez un mois, puis « Expliquer » : la dépense va dans sa rubrique et l’explication reste dans le journal.",
+      "bodyRead": "À présenter au comité.",
+      "open": "Expliquer",
+      "save": "Enregistrer l’explication",
+      "what": "Ce que cette dépense a payé",
+      "whatHelper": "Au moins 15 caractères, 30 pour « Autres dépenses ». Exemple : ciment et maçons pour le mur, reçus retrouvés.",
+      "left": "{count, plural, =0 {Toutes les dépenses ont une explication.} one {# dépense sans explication, {amount}.} other {# dépenses sans explication, {amount}.}}",
+      "found": "{count, plural, one {# expliquée, {amount}.} other {# expliquées, {amount}.}}",
+      "share": "{percent} % expliqués",
+      "month": "{count, plural, one {# dépense} other {# dépenses}} · {amount}",
+      "done": "Déjà expliquées ({count})",
+      "by": "Expliquée par {name} le {date}"
+    },
+    "detail": {
+      "kinds": {
+        "fixe": "Coûts fixes",
+        "courante": "Dépenses courantes",
+        "ponctuelle": "Dépenses ponctuelles"
+      },
+      "lines": {
+        "proj": "Dons pour des projets hors budget",
+        "rec": "Personnel et charges fixes",
+        "act": "Activités",
+        "project": "Dépenses des projets spéciaux",
+        "oth": "Dépenses non classées",
+        "start": "Solde de départ",
+        "end": "Solde final",
+        "adjust": "Ouvertures et ajustements",
+        "planned": "Résultat prévu",
+        "actual": "Résultat réel"
+      },
+      "projectLine": "Projet : {name}",
+      "partLabel": "Partie de l’année",
+      "wholeYear": "Toute l’année",
+      "quarter": "{n, select, 1 {1er trimestre} other {{n}e trimestre}}",
+      "ofYear": "de l’année {year}",
+      "line": "Poste",
+      "gap": "Écart",
+      "summary": {
+        "title": "Budget {period}",
+        "body": "En dollars. Francs convertis à {rate} FC pour 1 USD.",
+        "income": "Total des contributions",
+        "recurring": "− Charges récurrentes",
+        "activities": "− Activités ({count})",
+        "envelopes": "− Dépenses par rubrique",
+        "projects": "− Dépenses des projets spéciaux",
+        "expense": "Total des dépenses",
+        "balance": "Solde",
+        "note": "Le solde est ce qui reste quand on retire toutes les dépenses des contributions.",
+        "outside": "Les dons reçus pour des projets hors budget ({amount}) sont suivis dans Projets et ne sont pas comptés ici.",
+        "trend": "Le montant prévu d’un mois vient des mois saisis, sinon de la tendance de {year}."
+      },
+      "monthlyExpense": "Dépenses par mois",
+      "monthlyIncome": "Contributions par mois",
+      "gapsTitle": "Écarts par poste",
+      "gapsBody": "Un écart positif est une bonne nouvelle : moins dépensé, ou plus reçu que prévu.",
+      "splitTitle": "Répartition des dépenses prévues",
+      "splitBody": "Total prévu : {amount}.",
+      "nothingPlanned": "Aucune dépense prévue.",
+      "boxesTitle": "Dépenses payées par caisse",
+      "activitiesTitle": "Activités ({count})",
+      "activitiesBody": "Elles viennent du calendrier des activités, avec leur budget et ce qui est déjà dépensé ou demandé.",
+      "proposed": "{count, plural, one {# activité est encore proposée : le calendrier n’est pas validé.} other {# activités sont encore proposées : le calendrier n’est pas validé.}}",
+      "noActivities": "Aucune activité sur cette période.",
+      "spentSoFar": "Dépensé ou demandé : {amount}",
+      "items": "{count, plural, one {Détail : # poste} other {Détail : # postes}}",
+      "openCalendar": "Ouvrir le calendrier des activités",
+      "recurringTitle": "Charges récurrentes prévues",
+      "recurringBody": "Calculées à partir des dépenses programmées.",
+      "recurringEdit": "Calculées à partir des dépenses programmées. La variation change le montant pour cette année seulement (10 pour une hausse de 10 %, -5 pour une baisse), y compris dans les demandes qui s’ouvrent seules.",
+      "noItems": "Aucune échéance.",
+      "occurrences": "Échéances",
+      "change": "Variation {year}",
+      "changeFor": "Variation en % pour",
+      "baseAmount": "au départ {amount}",
+      "changesSave": "Enregistrer les variations",
+      "dates": "{count, plural, one {# échéance} other {# échéances}}",
+      "envelopesTitle": "Dépenses par rubrique",
+      "envelopesBody": "Dépensé / prévu. Ce qui n’est ni programmé ni rattaché à une activité.",
+      "incomeTitle": "Contributions prévues",
+      "incomeBody": "Reçu / prévu, par catégorie.",
+      "tithes": "Dîmes",
+      "offerings": "Offrandes",
+      "progNote": "Reste après les activités du calendrier ({amount}).",
+      "otherNote": "Dont {amount} de participations attendues aux activités.",
+      "projectNote": "Objectif {target}, réparti selon les dates du projet.",
+      "months": "Répartir par mois",
+      "monthsTyped": "Mois saisis : modifier",
+      "monthsTypedBody": "Répartition saisie.",
+      "monthsTrend": "Proposition selon la tendance de {year}.",
+      "monthsEven": "Proposition en douze parts égales.",
+      "monthsSum": "Le total de l’année devient la somme des 12 mois.",
+      "monthsSave": "Enregistrer les mois",
+      "monthsClear": "Revenir à la tendance",
+      "monthsTotal": "Total :",
+      "editBody": "Montants de l’année, en dollars. Les charges récurrentes et la dîme des dîmes se calculent seules.",
+      "withoutActivities": "Sans les participations attendues aux activités, ajoutées à part.",
+      "withActivities": "Avec les activités du calendrier, qui sont déduites.",
+      "prepare": {
+        "open": "Préparer {year} à partir de {before}",
+        "back": "Retour au budget",
+        "title": "Préparer le budget {year} à partir de {before}",
+        "body": "Chaque ligne de {before} est reprise. Écrivez une hausse (10) ou une baisse (-5) par ligne, ou la même partout. Une ligne sans budget en {before} part de ce qui a été réellement reçu ou dépensé.",
+        "bodyPartial": "Chaque ligne de {before} est reprise. Écrivez une hausse (10) ou une baisse (-5) par ligne, ou la même partout. Une ligne sans budget en {before} part des montants réels de janvier à {month}, ramenés à 12 mois.",
+        "real": "montant réel",
+        "scaled": "montant réel ramené à 12 mois",
+        "replace": "Le budget {year} contient déjà des montants : ils seront remplacés par ceux-ci.",
+        "submit": "Créer le budget {year}",
+        "confirm": "Écrire ces montants dans le budget {year} ? Ceux qui y sont déjà seront remplacés.",
+        "everywhere": "Même variation partout (%)",
+        "apply": "Appliquer",
+        "change": "Variation",
+        "none": "Rien en {year}.",
+        "items": "Charges récurrentes, par échéance",
+        "activities": "{count, plural, =0 {Aucune activité au calendrier.} one {# activité est déjà au calendrier, pour {amount}.} other {# activités sont déjà au calendrier, pour {amount}.}} Elles comptent dans le total."
+      }
+    },
+    "report": {
+      "future": "Cette période n’a pas encore commencé.",
+      "received": "Contributions",
+      "spent": "Dépenses",
+      "cashEnd": "Trésorerie à la fin",
+      "ofPlanned": "{share} de {amount}",
+      "noBudget": "pas de budget",
+      "plannedHint": "prévu {amount}",
+      "overPeriod": "{amount} sur la période",
+      "summary": "En résumé",
+      "sum": {
+        "surplus": "L’église a reçu {income} et dépensé {expense} : un excédent de {result}.",
+        "deficit": "L’église a reçu {income} et dépensé {expense} : un déficit de {result}.",
+        "budget": "Le budget prévoyait {income} de contributions ({incomeShare} atteints) et {expense} de dépenses ({expenseShare} utilisés), pour un résultat de {result}.",
+        "noBudget": "Aucun budget n’est saisi pour cette période : le rapport montre seulement le réel.",
+        "gaps": "Écarts les plus marquants : {list}.",
+        "cash": "La trésorerie passe de {before} à {after}.",
+        "unexplained": "{count, plural, one {# dépense de {amount} n’a aucune justification.} other {# dépenses, {amount} en tout, n’ont aucune justification.}}"
+      },
+      "good": "favorable",
+      "bad": "défavorable",
+      "cashFlow": "De la trésorerie de départ à celle de la fin",
+      "gapFlow": "Du résultat prévu au résultat réel",
+      "gapNone": "Aucun budget sur cette période, donc aucun écart à montrer. Saisissez-le dans :",
+      "key": {
+        "balance": "Solde",
+        "in": "Entrée",
+        "out": "Sortie",
+        "good": "Écart favorable",
+        "bad": "Écart défavorable"
+      },
+      "table": "Budget, réel et écarts",
+      "tableBody": "En dollars. Un écart positif est favorable : plus reçu, ou moins dépensé que prévu.",
+      "until": "Le budget est compté jusqu’au {date}.",
+      "explanation": "Explication",
+      "comment": "Commentaire :",
+      "commentAdd": "Ajouter un commentaire",
+      "commentEdit": "Modifier le commentaire",
+      "commentLabel": "Commentaire du responsable",
+      "commentHelper": "Gardé pour cette période. Videz-le pour l’enlever.",
+      "commentSave": "Enregistrer le commentaire",
+      "why": {
+        "outsideProject": "Dons suivis dans Projets, hors budget.",
+        "unplannedIn": "Aucun montant prévu pour cette catégorie.",
+        "onTarget": "Conforme à l’objectif ({percent} %).",
+        "above": "Au-dessus de l’objectif de {amount} ({percent} % du prévu).",
+        "below": "En dessous de l’objectif de {amount} ({percent} % du prévu).",
+        "unplannedOut": "Dépense non prévue au budget.",
+        "onBudget": "Conforme au budget ({percent} %).",
+        "over": "Dépassement de {amount} (+{percent} %).",
+        "saved": "Économie de {amount} : {percent} % du budget utilisé.",
+        "best": "Meilleur mois : {month} ({amount}).",
+        "tops": "Principaux postes : {list}.",
+        "unexplained": "{count, plural, one {Dont # dépense sans justification ({amount}).} other {Dont # dépenses sans justification ({amount}).}}"
+      },
+      "byMonth": "Mois par mois",
+      "byWeek": "Semaine par semaine",
+      "figures": "Voir les chiffres",
+      "byExpense": "Dépenses par poste",
+      "byIncome": "Contributions par catégorie",
+      "forecast": "Prévision de fin d’année {year}",
+      "forecastBudget": "Le reste de l’année suit le budget des jours restants.",
+      "forecastPace": "Pas de budget {year} : le reste de l’année suit le rythme constaté depuis janvier.",
+      "doneBy": "Réel au {date}",
+      "rest": "Reste de l’année",
+      "expected": "Prévision",
+      "yearBudget": "Budget annuel",
+      "boxes": "Trésorerie par caisse au {date}",
+      "inDollars": "En dollars",
+      "activities": "Activités de la période",
+      "unexplainedShare": "Elles représentent {share} des dépenses de la période."
+    },
+    "team": {
+      "title": "Équipe et responsabilités",
+      "body": "Qui fait quoi dans les finances, et qui décide.",
+      "views": {
+        "posts": "Postes",
+        "chart": "Organigramme",
+        "decisions": "Qui décide"
+      },
+      "start": "Aucun poste enregistré",
+      "startBody": "Commencez avec les six postes habituels : administration, pasteur principal, responsable des finances, trésorier, pasteur assistant et auditeur. Ajoutez ensuite les noms.",
+      "startSubmit": "Créer les postes habituels",
+      "post": "Poste",
+      "holder": "Nom de la personne",
+      "holderHelper": "Vide si le poste est à pourvoir.",
+      "duty": "Responsabilité",
+      "duties": {
+        "treasurer": "Trésorerie",
+        "finance": "Finances",
+        "pastor": "Pastorat",
+        "council": "Administration et conseil",
+        "auditor": "Contrôle"
+      },
+      "reportsTo": "Rend compte à",
+      "nobody": "Personne (en haut)",
+      "phone": "Téléphone",
+      "active": "Poste actif",
+      "inactive": "Inactif",
+      "dutiesLabel": "Ce que fait ce poste",
+      "dutiesHelper": "Une tâche par ligne.",
+      "vacant": "À pourvoir",
+      "under": "rend compte à : {post}",
+      "top": "en haut de l’organigramme",
+      "new": "Ajouter un poste",
+      "add": "Ajouter",
+      "chartBody": "L’auditeur dépend de l’administration, pas des finances, pour rester indépendant.",
+      "decisionsBody": "Ce que chaque rôle peut faire dans l’application. Le tableau suit les rôles réels.",
+      "decision": "Décision",
+      "letters": {
+        "E": "F",
+        "V": "V",
+        "A": "A",
+        "C": "L"
+      },
+      "levels": {
+        "E": "Fait",
+        "V": "Vérifie ou valide",
+        "A": "Approuve ou autorise",
+        "C": "Lit seulement"
+      },
+      "separation": "Celui qui saisit une entrée ne la valide jamais, et personne ne signe deux fois la même demande.",
+      "people": "Qui a ces rôles aujourd’hui",
+      "peopleBody": "Les noms viennent des comptes de l’application.",
+      "nobodyYet": "personne pour l’instant",
+      "openRoles": "Changer les rôles",
+      "decisions": {
+        "enter": "Saisir une entrée",
+        "validate": "Valider ou refuser une entrée",
+        "request": "Demander un décaissement",
+        "verify": "Vérifier une demande",
+        "pastoral": "Donner l’approbation pastorale",
+        "authorize": "Autoriser une demande, contre-signer",
+        "pay": "Payer une demande autorisée",
+        "recurring": "Programmer les dépenses régulières",
+        "transfer": "Transférer ou changer entre caisses",
+        "count": "Compter une caisse",
+        "regularise": "Régulariser un écart de caisse",
+        "budget": "Établir le budget",
+        "close": "Clôturer un mois",
+        "reopen": "Rouvrir un mois clôturé",
+        "thresholds": "Fixer les seuils de signature",
+        "project": "Créer ou modifier un projet",
+        "progress": "Noter l’avancement, clôturer un projet",
+        "pledge": "Enregistrer ou modifier une souscription",
+        "release": "Encaisser un versement de souscription",
+        "account": "Créer une caisse",
+        "rate": "Fixer le taux de change",
+        "explain": "Expliquer une dépense sans justification"
+      },
+      "posts": {
+        "administration": {
+          "post": "Responsable de l’administration",
+          "duties": "Autoriser définitivement les décaissements\nApprouver le budget annuel, les clôtures et les régularisations\nNommer les responsables et fixer leurs rôles\nArbitrer en cas de désaccord"
+        },
+        "pastor": {
+          "post": "Pasteur principal",
+          "duties": "Approuver les dépenses au regard de la vision de l’église\nInitier les demandes liées au ministère"
+        },
+        "finance": {
+          "post": "Responsable des finances",
+          "duties": "Vérifier et valider les entrées\nContrôler les demandes : budget, devis, solde disponible\nProgrammer les coûts fixes et dépenses courantes\nProduire le rapport mensuel"
+        },
+        "treasurer": {
+          "post": "Trésorier(ère)",
+          "duties": "Compter les offrandes avec un témoin\nSaisir chaque entrée le jour même\nExécuter les décaissements autorisés\nClasser les pièces justificatives"
+        },
+        "assistant": {
+          "post": "Pasteur assistant",
+          "duties": "Contre-signer les décaissements importants\nRemplacer l’administration pour l’autorisation en son absence"
+        },
+        "auditor": {
+          "post": "Auditeur interne",
+          "duties": "Contrôler le journal et les soldes après coup\nVérifier l’historique des modifications\nFaire rapport au conseil, sans pouvoir d’exécution"
+        }
+      }
     }
   },
   "ministries": {
@@ -10469,10 +10934,13 @@
       },
       "financeBudget": {
         "title": "Budget",
-        "purpose": "Ce que l’église prévoit de recevoir et de dépenser cette année.",
+        "purpose": "Ce que l’église prévoit et ce qui se passe vraiment, pour l’année, un trimestre ou un mois.",
         "steps": [
-          "Entrez les montants prévus par poste.",
-          "« Enregistrer le budget »."
+          "Choisissez l’année, puis une partie de l’année.",
+          "« Répartir par mois » fixe les 12 mois d’une ligne ; sinon la tendance de l’année précédente sert.",
+          "« Variation » change une charge récurrente pour cette année seulement.",
+          "« Préparer » reprend l’année d’avant avec une hausse ou une baisse.",
+          "« Expliquer » retrace une dépense sans justification."
         ]
       },
       "financeProjects": {
@@ -10500,19 +10968,22 @@
         ]
       },
       "financeReports": {
-        "title": "Rapport financier",
-        "purpose": "Le résumé du mois ou de l’année, à imprimer ou partager.",
+        "title": "Rapports",
+        "purpose": "Le rapport d’une période : résumé, écarts avec le budget, prévision de fin d’année.",
         "steps": [
-          "Choisissez la période.",
-          "Imprimez avec le bouton d’impression du navigateur."
+          "Choisissez la période, ou « Autres dates ».",
+          "Ajoutez un commentaire sous une ligne : il reste avec cette période.",
+          "« Imprimer » pour le papier ou un PDF."
         ]
       },
       "financeClosing": {
         "title": "Clôture",
-        "purpose": "Fermer un mois une fois les caisses comptées.",
+        "purpose": "Compter les caisses et fermer les mois terminés.",
         "steps": [
-          "« Compter une caisse » et notez l’écart s’il y en a.",
-          "Clôturez le mois : il ne peut plus être modifié sans motif."
+          "Écrivez combien il y a de billets de chaque valeur : le total et l’écart se calculent seuls.",
+          "Une autre personne vérifie le comptage.",
+          "« Régulariser l’écart » fait suivre au journal l’argent réellement compté.",
+          "Clôturez le mois : il ne change plus, sauf si le conseil le rouvre."
         ]
       },
       "financeImport": {
@@ -10868,6 +11339,25 @@
           "« Imprimer » puis choisissez le papier A4.",
           "Remplissez une ligne à chaque utilisation.",
           "Recopiez les lignes dans l’application."
+        ]
+      },
+      "financeGrid": {
+        "title": "Grille du mois",
+        "purpose": "Saisir ou relire tout un mois d’une caisse sur une seule page.",
+        "steps": [
+          "Choisissez le mois, la caisse et la monnaie.",
+          "Écrivez un montant puis passez à la case suivante : il s’enregistre seul.",
+          "Pour une sortie, dites à quoi elle sert : elle part à la signature.",
+          "0 efface une case qui n’est pas encore validée."
+        ]
+      },
+      "financeTeam": {
+        "title": "Équipe",
+        "purpose": "Qui fait quoi dans les finances, et qui décide.",
+        "steps": [
+          "« Créer les postes habituels », puis ajoutez les noms.",
+          "« Organigramme » montre qui rend compte à qui.",
+          "« Qui décide » suit les rôles réels de l’application."
         ]
       }
     },
