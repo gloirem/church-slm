@@ -45,6 +45,17 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
     labels: series.map((slot) => (byMonth ? month(slot.from) + (series.length > 12 ? ` ${slot.from.slice(2, 4)}` : "") : day(slot.from).slice(0, 5))),
     series: [{ name: t("income"), values: series.map((slot) => slot.income), tone: "in" as const }, { name: t("expense"), values: series.map((slot) => slot.expense), tone: "out" as const }],
   };
+  const cash = { type: "area" as const, name: t("kpi.cash"), labels: book.line.map((point) => day(point.on).slice(0, 5)), values: book.line.map((point) => Number(point.usd)) };
+  const top = [...book.line].sort((a, b) => Number(b.usd) - Number(a.usd))[0];
+  const donut = (key: "in" | "out", sum: number) => ({ type: "donut" as const, items: group(key).map((row) => ({ label: name(row.key), value: row.actual })), centre: { value: compact(sum), label: t(key === "in" ? "report.received" : "report.spent") }, other: t("reports.file.other") });
+  const first = (key: "in" | "out", sum: number) => {
+    const [row] = group(key).filter((line) => line.actual > 0).sort((a, b) => b.actual - a.actual);
+    return row ? { headline: t("reports.file.say.first", { name: name(row.key), share: share(row.actual, sum) }) } : {};
+  };
+  // A budget made of projects only says nothing about the whole year.
+  const budgeted = report.hasBudget && forecast.hasBudget;
+  const openMonths = series.map((slot) => book.unexplained.reduce((sum, row) => sum + (row.entry_date >= slot.from && row.entry_date <= slot.to ? Number(row.usd) : 0), 0));
+  const justified = report.actualOut > 0 ? 100 - (data.unexplained * 100) / report.actualOut : 100;
   /** Without a budget there is nothing to compare: two lists with the share of each heading. */
   const plain = (key: "in" | "out", sum: number, label: string) => ({
     heading: t(key === "in" ? "report.byIncome" : "report.byExpense"),
@@ -63,28 +74,37 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
     church,
     footer: `${church} · ${t("reports.title")} · ${period}`,
     cover: true,
+    end: t("reports.file.end"),
     slides: [
+      {
+        title: t("reports.file.contents"),
+        picture: true,
+        slideOnly: true,
+        rows: [{ height: 2, parts: [{ type: "text", text: "" }] }, { parts: [{ type: "contents", items: (["summary", "lines", "time", "ahead"] as const).map((key) => ({ title: t(`reports.file.parts.${key}`), text: t(`reports.file.parts.${key}Body`) })) }] }],
+      },
       {
         title: t("report.summary"),
         headline: t(result >= 0 ? "reports.file.say.surplus" : "reports.file.say.deficit", { amount: compact(Math.abs(result)) }),
         rows: [
           {
-            height: 1.75,
+            height: 1.8,
             parts: [
               {
                 type: "kpis",
                 items: [
-                  { ...kpi(t("report.received"), report.actualIn, report.plannedIn), tone: "in" },
-                  { ...kpi(t("report.spent"), report.actualOut, report.plannedOut), tone: "out" },
-                  { label: t("kpi.result"), value: usd(result), note: report.hasBudget ? t("report.plannedHint", { amount: usd(plannedResult) }) : t(result >= 0 ? "kpi.surplus" : "kpi.deficit"), tone: "main", hero: true },
-                  { label: t("report.cashEnd"), value: usd(held.after), note: t("report.overPeriod", { amount: signed(held.after - held.before) }), tone: "accent" },
+                  { ...kpi(t("report.received"), report.actualIn, report.plannedIn), tone: "in", icon: "in" },
+                  { ...kpi(t("report.spent"), report.actualOut, report.plannedOut), tone: "out", icon: "out" },
+                  { label: t("kpi.result"), value: usd(result), note: report.hasBudget ? t("report.plannedHint", { amount: usd(plannedResult) }) : t(result >= 0 ? "kpi.surplus" : "kpi.deficit"), tone: "main", hero: true, icon: "result" },
+                  { label: t("report.cashEnd"), value: usd(held.after), note: t("report.overPeriod", { amount: signed(held.after - held.before) }), tone: "accent", icon: "cash" },
                 ],
               },
             ],
           },
-          { parts: [{ type: "bullets", lines: summary }, { ...months, heading: t(byMonth ? "report.byMonth" : "report.byWeek"), width: 1.25, slideOnly: true }] },
+          { parts: [{ type: "bullets", lines: summary }, { ...cash, heading: t("reports.file.cashLine"), width: 1.25, slideOnly: true }] },
         ],
       },
+      ...(report.actualIn > 0 ? [{ title: t("report.byIncome"), ...first("in", report.actualIn), slideOnly: true, rows: [{ parts: [donut("in", report.actualIn)] }] }] : []),
+      ...(report.actualOut > 0 ? [{ title: t("report.byExpense"), ...first("out", report.actualOut), slideOnly: true, rows: [{ parts: [donut("out", report.actualOut)] }] }] : []),
       { title: t("report.cashFlow"), headline: t("reports.file.say.cash", { before: compact(held.before), after: compact(held.after) }), rows: [{ parts: [{ type: "waterfall", steps: cashSteps(report, held.before, held.after).map(step), other: t("reports.file.other") }] }] },
       report.hasBudget
         ? {
@@ -109,7 +129,7 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
           },
         ],
       }
-        : { title: t("reports.file.lists"), headline: t("reports.file.say.lists", { income: compact(report.actualIn), expense: compact(report.actualOut) }), rows: [{ parts: [plain("in", report.actualIn, t("detail.summary.income")), plain("out", report.actualOut, t("detail.summary.expense"))] }] },
+        : { title: t("reports.file.lists"), pdfOnly: true, headline: t("reports.file.say.lists", { income: compact(report.actualIn), expense: compact(report.actualOut) }), rows: [{ parts: [plain("in", report.actualIn, t("detail.summary.income")), plain("out", report.actualOut, t("detail.summary.expense"))] }] },
       {
         title: t(planned ? "reports.file.gaps" : "reports.file.inside"),
         rows: [
@@ -134,12 +154,33 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
       {
         title: t(byMonth ? "report.byMonth" : "report.byWeek"),
         ...(byMonth && best && heaviest && best.income > 0 && heaviest.expense > 0 ? { headline: t("reports.file.say.months", { best: slotName(best).replace(/^./, (letter) => letter.toUpperCase()), heaviest: slotName(heaviest) }) } : {}),
-        rows: [{ parts: [months] }],
+        rows: [{ parts: [{ ...months, line: { name: t("reports.file.net"), values: series.map((slot) => slot.income - slot.expense) } }] }],
       },
-      { title: t("reports.file.byLine"), ...(spent.length > 2 ? { headline: t("reports.file.say.lines", { first: name(spent[0].key), second: name(spent[1].key), share: share(spent[0].actual + spent[1].actual, report.actualOut) }) } : {}), rows: [{ parts: [{ heading: t("report.byExpense"), ...byLine("out") }, { heading: t("report.byIncome"), ...byLine("in") }] }] },
+      ...(top && book.line.length > 2 ? [{ title: t("reports.file.cashLine"), headline: t("reports.file.say.peak", { amount: compact(Number(top.usd)), date: day(top.on) }), slideOnly: true, rows: [{ parts: [cash] }] }] : []),
+      { title: t("reports.file.byLine"), pdfOnly: !report.hasBudget, ...(spent.length > 2 ? { headline: t("reports.file.say.lines", { first: name(spent[0].key), second: name(spent[1].key), share: share(spent[0].actual + spent[1].actual, report.actualOut) }) } : {}), rows: [{ parts: [{ heading: t("report.byExpense"), ...byLine("out") }, { heading: t("report.byIncome"), ...byLine("in") }] }] },
       {
         title: t("reports.file.ahead"),
         headline: t("reports.file.say.ahead", { amount: compact(forecast.realIn - forecast.realOut + forecast.restIn - forecast.restOut) }),
+        slideOnly: true,
+        rows: [
+          {
+            parts: [
+              {
+                heading: t("report.forecast", { year: forecast.year }),
+                type: "bars",
+                labels: [t("budgetPage.actual"), t("report.expected"), ...(budgeted ? [t("report.yearBudget")] : [])],
+                series: [
+                  { name: t("report.received"), values: [forecast.realIn, forecast.realIn + forecast.restIn, ...(budgeted ? [forecast.budgetIn] : [])], tone: "in" },
+                  { name: t("report.spent"), values: [forecast.realOut, forecast.realOut + forecast.restOut, ...(budgeted ? [forecast.budgetOut] : [])], tone: "out" },
+                ],
+              },
+              { type: "donut", items: data.accounts.map((account) => ({ label: account.name, value: treasury(book, data.source.rate, account.id).after })), centre: { value: compact(held.after), label: t("kpi.cash") }, other: t("reports.file.other"), heading: t("reports.file.where"), width: 1.25 },
+            ],
+          },
+        ],
+      },
+      {
+        title: t("reports.file.aheadTable"),
         rows: [
           {
             parts: [
@@ -170,7 +211,20 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
               },
             ],
           },
-          ...(book.unexplained.length > 0 ? [{ height: 0.95, parts: [{ type: "alert" as const, title: t("report.sum.unexplained", { count: book.unexplained.length, amount: usd(data.unexplained) }), text: report.actualOut > 0 ? t("report.unexplainedShare", { share: share(data.unexplained, report.actualOut) }) : "" }] }] : []),
+          ...(book.unexplained.length > 0 ? [{ height: 0.95, only: "pdf" as const, parts: [{ type: "alert" as const, title: t("report.sum.unexplained", { count: book.unexplained.length, amount: usd(data.unexplained) }), text: report.actualOut > 0 ? t("report.unexplainedShare", { share: share(data.unexplained, report.actualOut) }) : "" }] }] : []),
+        ],
+      },
+      {
+        title: t("reports.file.justified"),
+        headline: book.unexplained.length > 0 ? t("report.sum.unexplained", { count: book.unexplained.length, amount: compact(data.unexplained) }) : t("reports.file.say.justified"),
+        slideOnly: true,
+        rows: [
+          {
+            parts: [
+              { type: "ring", percent: justified, good: justified >= 90, label: t("reports.file.withReason"), note: t("reports.file.withReasonNote", { amount: usd(report.actualOut - data.unexplained), total: usd(report.actualOut) }) },
+              { heading: t(byMonth ? "reports.file.openByMonth" : "reports.file.openByWeek"), width: 1.9, type: "bars", labels: months.labels, series: [{ name: t("reports.unjustified"), values: openMonths, tone: "out" }] },
+            ],
+          },
         ],
       },
       {

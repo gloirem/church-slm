@@ -4302,8 +4302,32 @@
           "months": "{best} brought in the most, {heaviest} cost the most",
           "lines": "“{first}” and “{second}”: {share} of expenses",
           "ahead": "Expected result at the end of the year: {amount}",
-          "top": "Ten expenses, {amount}: {share} of the total"
-        }
+          "top": "Ten expenses, {amount}: {share} of the total",
+          "first": "“{name}”: {share} of the total",
+          "peak": "Cash reached {amount} on {date}",
+          "justified": "Every expense is justified"
+        },
+        "contents": "Contents",
+        "end": "Thank you",
+        "net": "Monthly result",
+        "cashLine": "Cash over time",
+        "justified": "Justified expenses",
+        "withReason": "of expenses justified",
+        "withReasonNote": "{amount} of {total}",
+        "where": "Where the money is",
+        "parts": {
+          "summary": "The essentials",
+          "summaryBody": "The period’s key figures on one page.",
+          "lines": "Contributions and expenses",
+          "linesBody": "Where the money comes from and what it pays for.",
+          "time": "Over time",
+          "timeBody": "Each month, and how cash moved.",
+          "ahead": "End of year and follow-up",
+          "aheadBody": "Forecast, cash boxes and expenses to justify."
+        },
+        "aheadTable": "Forecast and cash boxes in detail",
+        "openByMonth": "Expenses without justification, month by month (USD)",
+        "openByWeek": "Expenses without justification, week by week (USD)"
       }
     },
     "closing": {
@@ -9380,7 +9404,27 @@
       "say": {
         "year": "{count, plural, one {# activity} other {# activities}} this year, {days, plural, one {# day} other {# days}} in all",
         "budget": "{out} budget, {net} to fund",
-        "costly": "“{title}” needs the most: {amount}"
+        "costly": "“{title}” needs the most: {amount}",
+        "category": "“{name}” takes {share}% of the budget",
+        "month": "{month} is the heaviest month: {amount}",
+        "left": "{count, plural, =0 {Everything is ready} one {# action still to do} other {# actions still to do}}"
+      },
+      "contents": "Contents",
+      "end": "Thank you",
+      "byCategory": "Budget by category",
+      "byMonth": "Budget month by month",
+      "progress": "How preparations are going",
+      "byOwner": "Actions to do, by person in charge",
+      "others": "Others",
+      "parts": {
+        "year": "The year",
+        "yearBody": "Every date at a glance.",
+        "money": "The budget",
+        "moneyBody": "By category, by month and by activity.",
+        "work": "Preparations",
+        "workBody": "What is done, what is urgent, and who is on it.",
+        "sheets": "Activity pages",
+        "sheetsBody": "One page for each activity."
       }
     }
   },

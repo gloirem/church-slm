@@ -61,12 +61,25 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
   const shown = [...new Set(activities.map((activity) => activity.category))].map((category) => ({ label: t(`categories.${category}`), color: CATEGORIES[category] ?? CATEGORIES.culte }));
   const groups = Array.from({ length: Math.ceil(activities.length / 14) }, (_, index) => activities.slice(index * 14, index * 14 + 14));
 
+  const byCategory = shown.map(({ label }, index) => ({ label, value: sheets.filter((row) => row.activity.category === [...new Set(activities.map((activity) => activity.category))][index]).reduce((total, row) => total + row.out, 0) }));
+  const byMonth = months.map((_, index) => sheets.filter((row) => Number(row.activity.starts_on.slice(5, 7)) === index + 1));
+  const owners = [...sheets.flatMap((row) => row.tasks).filter((task) => !task.done_on).reduce((counts, task) => counts.set(task.owner ?? "—", (counts.get(task.owner ?? "—") ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 9);
+  const [biggest] = [...byCategory].sort((a, b) => b.value - a.value);
+  const heavy = byMonth.map((rows, index) => ({ index, out: rows.reduce((total, row) => total + row.out, 0) })).sort((a, b) => b.out - a.out)[0];
+
   const overview: Slide[] = [
+    { title: t("file.contents"), picture: true, slideOnly: true, rows: [{ height: 2, parts: [{ type: "text", text: "" }] }, { parts: [{ type: "contents", items: (["year", "money", "work", "sheets"] as const).map((key) => ({ title: t(`file.parts.${key}`), text: t(`file.parts.${key}Body`) })) }] }] },
     ...groups.map((group, index) => ({
       title: t("file.year") + (groups.length > 1 ? ` (${index + 1}/${groups.length})` : ""),
       headline: t("file.say.year", { count: activities.length, days: activities.reduce((total, activity) => total + lengthOf(activity), 0) }),
       rows: [{ parts: [{ type: "timeline" as const, months, rows: group.map((activity) => ({ label: activity.title, note: formatDateRange(activity.starts_on, activity.ends_on, locale, "UTC").replace(` ${year}`, ""), color: colour(activity), ...barIn(year, activity.starts_on, activity.ends_on) })), key: shown }] }],
     })),
+    ...(out > 0
+      ? [
+          { title: t("file.byCategory"), headline: t("file.say.category", { name: biggest.label, share: Math.round((biggest.value * 100) / out) }), slideOnly: true, rows: [{ parts: [{ type: "donut" as const, items: byCategory, centre: { value: compact(out), label: t("table.budget") }, other: t("file.others") }] }] },
+          { title: t("file.byMonth"), headline: t("file.say.month", { month: new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(year, heavy.index, 1))).replace(/^./, (letter) => letter.toUpperCase()), amount: compact(heavy.out) }), slideOnly: true, rows: [{ parts: [{ type: "bars" as const, labels: months, series: [{ name: t("table.budget"), values: byMonth.map((rows) => rows.reduce((total, row) => total + row.out, 0)), tone: "out" as const }, { name: t("table.income"), values: byMonth.map((rows) => rows.reduce((total, row) => total + row.income, 0)), tone: "in" as const }] }] }] },
+        ]
+      : []),
     {
       title: t("file.follow"),
       headline: t("file.say.budget", { out: compact(out), net: compact(out - income) }),
@@ -104,6 +117,23 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
       subtitle: t("file.budgetsBody"),
       rows: [{ parts: [{ type: "bars", horizontal: true, stacked: true, labels: sheets.map((row) => row.activity.title), series: [{ name: t("file.toFund"), values: sheets.map((row) => Math.max(0, row.out - row.income)), tone: "in" }, { name: t("file.covered"), values: sheets.map((row) => Math.min(row.out, row.income)), tone: "accent" }] }] }],
     },
+    ...(tasks > 0
+      ? [
+          {
+            title: t("file.progress"),
+            headline: t("file.say.left", { count: tasks - done }),
+            slideOnly: true,
+            rows: [
+              {
+                parts: [
+                  { type: "ring" as const, percent: (done * 100) / tasks, good: true, label: t("kpi.tasks"), note: t("file.done", { done, total: tasks }) },
+                  { heading: t("file.byOwner"), width: 1.9, type: "bars" as const, horizontal: true, labels: owners.map(([owner]) => owner), series: [{ name: t("table.tasks"), values: owners.map(([, count]) => count), tone: "out" as const }] },
+                ],
+              },
+            ],
+          },
+        ]
+      : []),
     ...(due.length > 0
       ? [
           {
@@ -156,7 +186,7 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
       {
         title: activity.title,
         subtitle: [dates(activity.starts_on, activity.ends_on), t(`categories.${activity.category}`), state, activity.proposed ? t("proposed") : "", activity.dates_to_confirm ? t("toConfirm") : ""].filter(Boolean).join(" · "),
-        card: card(activity),
+        card: { ...card(activity), ...(row.tasks.length > 0 ? { progress: { done: row.done, total: row.tasks.length, label: t("tasksDone", { done: row.done, total: row.tasks.length }) } } : {}) },
         rows: [
           {
             parts: [
@@ -212,6 +242,7 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
     church,
     footer: `${church} · ${title}`,
     cover: !single,
+    ...(single ? {} : { end: t("file.end") }),
     slides: [...(single ? [] : overview), ...sheets.flatMap(sheet)],
   };
 }

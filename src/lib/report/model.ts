@@ -14,7 +14,7 @@ export interface Step {
   kind: "total" | "up" | "down";
 }
 export type Block =
-  | { type: "kpis"; items: { label: string; value: string; note: string; tone: Tone; /** The figure to remember. */ hero?: boolean }[] }
+  | { type: "kpis"; items: { label: string; value: string; note: string; tone: Tone; /** The figure to remember. */ hero?: boolean; icon?: "in" | "out" | "result" | "cash" }[] }
   | { type: "bullets"; lines: string[] }
   | { type: "pairs"; items: { label: string; value: string; alert?: boolean; /** Written in the dark card of the slide. */ card?: boolean }[] }
   | { type: "text"; text: string; tone?: "quiet" | "strong" | "alert" }
@@ -23,7 +23,15 @@ export type Block =
   | { type: "waterfall"; steps: Step[]; other: string }
   /** One bar for each activity over the twelve months of a year, from 0 to 100. */
   | { type: "timeline"; months: string[]; rows: { label: string; note: string; left: number; width: number; color: string }[]; key: { label: string; color: string }[] }
-  | { type: "bars"; labels: string[]; series: { name: string; values: number[]; tone: Tone | "quiet" }[]; horizontal?: boolean; stacked?: boolean };
+  /** Shares of a whole, the largest first, with their names and amounts beside the ring. */
+  | { type: "donut"; items: { label: string; value: number }[]; centre: { value: string; label: string }; other: string }
+  /** One quantity followed over time. */
+  | { type: "area"; name: string; labels: string[]; values: number[] }
+  /** One share, in large. */
+  | { type: "ring"; percent: number; label: string; note: string; good: boolean }
+  /** The parts of the report, on its second slide. */
+  | { type: "contents"; items: { title: string; text: string }[] }
+  | { type: "bars"; labels: string[]; series: { name: string; values: number[]; tone: Tone | "quiet" }[]; horizontal?: boolean; stacked?: boolean; line?: { name: string; values: number[] } };
 /** One part of a slide: a title of its own when it shares the slide, and its share of the width. */
 export type Part = Block & { heading?: string; width?: number; /** Left out of the PDF, which already has it further on. */ slideOnly?: boolean };
 export interface Slide {
@@ -31,11 +39,14 @@ export interface Slide {
   /** What the slide shows, in a sentence: the title of the PowerPoint slide, the introduction of the PDF section. */
   headline?: string;
   subtitle?: string;
-  /** Left out of the PowerPoint file. */
+  /** Left out of the PowerPoint file, or of the PDF. */
   pdfOnly?: boolean;
+  slideOnly?: boolean;
+  /** The picture of the first page fades into this slide too. */
+  picture?: boolean;
   /** Dark card at the left of an activity's slide: its dates in large, its category's colour. */
-  card?: { big: string; small: string; color: string; category: string };
-  rows: { parts: Part[]; height?: number }[];
+  card?: { big: string; small: string; color: string; category: string; progress?: { done: number; total: number; label: string } };
+  rows: { parts: Part[]; height?: number; /** Kept in one kind of file. */ only?: "pdf" | "slides" }[];
 }
 export interface Report {
   title: string;
@@ -46,6 +57,8 @@ export interface Report {
   footer: string;
   /** Large figures of the first page. */
   facts?: { value: string; label: string }[];
+  /** Last words of the PowerPoint file. */
+  end?: string;
   /** A single activity needs no first page. */
   cover: boolean;
   slides: Slide[];
@@ -55,8 +68,10 @@ export interface Brand {
   accent: string;
   /** PNG or JPEG as a data address. */
   logo: string | null;
-  /** Photo of the first page, upright, as a data address. */
+  /** Picture of the first page (16:9, its subject at the right), as a data address. */
   photo?: string | null;
+  /** The app's own gradient, from the look saved in Apparence. */
+  gradient?: { from: string; to: string; deep: string; accent: string };
 }
 
 export const PALETTE = { in: "2F6194", out: "A52A3C", ink: "1F2937", muted: "6B7280", line: "D6DBE3", quiet: "B8C1CC", red: "8E1B2C", band: "EEF1F5", soft: "F1F4F8", result: "FBF1D6", alert: "FBEFF1" } as const;

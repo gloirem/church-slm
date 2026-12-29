@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import JSZip from "jszip";
+import { gradients } from "./gradients";
 import { fewSteps, pageRows, runSteps, sizeFor, wrapped, type Report } from "./model";
 
 vi.mock("server-only", () => ({}));
@@ -23,6 +24,15 @@ const brand = { main: "#1D3A5F", accent: "#C9A24A", logo: null };
 const money = (value: number) => `${value} USD`;
 
 describe("report files", () => {
+  it("turns marked colours into real gradients, and leaves the others alone", () => {
+    const shade = gradients();
+    const mark = shade.add([[0, "#ffffff", 0], [100, "#C92745"]], 90);
+    const xml = shade.fill(`<a:solidFill><a:srgbClr val="${mark}"/></a:solidFill><a:solidFill><a:srgbClr val="1D3A5F"/></a:solidFill>`);
+    expect(xml).toContain('<a:gs pos="0"><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:gs>');
+    expect(xml).toContain('<a:lin ang="5400000"');
+    expect(xml).not.toContain(mark);
+    expect(xml).toContain('<a:solidFill><a:srgbClr val="1D3A5F"/></a:solidFill>');
+  });
   it("keeps the ends and the eleven first bars, and adds up the others", () => {
     const steps = [{ label: "a", value: 0, kind: "total" as const }, ...Array.from({ length: 15 }, () => ({ label: "x", value: 2, kind: "up" as const })), { label: "z", value: 30, kind: "total" as const }];
     const few = fewSteps(steps, "Autres");
@@ -60,6 +70,10 @@ describe("report files", () => {
     expect(text).toContain("Ligne 60");
     expect(text).toMatch(/\(1\/\d\)/);
     expect(text).not.toContain("Réservé au PDF");
+    // No marked colour is left behind.
+    const every = (await Promise.all(Object.keys(zip.files).filter((name) => name.endsWith(".xml")).map((name) => zip.file(name)!.async("string")))).join("");
+    expect(every).not.toMatch(/FE01[0-9A-F]{2}/);
+    expect(every).toContain("<a:gradFill");
     expect(Object.keys(zip.files).some((name) => /charts\/chart\d+\.xml$/.test(name))).toBe(true);
   });
 });

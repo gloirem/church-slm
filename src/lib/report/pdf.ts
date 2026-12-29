@@ -97,6 +97,8 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   };
 
   const draw = (block: Block) => {
+    // Drawn in the PowerPoint file only: here a list of bars says the same.
+    if (block.type === "donut" || block.type === "area" || block.type === "ring" || block.type === "contents") return;
     if (block.type === "kpis") {
       const w = (ROOM - 3 * (block.items.length - 1)) / block.items.length;
       need(26);
@@ -281,9 +283,9 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   };
 
   if (report.facts) draw({ type: "kpis", items: report.facts.map((fact, index) => ({ label: fact.label, value: fact.value, note: "", tone: (["main", "out", "in", "accent"] as const)[index % 4] })) });
-  for (const slide of report.slides) {
+  for (const slide of report.slides.filter((row) => !row.slideOnly)) {
     // A short table is not cut in two when it fits on the next page.
-    const parts = slide.rows.flatMap((row) => row.parts).filter((part) => !part.slideOnly);
+    const parts = slide.rows.filter((row) => row.only !== "slides").flatMap((row) => row.parts).filter((part) => !part.slideOnly);
     const [only, ...others] = parts;
     heading(slide.title, 13, main, only.type === "table" && others.length === 0 && only.rows.length <= 14 ? 22 + only.rows.length * 7 : 24);
     fill(accent);

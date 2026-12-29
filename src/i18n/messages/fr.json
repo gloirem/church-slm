@@ -4302,8 +4302,32 @@
           "months": "{best} a rapporté le plus, {heaviest} a coûté le plus",
           "lines": "« {first} » et « {second} » : {share} des dépenses",
           "ahead": "Résultat attendu à la fin de l’année : {amount}",
-          "top": "Dix dépenses, {amount} : {share} du total"
-        }
+          "top": "Dix dépenses, {amount} : {share} du total",
+          "first": "« {name} » : {share} du total",
+          "peak": "La trésorerie a atteint {amount} le {date}",
+          "justified": "Toutes les dépenses sont justifiées"
+        },
+        "contents": "Sommaire",
+        "end": "Merci",
+        "net": "Résultat du mois",
+        "cashLine": "Évolution de la trésorerie",
+        "justified": "Justification des dépenses",
+        "withReason": "des dépenses justifiées",
+        "withReasonNote": "{amount} sur {total}",
+        "where": "Où se trouve l’argent",
+        "parts": {
+          "summary": "L’essentiel",
+          "summaryBody": "Les chiffres clés de la période en une page.",
+          "lines": "Contributions et dépenses",
+          "linesBody": "D’où vient l’argent et à quoi il sert.",
+          "time": "Au fil du temps",
+          "timeBody": "Chaque mois, et l’évolution de la trésorerie.",
+          "ahead": "Fin d’année et suivi",
+          "aheadBody": "Prévision, caisses et dépenses à justifier."
+        },
+        "aheadTable": "Prévision et caisses en détail",
+        "openByMonth": "Dépenses sans justification, mois par mois (USD)",
+        "openByWeek": "Dépenses sans justification, semaine par semaine (USD)"
       }
     },
     "closing": {
@@ -9380,7 +9404,27 @@
       "say": {
         "year": "{count, plural, one {# activité} other {# activités}} sur l’année, {days, plural, one {# jour} other {# jours}} en tout",
         "budget": "{out} de budget, {net} à financer",
-        "costly": "« {title} » demande le plus : {amount}"
+        "costly": "« {title} » demande le plus : {amount}",
+        "category": "« {name} » prend {share} % du budget",
+        "month": "{month} est le mois le plus chargé : {amount}",
+        "left": "{count, plural, =0 {Tout est prêt} one {# action reste à faire} other {# actions restent à faire}}"
+      },
+      "contents": "Sommaire",
+      "end": "Merci",
+      "byCategory": "Budget par catégorie",
+      "byMonth": "Budget mois par mois",
+      "progress": "Avancement des préparatifs",
+      "byOwner": "Actions à faire, par responsable",
+      "others": "Autres",
+      "parts": {
+        "year": "L’année",
+        "yearBody": "Toutes les dates en un coup d’œil.",
+        "money": "Le budget",
+        "moneyBody": "Par catégorie, par mois et par activité.",
+        "work": "Les préparatifs",
+        "workBody": "Ce qui est fait, ce qui presse, et qui s’en charge.",
+        "sheets": "Les fiches",
+        "sheetsBody": "Une page pour chaque activité."
       }
     }
   },
