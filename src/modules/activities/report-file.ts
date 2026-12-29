@@ -242,7 +242,7 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
     church,
     footer: `${church} · ${title}`,
     cover: !single,
-    ...(single ? {} : { contents: t("file.contents"), end: t("file.end") }),
+    ...(single ? {} : { contents: t("file.contents"), end: t("file.end"), verses: (["plans", "together"] as const).map((key) => ({ text: t(`file.verses.${key}`), from: t(`file.verses.${key}From`) })) }),
     slides: [...(single ? [] : overview), ...sheets.flatMap(sheet)],
   };
 }

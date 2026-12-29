@@ -43,6 +43,19 @@ export interface ChurchBrand {
  * Everything a visitor sees comes from the website repository
  * (`src/modules/website/repository.ts`), not from here.
  */
+/** Photos of the church in its PDF reports (JPEG): the first page in colour, the others in its own tint. */
+export interface ReportPictures {
+  cover: string;
+  /** Tall, beside the contents. */
+  contents: string;
+  /** Square, at the foot of the summary's column. */
+  column: string;
+  /** Wide, their subject at the right, under a verse where a page ends early. */
+  panels: string[];
+  /** Tall, on the last page. */
+  last: string;
+}
+
 export interface Church {
   slug: string;
   name: string;
@@ -59,7 +72,7 @@ export interface Church {
   /** Default brand; the church's public profile overrides it once published. */
   brand: ChurchBrand;
   /** Look of the staff and finance screens: a named palette, the church's own logo, and the pictures (JPEG, 16:9) on the first page of its PowerPoint reports. Omitted: the platform's green. */
-  staff?: { theme: "navy"; logo?: string; reports?: { finance: string; activities: string } };
+  staff?: { theme: "navy"; logo?: string; reports?: { finance: string; activities: string }; brochure?: Record<"finance" | "activities", ReportPictures> };
   /**
    * Fonts the church holds the right to use on its own printed sheets and
    * certificates (titles, signatures). Never used in menus or forms.

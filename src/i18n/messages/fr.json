@@ -4369,7 +4369,15 @@
         "aheadTable": "Prévision et caisses en détail",
         "openByMonth": "Dépenses sans justification, mois par mois (USD)",
         "openByWeek": "Dépenses sans justification, semaine par semaine (USD)",
-        "exact": "Le détail en chiffres"
+        "exact": "Le détail en chiffres",
+        "verses": {
+          "steward": "Du reste, ce qu’on demande des dispensateurs, c’est que chacun soit trouvé fidèle.",
+          "stewardFrom": "1 Corinthiens 4.2",
+          "giver": "Que chacun donne comme il l’a résolu en son cœur, sans tristesse ni contrainte ; car Dieu aime celui qui donne avec joie.",
+          "giverFrom": "2 Corinthiens 9.7",
+          "firstfruits": "Honore l’Éternel avec tes biens, et avec les prémices de tout ton revenu.",
+          "firstfruitsFrom": "Proverbes 3.9"
+        }
       }
     },
     "closing": {
@@ -9467,6 +9475,12 @@
         "workBody": "Ce qui est fait, ce qui presse, et qui s’en charge.",
         "sheets": "Les fiches",
         "sheetsBody": "Une page pour chaque activité."
+      },
+      "verses": {
+        "plans": "Recommande à l’Éternel tes œuvres, et tes projets réussiront.",
+        "plansFrom": "Proverbes 16.3",
+        "together": "Voici, oh ! qu’il est agréable, qu’il est doux pour des frères de demeurer ensemble !",
+        "togetherFrom": "Psaume 133.1"
       }
     }
   },

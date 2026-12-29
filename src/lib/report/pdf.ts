@@ -1,4 +1,5 @@
 import "server-only";
+import { crc32, deflateSync } from "node:zlib";
 import { GState, jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import QRCode from "qrcode";
@@ -21,6 +22,24 @@ const rgb = (color: string): [number, number, number] => [0, 2, 4].map((at) => p
 export function mix(from: string, to: string, part: number): string {
   const [a, b] = [rgb(from), rgb(to)];
   return a.map((value, at) => Math.round(value + (b[at] - value) * part).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+/** One colour going from one opacity to another, as a picture 256 points high (or wide). */
+export function veilPicture(color: string, first: number, last: number, across = false): string {
+  const line = (index: number) => Buffer.from([...rgb(color), Math.round(255 * (first + ((last - first) * index) / 255))]);
+  const pixels = across ? Buffer.concat([Buffer.from([0]), ...Array.from({ length: 256 }, (_, index) => line(index))]) : Buffer.concat(Array.from({ length: 256 }, (_, index) => Buffer.concat([Buffer.from([0]), line(index)])));
+  const chunk = (name: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(name, "latin1"), data]);
+    const [size, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+    size.writeUInt32BE(data.length);
+    sum.writeUInt32BE(crc32(body));
+    return Buffer.concat([size, body, sum]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(across ? 256 : 1, 0);
+  head.writeUInt32BE(across ? 1 : 256, 4);
+  head.set([8, 6, 0, 0, 0], 8);
+  return `data:image/png;base64,${Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", deflateSync(pixels)), chunk("IEND", Buffer.alloc(0))]).toString("base64")}`;
 }
 
 /** The page's own letters hold European text only: other signs get their nearest equivalent. */
@@ -71,8 +90,11 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
     dark: ["FFFFFF", gold, "8FB0FF", mix(from, "FFFFFF", 0.35), mix(to, "FFFFFF", 0.5), "5B7FE8", mix(gold, "FFFFFF", 0.55), mix(from, "FFFFFF", 0.65), "C3D2FF", mix(royal, "FFFFFF", 0.4)],
   };
   let y = 0;
+  /** A page drawn whole: nothing in it opens another. */
+  let whole = false;
+  const sections: { title: string; text?: string; page: number }[] = [];
   /** What stands behind the foot of each page. */
-  const feet: ("none" | "plain" | "strip" | "split")[] = ["plain"];
+  const feet: ("none" | "plain" | "strip" | "split" | "photo")[] = ["plain"];
 
   const fill = (color: string) => doc.setFillColor(...rgb(color));
   const write = (text: string, x: number, at: number, size: number, options: { color?: string; weight?: Weight; align?: "left" | "right" | "center" } = {}) => {
@@ -144,6 +166,22 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
         for (const [cx, cy, radius] of circles) doc.circle(cx, cy, radius, "F");
       });
     });
+  const veil = (x: number, top: number, w: number, h: number, color: string, first: number, last: number, across = false) => doc.addImage(veilPicture(color, first, last, across), "PNG", x, top, w, h, undefined, "FAST");
+  const photos = brand.photos;
+  /** A photo of the church over a whole surface; `ratio` is read from the file. */
+  const photo = (data: string | null | undefined, x: number, top: number, w: number, h: number, focus = 0.5) => {
+    if (!data) return false;
+    let done = false;
+    inside(() => doc.rect(x, top, w, h, null), () => {
+      try {
+        const { width, height } = doc.getImageProperties(data);
+        done = picture(data, x, top, w, h, width / height, focus);
+      } catch {
+        // Not a picture: the coloured surface stays.
+      }
+    });
+    return done;
+  };
   const picture = (data: string | null | undefined, x: number, top: number, w: number, h: number, ratio: number, focus = 0.5) => {
     if (!data) return false;
     try {
@@ -176,13 +214,39 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   /** Amounts beside a scale: no cents and no currency, already said in the title. */
   const mark = (value: number) => money(value).replace(/[,.]00(?!\d)/, "").replace(/\s?(USD|\$)\s?/, "");
 
+  const verses = [...(report.verses ?? [])];
+  const panels = [...(photos?.panels ?? [])];
+  /** Where a page of tables ends early, a photo of the church and a verse take the empty part. */
+  const fillPage = () => {
+    if (feet[feet.length - 1] !== "plain" || y <= TOP + 1 || H - y < 96 || sections.length === 0) return;
+    const [verse, data] = [verses[0], panels[0]];
+    if (!verse || !data) return;
+    const top = Math.max(y + 9, H - 132);
+    const high = H - top;
+    if (!photo(data, 0, top, W + 1, high + 1, 0.5)) return;
+    verses.shift();
+    panels.shift();
+    veil(0, top, W * 0.86, high + 1, deep, 0.96, 0, true);
+    veil(0, H - 40, W + 1, 41, deep, 0, 0.75);
+    fill(from);
+    inside(() => doc.rect(0, top, W, 1.6, null), () => wash(0, top, W + 1, 1.6, from, to, true));
+    const lines = wrap(verse.text, 96, 15, "bold");
+    let at = top + (high - 12 - lines.length * 7.2) / 2 + 2;
+    write("“", M - 0.6, at - 1, 44, { weight: "bold", color: gold });
+    at += 2;
+    for (const line of lines) {
+      write(line, M, at, 15, { weight: "bold", color: "FFFFFF" });
+      at += 7.2;
+    }
+    write(verse.from, M, at + 2.4, 9.5, { weight: "medium", color: gold });
+    feet[feet.length - 1] = "photo";
+  };
   const page = (foot: (typeof feet)[number] = "plain") => {
+    if (!whole) fillPage();
     doc.addPage();
     feet.push(foot);
     y = TOP;
   };
-  /** A page drawn whole: nothing in it opens another. */
-  let whole = false;
   const need = (height: number) => {
     if (!whole && y + height > END) page();
   };
@@ -465,6 +529,15 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
       headStyles: { fillColor: rgb(main), textColor: 255, fontStyle: "bold", fontSize: 7.8, cellPadding: { top: 2.8, bottom: 2.8, left: 2.2 - small, right: 2.2 - small }, lineWidth: 0 },
       alternateRowStyles: { fillColor: rgb(mix("FFFFFF", royal, 0.03)) },
       columnStyles: Object.fromEntries(block.widths.map((width, index) => [index, { cellWidth: (width / share) * ROOM, halign: block.align[index], ...(block.small?.includes(index) ? { fontSize: 7.3 } : {}) }])),
+      // The share as a bar, at the left of its figure.
+      didDrawCell: (data) => {
+        const part = data.section === "body" && data.column.index === block.head.length - 1 ? block.rows[data.row.index]?.part : undefined;
+        if (part === undefined) return;
+        const [left, room, at] = [data.cell.x + 9, data.cell.width - 21, data.cell.y + data.cell.height / 2 - 1.1];
+        fill(tint);
+        doc.roundedRect(left, at, room, 2.2, 1.1, 1.1, "F");
+        inside(() => doc.roundedRect(left, at, Math.max(2.2, room * part), 2.2, 1.1, 1.1, null), () => wash(left, at, room, 2.2, from, to, true));
+      },
       didParseCell: (data) => {
         if (data.section === "head") data.cell.styles.halign = block.align[data.column.index];
       },
@@ -549,18 +622,27 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
       need(24);
       head();
       for (const row of block.rows) {
-        if (y + 7 > END) {
+        const each = block.dated ? 9 : 7;
+        if (y + each > END) {
           page();
           head();
         }
         write(cut(row.label, names - 3, 8.2, "medium"), x, y + 4.2, 8.2, { weight: "medium" });
+        const color = row.color ? hex(row.color) : mix(from, to, row.part ?? 0);
         fill(pale);
-        doc.rect(x + names, y + 0.8, room, 4.8, "F");
-        fill(hex(row.color));
-        doc.roundedRect(x + names + (row.left / 100) * room, y + 0.8, Math.max(1.6, (row.width / 100) * room), 4.8, 0.8, 0.8, "F");
-        y += 7;
+        doc.roundedRect(x + names, y + 0.8, room, 4.8, 1.2, 1.2, "F");
+        fill(color);
+        const left = x + names + (row.left / 100) * room;
+        if (block.dated) {
+          // One day: a round mark with its date, on the side that has room.
+          doc.circle(left + 1.4, y + 3.2, 2.4, "F");
+          const end = left + 6 + long(row.note, 7.4, "bold") > x + w;
+          write(row.note, end ? left - 2.4 : left + 5.4, y + 4.3, 7.4, { weight: "bold", color, align: end ? "right" : "left" });
+        } else doc.roundedRect(left, y + 0.8, Math.max(1.6, (row.width / 100) * room), 4.8, 0.8, 0.8, "F");
+        y += each;
       }
       y += 3;
+      if (block.key.length === 0) return;
       let left = x;
       for (const entry of block.key) {
         const width = long(entry.label, 7.4) + 10;
@@ -581,7 +663,6 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   };
 
   // ---------------------------------------------------------------- pages
-  const sections: { title: string; text?: string; page: number }[] = [];
   const partsOf = (slide: Slide) => slide.rows.filter((row) => row.only !== "slides").flatMap((row) => row.parts).filter((part) => !part.slideOnly);
   const smallHeading = (text: string, box: Box) => {
     for (const line of wrap(text, box.w, 10.5, "bold")) {
@@ -593,7 +674,9 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
 
   /** The section's number, name and what it shows, in a coloured surface or on the page. */
   const title = (slide: Slide, box: Box, size: number) => {
-    write(String(sections.length).padStart(2, "0"), box.x, y, 10, { weight: "bold", color: box.dark ? gold : from });
+    const number = String(sections.length).padStart(2, "0");
+    write(number, box.x, y, 10, { weight: "bold", color: box.dark ? gold : from });
+    if (!box.dark && report.cover) write(number, box.x + box.w, y + 11, 46, { weight: "bold", align: "right", color: tint });
     y += size * 0.42 + 2.6;
     y = paragraph(slide.title, box.x, y, box.w, size, { weight: "bold", color: box.dark ? "FFFFFF" : main, lead: size * 0.43 });
     for (const [text, strong] of [[slide.headline, true], [slide.subtitle, false]] as const) if (text) y = paragraph(text, box.x, y + 0.6, box.w, 10, { weight: strong ? "medium" : "normal", color: box.dark ? onDark : soft, lead: 5 });
@@ -603,7 +686,13 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   const strip = (slide: Slide, parts: Part[]) => {
     page("strip");
     sections[sections.length - 1].page = doc.getNumberOfPages();
-    field(0, 0, STRIP, H, [[10, 270, 62], [70, 232, 40]]);
+    if (photos?.column) {
+      fill(deep);
+      doc.rect(0, 0, STRIP, H, "F");
+      photo(photos.column, 0, H - 128, STRIP, 129);
+      veil(0, H - 129, STRIP, 100, deep, 1, 0);
+      veil(0, H - 50, STRIP, 51, deep, 0, 0.85);
+    } else field(0, 0, STRIP, H, [[10, 270, 62], [70, 232, 40]]);
     y = 30;
     title(slide, { x: 12, w: STRIP - 22, dark: true }, 21);
     y += 4;
@@ -681,8 +770,19 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   const slides = report.slides.filter((slide) => !slide.slideOnly && partsOf(slide).length > 0);
   if (report.cover) {
     feet[0] = "none";
-    field(0, 0, W, H, [[196, 196, 118], [196, 196, 84], [18, 306, 78]]);
-    if (brand.photo) {
+    field(0, 0, W, H, photos?.cover ? [[18, 306, 78]] : [[196, 196, 118], [196, 196, 84], [18, 306, 78]]);
+    const front = photo(photos?.cover, 0, 0, W + 1, 190, 0.5);
+    if (front) {
+      veil(0, 0, W + 1, 62, deep, 0.82, 0);
+      veil(0, 86, W + 1, 104.2, mix(deep, royal, 190 / H), 0, 1);
+      inside(() => doc.rect(0, 0, W + 1, H + 1, null), () => {
+        inside(() => doc.circle(182, 262, 58, null), () => wash(124, 204, 117, 117, from, to, true));
+        faint(0.14, () => {
+          fill("FFFFFF");
+          doc.circle(182, 262, 40, "F");
+        });
+      });
+    } else if (brand.photo) {
       fill("FFFFFF");
       doc.circle(168, 206, 76.6, "F");
       inside(() => doc.circle(168, 206, 75, null), () => picture(brand.photo, 93, 131, 150, 150, 16 / 9, 0.62));
@@ -690,16 +790,19 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
     const size = logo(M, 20, 19);
     write(report.church, M + (size ? size + 6 : 0), 28.6, 12, { weight: "bold", color: "FFFFFF" });
     if (brand.contact?.tagline) write(brand.contact.tagline, M + (size ? size + 6 : 0), 34.2, 8.6, { color: onDark });
-    y = 76;
+    y = front ? 188 : 76;
     for (const line of wrap(report.title.toUpperCase(), 150, fit(report.title.toUpperCase().split(" ").sort((a, b) => b.length - a.length)[0], 150, 45, 20, "bold"), "bold")) {
       write(line, M - 0.8, y, doc.getFontSize(), { weight: "bold", color: "FFFFFF" });
       y += doc.getFontSize() * 0.39;
     }
     if (report.mark) {
-      write(report.mark, M - 0.8, y, 45, { weight: "bold", color: gold });
-      y += 12;
+      if (front) write(report.mark, 182, 267, fit(report.mark, 46, 38, 12, "bold"), { weight: "bold", align: "center", color: "FFFFFF" });
+      else {
+        write(report.mark, M - 0.8, y, 45, { weight: "bold", color: gold });
+        y += 12;
+      }
     }
-    y = paragraph(report.subtitle, M, y - 2, 110, 12, { weight: "medium", color: "FFFFFF", lead: 6 });
+    y = paragraph(report.subtitle, M, y - 2, 110, 12, { weight: "medium", color: front ? gold : "FFFFFF", lead: 6 });
     y = H - 20 - (report.lines.length - 1) * 5;
     for (const line of report.lines) {
       write(cut(line, 120, 8.6), M, y, 8.6, { color: onDark });
@@ -744,11 +847,17 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
   if (report.cover) {
     // Last page: the church, its address and its site.
     page("none");
-    field(0, 0, W, H, [[196, 90, 118], [196, 90, 84], [18, 306, 78]]);
-    write((report.end ?? report.church).toUpperCase(), M - 0.8, 120, 45, { weight: "bold", color: "FFFFFF" });
-    const size = logo(M, 144, 19);
-    write(report.church, M + (size ? size + 6 : 0), 152.6, 12, { weight: "bold", color: "FFFFFF" });
-    if (brand.contact?.tagline) write(brand.contact.tagline, M + (size ? size + 6 : 0), 158.2, 8.6, { color: onDark });
+    const back = photos?.last;
+    field(0, 0, W, H, back ? [[18, 306, 78]] : [[196, 90, 118], [196, 90, 84], [18, 306, 78]]);
+    if (back && photo(back, 0, 0, W + 1, 200, 0.5)) {
+      veil(0, 0, W + 1, 200, deep, 0.4, 0);
+      veil(0, 60, W + 1, 140.2, mix(deep, royal, 200 / H), 0, 1);
+    }
+    const low = back ? 68 : 0;
+    write((report.end ?? report.church).toUpperCase(), M - 0.8, 120 + low, 45, { weight: "bold", color: "FFFFFF" });
+    const size = logo(M, 134 + low, 19);
+    write(report.church, M + (size ? size + 6 : 0), 142.6 + low, 12, { weight: "bold", color: "FFFFFF" });
+    if (brand.contact?.tagline) write(brand.contact.tagline, M + (size ? size + 6 : 0), 148.2 + low, 8.6, { color: onDark });
     y = H - 20 - ((brand.contact?.lines.length ?? 1) - 1) * 5.6;
     for (const line of brand.contact?.lines ?? []) {
       write(cut(line, 130, 9), M, y, 9, { color: "FFFFFF" });
@@ -766,9 +875,39 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
     }
 
     doc.setPage(2);
+    const beside = photos?.contents && sections.length <= 14 ? photos.contents : null;
+    if (beside) {
+      const side = 84;
+      photo(beside, 0, 0, side, H + 1);
+      veil(0, H - 90, side, 91, deep, 0, 0.85);
+      feet[1] = "strip";
+      inside(() => doc.rect(side - 26, 34, 104, 46, null), () => wash(side - 26, 34, 104, 46, from, to, true));
+      const word = report.contents ?? report.title;
+      write(word, side - 14, 59, fit(word, 84, 30, 14, "bold"), { weight: "bold", color: "FFFFFF" });
+      write(cut(report.subtitle, 84, 9.5, "medium"), side - 14, 68, 9.5, { weight: "medium", color: "FFFFFF" });
+      const left = side + 14;
+      const wide = W - 14 - left;
+      const space = Math.min(16, (END - 100) / sections.length);
+      sections.forEach((section, index) => {
+        const at = 102 + index * space;
+        const says = space > 12.5 ? section.text : undefined;
+        write(String(index + 1).padStart(2, "0"), left, at, 10, { weight: "bold", color: from });
+        const size = fit(section.title, wide - 22, 10.5, 8.4, "bold");
+        write(cut(section.title, wide - 22, size, "bold"), left + 11, at, size, { weight: "bold", color: main });
+        if (says) write(cut(says, wide - 22, 7.6), left + 11, at + 4.4, 7.6, { color: soft });
+        write(String(section.page), left + wide, at, 10.5, { weight: "bold", align: "right", color: main });
+        doc.link(left, at - 6, wide, space - 1, { pageNumber: section.page });
+        if (index < sections.length - 1) {
+          doc.setDrawColor(...rgb(tint));
+          doc.setLineWidth(0.25);
+          doc.line(left, at + space * 0.56, left + wide, at + space * 0.56);
+        }
+      });
+    } else {
     const high = 112;
-    if (!brand.photo) field(0, 0, W, high, [[180, 20, 70], [40, 120, 50]]);
-    else inside(() => doc.rect(0, 0, W, high, null), () => picture(brand.photo, 0, 0, W, high, 16 / 9, 0.5));
+    const real = photo(photos?.panels.at(-1), 0, 0, W + 1, high);
+    if (!real && !brand.photo) field(0, 0, W, high, [[180, 20, 70], [40, 120, 50]]);
+    else if (!real) inside(() => doc.rect(0, 0, W, high, null), () => picture(brand.photo, 0, 0, W, high, 16 / 9, 0.5));
     inside(() => doc.rect(M, high - 26, 108, 44, null), () => wash(M, high - 26, 108, 44, from, to, true));
     write(report.contents ?? report.title, M + 11, high - 1, fit(report.contents ?? report.title, 88, 27, 14, "bold"), { weight: "bold", color: "FFFFFF" });
     write(cut(report.subtitle, 88, 9, "medium"), M + 11, high + 7, 9, { weight: "medium", color: "FFFFFF" });
@@ -789,6 +928,7 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
       doc.setLineWidth(0.25);
       doc.line(left, at + (says ? 7.6 : space * 0.38), left + wide, at + (says ? 7.6 : space * 0.38));
     });
+    }
   }
 
   const pages = doc.getNumberOfPages();
@@ -797,7 +937,7 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
     if (foot === "none") continue;
     doc.setPage(number);
     const dark = foot !== "plain";
-    write(cut(report.footer, foot === "strip" ? STRIP - 22 : foot === "split" ? W / 2 - 26 : ROOM - 24, 7.2), dark ? (foot === "strip" ? 12 : 13) : M, H - 9, 7.2, { color: dark ? onDark : soft });
+    write(cut(report.footer, foot === "strip" ? STRIP - 22 : foot === "split" ? W / 2 - 26 : ROOM - 24, 7.2), dark ? (foot === "strip" ? 12 : foot === "photo" ? M : 13) : M, H - 9, 7.2, { color: dark ? onDark : soft });
     fill(main);
     doc.rect(W - 19, H - 15, 19, 9.5, "F");
     write(String(number), W - 9.5, H - 8.8, 9, { align: "center", weight: "bold", color: "FFFFFF" });

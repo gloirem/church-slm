@@ -20,7 +20,11 @@ const SLM: Church = {
   // No verified brand colours yet for the public site: the platform default brand applies there.
   brand: {},
   // Colours, fonts and logo of the church's own finance tool, supplied by the owner on 20 Dec 2026.
-  staff: { theme: "navy", logo: "/churches/slm/logo.jpg", reports: { finance: "/churches/slm/report/finance.jpg", activities: "/churches/slm/report/activities.jpg" } },
+  staff: { theme: "navy", logo: "/churches/slm/logo.jpg", reports: { finance: "/churches/slm/report/finance.jpg", activities: "/churches/slm/report/activities.jpg" },
+    brochure: {
+      finance: { cover: "/churches/slm/report/people.jpg", contents: "/churches/slm/report/hands.jpg", column: "/churches/slm/report/hand.jpg", panels: ["/churches/slm/report/praise.jpg", "/churches/slm/report/bible.jpg", "/churches/slm/report/raised.jpg"], last: "/churches/slm/report/worship.jpg" },
+      activities: { cover: "/churches/slm/report/choir.jpg", contents: "/churches/slm/report/worship.jpg", column: "/churches/slm/report/hand.jpg", panels: ["/churches/slm/report/raised.jpg", "/churches/slm/report/praise.jpg", "/churches/slm/report/bible.jpg"], last: "/churches/slm/report/praying.jpg" },
+    } },
   // Owner's choice (21 Dec 2026), for SLM's printed sheets and certificates only; licences in public/churches/slm/fonts/LICENCES.txt.
   printFonts: { title: "/churches/slm/fonts/the-chairman.otf", signature: "/churches/slm/fonts/crustaceans-signature.otf" },
   // Letterhead of SLM App 7.5's interview sheet, kept as it was (owner, 21 Dec 2026).

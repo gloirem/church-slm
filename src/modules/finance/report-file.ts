@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { formatMoney, formatNumber, formatShortDate } from "@/lib/format";
 import type { Align, Report, TableRow } from "@/lib/report/model";
 import { cashSteps, gapSteps, monthsBetween, seriesFor, treasury, whyLine, type ReportLine } from "./book";
+import { barIn } from "@/modules/activities/model";
 import { isRubric } from "./model";
 import { whyText } from "./parts";
 import { reportWords, type FinanceWords, type ReportData } from "./report-data";
@@ -38,7 +39,9 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
   const heaviest = [...series].sort((a, b) => b.expense - a.expense)[0];
   const slotName = (slot: (typeof series)[number]) => (byMonth ? new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${slot.from}T00:00:00Z`)) : day(slot.from).slice(0, 5));
   const lines = report.lines.filter((row) => row.actual > 0.5 || row.planned > 0.5).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
-  const planned = lines.some((row) => row.planned > 0);
+  const planned = report.hasBudget;
+  // Without a budget, a line that has nothing to say about itself is left out: its amount is already shown.
+  const explained = lines.map((row) => ({ row, why: whyText(whyLine(row, book, range.from, end), t, locale, planned || row.planned > 0) })).filter(({ row, why }) => why || data.comments.get(row.key));
   const commented = lines.some((row) => data.comments.get(row.key));
   const months = {
     type: "bars" as const,
@@ -61,10 +64,11 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
     heading: t(key === "in" ? "report.byIncome" : "report.byExpense"),
     type: "table" as const,
     head: [t("detail.line"), t("reports.file.amount"), t("reports.file.share")],
-    widths: [3, 1.6, 0.9],
+    widths: [2.6, 1.6, 2.6],
     align: numbers(2),
-    rows: [...group(key).filter((row) => row.actual > 0).sort((a, b) => b.actual - a.actual).map((row): TableRow => ({ cells: [name(row.key), usd(row.actual), share(row.actual, sum)] })), { cells: [label, usd(sum), sum > 0 ? share(sum, sum) : "—"], style: "total" as const }],
+    rows: [...group(key).filter((row) => row.actual > 0).sort((a, b) => b.actual - a.actual).map((row): TableRow => ({ cells: [name(row.key), usd(row.actual), share(row.actual, sum)], part: sum > 0 ? row.actual / sum : 0 })), { cells: [label, usd(sum), sum > 0 ? share(sum, sum) : "—"], style: "total" as const }],
   });
+  const idle = range.from.slice(0, 4) === range.to.slice(0, 4) && data.plan.activities.every((activity) => activity.expense === 0 && !data.spending.get(activity.id));
   const kpi = (label: string, actual: number, planned: number) => ({ label, value: usd(actual), note: report.hasBudget ? t("report.ofPlanned", { share: share(actual, planned), amount: usd(planned) }) : t("report.noBudget") });
 
   return {
@@ -76,6 +80,7 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
     cover: true,
     mark: range.from.slice(0, 4) === range.to.slice(0, 4) ? range.from.slice(0, 4) : `${range.from.slice(0, 4)}–${range.to.slice(0, 4)}`,
     contents: t("reports.file.contents"),
+    verses: (["steward", "giver", "firstfruits"] as const).map((key) => ({ text: t(`reports.file.verses.${key}`), from: t(`reports.file.verses.${key}From`) })),
     end: t("reports.file.end"),
     slides: [
       {
@@ -145,9 +150,9 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
                 widths: [2.6, ...(planned ? [1.6] : []), commented ? 5 : 7.5, ...(commented ? [2.9] : [])],
                 align: ["left", ...(planned ? ["right" as const] : []), "left", ...(commented ? ["left" as const] : [])],
                 small: planned ? [2, 3] : [1, 2],
-                rows: lines.map((row) => ({
-                  cells: [name(row.key), ...(planned ? [row.planned ? signed(row.gap) : "—"] : []), whyText(whyLine(row, book, range.from, end), t, locale), ...(commented ? [data.comments.get(row.key)?.body ?? ""] : [])],
-                  ...(row.planned && row.gap < -0.5 ? { red: [1] } : {}),
+                rows: explained.map(({ row, why }) => ({
+                  cells: [name(row.key), ...(planned ? [row.planned ? signed(row.gap) : "—"] : []), why, ...(commented ? [data.comments.get(row.key)?.body ?? ""] : [])],
+                  ...(planned && row.planned && row.gap < -0.5 ? { red: [1] } : {}),
                 })),
               },
             ],
@@ -258,6 +263,16 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
               rows: [
                 {
                   parts: [
+                    // Nothing spent and nothing planned: the year at a glance says more than a list of zeros.
+                    idle
+                      ? {
+                          type: "timeline" as const,
+                          dated: true,
+                          months: Array.from({ length: 12 }, (_, index) => month(`${range.from.slice(0, 4)}-${String(index + 1).padStart(2, "0")}-01`)),
+                          rows: data.plan.activities.map((activity, index, all) => ({ label: activity.title, note: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${activity.starts_on}T00:00:00Z`)), ...barIn(Number(range.from.slice(0, 4)), activity.starts_on, activity.starts_on), color: "", part: all.length > 1 ? index / (all.length - 1) : 0 })),
+                          key: [],
+                        }
+                      :
                     {
                       type: "table" as const,
                       head: [t("reports.file.activity"), t("reports.file.date"), t("report.spent"), t("budgetPage.planned")],

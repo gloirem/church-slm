@@ -7,6 +7,8 @@ export interface TableRow {
   style?: "total" | "result" | "late";
   /** Cells written in red. */
   red?: number[];
+  /** From 0 to 1: a bar beside the last cell. */
+  part?: number;
 }
 export interface Step {
   label: string;
@@ -22,7 +24,7 @@ export type Block =
   | { type: "table"; head: string[]; widths: number[]; align: Align[]; rows: TableRow[]; small?: number[]; note?: string }
   | { type: "waterfall"; steps: Step[]; other: string }
   /** One bar for each activity over the twelve months of a year, from 0 to 100. */
-  | { type: "timeline"; months: string[]; rows: { label: string; note: string; left: number; width: number; color: string }[]; key: { label: string; color: string }[] }
+  | { type: "timeline"; months: string[]; rows: { label: string; note: string; left: number; width: number; color: string; /** Without a colour: its place in the church's gradient, from 0 to 1. */ part?: number }[]; key: { label: string; color: string }[]; /** The notes are written beside the bars. */ dated?: boolean }
   /** Shares of a whole, the largest first, with their names and amounts beside the ring. */
   | { type: "donut"; items: { label: string; value: number }[]; centre: { value: string; label: string }; other: string }
   /** One quantity followed over time. */
@@ -63,6 +65,8 @@ export interface Report {
   mark?: string;
   /** Title of the PDF's contents. */
   contents?: string;
+  /** Verses written on the pages that end early, in the PDF. */
+  verses?: { text: string; from: string }[];
   /** Last words of the file. */
   end?: string;
   /** A single activity needs no first page. */
@@ -76,6 +80,8 @@ export interface Brand {
   logo: string | null;
   /** Picture of the first page (16:9, its subject at the right), as a data address. */
   photo?: string | null;
+  /** The church's photos in the PDF, as data addresses. */
+  photos?: { cover: string | null; contents: string | null; column: string | null; panels: string[]; last: string | null };
   /** Written on the last page of the PDF. */
   contact?: { tagline?: string; lines: string[]; site?: string };
   /** The app's own gradient, from the look saved in Apparence. */

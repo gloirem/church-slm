@@ -4369,7 +4369,15 @@
         "aheadTable": "Forecast and cash boxes in detail",
         "openByMonth": "Expenses without justification, month by month (USD)",
         "openByWeek": "Expenses without justification, week by week (USD)",
-        "exact": "The detail in figures"
+        "exact": "The detail in figures",
+        "verses": {
+          "steward": "Moreover it is required in stewards, that a man be found faithful.",
+          "stewardFrom": "1 Corinthians 4:2",
+          "giver": "Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.",
+          "giverFrom": "2 Corinthians 9:7",
+          "firstfruits": "Honour the Lord with thy substance, and with the firstfruits of all thine increase.",
+          "firstfruitsFrom": "Proverbs 3:9"
+        }
       }
     },
     "closing": {
@@ -9467,6 +9475,12 @@
         "workBody": "What is done, what is urgent, and who is on it.",
         "sheets": "Activity pages",
         "sheetsBody": "One page for each activity."
+      },
+      "verses": {
+        "plans": "Commit thy works unto the Lord, and thy thoughts shall be established.",
+        "plansFrom": "Proverbs 16:3",
+        "together": "Behold, how good and how pleasant it is for brethren to dwell together in unity!",
+        "togetherFrom": "Psalm 133:1"
       }
     }
   },

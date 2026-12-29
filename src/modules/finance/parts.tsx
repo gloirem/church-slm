@@ -20,10 +20,10 @@ export function lineName(key: string, t: Words, projects: Map<string, string>): 
 }
 
 /** The sentence that explains a line of the report. */
-export function whyText(why: Why, t: Words, locale: Locale): string {
+export function whyText(why: Why, t: Words, locale: Locale, compared = true): string {
   const usd = (value: number) => formatMoney(value, "USD", locale);
   return [
-    t(`report.why.${why.kind}`, { percent: why.percent, amount: usd(why.amount) }),
+    compared ? t(`report.why.${why.kind}`, { percent: why.percent, amount: usd(why.amount) }) : null,
     why.best ? t("report.why.best", { month: formatMonthYear(why.best.month, locale), amount: usd(why.best.usd) }) : null,
     why.tops.length > 0 ? t("report.why.tops", { list: why.tops.map((row) => `${row.label} (${usd(Number(row.usd))})`).join(", ") }) : null,
     why.unexplained ? t("report.why.unexplained", { count: why.unexplained.count, amount: usd(why.unexplained.usd) }) : null,

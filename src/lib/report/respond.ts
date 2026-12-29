@@ -31,16 +31,20 @@ async function picture(address: string | undefined, origin: string): Promise<str
   }
 }
 /** The church's own logo and colours, as saved in Apparence or as delivered. */
-async function brandOf(church: Church, locale: Locale, origin: string, kind: "finance" | "activities"): Promise<Brand> {
+async function brandOf(church: Church, locale: Locale, origin: string, kind: "finance" | "activities", format: "pdf" | "pptx"): Promise<Brand> {
   const look = await getAppearance(church.slug);
   const saved = look.logo && /^data:image\/(png|jpe?g);base64,/.test(look.logo) ? look.logo : null;
   const colours = fullLook(look.settings, church.staff?.theme);
   const [logo, photo] = await Promise.all([saved ?? picture(church.staff?.logo, origin), picture(church.staff?.reports?.[kind], origin)]);
-  return { main: church.staff ? "#1D3A5F" : "#143D2F", accent: "#C9A24A", logo, photo, contact: { tagline: church.location?.[locale], lines: church.memberCard?.contact ?? [], site: church.externalSite }, gradient: { from: colours.primary, to: colours.heroTo, deep: colours.heroFrom, accent: colours.accent } };
+  const own = format === "pdf" ? church.staff?.brochure?.[kind] : undefined;
+  const photos = own
+    ? await Promise.all([own.cover, own.contents, own.column, own.last, ...own.panels].map((address) => picture(address, origin))).then(([cover, contents, column, last, ...panels]) => ({ cover, contents, column, last, panels: panels.filter((data): data is string => data !== null) }))
+    : undefined;
+  return { main: church.staff ? "#1D3A5F" : "#143D2F", accent: "#C9A24A", logo, photo, photos, contact: { tagline: church.location?.[locale], lines: church.memberCard?.contact ?? [], site: church.externalSite }, gradient: { from: colours.primary, to: colours.heroTo, deep: colours.heroFrom, accent: colours.accent } };
 }
 
 export async function reportFile(request: NextRequest, church: Church, kind: "finance" | "activities", report: Report, format: "pdf" | "pptx", name: string, money: (value: number) => string, locale: Locale): Promise<Response> {
-  const brand = await brandOf(church, locale, request.nextUrl.origin, kind);
+  const brand = await brandOf(church, locale, request.nextUrl.origin, kind, format);
   // Loaded only when a file is asked for: the two libraries are large.
   const file = format === "pdf" ? (await import("./pdf")).pdfFile(report, brand, money) : await (await import("./pptx")).pptxFile(report, brand, money);
   return attachment(file, name, format);

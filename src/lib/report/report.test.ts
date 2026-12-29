@@ -4,7 +4,7 @@ import { gradients } from "./gradients";
 import { fewSteps, pageRows, runSteps, sizeFor, wrapped, type Report } from "./model";
 
 vi.mock("server-only", () => ({}));
-const { niceStep, pdfFile, plainSigns } = await import("./pdf");
+const { niceStep, pdfFile, plainSigns, veilPicture } = await import("./pdf");
 const { pptxFile } = await import("./pptx");
 
 const report: Report = {
@@ -92,5 +92,13 @@ describe("report files", () => {
     const text = Buffer.from(pdfFile(brochure, { ...brand, contact: { lines: ["Kolwezi"], site: "https://example.org/" } }, money)).toString("latin1");
     // First page, contents, three drawn pages, the table on two or three, the last page.
     expect(text.match(/\/Type \/Page\b/g)?.length).toBeGreaterThanOrEqual(8);
+  });
+  it("fills a page that ends early with a photo and a verse, once for each", () => {
+    const shot = veilPicture("1D3A5F", 1, 0, true);
+    const photos = { cover: shot, contents: shot, column: shot, panels: [shot], last: shot };
+    const short = { ...report, cover: true, contents: "Sommaire", slides: [1, 2].map((number) => ({ title: `Partie ${number}`, page: undefined, rows: [{ parts: [{ type: "table" as const, head: ["Poste", "Part"], widths: [3, 2], align: ["left" as const, "right" as const], rows: Array.from({ length: 14 }, () => ({ cells: ["Dîme", "50 %"], part: 0.5 })) }] }] })) };
+    const size = (verses: Report["verses"]) => Buffer.from(pdfFile({ ...short, verses }, { ...brand, photos }, money)).toString("latin1");
+    expect(size([{ text: "Un verset", from: "Livre 1.1" }]).startsWith("%PDF-")).toBe(true);
+    expect(size([{ text: "Un verset", from: "Livre 1.1" }]).length).toBeGreaterThan(size([]).length);
   });
 });
