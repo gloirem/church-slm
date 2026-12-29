@@ -4288,7 +4288,22 @@
         "date": "Date",
         "detail": "Détail",
         "amount": "Montant",
-        "activity": "Activité"
+        "activity": "Activité",
+        "share": "Part",
+        "inside": "Ce que contient chaque poste",
+        "lists": "Contributions et dépenses par poste",
+        "say": {
+          "surplus": "La période se termine avec un excédent de {amount}",
+          "deficit": "La période se termine avec un déficit de {amount}",
+          "cash": "La trésorerie passe de {before} à {after}",
+          "lists": "{income} reçus, {expense} dépensés",
+          "budget": "{income} des contributions prévues, {expense} des dépenses",
+          "result": "Résultat : {planned} prévus, {actual} réels",
+          "months": "{best} a rapporté le plus, {heaviest} a coûté le plus",
+          "lines": "« {first} » et « {second} » : {share} des dépenses",
+          "ahead": "Résultat attendu à la fin de l’année : {amount}",
+          "top": "Dix dépenses, {amount} : {share} du total"
+        }
       }
     },
     "closing": {
@@ -9352,7 +9367,6 @@
       "cost": "Coût réel",
       "noReview": "clôturée sans bilan détaillé",
       "totalOut": "Total des dépenses",
-      "sum": "{count, plural, one {# activité} other {# activités}} · budget {budget} · recettes attendues {income} · net à financer {net}",
       "done": "Actions faites : {done} sur {total}",
       "proposal": "proposition à valider",
       "made": "Rapport préparé le {date}",
@@ -9360,7 +9374,14 @@
       "audience": "Public : {text}",
       "theme": "Thème : {text}",
       "lead": "Responsable : {text}",
-      "budget": "Budget : {amount}"
+      "budget": "Budget : {amount}",
+      "year": "L’année en un coup d’œil",
+      "follow": "Budget et préparation",
+      "say": {
+        "year": "{count, plural, one {# activité} other {# activités}} sur l’année, {days, plural, one {# jour} other {# jours}} en tout",
+        "budget": "{out} de budget, {net} à financer",
+        "costly": "« {title} » demande le plus : {amount}"
+      }
     }
   },
   "assets": {

@@ -1,9 +1,9 @@
 import "server-only";
 import type { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
-import { formatMoney, formatNumber, formatShortDate } from "@/lib/format";
+import { formatDateRange, formatMoney, formatNumber, formatShortDate } from "@/lib/format";
 import type { Report, Slide, TableRow } from "@/lib/report/model";
-import { addDays, CATEGORIES, fundsOf, stateOf, sumLines, taskState, type Activity } from "./model";
+import { addDays, barIn, CATEGORIES, lengthOf, fundsOf, stateOf, sumLines, taskState, type Activity } from "./model";
 import type { loadActivityParts } from "./queries";
 
 export type ActivityWords = Awaited<ReturnType<typeof getTranslations<"activities">>>;
@@ -41,17 +41,42 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
     .flatMap((row) => row.tasks.filter((task) => !task.done_on && task.due_on !== null && task.due_on <= addDays(today, 30) && row.activity.status === "planned").map((task) => ({ task, title: row.activity.title, late: task.due_on! < today })))
     .sort((a, b) => a.task.due_on!.localeCompare(b.task.due_on!));
 
+  const costly = [...sheets].sort((a, b) => b.out - a.out)[0];
+  const compact = (value: number) => `${formatNumber(Math.round(value), locale)}\u00a0USD`;
+  const months = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, index, 1))));
+  const colour = (activity: Activity) => CATEGORIES[activity.category] ?? CATEGORIES.culte;
+  /** « 16–19 » and « février 2027 »; two months are written short. */
+  const card = (activity: Activity) => {
+    const [from, to] = [activity.starts_on, activity.ends_on].map((date) => new Date(`${date}T00:00:00Z`));
+    const say = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(date);
+    const same = activity.starts_on.slice(0, 7) === activity.ends_on.slice(0, 7);
+    const days = t("days", { count: lengthOf(activity) });
+    return {
+      big: activity.starts_on === activity.ends_on ? String(from.getUTCDate()) : same ? `${from.getUTCDate()}–${to.getUTCDate()}` : `${say(from, { day: "numeric", month: "short" })} – ${say(to, { day: "numeric", month: "short" })}`,
+      small: `${same ? say(from, { month: "long", year: "numeric" }) : say(to, { year: "numeric" })} · ${days}`,
+      color: colour(activity),
+      category: t(`categories.${activity.category}`),
+    };
+  };
+  const shown = [...new Set(activities.map((activity) => activity.category))].map((category) => ({ label: t(`categories.${category}`), color: CATEGORIES[category] ?? CATEGORIES.culte }));
+  const groups = Array.from({ length: Math.ceil(activities.length / 14) }, (_, index) => activities.slice(index * 14, index * 14 + 14));
+
   const overview: Slide[] = [
+    ...groups.map((group, index) => ({
+      title: t("file.year") + (groups.length > 1 ? ` (${index + 1}/${groups.length})` : ""),
+      headline: t("file.say.year", { count: activities.length, days: activities.reduce((total, activity) => total + lengthOf(activity), 0) }),
+      rows: [{ parts: [{ type: "timeline" as const, months, rows: group.map((activity) => ({ label: activity.title, note: formatDateRange(activity.starts_on, activity.ends_on, locale, "UTC").replace(` ${year}`, ""), color: colour(activity), ...barIn(year, activity.starts_on, activity.ends_on) })), key: shown }] }],
+    })),
     {
-      title: t("yearTitle", { year }),
-      subtitle: t("table.body"),
+      title: t("file.follow"),
+      headline: t("file.say.budget", { out: compact(out), net: compact(out - income) }),
       rows: [
         {
           parts: [
             {
               type: "table",
               head: [t("table.activity"), t("file.dates"), t("table.budget"), t("table.income"), t("file.net"), t("table.tasks"), ...(funds ? [t("table.paid")] : [])],
-              widths: [3, 2, 1.65, 1.65, 1.65, 1.5, ...(funds ? [1.45] : [])],
+              widths: [2.9, 2.35, 1.5, 1.75, 1.5, 1.6, ...(funds ? [1.2] : [])],
               align: ["left", "left", "right", "right", "right", "left", ...(funds ? ["right" as const] : [])],
               rows: [
                 ...sheets.map(({ activity, ...row }) => ({
@@ -75,6 +100,7 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
     },
     {
       title: t("file.budgets"),
+      ...(costly && costly.out > 0 ? { headline: t("file.say.costly", { title: costly.activity.title, amount: compact(costly.out) }) } : {}),
       subtitle: t("file.budgetsBody"),
       rows: [{ parts: [{ type: "bars", horizontal: true, stacked: true, labels: sheets.map((row) => row.activity.title), series: [{ name: t("file.toFund"), values: sheets.map((row) => Math.max(0, row.out - row.income)), tone: "in" }, { name: t("file.covered"), values: sheets.map((row) => Math.min(row.out, row.income)), tone: "accent" }] }] }],
     },
@@ -89,7 +115,7 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
                   {
                     type: "table" as const,
                     head: [t("tasks.due"), t("tasks.label"), t("one"), t("tasks.owner")],
-                    widths: [1.9, 5, 3.2, 2.2],
+                    widths: [2.1, 4.8, 2.7, 2.9],
                     align: ["left" as const, "left" as const, "left" as const, "left" as const],
                     rows: due.map(({ task, title, late }): TableRow => ({ cells: [day(task.due_on!) + (late ? ` (${t("file.late")})` : ""), task.label, title, task.owner ?? "—"], ...(late ? { style: "late" as const } : {}) })),
                   },
@@ -111,14 +137,14 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
       activity.result_good ? `${t("results.good")} : ${activity.result_good}` : "",
       activity.result_improve ? `${t("results.improve")} : ${activity.result_improve}` : "",
     ].filter(Boolean);
-    const info: { label: string; value: string | null; alert?: boolean }[] = [
+    const info: { label: string; value: string | null; alert?: boolean; card?: boolean }[] = [
       { label: t("form.goal"), value: activity.goal },
       { label: t("form.description"), value: activity.description },
       { label: t("form.theme"), value: activity.theme },
-      { label: t("form.place"), value: activity.place },
-      { label: t("form.audience"), value: activity.audience },
-      { label: t("form.expected"), value: activity.expected === null ? null : formatNumber(activity.expected, locale) },
-      { label: t("form.lead"), value: activity.lead },
+      { label: t("form.place"), value: activity.place, card: true },
+      { label: t("form.audience"), value: activity.audience, card: true },
+      { label: t("form.expected"), value: activity.expected === null ? null : formatNumber(activity.expected, locale), card: true },
+      { label: t("form.lead"), value: activity.lead, card: true },
       { label: t("form.speakers"), value: row.speakers.map((speaker) => speaker.name + (speaker.from_on && speaker.to_on ? ` (${dates(speaker.from_on, speaker.to_on)})` : "")).join(" ; ") },
       { label: t("form.notes"), value: activity.notes },
       { label: t("table.tasks"), value: row.tasks.length === 0 ? null : [t("tasksDone", { done: row.done, total: row.tasks.length }), row.late.length > 0 ? t("kpi.late", { count: row.late.length }) : "", next ? t("file.nextOne", { label: next.label, date: day(next.due_on!) }) : ""].filter(Boolean).join(" · "), alert: row.late.length > 0 },
@@ -130,15 +156,15 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
       {
         title: activity.title,
         subtitle: [dates(activity.starts_on, activity.ends_on), t(`categories.${activity.category}`), state, activity.proposed ? t("proposed") : "", activity.dates_to_confirm ? t("toConfirm") : ""].filter(Boolean).join(" · "),
-        color: CATEGORIES[activity.category] ?? CATEGORIES.culte,
+        card: card(activity),
         rows: [
           {
             parts: [
-              { type: "pairs", items: info.filter((item): item is { label: string; value: string; alert?: boolean } => Boolean(item.value)) },
+              { type: "pairs", items: info.filter((item): item is { label: string; value: string; alert?: boolean; card?: boolean } => Boolean(item.value)) },
               {
                 type: "table",
                 head: [t("lines.label"), t("file.amount")],
-                widths: [3.6, 1.7],
+                widths: [2.9, 1.9],
                 align: ["left", "right"],
                 rows: [
                   ...row.lines.filter((line) => line.direction === "out").map((line) => ({ cells: [line.label, usd(line.amount)] })),
@@ -155,14 +181,13 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
             {
               title: `${activity.title} · ${t("table.tasks").toLowerCase()}`,
               subtitle: t("tasksDone", { done: row.done, total: row.tasks.length }),
-              color: CATEGORIES[activity.category] ?? CATEGORIES.culte,
               rows: [
                 {
                   parts: [
                     {
                       type: "table" as const,
                       head: [t("table.state"), t("tasks.label"), t("tasks.owner"), t("tasks.due")],
-                      widths: [2.1, 6.1, 2.4, 1.7],
+                      widths: [2, 5.7, 2.9, 1.7],
                       align: ["left" as const, "left" as const, "left" as const, "left" as const],
                       rows: row.tasks.map((task): TableRow => {
                         const { state: now, days } = taskState(task, today);
@@ -181,8 +206,9 @@ export function activitiesReportFile({ activities, parts, single, funds, year, t
   const title = t("yearTitle", { year });
   return {
     title: single ? activities[0].title : title,
-    subtitle: single ? title : t("file.sum", { count: activities.length, budget: usd(out), income: usd(income), net: usd(out - income) }),
-    lines: [t("file.done", { done, total: tasks }) + (activities.some((activity) => activity.proposed) ? ` · ${t("file.proposal")}` : ""), t("file.made", { date: day(today) })],
+    subtitle: single ? title : t("file.done", { done, total: tasks }) + (activities.some((activity) => activity.proposed) ? ` · ${t("file.proposal")}` : ""),
+    lines: [t("file.made", { date: day(today) })],
+    ...(single ? {} : { facts: [{ value: formatNumber(activities.length, locale), label: t("kpi.activities") }, { value: compact(out), label: t("table.budget") }, { value: compact(income), label: t("table.income") }, { value: compact(out - income), label: t("file.toFund") }] }),
     church,
     footer: `${church} · ${title}`,
     cover: !single,

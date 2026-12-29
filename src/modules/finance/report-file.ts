@@ -10,7 +10,7 @@ import { reportWords, type FinanceWords, type ReportData } from "./report-data";
 /** The finance report as slides or pages, in the order of the church's own file. */
 export function financeReportFile(data: ReportData, t: FinanceWords, locale: Locale, church: string, range: { from: string; to: string }, end: string, today: string): Report {
   const { report, book, forecast, held, result, plannedResult } = data;
-  const { usd, signed, share, name, summary } = reportWords(data, t, locale);
+  const { usd, compact, signed, share, name, summary } = reportWords(data, t, locale);
   const day = (date: string) => formatShortDate(date, locale, "UTC");
   const period = t("reports.file.period", { from: day(range.from), to: day(range.to) });
   const numbers = (count: number): Align[] => ["left", ...Array<Align>(count).fill("right")];
@@ -33,6 +33,27 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
   };
   const balance = (account: string, currency: string) => Number(book.balances.find((row) => row.account === account && row.currency === currency)?.after ?? 0);
   const rest = (planned: boolean, value: number) => (planned ? usd(value) : "—");
+  const spent = group("out").filter((row) => row.actual > 0).sort((a, b) => b.actual - a.actual);
+  const best = [...series].sort((a, b) => b.income - a.income)[0];
+  const heaviest = [...series].sort((a, b) => b.expense - a.expense)[0];
+  const slotName = (slot: (typeof series)[number]) => (byMonth ? new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${slot.from}T00:00:00Z`)) : day(slot.from).slice(0, 5));
+  const lines = report.lines.filter((row) => row.actual > 0.5 || row.planned > 0.5).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+  const planned = lines.some((row) => row.planned > 0);
+  const commented = lines.some((row) => data.comments.get(row.key));
+  const months = {
+    type: "bars" as const,
+    labels: series.map((slot) => (byMonth ? month(slot.from) + (series.length > 12 ? ` ${slot.from.slice(2, 4)}` : "") : day(slot.from).slice(0, 5))),
+    series: [{ name: t("income"), values: series.map((slot) => slot.income), tone: "in" as const }, { name: t("expense"), values: series.map((slot) => slot.expense), tone: "out" as const }],
+  };
+  /** Without a budget there is nothing to compare: two lists with the share of each heading. */
+  const plain = (key: "in" | "out", sum: number, label: string) => ({
+    heading: t(key === "in" ? "report.byIncome" : "report.byExpense"),
+    type: "table" as const,
+    head: [t("detail.line"), t("reports.file.amount"), t("reports.file.share")],
+    widths: [3, 1.6, 0.9],
+    align: numbers(2),
+    rows: [...group(key).filter((row) => row.actual > 0).sort((a, b) => b.actual - a.actual).map((row): TableRow => ({ cells: [name(row.key), usd(row.actual), share(row.actual, sum)] })), { cells: [label, usd(sum), sum > 0 ? share(sum, sum) : "—"], style: "total" as const }],
+  });
   const kpi = (label: string, actual: number, planned: number) => ({ label, value: usd(actual), note: report.hasBudget ? t("report.ofPlanned", { share: share(actual, planned), amount: usd(planned) }) : t("report.noBudget") });
 
   return {
@@ -45,27 +66,29 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
     slides: [
       {
         title: t("report.summary"),
+        headline: t(result >= 0 ? "reports.file.say.surplus" : "reports.file.say.deficit", { amount: compact(Math.abs(result)) }),
         rows: [
           {
-            height: 1.6,
+            height: 1.75,
             parts: [
               {
                 type: "kpis",
                 items: [
                   { ...kpi(t("report.received"), report.actualIn, report.plannedIn), tone: "in" },
                   { ...kpi(t("report.spent"), report.actualOut, report.plannedOut), tone: "out" },
-                  { label: t("kpi.result"), value: usd(result), note: report.hasBudget ? t("report.plannedHint", { amount: usd(plannedResult) }) : t(result >= 0 ? "kpi.surplus" : "kpi.deficit"), tone: "main" },
+                  { label: t("kpi.result"), value: usd(result), note: report.hasBudget ? t("report.plannedHint", { amount: usd(plannedResult) }) : t(result >= 0 ? "kpi.surplus" : "kpi.deficit"), tone: "main", hero: true },
                   { label: t("report.cashEnd"), value: usd(held.after), note: t("report.overPeriod", { amount: signed(held.after - held.before) }), tone: "accent" },
                 ],
               },
             ],
           },
-          { parts: [{ type: "bullets", lines: summary }] },
+          { parts: [{ type: "bullets", lines: summary }, { ...months, heading: t(byMonth ? "report.byMonth" : "report.byWeek"), width: 1.25, slideOnly: true }] },
         ],
       },
-      { title: t("report.cashFlow"), rows: [{ parts: [{ type: "waterfall", steps: cashSteps(report, held.before, held.after).map(step), other: t("reports.file.other") }] }] },
-      {
-        title: t("report.table"),
+      { title: t("report.cashFlow"), headline: t("reports.file.say.cash", { before: compact(held.before), after: compact(held.after) }), rows: [{ parts: [{ type: "waterfall", steps: cashSteps(report, held.before, held.after).map(step), other: t("reports.file.other") }] }] },
+      report.hasBudget
+        ? {
+        title: t("report.table"), headline: t("reports.file.say.budget", { income: share(report.actualIn, report.plannedIn), expense: share(report.actualOut, report.plannedOut) }),
         rows: [
           {
             parts: [
@@ -85,44 +108,47 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
             ],
           },
         ],
-      },
+      }
+        : { title: t("reports.file.lists"), headline: t("reports.file.say.lists", { income: compact(report.actualIn), expense: compact(report.actualOut) }), rows: [{ parts: [plain("in", report.actualIn, t("detail.summary.income")), plain("out", report.actualOut, t("detail.summary.expense"))] }] },
       {
-        title: t("reports.file.gaps"),
+        title: t(planned ? "reports.file.gaps" : "reports.file.inside"),
         rows: [
           {
             parts: [
               {
                 type: "table",
-                head: [t("detail.line"), t("detail.gap"), t("report.explanation"), t("report.commentLabel")],
-                widths: [2.5, 1.6, 5.3, 2.8],
-                align: ["left", "right", "left", "left"],
-                small: [2, 3],
-                rows: report.lines
-                  .filter((row) => row.actual > 0.5 || row.planned > 0.5)
-                  .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))
-                  .map((row) => ({ cells: [name(row.key), row.planned ? signed(row.gap) : "—", whyText(whyLine(row, book, range.from, end), t, locale), data.comments.get(row.key)?.body ?? ""], ...(row.planned && row.gap < -0.5 ? { red: [1] } : {}) })),
+                head: [t("detail.line"), ...(planned ? [t("detail.gap")] : []), t("report.explanation"), ...(commented ? [t("report.commentLabel")] : [])],
+                widths: [2.6, ...(planned ? [1.6] : []), commented ? 5 : 7.5, ...(commented ? [2.9] : [])],
+                align: ["left", ...(planned ? ["right" as const] : []), "left", ...(commented ? ["left" as const] : [])],
+                small: planned ? [2, 3] : [1, 2],
+                rows: lines.map((row) => ({
+                  cells: [name(row.key), ...(planned ? [row.planned ? signed(row.gap) : "—"] : []), whyText(whyLine(row, book, range.from, end), t, locale), ...(commented ? [data.comments.get(row.key)?.body ?? ""] : [])],
+                  ...(row.planned && row.gap < -0.5 ? { red: [1] } : {}),
+                })),
               },
             ],
           },
         ],
       },
-      ...(report.hasBudget ? [{ title: t("report.gapFlow"), rows: [{ parts: [{ type: "waterfall" as const, steps: gapSteps(report).map(step), other: t("reports.file.other") }] }] }] : []),
+      ...(report.hasBudget ? [{ title: t("report.gapFlow"), headline: t("reports.file.say.result", { planned: compact(plannedResult), actual: compact(result) }), rows: [{ parts: [{ type: "waterfall" as const, steps: gapSteps(report).map(step), other: t("reports.file.other") }] }] }] : []),
       {
         title: t(byMonth ? "report.byMonth" : "report.byWeek"),
-        rows: [{ parts: [{ type: "bars", labels: series.map((slot) => (byMonth ? month(slot.from) + (series.length > 12 ? ` ${slot.from.slice(2, 4)}` : "") : day(slot.from).slice(0, 5))), series: [{ name: t("income"), values: series.map((slot) => slot.income), tone: "in" }, { name: t("expense"), values: series.map((slot) => slot.expense), tone: "out" }] }] }],
+        ...(byMonth && best && heaviest && best.income > 0 && heaviest.expense > 0 ? { headline: t("reports.file.say.months", { best: slotName(best).replace(/^./, (letter) => letter.toUpperCase()), heaviest: slotName(heaviest) }) } : {}),
+        rows: [{ parts: [months] }],
       },
-      { title: t("reports.file.byLine"), rows: [{ parts: [{ heading: t("report.byExpense"), ...byLine("out") }, { heading: t("report.byIncome"), ...byLine("in") }] }] },
+      { title: t("reports.file.byLine"), ...(spent.length > 2 ? { headline: t("reports.file.say.lines", { first: name(spent[0].key), second: name(spent[1].key), share: share(spent[0].actual + spent[1].actual, report.actualOut) }) } : {}), rows: [{ parts: [{ heading: t("report.byExpense"), ...byLine("out") }, { heading: t("report.byIncome"), ...byLine("in") }] }] },
       {
         title: t("reports.file.ahead"),
+        headline: t("reports.file.say.ahead", { amount: compact(forecast.realIn - forecast.realOut + forecast.restIn - forecast.restOut) }),
         rows: [
           {
             parts: [
               {
                 heading: t("report.forecast", { year: forecast.year }),
-                width: 1.45,
+                width: 1.4,
                 type: "table",
                 head: ["", t("budgetPage.actual"), t("report.rest"), t("report.expected"), t("report.yearBudget")],
-                widths: [1.3, 1.5, 1.5, 1.5, 1.5],
+                widths: [1.4, 1.5, 1.45, 1.5, 1.45],
                 align: numbers(4),
                 rows: [
                   { cells: [t("report.received"), usd(forecast.realIn), usd(forecast.restIn), usd(forecast.realIn + forecast.restIn), rest(forecast.hasBudget, forecast.budgetIn)] },
@@ -135,7 +161,7 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
                 heading: t("report.boxes", { date: day(end) }),
                 type: "table",
                 head: [t("accounts.name"), "USD", "CDF", t("report.inDollars")],
-                widths: [1.6, 1.1, 1.4, 1.2],
+                widths: [2, 1.1, 1.3, 1.2],
                 align: numbers(3),
                 rows: [
                   ...data.accounts.map((account) => ({ cells: [account.name, formatNumber(balance(account.id, "USD"), locale, 2), formatNumber(balance(account.id, "CDF"), locale, 0), formatNumber(treasury(book, data.source.rate, account.id).after, locale, 2)] })),
@@ -144,11 +170,12 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
               },
             ],
           },
-          ...(book.unexplained.length > 0 ? [{ height: 1.1, parts: [{ type: "alert" as const, title: t("report.sum.unexplained", { count: book.unexplained.length, amount: usd(data.unexplained) }), text: report.actualOut > 0 ? t("report.unexplainedShare", { share: share(data.unexplained, report.actualOut) }) : "" }] }] : []),
+          ...(book.unexplained.length > 0 ? [{ height: 0.95, parts: [{ type: "alert" as const, title: t("report.sum.unexplained", { count: book.unexplained.length, amount: usd(data.unexplained) }), text: report.actualOut > 0 ? t("report.unexplainedShare", { share: share(data.unexplained, report.actualOut) }) : "" }] }] : []),
         ],
       },
       {
         title: t("reports.top"),
+        ...(book.largest.length > 1 && report.actualOut > 0 ? { headline: t("reports.file.say.top", { amount: compact(book.largest.reduce((sum, row) => sum + Number(row.usd), 0)), share: share(book.largest.reduce((sum, row) => sum + Number(row.usd), 0), report.actualOut) }) } : {}),
         rows: [
           {
             parts: [

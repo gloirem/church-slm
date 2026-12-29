@@ -17,24 +17,27 @@ export function attachment(file: Uint8Array<ArrayBuffer>, name: string, type: ke
   });
 }
 
-/** The church's own logo and colours, as saved in Apparence or as delivered. */
-async function brandOf(church: Church, origin: string): Promise<Brand> {
-  const look = await getAppearance(church.slug);
-  let logo = look.logo && /^data:image\/(png|jpe?g);base64,/.test(look.logo) ? look.logo : null;
-  if (!logo && church.staff?.logo && /\.(png|jpe?g)$/.test(church.staff.logo)) {
-    try {
-      const answer = await fetch(new URL(church.staff.logo, origin), { signal: AbortSignal.timeout(4000) });
-      const type = answer.headers.get("content-type") ?? "";
-      if (answer.ok && /^image\/(png|jpeg)/.test(type)) logo = `data:${type.split(";")[0]};base64,${Buffer.from(await answer.arrayBuffer()).toString("base64")}`;
-    } catch {
-      // The report is made without the logo.
-    }
+async function picture(address: string | undefined, origin: string): Promise<string | null> {
+  if (!address || !/\.(png|jpe?g)$/.test(address)) return null;
+  try {
+    const answer = await fetch(new URL(address, origin), { signal: AbortSignal.timeout(4000) });
+    const type = (answer.headers.get("content-type") ?? "").split(";")[0];
+    return answer.ok && /^image\/(png|jpeg)$/.test(type) ? `data:${type};base64,${Buffer.from(await answer.arrayBuffer()).toString("base64")}` : null;
+  } catch {
+    // The report is made without the picture.
+    return null;
   }
-  return { main: church.staff ? "#1D3A5F" : "#143D2F", accent: "#C9A24A", logo };
+}
+/** The church's own logo and colours, as saved in Apparence or as delivered. */
+async function brandOf(church: Church, origin: string, kind: "finance" | "activities"): Promise<Brand> {
+  const look = await getAppearance(church.slug);
+  const saved = look.logo && /^data:image\/(png|jpe?g);base64,/.test(look.logo) ? look.logo : null;
+  const [logo, photo] = await Promise.all([saved ?? picture(church.staff?.logo, origin), picture(church.staff?.reports?.[kind], origin)]);
+  return { main: church.staff ? "#1D3A5F" : "#143D2F", accent: "#C9A24A", logo, photo };
 }
 
-export async function reportFile(request: NextRequest, church: Church, report: Report, format: "pdf" | "pptx", name: string, money: (value: number) => string): Promise<Response> {
-  const brand = await brandOf(church, request.nextUrl.origin);
+export async function reportFile(request: NextRequest, church: Church, kind: "finance" | "activities", report: Report, format: "pdf" | "pptx", name: string, money: (value: number) => string): Promise<Response> {
+  const brand = await brandOf(church, request.nextUrl.origin, kind);
   // Loaded only when a file is asked for: the two libraries are large.
   const file = format === "pdf" ? (await import("./pdf")).pdfFile(report, brand, money) : await (await import("./pptx")).pptxFile(report, brand, money);
   return attachment(file, name, format);

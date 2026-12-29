@@ -33,5 +33,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const parts = await loadActivityParts(access, chosen.map((activity) => activity.id));
   if (!(await logExport(access, "activities_report", { format, year, ...(one ? { activity: one.id } : {}) }))) return refuse(500, "Not recorded.");
   const report = activitiesReportFile({ activities: chosen, parts, single: Boolean(one), funds: seesFunds(access), year, today: todayIn(church.timeZone), church: church.name }, t, locale);
-  return reportFile(request, church, report, format, one ? t("file.nameOne", { title: one.title, year }) : t("file.name", { church: church.shortName, year }), (value) => formatMoney(value, "USD", locale));
+  return reportFile(request, church, "activities", report, format, one ? t("file.nameOne", { title: one.title, year }) : t("file.name", { church: church.shortName, year }), (value) => formatMoney(value, "USD", locale));
 }

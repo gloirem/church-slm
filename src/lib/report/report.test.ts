@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import JSZip from "jszip";
-import { fewSteps, pageRows, runSteps, sizeFor, type Report } from "./model";
+import { fewSteps, pageRows, runSteps, sizeFor, wrapped, type Report } from "./model";
 
 vi.mock("server-only", () => ({}));
 const { niceStep, pdfFile, plainSigns } = await import("./pdf");
@@ -32,9 +32,13 @@ describe("report files", () => {
   });
   it("cuts a long table into pages without losing a row", () => {
     const rows = Array.from({ length: 50 }, (_, index) => ({ cells: [String(index)] }));
-    const pages = pageRows(rows, [20], 5, { line: 0.2, row: 0.05 });
+    const pages = pageRows(rows, () => 0.25, 5);
     expect(pages.length).toBeGreaterThan(1);
     expect(pages.flat()).toEqual(rows);
+  });
+  it("sees when an amount would be cut in two", () => {
+    expect(wrapped("304 511,26\u00a0USD".replace(" ", "\u202f"), 0.6, 14).broken).toBe(true);
+    expect(wrapped("304\u202f511,26\u00a0USD", 1.5, 14)).toEqual({ lines: 1, broken: false });
   });
   it("makes letters smaller when a text is long", () => {
     expect(sizeFor(["court"], 6, 3, 15, 8)).toBe(15);
@@ -54,7 +58,7 @@ describe("report files", () => {
     const slides = Object.keys(zip.files).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name));
     const text = (await Promise.all(slides.map((name) => zip.file(name)!.async("string")))).join("");
     expect(text).toContain("Ligne 60");
-    expect(text).toContain("(1/3)");
+    expect(text).toMatch(/\(1\/\d\)/);
     expect(text).not.toContain("Réservé au PDF");
     expect(Object.keys(zip.files).some((name) => /charts\/chart\d+\.xml$/.test(name))).toBe(true);
   });

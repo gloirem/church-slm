@@ -58,8 +58,8 @@ export interface Church {
   domains: string[];
   /** Default brand; the church's public profile overrides it once published. */
   brand: ChurchBrand;
-  /** Look of the staff and finance screens: a named palette and the church's own logo. Omitted: the platform's green. */
-  staff?: { theme: "navy"; logo?: string };
+  /** Look of the staff and finance screens: a named palette, the church's own logo, and the photos (JPEG, upright) on the first page of its PowerPoint reports. Omitted: the platform's green. */
+  staff?: { theme: "navy"; logo?: string; reports?: { finance: string; activities: string } };
   /**
    * Fonts the church holds the right to use on its own printed sheets and
    * certificates (titles, signatures). Never used in menus or forms.

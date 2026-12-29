@@ -14,23 +14,27 @@ export interface Step {
   kind: "total" | "up" | "down";
 }
 export type Block =
-  | { type: "kpis"; items: { label: string; value: string; note: string; tone: Tone }[] }
+  | { type: "kpis"; items: { label: string; value: string; note: string; tone: Tone; /** The figure to remember. */ hero?: boolean }[] }
   | { type: "bullets"; lines: string[] }
-  | { type: "pairs"; items: { label: string; value: string; alert?: boolean }[] }
+  | { type: "pairs"; items: { label: string; value: string; alert?: boolean; /** Written in the dark card of the slide. */ card?: boolean }[] }
   | { type: "text"; text: string; tone?: "quiet" | "strong" | "alert" }
   | { type: "alert"; title: string; text: string }
   | { type: "table"; head: string[]; widths: number[]; align: Align[]; rows: TableRow[]; small?: number[]; note?: string }
   | { type: "waterfall"; steps: Step[]; other: string }
+  /** One bar for each activity over the twelve months of a year, from 0 to 100. */
+  | { type: "timeline"; months: string[]; rows: { label: string; note: string; left: number; width: number; color: string }[]; key: { label: string; color: string }[] }
   | { type: "bars"; labels: string[]; series: { name: string; values: number[]; tone: Tone | "quiet" }[]; horizontal?: boolean; stacked?: boolean };
 /** One part of a slide: a title of its own when it shares the slide, and its share of the width. */
-export type Part = Block & { heading?: string; width?: number };
+export type Part = Block & { heading?: string; width?: number; /** Left out of the PDF, which already has it further on. */ slideOnly?: boolean };
 export interface Slide {
   title: string;
+  /** What the slide shows, in a sentence: the title of the PowerPoint slide, the introduction of the PDF section. */
+  headline?: string;
   subtitle?: string;
   /** Left out of the PowerPoint file. */
   pdfOnly?: boolean;
-  /** Colour band on the left, for an activity's category. */
-  color?: string;
+  /** Dark card at the left of an activity's slide: its dates in large, its category's colour. */
+  card?: { big: string; small: string; color: string; category: string };
   rows: { parts: Part[]; height?: number }[];
 }
 export interface Report {
@@ -40,6 +44,8 @@ export interface Report {
   church: string;
   /** Written at the foot of every page. */
   footer: string;
+  /** Large figures of the first page. */
+  facts?: { value: string; label: string }[];
   /** A single activity needs no first page. */
   cover: boolean;
   slides: Slide[];
@@ -49,9 +55,11 @@ export interface Brand {
   accent: string;
   /** PNG or JPEG as a data address. */
   logo: string | null;
+  /** Photo of the first page, upright, as a data address. */
+  photo?: string | null;
 }
 
-export const PALETTE = { in: "2563A8", out: "B02A3F", ink: "1F2937", muted: "6B7280", line: "D6DBE3", quiet: "B8C1CC", red: "8E1B2C", band: "EEF1F5", soft: "F4F6F9", result: "FBF1D6", alert: "FBEFF1" } as const;
+export const PALETTE = { in: "2F6194", out: "A52A3C", ink: "1F2937", muted: "6B7280", line: "D6DBE3", quiet: "B8C1CC", red: "8E1B2C", band: "EEF1F5", soft: "F1F4F8", result: "FBF1D6", alert: "FBEFF1" } as const;
 export const hex = (color: string) => color.replace("#", "").toUpperCase();
 export const toneColor = (tone: Tone | "quiet", brand: Brand) => (tone === "main" ? hex(brand.main) : tone === "accent" ? hex(brand.accent) : tone === "quiet" ? PALETTE.quiet : PALETTE[tone]);
 
@@ -75,12 +83,39 @@ export function runSteps(steps: Step[]): (Step & { from: number; to: number })[]
 /** Lines a text takes in a column of so many characters. */
 export const linesOf = (text: string, characters: number) => text.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / Math.max(1, characters))), 0);
 
+const NARROW = /[\s.,;:!'’|()[\]iljftrI·-]/;
+/** Width of a text in Calibri, in inches: figures and capitals are wider than small letters. */
+export function widthOf(text: string, size: number, bold = false): number {
+  let em = 0;
+  for (const letter of text) em += /\d|\+|−|–|=/.test(letter) ? 0.507 : NARROW.test(letter) ? 0.3 : /[A-ZÀ-Þ%mwœ@&]/.test(letter) ? 0.66 : letter === "—" ? 0.9 : 0.5;
+  return (em * size * (bold ? 1.03 : 1)) / 72;
+}
+/** Lines a text takes in a column, cut between words; `broken` when a single word or amount is wider than the column. */
+export function wrapped(text: string, width: number, size: number, bold = false): { lines: number; broken: boolean } {
+  let lines = 0;
+  let broken = false;
+  for (const paragraph of text.split("\n")) {
+    let used = 0;
+    lines += 1;
+    for (const word of paragraph.split(" ")) {
+      const own = widthOf(word, size, bold);
+      if (own > width) broken = true;
+      const next = used === 0 ? own : used + widthOf(" ", size) + own;
+      if (next > width && used > 0) {
+        lines += 1;
+        used = own;
+      } else used = next;
+    }
+  }
+  return { lines, broken };
+}
+
 /** Rows cut into pages by the height they need, so a long text never runs off a slide. */
-export function pageRows(rows: TableRow[], characters: number[], space: number, unit: { line: number; row: number }): TableRow[][] {
+export function pageRows(rows: TableRow[], heightOf: (row: TableRow) => number, space: number): TableRow[][] {
   const pages: TableRow[][] = [[]];
   let left = space;
   for (const row of rows) {
-    const height = Math.max(...row.cells.map((cell, index) => linesOf(cell, characters[index]))) * unit.line + unit.row;
+    const height = heightOf(row);
     if (height > left && pages[pages.length - 1].length > 0) {
       pages.push([]);
       left = space;

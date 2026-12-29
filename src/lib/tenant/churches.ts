@@ -20,7 +20,7 @@ const SLM: Church = {
   // No verified brand colours yet for the public site: the platform default brand applies there.
   brand: {},
   // Colours, fonts and logo of the church's own finance tool, supplied by the owner on 20 Dec 2026.
-  staff: { theme: "navy", logo: "/churches/slm/logo.jpg" },
+  staff: { theme: "navy", logo: "/churches/slm/logo.jpg", reports: { finance: "/churches/slm/report/hands.jpg", activities: "/churches/slm/report/worship.jpg" } },
   // Owner's choice (21 Dec 2026), for SLM's printed sheets and certificates only; licences in public/churches/slm/fonts/LICENCES.txt.
   printFonts: { title: "/churches/slm/fonts/the-chairman.otf", signature: "/churches/slm/fonts/crustaceans-signature.otf" },
   // Letterhead of SLM App 7.5's interview sheet, kept as it was (owner, 21 Dec 2026).

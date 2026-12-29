@@ -4288,7 +4288,22 @@
         "date": "Date",
         "detail": "Detail",
         "amount": "Amount",
-        "activity": "Activity"
+        "activity": "Activity",
+        "share": "Share",
+        "inside": "What each line contains",
+        "lists": "Contributions and expenses by line",
+        "say": {
+          "surplus": "The period ends with a surplus of {amount}",
+          "deficit": "The period ends with a deficit of {amount}",
+          "cash": "Cash goes from {before} to {after}",
+          "lists": "{income} received, {expense} spent",
+          "budget": "{income} of planned contributions, {expense} of expenses",
+          "result": "Result: {planned} planned, {actual} actual",
+          "months": "{best} brought in the most, {heaviest} cost the most",
+          "lines": "“{first}” and “{second}”: {share} of expenses",
+          "ahead": "Expected result at the end of the year: {amount}",
+          "top": "Ten expenses, {amount}: {share} of the total"
+        }
       }
     },
     "closing": {
@@ -9352,7 +9367,6 @@
       "cost": "Actual cost",
       "noReview": "closed without a detailed review",
       "totalOut": "Total expenses",
-      "sum": "{count, plural, one {# activity} other {# activities}} · budget {budget} · expected income {income} · net to fund {net}",
       "done": "Actions done: {done} of {total}",
       "proposal": "proposal to approve",
       "made": "Report prepared on {date}",
@@ -9360,7 +9374,14 @@
       "audience": "Audience: {text}",
       "theme": "Theme: {text}",
       "lead": "Lead: {text}",
-      "budget": "Budget: {amount}"
+      "budget": "Budget: {amount}",
+      "year": "The year at a glance",
+      "follow": "Budget and preparation",
+      "say": {
+        "year": "{count, plural, one {# activity} other {# activities}} this year, {days, plural, one {# day} other {# days}} in all",
+        "budget": "{out} budget, {net} to fund",
+        "costly": "“{title}” needs the most: {amount}"
+      }
     }
   },
   "assets": {

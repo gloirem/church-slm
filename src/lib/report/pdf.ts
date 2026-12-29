@@ -197,6 +197,23 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
         y += 6;
       }
       y += 2;
+    } else if (block.type === "timeline") {
+      const names = 58;
+      const room = ROOM - names;
+      const head = () => block.months.forEach((month, index) => write(month, M + names + ((index + 0.5) * room) / 12, y + 3, 7.5, { align: "center", color: PALETTE.muted }));
+      need(24);
+      head();
+      y += 5;
+      for (const row of block.rows) {
+        need(6);
+        write(cut(row.label, names - 2, 8.5), M, y + 4, 8.5);
+        fill(PALETTE.soft);
+        doc.rect(M + names, y + 0.8, room, 4.4, "F");
+        fill(hex(row.color));
+        doc.rect(M + names + (row.left / 100) * room, y + 0.8, Math.max(1.2, (row.width / 100) * room), 4.4, "F");
+        y += 6;
+      }
+      y += 2;
     } else {
       bars(block);
     }
@@ -263,21 +280,24 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
     }
   };
 
+  if (report.facts) draw({ type: "kpis", items: report.facts.map((fact, index) => ({ label: fact.label, value: fact.value, note: "", tone: (["main", "out", "in", "accent"] as const)[index % 4] })) });
   for (const slide of report.slides) {
     // A short table is not cut in two when it fits on the next page.
-    const [only, ...others] = slide.rows.flatMap((row) => row.parts);
+    const parts = slide.rows.flatMap((row) => row.parts).filter((part) => !part.slideOnly);
+    const [only, ...others] = parts;
     heading(slide.title, 13, main, only.type === "table" && others.length === 0 && only.rows.length <= 14 ? 22 + only.rows.length * 7 : 24);
     fill(accent);
     doc.rect(M, y - 2.6, 18, 0.6, "F");
     y += 1.5;
-    if (slide.subtitle) {
-      for (const line of wrap(slide.subtitle, ROOM, 9)) {
+    for (const text of [slide.headline, slide.subtitle]) {
+      if (!text) continue;
+      for (const line of wrap(text, ROOM, 9)) {
         write(line, M, y + 2, 9, { color: PALETTE.muted });
         y += 4.4;
       }
       y += 1;
     }
-    for (const part of slide.rows.flatMap((row) => row.parts)) {
+    for (const part of parts) {
       if (part.heading) heading(part.heading, 10.5, PALETTE.ink, 14);
       draw(part);
     }
