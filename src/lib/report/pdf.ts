@@ -866,7 +866,9 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
       y += 5.6;
     }
     if (site) {
-      const address = site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+      // Said as people type it; a site under another address (app.church.org) keeps its own.
+      const host = site.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      const address = /^[^./]+\.[^./]+$/.test(host) ? `www.${host}` : host;
       write(address, M, y, 10.5, { weight: "bold", color: gold });
       doc.link(M, y - 4.5, long(address, 10.5, "bold"), 6.5, { url: site });
     }
