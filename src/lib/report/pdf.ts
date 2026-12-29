@@ -1,14 +1,27 @@
 import "server-only";
-import { jsPDF } from "jspdf";
+import { GState, jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { fewSteps, hex, PALETTE, runSteps, toneColor, type Block, type Brand, type Report } from "./model";
+import QRCode from "qrcode";
+import { MANROPE } from "./manrope";
+import { fewSteps, hex, PALETTE, runSteps, type Block, type Brand, type Part, type Report, type Slide, type Tone } from "./model";
 
+// A brochure on A4: a first page in the church's colours, contents with a picture, pages with a coloured
+// column, running pages for the tables, and a last page with the church's address.
 const W = 210;
 const H = 297;
-const M = 14;
+const M = 16;
 const ROOM = W - 2 * M;
-const END = H - 18;
+const TOP = 25;
+const END = H - 22;
+/** The coloured column of the summary. */
+const STRIP = 72;
+
 const rgb = (color: string): [number, number, number] => [0, 2, 4].map((at) => parseInt(color.slice(at, at + 2), 16)) as [number, number, number];
+/** A colour between two others: 0 is the first, 1 the second. */
+export function mix(from: string, to: string, part: number): string {
+  const [a, b] = [rgb(from), rgb(to)];
+  return a.map((value, at) => Math.round(value + (b[at] - value) * part).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
 
 /** The page's own letters hold European text only: other signs get their nearest equivalent. */
 export function plainSigns(text: string): string {
@@ -18,7 +31,8 @@ export function plainSigns(text: string): string {
     .replace(/→/g, "-")
     .replace(/≈\s?/g, "~")
     .replace(/[▲▼●✓✗]\s?/g, "")
-    .replace(/[^\n\u0020-\u007e\u00a0-\u00ff\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2122]/g, "");
+    .replace(/[ŠšŽžŸ]/g, (letter) => letter.normalize("NFD")[0])
+    .replace(/[^\n\u0020-\u007e\u00a0-\u00ff\u0152\u0153\u2013\u2014\u2018-\u201e\u2022\u2026\u2039\u203a\u20ac\u2122]/g, "");
 }
 
 /** 1, 2, 2.5 or 5 times a power of ten: the marks of a scale people can read. */
@@ -27,293 +41,766 @@ export function niceStep(rough: number): number {
   return ([1, 2, 2.5, 5].find((factor) => factor * power >= rough) ?? 10) * power;
 }
 
+type Weight = "normal" | "medium" | "bold";
+/** Where a block is drawn, and on what: `dark` is the church's blue. */
+interface Box { x: number; w: number; dark?: boolean }
+
 /** The report as an A4 PDF: real text that can be searched and copied, page numbers at the foot. */
 export function pdfFile(report: Report, brand: Brand, money: (value: number) => string): Uint8Array<ArrayBuffer> {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const main = hex(brand.main);
-  const accent = hex(brand.accent);
+  const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  for (const [weight, file] of Object.entries(MANROPE)) {
+    doc.addFileToVFS(`manrope-${weight}.ttf`, file);
+    doc.addFont(`manrope-${weight}.ttf`, "manrope", weight);
+  }
   doc.setProperties({ title: plainSigns(report.title), author: plainSigns(report.church) });
+
+  const main = hex(brand.main);
+  const gold = hex(brand.accent);
+  const deep = mix(main, "050B1C", 0.55);
+  const royal = mix(main, "2A4FC4", 0.5);
+  const from = hex(brand.gradient?.from ?? PALETTE.out);
+  const to = hex(brand.gradient?.to ?? brand.main);
+  const pale = mix("FFFFFF", royal, 0.06);
+  const tint = mix("FFFFFF", royal, 0.12);
+  const soft = mix("FFFFFF", main, 0.62);
+  const onDark = mix("FFFFFF", main, 0.22);
+  const tones: Record<Tone | "quiet", string> = { in: mix(royal, "3F6FE0", 0.45), out: from, main, accent: gold, quiet: mix("FFFFFF", main, 0.25) };
+  const lights: Record<Tone | "quiet", string> = { in: "8FB0FF", out: mix(from, "FFFFFF", 0.42), main: "FFFFFF", accent: gold, quiet: mix(royal, "FFFFFF", 0.3) };
+  const shares = {
+    light: [from, to, tones.in, gold, main, mix(from, "FFFFFF", 0.45), mix(to, "FFFFFF", 0.45), mix(tones.in, "FFFFFF", 0.5), mix(gold, "FFFFFF", 0.45), mix(main, "FFFFFF", 0.5)],
+    dark: ["FFFFFF", gold, "8FB0FF", mix(from, "FFFFFF", 0.35), mix(to, "FFFFFF", 0.5), "5B7FE8", mix(gold, "FFFFFF", 0.55), mix(from, "FFFFFF", 0.65), "C3D2FF", mix(royal, "FFFFFF", 0.4)],
+  };
   let y = 0;
+  /** What stands behind the foot of each page. */
+  const feet: ("none" | "plain" | "strip" | "split")[] = ["plain"];
+
   const fill = (color: string) => doc.setFillColor(...rgb(color));
-  const write = (text: string, x: number, at: number, size: number, options: { color?: string; bold?: boolean; italic?: boolean; align?: "left" | "right" | "center" } = {}) => {
-    doc.setFont("helvetica", options.bold ? "bold" : options.italic ? "italic" : "normal");
+  const write = (text: string, x: number, at: number, size: number, options: { color?: string; weight?: Weight; align?: "left" | "right" | "center" } = {}) => {
+    doc.setFont("manrope", options.weight ?? "normal");
     doc.setFontSize(size);
     doc.setTextColor(...rgb(options.color ?? PALETTE.ink));
     doc.text(plainSigns(text).replace(/\u00a0/g, " "), x, at, { align: options.align ?? "left" });
   };
-  const wrap = (text: string, width: number, size: number, bold = false): string[] => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
+  const wrap = (text: string, width: number, size: number, weight: Weight = "normal"): string[] => {
+    doc.setFont("manrope", weight);
     doc.setFontSize(size);
     return doc.splitTextToSize(plainSigns(text), width) as string[];
   };
+  const long = (text: string, size: number, weight: Weight = "normal") => {
+    doc.setFont("manrope", weight);
+    doc.setFontSize(size);
+    return doc.getTextWidth(plainSigns(text).replace(/\u00a0/g, " "));
+  };
   /** The longest beginning of a text that fits. */
-  const cut = (text: string, width: number, size: number, bold = false) => {
-    const [first, ...others] = wrap(text, width, size, bold);
-    return others.length > 0 ? `${first.replace(/\s+$/, "").slice(0, -1)}…` : first;
+  const cut = (text: string, width: number, size: number, weight: Weight = "normal") => {
+    const [first, ...others] = wrap(text, width, size, weight);
+    return others.length > 0 ? `${first.replace(/\s+$/, "").slice(0, -1).replace(/[\s,;:]+$/, "")}…` : (first ?? "");
   };
-  const need = (height: number) => {
-    if (y + height <= END) return;
-    doc.addPage();
-    y = 16;
+  /** The largest size at which a text stays on one line. */
+  const fit = (text: string, width: number, size: number, least: number, weight: Weight) => {
+    while (size > least && long(text, size, weight) > width) size -= 0.5;
+    return size;
   };
-
-  // First page: a band with the church, the title and the period.
-  fill(main);
-  doc.rect(0, 0, W, 34, "F");
-  fill(accent);
-  doc.rect(0, 34, W, 1.2, "F");
-  let x = M;
-  if (brand.logo) {
+  /** Paragraph written from a height; gives the height after it. */
+  const paragraph = (text: string, x: number, at: number, width: number, size: number, options: { color?: string; weight?: Weight; lead?: number } = {}) => {
+    const lead = options.lead ?? size * 0.5;
+    for (const line of wrap(text, width, size, options.weight)) {
+      write(line, x, at, size, options);
+      at += lead;
+    }
+    return at;
+  };
+  const faint = (opacity: number, paint: () => void) => {
+    doc.saveGraphicsState();
+    doc.setGState(new GState({ opacity }));
+    paint();
+    doc.restoreGraphicsState();
+  };
+  /** A surface going from one colour to another. Each band covers the rest, so no thread shows between two. */
+  const wash = (x: number, top: number, w: number, h: number, first: string, last: string, across = false) => {
+    const steps = 72;
+    for (let step = 0; step < steps; step += 1) {
+      fill(mix(first, last, step / (steps - 1)));
+      const gone = step / steps;
+      if (across) doc.rect(x + w * gone, top, w * (1 - gone), h, "F");
+      else doc.rect(x, top + h * gone, w, h * (1 - gone), "F");
+    }
+  };
+  /** Draws inside a shape only. */
+  const inside = (shape: () => void, paint: () => void) => {
+    doc.saveGraphicsState();
+    shape();
+    doc.clip();
+    doc.discardPath();
+    paint();
+    doc.restoreGraphicsState();
+  };
+  /** The church's blue, with large quiet circles. */
+  const field = (x: number, top: number, w: number, h: number, circles: [number, number, number][]) =>
+    inside(() => doc.rect(x, top, x + w >= W ? w + 1 : w, top + h >= H ? h + 1 : h, null), () => {
+      wash(x, top, x + w >= W ? w + 1 : w, h + 1, deep, royal);
+      faint(0.07, () => {
+        fill("FFFFFF");
+        for (const [cx, cy, radius] of circles) doc.circle(cx, cy, radius, "F");
+      });
+    });
+  const picture = (data: string | null | undefined, x: number, top: number, w: number, h: number, ratio: number, focus = 0.5) => {
+    if (!data) return false;
     try {
-      doc.saveGraphicsState();
-      doc.circle(M + 10, 17, 10, null);
-      doc.clip();
-      doc.discardPath();
-      doc.addImage(brand.logo, M, 7, 20, 20);
-      doc.restoreGraphicsState();
-      x = M + 26;
+      const wide = Math.max(w, h * ratio);
+      const high = wide / ratio;
+      doc.addImage(data, x - (wide - w) * focus, top - (high - h) / 2, wide, high, undefined, "FAST");
+      return true;
     } catch {
       // A picture the page cannot hold is left out.
-    }
-  }
-  write(report.church, x, 12, 9.5, { color: "D6DEEA" });
-  write(cut(report.title, W - M - x, 17, true), x, 20, 17, { color: "FFFFFF", bold: true });
-  let size = 11;
-  while (size > 8 && wrap(report.subtitle, W - M - x, size).length > 1) size -= 0.5;
-  write(cut(report.subtitle, W - M - x, size), x, 27, size, { color: accent });
-  y = 42;
-  for (const line of report.lines) for (const part of wrap(line, ROOM, 9)) {
-    write(part, M, y, 9, { color: PALETTE.muted });
-    y += 4.4;
-  }
-
-  const heading = (text: string, size: number, color: string, keep: number) => {
-    need(size / 2 + keep);
-    y += size / 2.6;
-    for (const line of wrap(text, ROOM, size, true)) {
-      write(line, M, y, size, { color, bold: true });
-      y += size / 2.3;
+      return false;
     }
   };
+  const logo = (x: number, top: number, size: number) => {
+    if (!brand.logo) return 0;
+    let done = false;
+    fill("FFFFFF");
+    doc.circle(x + size / 2, top + size / 2, size / 2 + 0.6, "F");
+    inside(() => doc.circle(x + size / 2, top + size / 2, size / 2, null), () => { done = picture(brand.logo, x, top, size, size, 1); });
+    return done ? size : 0;
+  };
+  /** A share of a ring, from one angle to another (in turns, from the top). */
+  const arc = (cx: number, cy: number, outer: number, inner: number, start: number, end: number, color: string) => {
+    if (end - start < 0.0005) return;
+    const steps = Math.max(2, Math.ceil((end - start) * 120));
+    const at = (radius: number, turn: number): [number, number] => [cx + radius * Math.sin(turn * 2 * Math.PI), cy - radius * Math.cos(turn * 2 * Math.PI)];
+    const points = [...Array.from({ length: steps + 1 }, (_, step) => at(outer, start + ((end - start) * step) / steps)), ...Array.from({ length: steps + 1 }, (_, step) => at(inner, end - ((end - start) * step) / steps))];
+    fill(color);
+    doc.lines(points.slice(1).map(([px, py], index) => [px - points[index][0], py - points[index][1]]), points[0][0], points[0][1], [1, 1], "F", true);
+  };
+  /** Amounts beside a scale: no cents and no currency, already said in the title. */
+  const mark = (value: number) => money(value).replace(/[,.]00(?!\d)/, "").replace(/\s?(USD|\$)\s?/, "");
 
-  const draw = (block: Block) => {
-    // Drawn in the PowerPoint file only: here a list of bars says the same.
-    if (block.type === "donut" || block.type === "area" || block.type === "ring" || block.type === "contents") return;
-    if (block.type === "kpis") {
-      const w = (ROOM - 3 * (block.items.length - 1)) / block.items.length;
-      need(26);
-      block.items.forEach((item, index) => {
-        const left = M + index * (w + 3);
-        fill(PALETTE.soft);
-        doc.rect(left, y, w, 23, "F");
-        fill(toneColor(item.tone, brand));
-        doc.rect(left, y, 1.2, 23, "F");
-        write(cut(item.label, w - 6, 8.5), left + 4, y + 6, 8.5, { color: PALETTE.muted });
-        let size = 13;
-        while (size > 8 && wrap(item.value, w - 6, size, true).length > 1) size -= 0.5;
-        write(item.value, left + 4, y + 12.5, size, { bold: true });
-        wrap(item.note, w - 6, 7.5).slice(0, 2).forEach((line, at) => write(line, left + 4, y + 17 + at * 3.3, 7.5, { color: PALETTE.muted }));
-      });
-      y += 27;
-    } else if (block.type === "bullets") {
-      for (const text of block.lines) {
-        const lines = wrap(text, ROOM - 5, 10);
-        need(lines.length * 4.6 + 2);
-        write("•", M, y + 3, 10, { color: accent });
-        for (const line of lines) {
-          write(line, M + 5, y + 3, 10);
-          y += 4.6;
-        }
-        y += 1.6;
-      }
-    } else if (block.type === "pairs") {
-      for (const { label, value, alert } of block.items) {
-        const lines = wrap(value, ROOM - 42, 9.5);
-        need(lines.length * 4.4 + 1.5);
-        write(cut(label, 40, 9.5, true), M, y + 3, 9.5, { bold: true, color: alert ? PALETTE.red : main });
-        for (const line of lines) {
-          write(line, M + 42, y + 3, 9.5, { color: alert ? PALETTE.red : PALETTE.ink });
-          y += 4.4;
-        }
-        y += 1;
-      }
-    } else if (block.type === "text") {
-      const strong = block.tone === "strong" || block.tone === "alert";
-      for (const line of wrap(block.text, ROOM, 9.5, strong)) {
-        need(5);
-        write(line, M, y + 3, 9.5, { bold: strong, color: block.tone === "alert" ? PALETTE.red : block.tone === "quiet" ? PALETTE.muted : block.tone === "strong" ? main : PALETTE.ink });
-        y += 4.5;
-      }
-      y += 1;
-    } else if (block.type === "alert") {
-      const lines = wrap(block.text, ROOM - 8, 9.5);
-      const height = 9 + lines.length * 4.5;
-      need(height + 3);
-      fill(PALETTE.alert);
-      doc.rect(M, y, ROOM, height, "F");
-      fill(PALETTE.red);
-      doc.rect(M, y, 1.2, height, "F");
-      write(cut(block.title, ROOM - 8, 10, true), M + 5, y + 5.5, 10, { bold: true, color: PALETTE.red });
-      lines.forEach((line, at) => write(line, M + 5, y + 10.5 + at * 4.5, 9.5));
-      y += height + 3;
-    } else if (block.type === "table") {
-      const share = block.widths.reduce((sum, width) => sum + width, 0);
-      autoTable(doc, {
-        startY: y,
-        margin: { left: M, right: M, top: 16, bottom: 20 },
-        head: [block.head.map(plainSigns)],
-        body: block.rows.map((row) =>
-          row.cells.map((text, index) => {
-            const late = row.style === "late" && index === 0;
-            const right = block.align[index] === "right";
-            return { content: right ? plainSigns(text).replace(/\u00a0/g, " ") : plainSigns(text), styles: { ...(right ? { overflow: "visible" as const } : {}), textColor: rgb(late || row.red?.includes(index) ? PALETTE.red : PALETTE.ink), ...(late || row.style === "total" || row.style === "result" ? { fontStyle: "bold" as const } : {}), ...(row.style === "total" ? { fillColor: rgb(PALETTE.band) } : row.style === "result" ? { fillColor: rgb(PALETTE.result) } : {}) } };
-          }),
-        ),
-        theme: "grid",
-        rowPageBreak: "avoid",
-        styles: { font: "helvetica", fontSize: 8.5, cellPadding: { top: 1.4, bottom: 1.4, left: 1.8, right: 1.8 }, lineColor: rgb(PALETTE.line), lineWidth: 0.15, valign: "middle", overflow: "linebreak" },
-        headStyles: { fillColor: rgb(main), textColor: 255, fontStyle: "bold" },
-        columnStyles: Object.fromEntries(block.widths.map((width, index) => [index, { cellWidth: (width / share) * ROOM, halign: block.align[index], ...(block.small?.includes(index) ? { fontSize: 7.8 } : {}) }])),
-        didParseCell: (data) => {
-          if (data.section === "head") data.cell.styles.halign = block.align[data.column.index];
-        },
-      });
-      y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
-      if (block.note) draw({ type: "text", text: block.note, tone: "quiet" });
-    } else if (block.type === "waterfall") {
-      const steps = runSteps(fewSteps(block.steps, block.other));
-      const low = Math.min(0, ...steps.flatMap((step) => [step.from, step.to]));
-      const high = Math.max(1, ...steps.flatMap((step) => [step.from, step.to]));
-      const names = 58;
-      const values = 30;
-      const room = ROOM - names - values;
-      need(steps.length * 6 + 2);
-      for (const step of steps) {
-        const bold = step.kind === "total";
-        write(cut(step.label, names - 2, 8.5, bold), M, y + 4, 8.5, { bold });
-        fill(PALETTE.band);
-        doc.rect(M + names, y + 2.9, room, 0.2, "F");
-        fill(step.kind === "total" ? main : step.kind === "up" ? PALETTE.in : PALETTE.out);
-        doc.rect(M + names + ((Math.min(step.from, step.to) - low) / (high - low)) * room, y + 1, Math.max(0.3, (Math.abs(step.to - step.from) / (high - low)) * room), 4, "F");
-        write(bold ? money(step.value) : `${step.value >= 0 ? "+" : "−"}${money(Math.abs(step.value))}`, W - M, y + 4, 8.5, { bold, align: "right" });
-        y += 6;
-      }
-      y += 2;
-    } else if (block.type === "timeline") {
-      const names = 58;
-      const room = ROOM - names;
-      const head = () => block.months.forEach((month, index) => write(month, M + names + ((index + 0.5) * room) / 12, y + 3, 7.5, { align: "center", color: PALETTE.muted }));
-      need(24);
-      head();
-      y += 5;
-      for (const row of block.rows) {
-        need(6);
-        write(cut(row.label, names - 2, 8.5), M, y + 4, 8.5);
-        fill(PALETTE.soft);
-        doc.rect(M + names, y + 0.8, room, 4.4, "F");
-        fill(hex(row.color));
-        doc.rect(M + names + (row.left / 100) * room, y + 0.8, Math.max(1.2, (row.width / 100) * room), 4.4, "F");
-        y += 6;
-      }
-      y += 2;
-    } else {
-      bars(block);
-    }
+  const page = (foot: (typeof feet)[number] = "plain") => {
+    doc.addPage();
+    feet.push(foot);
+    y = TOP;
+  };
+  /** A page drawn whole: nothing in it opens another. */
+  let whole = false;
+  const need = (height: number) => {
+    if (!whole && y + height > END) page();
   };
 
-  const bars = (block: Extract<Block, { type: "bars" }>) => {
+  // ---------------------------------------------------------------- blocks
+  const kpis = (items: Extract<Block, { type: "kpis" }>["items"], { x, w }: Box, columns: number) => {
+    const gap = 4;
+    const wide = (w - gap * (columns - 1)) / columns;
+    const high = 33;
+    items.forEach((item, index) => {
+      const left = x + (index % columns) * (wide + gap);
+      const top = y + Math.floor(index / columns) * (high + gap);
+      if (item.hero) inside(() => doc.roundedRect(left, top, wide, high, 2.5, 2.5, null), () => wash(left, top, wide, high, from, to, true));
+      else {
+        fill(pale);
+        doc.roundedRect(left, top, wide, high, 2.5, 2.5, "F");
+      }
+      const color = item.hero ? "FFFFFF" : tones[item.tone];
+      fill(item.hero ? "FFFFFF" : color);
+      doc.circle(left + 8, top + 8, 3.2, "F");
+      doc.setDrawColor(...rgb(item.hero ? from : "FFFFFF"));
+      doc.setLineWidth(0.55);
+      doc.setLineCap("round");
+      const sign = (lines: number[][]) => lines.forEach(([ax, ay, bx, by]) => doc.line(left + 8 + ax, top + 8 + ay, left + 8 + bx, top + 8 + by));
+      // Money in, money out, what is left, what is held.
+      sign(item.icon === "in" ? [[0, -1.4, 0, 1.3], [-1, 0.3, 0, 1.3], [1, 0.3, 0, 1.3]] : item.icon === "out" ? [[0, 1.4, 0, -1.3], [-1, -0.3, 0, -1.3], [1, -0.3, 0, -1.3]] : item.icon === "cash" ? [[-1.3, -0.9, 1.3, -0.9], [-1.3, 0, 1.3, 0], [-1.3, 0.9, 1.3, 0.9]] : [[-1.2, -0.6, 1.2, -0.6], [-1.2, 0.6, 1.2, 0.6]]);
+      wrap(item.label, wide - 18, 8, "medium").slice(0, 2).forEach((line, at, all) => write(line, left + 13.5, top + (all.length > 1 ? 7.4 : 9.2) + at * 3.6, 8, { weight: "medium", color: item.hero ? "FFFFFF" : soft }));
+      write(item.value, left + 5, top + 21, fit(item.value, wide - 9, 15, 8, "bold"), { weight: "bold", color: item.hero ? "FFFFFF" : main });
+      wrap(item.note, wide - 9, 7).slice(0, 2).forEach((line, at) => write(line, left + 5, top + 26 + at * 3.3, 7, { color: item.hero ? "FFFFFF" : soft }));
+    });
+    y += Math.ceil(items.length / columns) * (high + gap) + 2;
+  };
+
+  const donut = (block: Extract<Block, { type: "donut" }>, { x, w, dark }: Box, beside = false) => {
+    const rows = block.items.filter((item) => item.value > 0).sort((a, b) => b.value - a.value);
+    const sum = rows.reduce((total, item) => total + item.value, 0);
+    if (sum <= 0) return;
+    const colours = dark ? shares.dark : shares.light;
+    const grey = dark ? mix(royal, "FFFFFF", 0.25) : mix("FFFFFF", main, 0.2);
+    const radius = beside ? 21 : Math.min(31, w / 2.5);
+    const [cx, cy] = [beside ? x + radius : x + w / 2, y + radius + 1];
+    let turn = 0;
+    // Nine shares at most have a colour of their own, and none below two in a hundred.
+    const own = rows.filter((item, index) => index < 9 && item.value / sum >= 0.02).length || 1;
+    rows.slice(0, own).forEach((item, index) => {
+      const next = turn + item.value / sum;
+      arc(cx, cy, radius, radius * 0.63, turn + (own > 1 ? 0.0025 : 0), next - (own > 1 ? 0.0025 : 0), colours[index]);
+      turn = next;
+    });
+    if (rows.length > own) arc(cx, cy, radius, radius * 0.63, turn + 0.0025, 0.9975, grey);
+    write(block.centre.value, cx, cy + 1.2, fit(block.centre.value, radius * 1.12, 13, 7, "bold"), { align: "center", weight: "bold", color: dark ? "FFFFFF" : main });
+    write(cut(block.centre.label, radius * 1.15, 7.5), cx, cy + 6, 7.5, { align: "center", color: dark ? onDark : soft });
+    const most = beside ? 5 : 16;
+    const listed = rows.length > most ? [...rows.slice(0, most - 1), { label: block.other, value: rows.slice(most - 1).reduce((total, item) => total + item.value, 0) }] : rows;
+    if (beside) {
+      // Two lines each at the right of the ring.
+      const left = cx + radius + 7;
+      y = cy - (listed.length * 9.4) / 2 + 3;
+      listed.forEach((item, index) => {
+        fill(index < own ? colours[index] : grey);
+        doc.circle(left + 1.3, y - 1.1, 1.3, "F");
+        write(cut(item.label, x + w - left - 5, 7.6), left + 5, y, 7.6, { color: dark ? onDark : soft });
+        write(money(item.value), left + 5, y + 4, 8.2, { weight: "bold", color: dark ? "FFFFFF" : main });
+        y += 9.4;
+      });
+      y = cy + radius + 6;
+      return;
+    }
+    y = cy + radius + 10;
+    const space = Math.min(13.5, (END + 4 - y) / listed.length);
+    listed.forEach((item, index) => {
+      const color = index < own ? colours[index] : grey;
+      const amount = money(item.value);
+      const width = long(amount, 8.2, "bold");
+      const share = `${Math.round((item.value * 100) / sum)} %`;
+      fill(color);
+      doc.circle(x + 1.3, y - 1.1, 1.3, "F");
+      const name = fit(item.label, w - width - 19, 8.2, 6.6, "medium");
+      write(cut(item.label, w - width - 19, name, "medium"), x + 5, y, name, { weight: "medium", color: dark ? "FFFFFF" : PALETTE.ink });
+      write(amount, x + w - 11, y, 8.2, { weight: "bold", align: "right", color: dark ? "FFFFFF" : main });
+      write(share, x + w, y, 7.4, { align: "right", color: dark ? onDark : soft });
+      if (space >= 6) {
+        fill(dark ? mix(royal, "FFFFFF", 0.12) : tint);
+        doc.rect(x + 5, y + 2, w - 5, 0.7, "F");
+        fill(color);
+        doc.rect(x + 5, y + 2, Math.max(0.4, ((w - 5) * item.value) / rows[0].value), 0.7, "F");
+      }
+      y += space;
+    });
+  };
+
+  const area = (block: Extract<Block, { type: "area" }>, { x, w, dark }: Box, high: number) => {
+    if (block.values.length < 2) return;
+    const least = Math.min(0, ...block.values);
+    const step = niceStep((Math.max(1, ...block.values) - least) / 4);
+    const low = Math.floor(least / step) * step;
+    const top = Math.max(step, Math.ceil((Math.max(...block.values) * 1.05) / step) * step);
+    const names = 13;
+    const base = y + high;
+    const at = (value: number) => base - ((value - low) / (top - low)) * high;
+    for (let value = low; value <= top + 0.01; value += step) {
+      doc.setDrawColor(...rgb(dark ? mix(royal, "FFFFFF", 0.2) : tint));
+      doc.setLineWidth(0.15);
+      doc.line(x + names, at(value), x + w, at(value));
+      write(mark(value), x + names - 1.5, at(value) + 1, 6.6, { align: "right", color: dark ? onDark : soft });
+    }
+    const points = block.values.map((value, index): [number, number] => [x + names + ((w - names) * index) / (block.values.length - 1), at(value)]);
+    const path = (all: [number, number][]) => all.slice(1).map(([px, py], index) => [px - all[index][0], py - all[index][1]]);
+    const closed: [number, number][] = [[points[0][0], at(Math.max(0, low))], ...points, [points[points.length - 1][0], at(Math.max(0, low))]];
+    faint(dark ? 0.25 : 0.14, () => {
+      fill(dark ? "FFFFFF" : tones.in);
+      doc.lines(path(closed), closed[0][0], closed[0][1], [1, 1], "F", true);
+    });
+    doc.setDrawColor(...rgb(dark ? gold : tones.in));
+    doc.setLineWidth(0.6);
+    doc.setLineJoin("round");
+    doc.lines(path(points), points[0][0], points[0][1], [1, 1], "S");
+    const peak = block.values.indexOf(Math.max(...block.values));
+    fill(from);
+    doc.circle(points[peak][0], points[peak][1], 1.2, "F");
+    const label = money(block.values[peak]);
+    const half = long(label, 7, "bold") / 2;
+    write(label, Math.min(x + w - half, Math.max(x + names + half, points[peak][0])), points[peak][1] - 2.6, 7, { align: "center", weight: "bold", color: dark ? "FFFFFF" : main });
+    const every = Math.max(1, Math.round(block.labels.length / 8));
+    block.labels.forEach((text, index) => {
+      if (index % every === 0 && index < block.labels.length - every / 2) write(text, points[index][0], base + 4.5, 6.6, { align: "center", color: dark ? onDark : soft });
+    });
+    y = base + 9;
+  };
+
+  const ring = (block: Extract<Block, { type: "ring" }>, { x, w, dark }: Box) => {
+    const radius = Math.min(24, w / 2.4);
+    const [cx, cy] = [x + w / 2, y + radius + 1];
+    const part = Math.min(1, Math.max(0, block.percent / 100));
+    arc(cx, cy, radius, radius * 0.76, 0, 1, dark ? mix(royal, "FFFFFF", 0.18) : tint);
+    arc(cx, cy, radius, radius * 0.76, 0, part, block.good ? "5BC492" : dark ? gold : from);
+    write(`${Math.floor(block.percent)} %`, cx, cy + 2.4, 20, { align: "center", weight: "bold", color: dark ? "FFFFFF" : main });
+    y = cy + radius + 7;
+    for (const [text, size, weight] of [[block.label, 9, "bold"], [block.note, 7.6, "normal"]] as const) {
+      for (const line of wrap(text, w, size, weight)) {
+        write(line, cx, y, size, { align: "center", weight, color: dark ? (weight === "bold" ? "FFFFFF" : onDark) : weight === "bold" ? main : soft });
+        y += size * 0.48;
+      }
+    }
+    y += 3;
+  };
+
+  const key = (series: { name: string; tone: Tone | "quiet" }[], x: number, colours: typeof tones, dark?: boolean) => {
+    let left = x;
+    for (const { name, tone } of series) {
+      fill(colours[tone]);
+      doc.circle(left + 1.4, y + 1.6, 1.4, "F");
+      write(name, left + 4.4, y + 2.6, 7.6, { color: dark ? onDark : soft });
+      left += long(name, 7.6) + 10;
+    }
+    y += 7;
+  };
+  const bars = (block: Extract<Block, { type: "bars" }>, { x, w, dark }: Box, high: number) => {
     if (block.labels.length === 0) return;
+    const colours = dark ? lights : tones;
+    const quiet = dark ? onDark : soft;
     const totals = block.labels.map((_, index) => block.series.map((series) => series.values[index] ?? 0));
     const max = Math.max(1, ...totals.map((values) => (block.stacked ? values.reduce((sum, value) => sum + Math.max(0, value), 0) : Math.max(...values))));
     if (block.horizontal) {
-      const names = 58;
-      const room = ROOM - names - 24;
-      const thick = block.stacked ? 4 : 3;
-      const height = block.stacked ? 6 : block.series.length * thick + 2;
+      const names = Math.min(58, w * 0.34);
+      const room = w - names - 27;
+      const thick = block.stacked || block.series.length === 1 ? 3.6 : 2.6;
+      const height = block.stacked || block.series.length === 1 ? 7 : block.series.length * thick + 3.2;
+      if (block.series.length > 1) {
+        need(height + 8);
+        key(block.series, x, colours, dark);
+      }
       for (const [index, label] of block.labels.entries()) {
         need(height);
-        write(cut(label, names - 2, 8.5), M, y + height / 2 + 1, 8.5);
-        let from = M + names;
+        write(cut(label, names - 3, 8, "medium"), x, y + height / 2 + 0.6, 8, { weight: "medium", color: dark ? "FFFFFF" : PALETTE.ink });
+        let left = x + names;
+        const beside = block.stacked || block.series.length === 1;
+        fill(dark ? mix(royal, "FFFFFF", 0.1) : pale);
+        doc.rect(left, y + 0.6, room, height - 2.6, "F");
         block.series.forEach((series, at) => {
           const value = Math.max(0, series.values[index] ?? 0);
-          fill(toneColor(series.tone, brand));
-          if (value > 0) doc.rect(block.stacked ? from : M + names, block.stacked ? y + 1 : y + at * thick + 0.5, Math.max(0.3, (value / max) * room), block.stacked ? 4 : thick - 0.6, "F");
-          if (block.stacked) from += (value / max) * room;
+          fill(colours[series.tone]);
+          if (value > 0) doc.rect(block.stacked ? left : x + names, beside ? y + 0.6 : y + 0.6 + at * thick, Math.max(0.4, (value / max) * room), beside ? height - 2.6 : thick, "F");
+          if (block.stacked) left += (value / max) * room;
         });
-        write(money(block.stacked ? totals[index].reduce((sum, value) => sum + value, 0) : totals[index][0]), W - M, y + height / 2 + 1, 8, { align: "right", color: PALETTE.muted });
+        write(money(block.stacked ? totals[index].reduce((sum, value) => sum + value, 0) : totals[index][0]), x + w, y + height / 2 + 0.6, 7.8, { align: "right", weight: "bold", color: dark ? "FFFFFF" : main });
         y += height;
       }
-      y += 2;
-    } else {
-      need(64);
-      const base = y + 50;
-      const slot = (ROOM - 22) / block.labels.length;
-      const wide = Math.min(6, (slot * 0.7) / block.series.length);
-      const step = niceStep(max / 4);
-      const top = Math.max(1, Math.ceil(max / step)) * step;
-      for (let mark = 0; mark <= top; mark += step) {
-        const at = base - (mark / top) * 46;
-        doc.setDrawColor(...rgb(PALETTE.line));
-        doc.setLineWidth(0.1);
-        doc.line(M + 22, at, W - M, at);
-        write(money(mark).replace(/[,.]00/, ""), M + 20, at + 1, 7, { align: "right", color: PALETTE.muted });
-      }
-      block.labels.forEach((label, index) => {
-        const centre = M + 22 + slot * (index + 0.5);
-        block.series.forEach((series, at) => {
-          const value = Math.max(0, series.values[index] ?? 0);
-          fill(toneColor(series.tone, brand));
-          if (value > 0) doc.rect(centre + (at - block.series.length / 2) * wide, base - (value / top) * 46, wide - 0.4, (value / top) * 46, "F");
-        });
-        if (block.labels.length <= 14 || index % Math.ceil(block.labels.length / 14) === 0) write(label, centre, base + 4, 7.5, { align: "center", color: PALETTE.muted });
-      });
-      y = base + 8;
+      y += 3;
+      return;
     }
-    if (block.series.length > 1) {
-      need(6);
-      let left = M;
-      for (const series of block.series) {
-        fill(toneColor(series.tone, brand));
-        doc.rect(left, y + 0.6, 3, 3, "F");
-        write(series.name, left + 4.5, y + 3.2, 8, { color: PALETTE.muted });
-        left += doc.getTextWidth(plainSigns(series.name)) + 11;
+    const step = niceStep(max / 4);
+    const top = Math.max(1, Math.ceil(max / step)) * step;
+    if (block.series.length > 1) key(block.series, x, colours, dark);
+    const names = 13;
+    const base = y + high;
+    const slot = (w - names) / block.labels.length;
+    const wide = Math.min(8, (slot * 0.66) / block.series.length);
+    for (let value = 0; value <= top; value += step) {
+      const at = base - (value / top) * high;
+      doc.setDrawColor(...rgb(dark ? mix(royal, "FFFFFF", 0.2) : tint));
+      doc.setLineWidth(0.15);
+      doc.line(x + names, at, x + w, at);
+      write(mark(value), x + names - 1.5, at + 1, 6.6, { align: "right", color: quiet });
+    }
+    const every = Math.ceil(Math.max(...block.labels.map((label) => long(label, 6.8) + 1.5)) / slot);
+    block.labels.forEach((label, index) => {
+      const centre = x + names + slot * (index + 0.5);
+      block.series.forEach((series, at) => {
+        const value = Math.max(0, series.values[index] ?? 0);
+        fill(colours[series.tone]);
+        if (value > 0) doc.rect(centre + (at - block.series.length / 2) * wide, base - (value / top) * high, wide - Math.min(0.5, wide * 0.12), (value / top) * high, "F");
+      });
+      if (index % every === 0) write(label, centre, base + 4.5, 6.8, { align: "center", color: quiet });
+    });
+    y = base + 10;
+  };
+
+  const waterfall = (block: Extract<Block, { type: "waterfall" }>, { x, w }: Box) => {
+    const steps = runSteps(fewSteps(block.steps, block.other));
+    const low = Math.min(0, ...steps.flatMap((step) => [step.from, step.to]));
+    const high = Math.max(1, ...steps.flatMap((step) => [step.from, step.to]));
+    const names = 60;
+    const room = w - names - 34;
+    const place = (value: number) => x + names + ((value - low) / (high - low)) * room;
+    need(Math.min(steps.length * 7.4 + 2, END - TOP));
+    steps.forEach((step, index) => {
+      const whole = step.kind === "total";
+      if (whole) {
+        fill(tint);
+        doc.roundedRect(x - 3, y, w + 6, 7.4, 1.5, 1.5, "F");
       }
-      y += 7;
+      write(cut(step.label, names - 3, 8.4, whole ? "bold" : "medium"), x, y + 4.8, 8.4, { weight: whole ? "bold" : "medium", color: whole ? main : PALETTE.ink });
+      const left = place(Math.min(step.from, step.to));
+      const wide = Math.max(0.5, place(Math.max(step.from, step.to)) - left);
+      if (whole) wash(left, y + 1.4, wide, 4.6, main, royal, true);
+      else {
+        fill(step.kind === "up" ? tones.in : tones.out);
+        doc.rect(left, y + 1.4, wide, 4.6, "F");
+      }
+      if (index < steps.length - 1) {
+        doc.setDrawColor(...rgb(mix("FFFFFF", main, 0.35)));
+        doc.setLineWidth(0.12);
+        doc.line(place(step.to), y + 6, place(step.to), y + 8.8);
+      }
+      write(whole ? money(step.value) : `${step.value >= 0 ? "+" : "−"}${money(Math.abs(step.value))}`, x + w, y + 4.8, 8.4, { weight: "bold", align: "right", color: whole ? main : step.kind === "up" ? tones.in : tones.out });
+      y += 7.4;
+    });
+    y += 4;
+  };
+
+  const table = (block: Extract<Block, { type: "table" }>) => {
+    const share = block.widths.reduce((sum, width) => sum + width, 0);
+    const before = doc.getNumberOfPages();
+    const small = block.head.length > 5 ? 0.8 : 0;
+    autoTable(doc, {
+      startY: y,
+      margin: { left: M, right: M, top: TOP, bottom: H - END },
+      head: [block.head.map(plainSigns)],
+      body: block.rows.map((row) =>
+        row.cells.map((text, index) => {
+          const late = row.style === "late" && index === 0;
+          const right = block.align[index] === "right";
+          const strong = late || row.style === "total" || row.style === "result";
+          const red = late || row.red?.includes(index);
+          return {
+            content: right ? plainSigns(text).replace(/\u00a0/g, " ") : plainSigns(text),
+            styles: {
+              ...(right ? { overflow: "visible" as const } : {}),
+              ...(strong || index === 0 || right ? { font: "manrope", fontStyle: (strong ? "bold" : "medium") as never } : {}),
+              textColor: rgb(row.style === "result" ? "FFFFFF" : red ? from : row.style === "total" ? main : PALETTE.ink),
+              ...(row.style === "total" ? { fillColor: rgb(tint) } : row.style === "result" ? { fillColor: rgb(main) } : {}),
+            },
+          };
+        }),
+      ),
+      theme: "plain",
+      rowPageBreak: "avoid",
+      styles: { font: "manrope", fontSize: 8 - small, cellPadding: { top: 2, bottom: 2, left: 2.2 - small, right: 2.2 - small }, lineColor: rgb(tint), lineWidth: { bottom: 0.2 }, valign: "middle", overflow: "linebreak" },
+      headStyles: { fillColor: rgb(main), textColor: 255, fontStyle: "bold", fontSize: 7.8, cellPadding: { top: 2.8, bottom: 2.8, left: 2.2 - small, right: 2.2 - small }, lineWidth: 0 },
+      alternateRowStyles: { fillColor: rgb(mix("FFFFFF", royal, 0.03)) },
+      columnStyles: Object.fromEntries(block.widths.map((width, index) => [index, { cellWidth: (width / share) * ROOM, halign: block.align[index], ...(block.small?.includes(index) ? { fontSize: 7.3 } : {}) }])),
+      didParseCell: (data) => {
+        if (data.section === "head") data.cell.styles.halign = block.align[data.column.index];
+      },
+    });
+    for (let more = doc.getNumberOfPages() - before; more > 0; more -= 1) feet.push("plain");
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+    if (block.note) {
+      y -= 3;
+      draw({ type: "text", text: block.note, tone: "quiet" }, { x: M, w: ROOM });
+      y += 5;
     }
   };
 
-  if (report.facts) draw({ type: "kpis", items: report.facts.map((fact, index) => ({ label: fact.label, value: fact.value, note: "", tone: (["main", "out", "in", "accent"] as const)[index % 4] })) });
-  for (const slide of report.slides.filter((row) => !row.slideOnly)) {
-    // A short table is not cut in two when it fits on the next page.
-    const parts = slide.rows.filter((row) => row.only !== "slides").flatMap((row) => row.parts).filter((part) => !part.slideOnly);
-    const [only, ...others] = parts;
-    heading(slide.title, 13, main, only.type === "table" && others.length === 0 && only.rows.length <= 14 ? 22 + only.rows.length * 7 : 24);
-    fill(accent);
-    doc.rect(M, y - 2.6, 18, 0.6, "F");
-    y += 1.5;
-    for (const text of [slide.headline, slide.subtitle]) {
-      if (!text) continue;
-      for (const line of wrap(text, ROOM, 9)) {
-        write(line, M, y + 2, 9, { color: PALETTE.muted });
-        y += 4.4;
+  const draw = (block: Block, box: Box, high = 50) => {
+    const { x, w, dark } = box;
+    if (block.type === "contents") return;
+    if (block.type === "kpis") {
+      const columns = w > 150 ? Math.min(4, block.items.length) : 2;
+      if (!dark) need(Math.ceil(block.items.length / columns) * 37);
+      kpis(block.items, box, columns);
+    } else if (block.type === "donut") donut(block, box, high < 40);
+    else if (block.type === "area") area(block, box, high);
+    else if (block.type === "ring") ring(block, box);
+    else if (block.type === "bullets") {
+      for (const text of block.lines) {
+        const lines = wrap(text, w - 5, 9);
+        if (!dark) need(lines.length * 4.7 + 3);
+        fill(gold);
+        doc.circle(x + 1.1, y + 1.7, 0.9, "F");
+        for (const line of lines) {
+          write(line, x + 5, y + 2.8, 9, { color: dark ? "FFFFFF" : PALETTE.ink });
+          y += 4.7;
+        }
+        y += 3;
       }
+    } else if (block.type === "pairs") {
+      const names = Math.min(44, w * 0.3);
+      for (const { label, value, alert } of block.items) {
+        const lines = wrap(value, w - names, 9);
+        need(lines.length * 4.7 + 3);
+        write(cut(label, names - 3, 8.6, "bold"), x, y + 3.2, 8.6, { weight: "bold", color: alert ? from : main });
+        for (const line of lines) {
+          write(line, x + names, y + 3.2, 9, { color: alert ? from : PALETTE.ink });
+          y += 4.7;
+        }
+        doc.setDrawColor(...rgb(tint));
+        doc.setLineWidth(0.2);
+        doc.line(x, y + 1, x + w, y + 1);
+        y += 2.6;
+      }
+      y += 2;
+    } else if (block.type === "text") {
+      const strong = block.tone === "strong" || block.tone === "alert";
+      for (const line of wrap(block.text, w, 9, strong ? "bold" : "normal")) {
+        if (!dark) need(5);
+        write(line, x, y + 3, 9, { weight: strong ? "bold" : "normal", color: dark ? "FFFFFF" : block.tone === "alert" ? from : block.tone === "quiet" ? soft : block.tone === "strong" ? main : PALETTE.ink });
+        y += 4.8;
+      }
+      y += 2;
+    } else if (block.type === "alert") {
+      const lines = block.text ? wrap(block.text, w - 24, 9) : [];
+      const height = 13 + lines.length * 4.7;
+      need(height + 4);
+      fill(mix("FFFFFF", from, 0.08));
+      doc.roundedRect(x, y, w, height, 2.5, 2.5, "F");
+      fill(from);
+      doc.circle(x + 9, y + height / 2, 4, "F");
+      write("!", x + 9, y + height / 2 + 1.7, 13, { align: "center", weight: "bold", color: "FFFFFF" });
+      const first = y + (height - lines.length * 4.7) / 2 + 1.4;
+      write(cut(block.title, w - 24, 10, "bold"), x + 18, first, 10, { weight: "bold", color: from });
+      lines.forEach((line, at) => write(line, x + 18, first + 5 + at * 4.7, 9));
+      y += height + 5;
+    } else if (block.type === "table") table(block);
+    else if (block.type === "waterfall") waterfall(block, box);
+    else if (block.type === "timeline") {
+      const names = 58;
+      const room = w - names;
+      const head = () => {
+        block.months.forEach((month, index) => write(month, x + names + ((index + 0.5) * room) / 12, y + 3, 7.2, { align: "center", weight: "medium", color: soft }));
+        y += 5.5;
+      };
+      need(24);
+      head();
+      for (const row of block.rows) {
+        if (y + 7 > END) {
+          page();
+          head();
+        }
+        write(cut(row.label, names - 3, 8.2, "medium"), x, y + 4.2, 8.2, { weight: "medium" });
+        fill(pale);
+        doc.rect(x + names, y + 0.8, room, 4.8, "F");
+        fill(hex(row.color));
+        doc.roundedRect(x + names + (row.left / 100) * room, y + 0.8, Math.max(1.6, (row.width / 100) * room), 4.8, 0.8, 0.8, "F");
+        y += 7;
+      }
+      y += 3;
+      let left = x;
+      for (const entry of block.key) {
+        const width = long(entry.label, 7.4) + 10;
+        if (left + width > x + w) {
+          left = x;
+          y += 5;
+        }
+        fill(hex(entry.color));
+        doc.circle(left + 1.4, y + 1.6, 1.4, "F");
+        write(entry.label, left + 4.4, y + 2.6, 7.4, { color: soft });
+        left += width;
+      }
+      y += 8;
+    } else {
+      if (!block.horizontal && !dark) need(high + 18);
+      bars(block, box, high);
+    }
+  };
+
+  // ---------------------------------------------------------------- pages
+  const sections: { title: string; text?: string; page: number }[] = [];
+  const partsOf = (slide: Slide) => slide.rows.filter((row) => row.only !== "slides").flatMap((row) => row.parts).filter((part) => !part.slideOnly);
+  const smallHeading = (text: string, box: Box) => {
+    for (const line of wrap(text, box.w, 10.5, "bold")) {
+      write(line, box.x, y + 3, 10.5, { weight: "bold", color: box.dark ? "FFFFFF" : main });
+      y += 5;
+    }
+    y += 3.5;
+  };
+
+  /** The section's number, name and what it shows, in a coloured surface or on the page. */
+  const title = (slide: Slide, box: Box, size: number) => {
+    write(String(sections.length).padStart(2, "0"), box.x, y, 10, { weight: "bold", color: box.dark ? gold : from });
+    y += size * 0.42 + 2.6;
+    y = paragraph(slide.title, box.x, y, box.w, size, { weight: "bold", color: box.dark ? "FFFFFF" : main, lead: size * 0.43 });
+    for (const [text, strong] of [[slide.headline, true], [slide.subtitle, false]] as const) if (text) y = paragraph(text, box.x, y + 0.6, box.w, 10, { weight: strong ? "medium" : "normal", color: box.dark ? onDark : soft, lead: 5 });
+    y += 4;
+  };
+
+  const strip = (slide: Slide, parts: Part[]) => {
+    page("strip");
+    sections[sections.length - 1].page = doc.getNumberOfPages();
+    field(0, 0, STRIP, H, [[10, 270, 62], [70, 232, 40]]);
+    y = 30;
+    title(slide, { x: 12, w: STRIP - 22, dark: true }, 21);
+    y += 4;
+    for (const part of parts.filter((part) => part.type === "bullets" || part.type === "text")) draw(part, { x: 12, w: STRIP - 22, dark: true });
+    y = 22;
+    const box = { x: STRIP + 9, w: W - STRIP - 9 - 13 };
+    const charts = parts.filter((part) => part.type !== "bullets" && part.type !== "text");
+    const drawn = charts.filter((part) => part.type !== "kpis").length;
+    for (const part of charts) {
+      if (part.heading) smallHeading(part.heading, box);
+      draw(part, box, drawn > 1 ? 58 : 90);
+      y += 5;
+    }
+  };
+
+  const split = (slide: Slide, parts: Part[]) => {
+    page("split");
+    sections[sections.length - 1].page = doc.getNumberOfPages();
+    field(0, 0, W / 2, H, [[0, 40, 60], [105, 280, 70]]);
+    y = 26;
+    write(String(sections.length).padStart(2, "0"), 13, y, 10, { weight: "bold", color: gold });
+    parts.slice(0, 2).forEach((part, index) => {
+      const box = { x: index === 0 ? 13 : W / 2 + 13, w: W / 2 - 26, dark: index === 0 };
+      y = 36;
+      if (part.heading) y = paragraph(part.heading, box.x, y, box.w, 17, { weight: "bold", color: index === 0 ? "FFFFFF" : main, lead: 7.4 });
+      y = 52;
+      draw(part, box);
+    });
+  };
+
+  const band = (slide: Slide, parts: Part[]) => {
+    const height = 104;
+    need(height + 11);
+    if (y > TOP + 1) y += 9;
+    else y = 0;
+    sections[sections.length - 1].page = doc.getNumberOfPages();
+    const top = y;
+    field(0, top, W, height + (top === 0 ? 8 : 0), [[190, top + 10, 48], [20, top + height, 40]]);
+    y = top + (top === 0 ? 20 : 13);
+    title(slide, { x: M, w: ROOM, dark: true }, 17);
+    const start = y + 1;
+    const all = parts.reduce((sum, part) => sum + (part.width ?? 1), 0);
+    let left = M;
+    for (const part of parts) {
+      const w = ((ROOM - 10 * (parts.length - 1)) * (part.width ?? 1)) / all;
+      y = start;
+      if (part.heading) smallHeading(part.heading, { x: left, w, dark: true });
+      draw(part, { x: left, w, dark: true }, 38);
+      left += w + 10;
+    }
+    y = top + height + (top === 0 ? 8 : 0) + 12;
+  };
+
+  const running = (slide: Slide, parts: Part[]) => {
+    const [only] = parts;
+    // A short table is not cut in two when it fits on the next page.
+    const tall = (part: Part) => (part.type === "table" ? 11 + part.rows.length * 7.6 : part.type === "pairs" ? part.items.length * 8 : part.type === "waterfall" ? Math.min(14, part.steps.length) * 7.4 : part.type === "bars" && part.horizontal ? 10 + part.labels.length * (part.stacked || part.series.length === 1 ? 7 : part.series.length * 2.6 + 3.2) : 0);
+    const together = parts.every((part) => tall(part) > 0) ? 30 + parts.reduce((sum, part) => sum + tall(part) + (part.heading ? 9 : 0), 0) : 0;
+    const keep = together > 0 && together <= END - TOP ? together : 34 + (only.heading ? 10 : 0) + Math.min(120, tall(only) || 44);
+    if (y > TOP) y += 6;
+    need(Math.min(keep, END - TOP));
+    y += 3;
+    sections[sections.length - 1].page = doc.getNumberOfPages();
+    title(slide, { x: M, w: ROOM }, 18);
+    for (const part of parts) {
+      if (part.heading) {
+        need(part.type === "table" && part.rows.length <= 16 ? 18 + part.rows.length * 7 : 34);
+        smallHeading(part.heading, { x: M, w: ROOM });
+      }
+      draw(part, { x: M, w: ROOM }, 58);
       y += 1;
     }
-    for (const part of parts) {
-      if (part.heading) heading(part.heading, 10.5, PALETTE.ink, 14);
-      draw(part);
+  };
+
+  const slides = report.slides.filter((slide) => !slide.slideOnly && partsOf(slide).length > 0);
+  if (report.cover) {
+    feet[0] = "none";
+    field(0, 0, W, H, [[196, 196, 118], [196, 196, 84], [18, 306, 78]]);
+    if (brand.photo) {
+      fill("FFFFFF");
+      doc.circle(168, 206, 76.6, "F");
+      inside(() => doc.circle(168, 206, 75, null), () => picture(brand.photo, 93, 131, 150, 150, 16 / 9, 0.62));
     }
-    y += 3;
+    const size = logo(M, 20, 19);
+    write(report.church, M + (size ? size + 6 : 0), 28.6, 12, { weight: "bold", color: "FFFFFF" });
+    if (brand.contact?.tagline) write(brand.contact.tagline, M + (size ? size + 6 : 0), 34.2, 8.6, { color: onDark });
+    y = 76;
+    for (const line of wrap(report.title.toUpperCase(), 150, fit(report.title.toUpperCase().split(" ").sort((a, b) => b.length - a.length)[0], 150, 45, 20, "bold"), "bold")) {
+      write(line, M - 0.8, y, doc.getFontSize(), { weight: "bold", color: "FFFFFF" });
+      y += doc.getFontSize() * 0.39;
+    }
+    if (report.mark) {
+      write(report.mark, M - 0.8, y, 45, { weight: "bold", color: gold });
+      y += 12;
+    }
+    y = paragraph(report.subtitle, M, y - 2, 110, 12, { weight: "medium", color: "FFFFFF", lead: 6 });
+    y = H - 20 - (report.lines.length - 1) * 5;
+    for (const line of report.lines) {
+      write(cut(line, 120, 8.6), M, y, 8.6, { color: onDark });
+      y += 5;
+    }
+    // Contents: written at the end, when the pages are known.
+    page("plain");
+  } else {
+    field(0, 0, W, 50, [[190, 0, 46], [150, 60, 30]]);
+    const size = logo(M, 15, 20);
+    const x = M + (size ? size + 7 : 0);
+    write(report.church, x, 19.5, 9, { weight: "medium", color: onDark });
+    y = 28;
+    const [first, second] = wrap(report.title, W - M - x, 17, "bold");
+    write(second ? cut(report.title, W - M - x, 17, "bold") : first, x, y, 17, { weight: "bold", color: "FFFFFF" });
+    write(cut(report.subtitle, W - M - x, 10, "medium"), x, 35.5, 10, { weight: "medium", color: gold });
+    y = 60;
+    for (const line of report.lines) y = paragraph(line, M, y, ROOM, 8.6, { color: soft, lead: 4.8 });
+  }
+
+  let fresh = report.cover;
+  if (report.facts) {
+    page();
+    fresh = false;
+    draw({ type: "kpis", items: report.facts.map((fact, index) => ({ label: fact.label, value: fact.value, note: "", hero: index === 0, tone: (["main", "out", "in", "accent"] as const)[index % 4], icon: (["result", "out", "in", "cash"] as const)[index % 4] })) }, { x: M, w: ROOM });
+  }
+  for (const slide of slides) {
+    const parts = partsOf(slide);
+    sections.push({ title: slide.title, text: slide.headline ?? slide.subtitle, page: 0 });
+    if (slide.page === "strip" || slide.page === "split") {
+      whole = true;
+      (slide.page === "strip" ? strip : split)(slide, parts);
+      whole = false;
+      fresh = true;
+      continue;
+    }
+    if (fresh) page();
+    fresh = false;
+    (slide.page === "band" ? band : running)(slide, parts);
+  }
+
+  if (report.cover) {
+    // Last page: the church, its address and its site.
+    page("none");
+    field(0, 0, W, H, [[196, 90, 118], [196, 90, 84], [18, 306, 78]]);
+    write((report.end ?? report.church).toUpperCase(), M - 0.8, 120, 45, { weight: "bold", color: "FFFFFF" });
+    const size = logo(M, 144, 19);
+    write(report.church, M + (size ? size + 6 : 0), 152.6, 12, { weight: "bold", color: "FFFFFF" });
+    if (brand.contact?.tagline) write(brand.contact.tagline, M + (size ? size + 6 : 0), 158.2, 8.6, { color: onDark });
+    y = H - 20 - ((brand.contact?.lines.length ?? 1) - 1) * 5.6;
+    for (const line of brand.contact?.lines ?? []) {
+      write(cut(line, 130, 9), M, y, 9, { color: "FFFFFF" });
+      y += 5.6;
+    }
+    if (brand.contact?.site) {
+      const { modules } = QRCode.create(brand.contact.site, { errorCorrectionLevel: "M" });
+      const side = 25;
+      const cell = side / modules.size;
+      const [left, top] = [W - M - side - 2.5, H - 17 - side - 2.5];
+      fill("FFFFFF");
+      doc.roundedRect(left - 2.5, top - 2.5, side + 5, side + 5, 1.8, 1.8, "F");
+      fill(deep);
+      for (let row = 0; row < modules.size; row += 1) for (let column = 0; column < modules.size; column += 1) if (modules.get(row, column)) doc.rect(left + column * cell, top + row * cell, cell + 0.03, cell + 0.03, "F");
+    }
+
+    doc.setPage(2);
+    const high = 112;
+    if (!brand.photo) field(0, 0, W, high, [[180, 20, 70], [40, 120, 50]]);
+    else inside(() => doc.rect(0, 0, W, high, null), () => picture(brand.photo, 0, 0, W, high, 16 / 9, 0.5));
+    inside(() => doc.rect(M, high - 26, 108, 44, null), () => wash(M, high - 26, 108, 44, from, to, true));
+    write(report.contents ?? report.title, M + 11, high - 1, fit(report.contents ?? report.title, 88, 27, 14, "bold"), { weight: "bold", color: "FFFFFF" });
+    write(cut(report.subtitle, 88, 9, "medium"), M + 11, high + 7, 9, { weight: "medium", color: "FFFFFF" });
+    const columns = sections.length > 12 ? 2 : 1;
+    const each = Math.ceil(sections.length / columns);
+    const wide = (ROOM - (columns - 1) * 10) / columns;
+    const space = Math.min(columns === 1 ? 15 : 11, (END - high - 30) / each);
+    sections.forEach((section, index) => {
+      const left = M + Math.floor(index / each) * (wide + 10);
+      const at = high + 32 + (index % each) * space;
+      const says = columns === 1 && space > 10.9 && section.text;
+      write(String(index + 1).padStart(2, "0"), left, at, 10, { weight: "bold", color: from });
+      write(cut(section.title, wide - 24, columns === 1 ? 11 : 9, "bold"), left + 11, at, columns === 1 ? 11 : 9, { weight: "bold", color: main });
+      if (says) write(cut(says, wide - 24, 8), left + 11, at + 4.4, 8, { color: soft });
+      write(String(section.page), left + wide, at, columns === 1 ? 11 : 9, { weight: "bold", align: "right", color: main });
+      doc.link(left, at - 5, wide, space - 1, { pageNumber: section.page });
+      doc.setDrawColor(...rgb(tint));
+      doc.setLineWidth(0.25);
+      doc.line(left, at + (says ? 7.6 : space * 0.38), left + wide, at + (says ? 7.6 : space * 0.38));
+    });
   }
 
   const pages = doc.getNumberOfPages();
-  for (let page = 1; page <= pages; page += 1) {
-    doc.setPage(page);
-    doc.setDrawColor(...rgb(PALETTE.line));
-    doc.setLineWidth(0.2);
-    doc.line(M, H - 13, W - M, H - 13);
-    write(cut(report.footer, ROOM - 20, 8), M, H - 8.5, 8, { color: PALETTE.muted });
-    write(`${page} / ${pages}`, W - M, H - 8.5, 8, { align: "right", color: PALETTE.muted });
+  for (let number = 1; number <= pages; number += 1) {
+    const foot = feet[number - 1] ?? "plain";
+    if (foot === "none") continue;
+    doc.setPage(number);
+    const dark = foot !== "plain";
+    write(cut(report.footer, foot === "strip" ? STRIP - 22 : foot === "split" ? W / 2 - 26 : ROOM - 24, 7.2), dark ? (foot === "strip" ? 12 : 13) : M, H - 9, 7.2, { color: dark ? onDark : soft });
+    fill(main);
+    doc.rect(W - 19, H - 15, 19, 9.5, "F");
+    write(String(number), W - 9.5, H - 8.8, 9, { align: "center", weight: "bold", color: "FFFFFF" });
   }
   return new Uint8Array(doc.output("arraybuffer"));
 }

@@ -76,4 +76,21 @@ describe("report files", () => {
     expect(every).toContain("<a:gradFill");
     expect(Object.keys(zip.files).some((name) => /charts\/chart\d+\.xml$/.test(name))).toBe(true);
   });
+  it("draws the brochure pages, with a contents page and a last page", () => {
+    const brochure: Report = {
+      ...report,
+      mark: "2026",
+      contents: "Sommaire",
+      end: "Merci",
+      slides: [
+        { title: "Résumé", page: "strip", rows: [{ parts: [{ type: "kpis", items: [{ label: "Reçu", value: "10 USD", note: "", tone: "in", icon: "in" }] }, { type: "bullets", lines: ["Une ligne"] }, { type: "area", name: "Caisse", labels: ["a", "b", "c"], values: [0, 20, -5] }] }] },
+        { title: "Partage", page: "split", rows: [{ parts: [{ type: "donut", items: [{ label: "Un seul", value: 5 }], centre: { value: "5", label: "" }, other: "Autres" }, { type: "donut", items: Array.from({ length: 30 }, (_, index) => ({ label: `Poste ${index}`, value: index })), centre: { value: "435", label: "" }, other: "Autres" }] }] },
+        { title: "Suivi", page: "band", rows: [{ parts: [{ type: "ring", percent: 74, label: "justifié", note: "", good: false }] }] },
+        ...report.slides,
+      ],
+    };
+    const text = Buffer.from(pdfFile(brochure, { ...brand, contact: { lines: ["Kolwezi"], site: "https://example.org/" } }, money)).toString("latin1");
+    // First page, contents, three drawn pages, the table on two or three, the last page.
+    expect(text.match(/\/Type \/Page\b/g)?.length).toBeGreaterThanOrEqual(8);
+  });
 });

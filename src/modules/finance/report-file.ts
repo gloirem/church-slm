@@ -74,6 +74,8 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
     church,
     footer: `${church} · ${t("reports.title")} · ${period}`,
     cover: true,
+    mark: range.from.slice(0, 4) === range.to.slice(0, 4) ? range.from.slice(0, 4) : `${range.from.slice(0, 4)}–${range.to.slice(0, 4)}`,
+    contents: t("reports.file.contents"),
     end: t("reports.file.end"),
     slides: [
       {
@@ -84,6 +86,7 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
       },
       {
         title: t("report.summary"),
+        page: "strip",
         headline: t(result >= 0 ? "reports.file.say.surplus" : "reports.file.say.deficit", { amount: compact(Math.abs(result)) }),
         rows: [
           {
@@ -100,9 +103,10 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
               },
             ],
           },
-          { parts: [{ type: "bullets", lines: summary }, { ...cash, heading: t("reports.file.cashLine"), width: 1.25, slideOnly: true }] },
+          { parts: [{ type: "bullets", lines: summary }, { ...cash, heading: t("reports.file.cashLine"), width: 1.25 }, { ...months, heading: t(byMonth ? "report.byMonth" : "report.byWeek"), pdfOnly: true }] },
         ],
       },
+      ...(report.actualIn > 0 && report.actualOut > 0 ? [{ title: t("reports.file.lists"), headline: t("reports.file.say.lists", { income: compact(report.actualIn), expense: compact(report.actualOut) }), page: "split" as const, pdfOnly: true, rows: [{ parts: [{ ...donut("in", report.actualIn), heading: t("report.byIncome") }, { ...donut("out", report.actualOut), heading: t("report.byExpense") }] }] }] : []),
       ...(report.actualIn > 0 ? [{ title: t("report.byIncome"), ...first("in", report.actualIn), slideOnly: true, rows: [{ parts: [donut("in", report.actualIn)] }] }] : []),
       ...(report.actualOut > 0 ? [{ title: t("report.byExpense"), ...first("out", report.actualOut), slideOnly: true, rows: [{ parts: [donut("out", report.actualOut)] }] }] : []),
       { title: t("report.cashFlow"), headline: t("reports.file.say.cash", { before: compact(held.before), after: compact(held.after) }), rows: [{ parts: [{ type: "waterfall", steps: cashSteps(report, held.before, held.after).map(step), other: t("reports.file.other") }] }] },
@@ -129,7 +133,7 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
           },
         ],
       }
-        : { title: t("reports.file.lists"), pdfOnly: true, headline: t("reports.file.say.lists", { income: compact(report.actualIn), expense: compact(report.actualOut) }), rows: [{ parts: [plain("in", report.actualIn, t("detail.summary.income")), plain("out", report.actualOut, t("detail.summary.expense"))] }] },
+        : { title: t("reports.file.exact"), pdfOnly: true, rows: [{ parts: [plain("in", report.actualIn, t("detail.summary.income")), plain("out", report.actualOut, t("detail.summary.expense"))] }] },
       {
         title: t(planned ? "reports.file.gaps" : "reports.file.inside"),
         rows: [
@@ -153,15 +157,16 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
       ...(report.hasBudget ? [{ title: t("report.gapFlow"), headline: t("reports.file.say.result", { planned: compact(plannedResult), actual: compact(result) }), rows: [{ parts: [{ type: "waterfall" as const, steps: gapSteps(report).map(step), other: t("reports.file.other") }] }] }] : []),
       {
         title: t(byMonth ? "report.byMonth" : "report.byWeek"),
+        slideOnly: true,
         ...(byMonth && best && heaviest && best.income > 0 && heaviest.expense > 0 ? { headline: t("reports.file.say.months", { best: slotName(best).replace(/^./, (letter) => letter.toUpperCase()), heaviest: slotName(heaviest) }) } : {}),
         rows: [{ parts: [{ ...months, line: { name: t("reports.file.net"), values: series.map((slot) => slot.income - slot.expense) } }] }],
       },
       ...(top && book.line.length > 2 ? [{ title: t("reports.file.cashLine"), headline: t("reports.file.say.peak", { amount: compact(Number(top.usd)), date: day(top.on) }), slideOnly: true, rows: [{ parts: [cash] }] }] : []),
-      { title: t("reports.file.byLine"), pdfOnly: !report.hasBudget, ...(spent.length > 2 ? { headline: t("reports.file.say.lines", { first: name(spent[0].key), second: name(spent[1].key), share: share(spent[0].actual + spent[1].actual, report.actualOut) }) } : {}), rows: [{ parts: [{ heading: t("report.byExpense"), ...byLine("out") }, { heading: t("report.byIncome"), ...byLine("in") }] }] },
+      ...(report.hasBudget ? [{ title: t("reports.file.byLine"), ...(spent.length > 2 ? { headline: t("reports.file.say.lines", { first: name(spent[0].key), second: name(spent[1].key), share: share(spent[0].actual + spent[1].actual, report.actualOut) }) } : {}), rows: [{ parts: [{ heading: t("report.byExpense"), ...byLine("out") }, { heading: t("report.byIncome"), ...byLine("in") }] }] }] : []),
       {
         title: t("reports.file.ahead"),
+        page: "band",
         headline: t("reports.file.say.ahead", { amount: compact(forecast.realIn - forecast.realOut + forecast.restIn - forecast.restOut) }),
-        slideOnly: true,
         rows: [
           {
             parts: [
@@ -211,18 +216,17 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
               },
             ],
           },
-          ...(book.unexplained.length > 0 ? [{ height: 0.95, only: "pdf" as const, parts: [{ type: "alert" as const, title: t("report.sum.unexplained", { count: book.unexplained.length, amount: usd(data.unexplained) }), text: report.actualOut > 0 ? t("report.unexplainedShare", { share: share(data.unexplained, report.actualOut) }) : "" }] }] : []),
         ],
       },
       {
         title: t("reports.file.justified"),
         headline: book.unexplained.length > 0 ? t("report.sum.unexplained", { count: book.unexplained.length, amount: compact(data.unexplained) }) : t("reports.file.say.justified"),
-        slideOnly: true,
+        page: "band",
         rows: [
           {
             parts: [
               { type: "ring", percent: justified, good: justified >= 90, label: t("reports.file.withReason"), note: t("reports.file.withReasonNote", { amount: usd(report.actualOut - data.unexplained), total: usd(report.actualOut) }) },
-              { heading: t(byMonth ? "reports.file.openByMonth" : "reports.file.openByWeek"), width: 1.9, type: "bars", labels: months.labels, series: [{ name: t("reports.unjustified"), values: openMonths, tone: "out" }] },
+              { heading: t(byMonth ? "reports.file.openByMonth" : "reports.file.openByWeek"), width: 1.9, slideOnly: book.unexplained.length === 0, type: "bars", labels: months.labels, series: [{ name: t("reports.unjustified"), values: openMonths, tone: "out" }] },
             ],
           },
         ],
@@ -237,7 +241,7 @@ export function financeReportFile(data: ReportData, t: FinanceWords, locale: Loc
                 ? {
                     type: "table",
                     head: [t("reports.file.date"), t("detail.line"), t("reports.file.detail"), t("reports.file.amount")],
-                    widths: [1.3, 2.6, 6.6, 1.9],
+                    widths: [1.7, 2.8, 6, 2],
                     align: ["left", "left", "left", "right"],
                     small: [2],
                     rows: book.largest.map((row) => ({ cells: [day(row.entry_date), row.rubric && isRubric(row.rubric) ? t(`rubrics.${row.rubric}`) : row.category, (row.note ?? "").slice(0, 160), formatMoney(Number(row.amount), row.currency === "CDF" ? "CDF" : "USD", locale)] })),

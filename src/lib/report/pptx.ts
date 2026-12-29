@@ -379,7 +379,7 @@ export async function pptxFile(report: Report, brand: Brand, money: (value: numb
   }
 
   for (const { rows: every, ...rest } of report.slides.filter((row) => !row.pdfOnly)) {
-    const slide: Slide = { ...rest, rows: every.filter((row) => row.only !== "pdf") };
+    const slide: Slide = { ...rest, rows: every.filter((row) => row.only !== "pdf").map((row) => ({ ...row, parts: row.parts.filter((part) => !part.pdfOnly) })).filter((row) => row.parts.length > 0) };
     const only = slide.rows.length === 1 && slide.rows[0].parts.length === 1 && !slide.card ? slide.rows[0].parts[0] : null;
     if (only?.type === "table") {
       const { size, pages } = layTable(only, WIDTH, BOTTOM - TOP);

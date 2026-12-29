@@ -33,7 +33,7 @@ export type Block =
   | { type: "contents"; items: { title: string; text: string }[] }
   | { type: "bars"; labels: string[]; series: { name: string; values: number[]; tone: Tone | "quiet" }[]; horizontal?: boolean; stacked?: boolean; line?: { name: string; values: number[] } };
 /** One part of a slide: a title of its own when it shares the slide, and its share of the width. */
-export type Part = Block & { heading?: string; width?: number; /** Left out of the PDF, which already has it further on. */ slideOnly?: boolean };
+export type Part = Block & { heading?: string; width?: number; /** Left out of the PDF, which already has it further on. */ slideOnly?: boolean; /** Left out of the PowerPoint file. */ pdfOnly?: boolean };
 export interface Slide {
   title: string;
   /** What the slide shows, in a sentence: the title of the PowerPoint slide, the introduction of the PDF section. */
@@ -42,6 +42,8 @@ export interface Slide {
   /** Left out of the PowerPoint file, or of the PDF. */
   pdfOnly?: boolean;
   slideOnly?: boolean;
+  /** How the PDF draws it: a coloured column beside the charts, two halves, or a coloured band. Otherwise on the running page. */
+  page?: "strip" | "split" | "band";
   /** The picture of the first page fades into this slide too. */
   picture?: boolean;
   /** Dark card at the left of an activity's slide: its dates in large, its category's colour. */
@@ -57,7 +59,11 @@ export interface Report {
   footer: string;
   /** Large figures of the first page. */
   facts?: { value: string; label: string }[];
-  /** Last words of the PowerPoint file. */
+  /** Large words under the title of the PDF's first page: the year. */
+  mark?: string;
+  /** Title of the PDF's contents. */
+  contents?: string;
+  /** Last words of the file. */
   end?: string;
   /** A single activity needs no first page. */
   cover: boolean;
@@ -70,6 +76,8 @@ export interface Brand {
   logo: string | null;
   /** Picture of the first page (16:9, its subject at the right), as a data address. */
   photo?: string | null;
+  /** Written on the last page of the PDF. */
+  contact?: { tagline?: string; lines: string[]; site?: string };
   /** The app's own gradient, from the look saved in Apparence. */
   gradient?: { from: string; to: string; deep: string; accent: string };
 }

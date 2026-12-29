@@ -4368,7 +4368,8 @@
         },
         "aheadTable": "Forecast and cash boxes in detail",
         "openByMonth": "Expenses without justification, month by month (USD)",
-        "openByWeek": "Expenses without justification, week by week (USD)"
+        "openByWeek": "Expenses without justification, week by week (USD)",
+        "exact": "The detail in figures"
       }
     },
     "closing": {

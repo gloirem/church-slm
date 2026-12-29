@@ -4368,7 +4368,8 @@
         },
         "aheadTable": "Prévision et caisses en détail",
         "openByMonth": "Dépenses sans justification, mois par mois (USD)",
-        "openByWeek": "Dépenses sans justification, semaine par semaine (USD)"
+        "openByWeek": "Dépenses sans justification, semaine par semaine (USD)",
+        "exact": "Le détail en chiffres"
       }
     },
     "closing": {

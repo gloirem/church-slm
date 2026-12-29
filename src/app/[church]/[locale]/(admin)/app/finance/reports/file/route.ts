@@ -31,5 +31,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!data.book.allowed) return refuse(403, "Not allowed.");
   if (!(await logExport(access, "finance_report", { format, from: range.from, to: range.to }))) return refuse(500, "Not recorded.");
   const report = financeReportFile(data, t, locale, church.name, range, end, today);
-  return reportFile(request, church, "finance", report, format, t("reports.file.name", { church: church.shortName, from: range.from, to: range.to }), (value) => formatMoney(value, "USD", locale));
+  return reportFile(request, church, "finance", report, format, t("reports.file.name", { church: church.shortName, from: range.from, to: range.to }), (value) => formatMoney(value, "USD", locale), locale);
 }
