@@ -107,3 +107,7 @@ begin
   return new;
 end $$;
 create trigger membership_requests_forget before update of status on public.membership_requests for each row execute function app.membership_request_forget();
+
+-- The change history says who decided what, without a copy of the form.
+drop trigger audit on public.membership_requests;
+create trigger audit after insert or update or delete on public.membership_requests for each row execute function app.audit('details');

@@ -79,4 +79,6 @@ select tests.row_count('MR37 [+] one request, completed, and the office reads th
   $q$ select 1 from jsonb_array_elements(public.membership_requests_waiting(tests.org('org1'))) r where r ->> 'last_name' = 'MWAMBA' and r #>> '{details,other_names}' = 'Kapya' $q$, 1);
 select tests.affects('MR38 [+] refused', $q$ select public.decide_membership_request(tests.request('Mwamba'), false) $q$, 1);
 select tests.row_count('MR39 [+] … and the rest of the form is erased', $q$ select 1 from public.membership_requests where last_name = 'MWAMBA' and details = '{}' $q$, 1);
+select tests.owner();
+select tests.row_count('MR40 [+] the change history holds no copy of the form', $q$ select 1 from public.audit_logs where table_name = 'membership_requests' and (new_values ? 'details' or old_values ? 'details') $q$, 0);
 rollback;
