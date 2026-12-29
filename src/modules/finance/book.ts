@@ -110,7 +110,7 @@ export function trendYear(year: number, first: number | null, last: number | nul
   const before = Math.min(year - 1, last);
   return before >= first ? before : last >= year && first <= year ? year : null;
 }
-const SPREAD_AS: Record<string, string> = { "Offrande spéciale construction": "Construction", "Offrande spéciale": "Autre contribution", Don: "Autre contribution" };
+export const SPREAD_AS: Record<string, string> = { "Offrande spéciale construction": "Construction", "Offrande spéciale": "Autre contribution", Don: "Autre contribution" };
 /** How a year's receipts and expenses fell over its months. Months not lived yet take the average of the others. */
 export function trendOf(cells: Cell[], year: number, today: string): Trend {
   const sums = new Map<string, number[]>();

@@ -158,6 +158,7 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
       "governance.view": ["Lire les documents et réunions de direction", "Read governance documents and meetings"],
       "governance.manage": ["Tenir les documents et procès-verbaux", "Keep documents and minutes"],
       "governance.approve": ["Approuver documents et procès-verbaux", "Approve documents and minutes"],
+      "direction.write": ["Écrire les notes de direction aux équipes", "Write the leadership’s notes to the teams"],
     },
   },
 ];

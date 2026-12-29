@@ -23,6 +23,7 @@ import { PeriodPicker } from "@/modules/finance/parts";
 import { loadBook, loadFinanceDashboard, loadJournalSpan, loadOpenRequests, loadPlanSource, loadSocialTotals, loadSupplierSchedule } from "@/modules/finance/queries";
 import { FinanceNav } from "@/modules/finance/nav";
 import { PaymentFields } from "@/modules/finance/payment-fields";
+import { TeamNotes } from "@/modules/governance/team-notes";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -105,6 +106,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       {header}
       {nav}
       <PeriodPicker path="/app/finance" period={period} from={whole.from} to={whole.to} today={today} />
+      <TeamNotes access={access} team="finance" locale={locale} timeZone={church.timeZone} />
 
       {(todo.length > 0 || strained.length > 0) && (
         <Panel title={t("overview.todo")}>

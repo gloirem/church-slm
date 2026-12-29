@@ -161,7 +161,7 @@ export const COMPLIANCE_TONE: Record<string, "success" | "warning" | "danger" | 
 
 // Analytics and the report builder ------------------------------------------------------------------
 
-export const REPORT_TABS = ["overview", "analytics", "builder"] as const;
+export const REPORT_TABS = ["direction", "overview", "analytics", "builder"] as const;
 export type ReportTab = (typeof REPORT_TABS)[number];
 export const isReportTab = (value: unknown): value is ReportTab => typeof value === "string" && (REPORT_TABS as readonly string[]).includes(value);
 

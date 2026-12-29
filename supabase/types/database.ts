@@ -10662,6 +10662,42 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      direction_notes: {
+        Row: {
+          id: string
+          organization_id: string
+          addressed_to: string
+          body: string
+          author: string | null
+          created_at: string
+          updated_at: string
+          created_by: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          addressed_to?: string
+          body: string
+          author?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          addressed_to?: string
+          body?: string
+          author?: string | null
+          created_at?: string
+          updated_at?: string
+          created_by?: string | null
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       fin_report_comments: {
         Row: {
           id: string
@@ -14717,6 +14753,10 @@ export type Database = {
       social_acknowledge: { Args: { p_batch: string }; Returns: number }
       social_team: { Args: { p_organization_id: string }; Returns: Json }
       social_commit: { Args: { p_organization_id: string; p_person: string; p_signed: boolean; p_on: string | null }; Returns: undefined }
+      direction_note_add: { Args: { p_organization_id: string; p_to: string; p_body: string; p_author: string | null }; Returns: string }
+      direction_note_remove: { Args: { p_note: string }; Returns: undefined }
+      direction_figures: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
+      direction_activity: { Args: { p_organization_id: string }; Returns: { id: string; at: string; area: string; table_name: string; action: string; actor: string | null; detail: Json }[] }
       social_totals: { Args: { p_organization_id: string; p_year: number }; Returns: Json }
       evangelism_postpone: { Args: { p_campaign: string; p_note: string | null }; Returns: undefined }
       evangelism_reschedule: { Args: { p_campaign: string; p_starts_on: string; p_ends_on: string }; Returns: undefined }

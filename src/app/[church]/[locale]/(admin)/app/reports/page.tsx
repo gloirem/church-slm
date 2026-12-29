@@ -10,6 +10,8 @@ import { AnalyticsView, BuilderView, MoreBlocks, type AnalyticsQuery } from "@/m
 import {
   isGrain, isMetric, isPeriod, isReportPeriod, isReportTab, METRIC_KEYS, METRICS, periodRange, REPORT_TABS, reportRange, type Metric, type ReportTab,
 } from "@/modules/governance/model";
+import { loadDirection, seesDirection } from "@/modules/governance/direction-queries";
+import { DirectionView } from "@/modules/governance/direction-view";
 import { loadDashboard, loadDashboardMore, loadReports, runAnalytics } from "@/modules/governance/queries";
 import { OverviewView, type GovContext } from "@/modules/governance/views";
 import { getMembersAccess } from "@/modules/members/access";
@@ -39,10 +41,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   if (!access.userId) return <NoAccess />;
   const today = todayIn(church.timeZone);
   const context: GovContext = { access, locale, timeZone: church.timeZone, today, formLabels };
-  const tab: ReportTab = isReportTab(query.tab) ? query.tab : "overview";
+  const tabs = REPORT_TABS.filter((value) => value !== "direction" || seesDirection(access));
+  const tab: ReportTab = isReportTab(query.tab) && tabs.includes(query.tab) ? query.tab : tabs[0];
 
   let body: React.ReactNode;
-  if (tab === "overview") {
+  if (tab === "direction") {
+    const thisYear = Number(today.slice(0, 4));
+    const asked = Number(one(query.year));
+    const year = Number.isInteger(asked) && asked >= 2000 && asked <= thisYear + 5 ? asked : thisYear;
+    const data = await loadDirection(access, year, today);
+    body = data ? await DirectionView({ context, data, year }) : <Notice tone="error">{t("failed")}</Notice>;
+  } else if (tab === "overview") {
     const period = isPeriod(query.period) ? query.period : "12m";
     const branchId = id(query.branch);
     const range = periodRange(period, today);
@@ -93,7 +102,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader title={t("title")} description={t("description")} />
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1 print:hidden">
-        {REPORT_TABS.map((value) => (
+        {tabs.map((value) => (
           <Link key={value} href={`/app/reports?tab=${value}`} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`reportTabs.${value}`)}
           </Link>

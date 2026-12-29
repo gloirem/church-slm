@@ -574,7 +574,7 @@ language sql stable security definer set search_path = '' as $$
     'allowed', exists (select 1 from scope),
     'rate', app.fin_rate(p_organization_id, current_date),
     'cells', (select coalesce(jsonb_agg(jsonb_build_object('month', c.month, 'direction', c.direction, 'key', c.key, 'rubric', c.rubric, 'category', c.category, 'project', c.project_id, 'account', c.account_id, 'usd', c.usd)), '[]')
-              from (select to_char(entry_date, 'YYYY-MM') as month, direction, key, rubric, category, project_id, account_id, round(sum(usd), 2) as usd from e group by 1, 2, 3, 4, 5, 6, 7) c),
+              from (select to_char(entry_date, 'YYYY-MM') as month, direction, key, rubric, category, project_id, account_id, round(sum(usd), 6) as usd from e group by 1, 2, 3, 4, 5, 6, 7) c),
     'days', (select coalesce(jsonb_agg(jsonb_build_object('on', d.entry_date, 'income', d.i, 'expense', d.o) order by d.entry_date), '[]')
              from (select entry_date, round(coalesce(sum(usd) filter (where direction = 'in'), 0), 2) as i, round(coalesce(sum(usd) filter (where direction = 'out'), 0), 2) as o from e group by 1) d),
     'tops', (select coalesce(jsonb_agg(jsonb_build_object('key', t.key, 'label', t.label, 'usd', t.usd) order by t.key, t.usd desc), '[]')

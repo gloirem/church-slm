@@ -57,6 +57,7 @@ import { decisionLabels } from "@/modules/social/labels";
 import { TeamCommitment } from "@/modules/social/team-view";
 import { CaseTypeFields } from "@/modules/social/case-fields";
 import { BudgetTable, CalendarView, GuideView, OncallView, OverviewExtras, RegistersView, ReportView, ScheduleView, StatementView, type ViewProps } from "@/modules/social/views";
+import { TeamNotes } from "@/modules/governance/team-notes";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
@@ -114,7 +115,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   const shown = (REGISTER_FILTERS as readonly string[]).includes(String(query.show)) ? (query.show as RegisterFilter) : "all";
   const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string;
   const number = (value: number) => formatNumber(Math.round(value), locale);
-  const money = (value: number | null | undefined, cur: string) => (value === null || value === undefined ? "—" : `${formatNumber(Number(value), locale)}\u00a0${cur}`);
+  const money = (value: number | null | undefined, cur: string) => (value === null || value === undefined ? "—" : `${formatNumber(Math.round(Number(value) * 100) / 100, locale)}\u00a0${cur}`);
   const day = (value: string) => formatDayAndMonth(value, locale);
   const href = (next: SocialTab, extraQuery = "") => `/app/social?tab=${next}${year !== defaultYear ? `&year=${year}` : ""}${extraQuery}`;
   const beneficiaryOptions = (
@@ -227,6 +228,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
             <Link href={`/app/social/${row.id}`} className="font-semibold underline underline-offset-2">{t("tools.danger.alert", { name: loaded.nameOf.get(row.beneficiary_id) ?? row.number, date: day(row.danger_on!) })}</Link>
           </Notice>
         ))}
+        <TeamNotes access={access} team="social" locale={locale} timeZone={church.timeZone} />
         {view && <OverviewExtras {...view} rate={rate} />}
         <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
           <Panel title={t("todo.title")}>
