@@ -858,10 +858,17 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
     const size = logo(M, 134 + low, 19);
     write(report.church, M + (size ? size + 6 : 0), 142.6 + low, 12, { weight: "bold", color: "FFFFFF" });
     if (brand.contact?.tagline) write(brand.contact.tagline, M + (size ? size + 6 : 0), 148.2 + low, 8.6, { color: onDark });
-    y = H - 20 - ((brand.contact?.lines.length ?? 1) - 1) * 5.6;
-    for (const line of brand.contact?.lines ?? []) {
+    const site = brand.contact?.site;
+    const lines = brand.contact?.lines ?? [];
+    y = H - 20 - (lines.length + (site ? 1 : 0) - 1) * 5.6;
+    for (const line of lines) {
       write(cut(line, 130, 9), M, y, 9, { color: "FFFFFF" });
       y += 5.6;
+    }
+    if (site) {
+      const address = site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+      write(address, M, y, 10.5, { weight: "bold", color: gold });
+      doc.link(M, y - 4.5, long(address, 10.5, "bold"), 6.5, { url: site });
     }
     if (brand.contact?.site) {
       const { modules } = QRCode.create(brand.contact.site, { errorCorrectionLevel: "M" });
@@ -870,6 +877,7 @@ export function pdfFile(report: Report, brand: Brand, money: (value: number) => 
       const [left, top] = [W - M - side - 2.5, H - 17 - side - 2.5];
       fill("FFFFFF");
       doc.roundedRect(left - 2.5, top - 2.5, side + 5, side + 5, 1.8, 1.8, "F");
+      doc.link(left - 2.5, top - 2.5, side + 5, side + 5, { url: brand.contact.site });
       fill(deep);
       for (let row = 0; row < modules.size; row += 1) for (let column = 0; column < modules.size; column += 1) if (modules.get(row, column)) doc.rect(left + column * cell, top + row * cell, cell + 0.03, cell + 0.03, "F");
     }

@@ -90,6 +90,7 @@ describe("report files", () => {
       ],
     };
     const text = Buffer.from(pdfFile(brochure, { ...brand, contact: { lines: ["Kolwezi"], site: "https://example.org/" } }, money)).toString("latin1");
+    expect(text).toContain("/URI (https://example.org/)");
     // First page, contents, three drawn pages, the table on two or three, the last page.
     expect(text.match(/\/Type \/Page\b/g)?.length).toBeGreaterThanOrEqual(8);
   });
