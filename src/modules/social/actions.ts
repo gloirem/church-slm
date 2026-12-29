@@ -5,7 +5,7 @@ import * as z from "zod";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
-import { CASE_TYPES, CATEGORIES, CRITERIA_COUNT, EXIT_REASONS, HEADINGS, MANUAL_STATUSES, MODES, PARTNER_KINDS, PRIORITIES, REGISTERS } from "./model";
+import { CASE_TYPES, CATEGORIES, CRITERIA_COUNT, EXIT_REASONS, HEADINGS, INCOME_SOURCES, MANUAL_STATUSES, MODES, OUTCOMES, PARTNER_KINDS, PRIORITIES, REGISTERS, VISIT_PLACES } from "./model";
 import { CASE_DETAILS, DETAIL_KEYS, REPORT_TEXTS } from "./schedule";
 
 const validId = (id: string) => UUID_SCHEMA.safeParse(id).success;
@@ -25,12 +25,18 @@ const currency = option(["USD", "CDF"] as const);
 
 type Context = Extract<Awaited<ReturnType<typeof staffContext>>, { ok: true }>;
 type Run = { error: { code?: string; message?: string } | null; data?: unknown };
-async function write<S extends z.ZodType>(schema: S | null, formData: FormData | null, run: (context: Context, values: z.infer<S>) => PromiseLike<Run>): Promise<ActionResult> {
+async function write<S extends z.ZodType>(schema: S | null, formData: FormData | null, run: (context: Context, values: z.infer<S>) => PromiseLike<Run>, check?: (values: z.infer<S>) => Record<string, string>): Promise<ActionResult> {
   const parsed = schema && formData ? schema.safeParse(readForm(formData)) : null;
   if (parsed && !parsed.success) return fail("invalid", fieldErrors(parsed.error));
+  const wrong = parsed && check ? check(parsed.data as z.infer<S>) : {};
+  if (Object.keys(wrong).length > 0) return fail("invalid", wrong);
   const context = await staffContext();
   if (!context.ok) return context.result;
   const { error, data } = await run(context, (parsed?.data ?? {}) as z.infer<S>);
+  if (error?.code === "noTransfer") return fail("noTransfer");
+  if (error?.message?.startsWith("insufficient balance")) return fail("insufficient");
+  if (error?.message?.startsWith("not enough in store")) return fail("noStock");
+  if (error?.message?.startsWith("this month is closed in finance")) return fail("monthClosed");
   if (error) return failure(error);
   if (data === null) return fail("notAllowed");
   const id = data && typeof data === "object" && "id" in data && typeof data.id === "string" ? data.id : typeof data === "string" ? data : "ok";
@@ -122,9 +128,14 @@ export async function saveBeneficiary(beneficiaryId: string | null, formData: Fo
       : context.supabase.from("social_beneficiaries").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle(),
   );
 }
-const partnerSchema = z.object({ name: required(160), kind: option(PARTNER_KINDS), contact: text(300), services: text(1000) });
-export async function addPartner(formData: FormData): Promise<ActionResult> {
-  return write(partnerSchema, formData, (context, values) => context.supabase.from("social_partners").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle());
+const partnerSchema = z.object({ name: required(160), kind: option(PARTNER_KINDS), contact: text(300), phone: text(40), services: text(1000), terms: text(1000) });
+export async function savePartner(partnerId: string | null, formData: FormData): Promise<ActionResult> {
+  if (partnerId !== null && !validId(partnerId)) return fail("invalid");
+  return write(partnerSchema, formData, (context, values) =>
+    partnerId
+      ? context.supabase.from("social_partners").update(values).eq("id", partnerId).select("id").maybeSingle()
+      : context.supabase.from("social_partners").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle(),
+  );
 }
 
 // Cases ---------------------------------------------------------------------------------
@@ -201,32 +212,73 @@ export async function assessCase(caseId: string, formData: FormData): Promise<Ac
 
 // Aids ----------------------------------------------------------------------------------
 
-const aidSchema = z.object({ kind: option(["cash", "in_kind"] as const), heading: option(HEADINGS), currency: currency.default("USD"), amount: optionalAmount, mode: option(MODES), description: required(600, 3) });
-export async function proposeAid(caseId: string, formData: FormData): Promise<ActionResult> {
+const aidSchema = z.object({
+  outcome: option(OUTCOMES).default("full"),
+  kind: option(["cash", "in_kind"] as const).default("cash"),
+  heading: option(HEADINGS).default("other"),
+  currency: currency.default("USD"),
+  amount: optionalAmount,
+  requested: optionalAmount,
+  mode: option(MODES).default("cash"),
+  description: text(600),
+  comment: text(1000),
+  partner_id: optionalUuid,
+});
+/** A leader's answer to a request: granted, in part, put off, refused, or referred to a partner. */
+export async function decideCase(caseId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(caseId)) return fail("invalid");
-  if (formData.get("kind") === "cash" && !String(formData.get("amount") ?? "").trim()) return fail("invalid", { amount: "required" });
-  return write(aidSchema, formData, (context, values) =>
-    context.supabase.rpc("social_propose_aid", {
-      p_case: caseId,
-      p_kind: values.kind,
-      p_heading: values.heading,
-      p_currency: values.kind === "cash" ? values.currency : null,
-      p_amount: values.kind === "cash" ? values.amount : null,
-      p_mode: values.kind === "in_kind" ? "in_kind" : values.mode,
-      p_description: values.description,
-    }),
-  );
+  return write(aidSchema, formData, (context, values) => {
+    if (values.outcome === "full" || values.outcome === "partial") {
+      const cash = values.kind === "cash";
+      return context.supabase.rpc("social_decide_aid", {
+        p_case: caseId,
+        p_kind: values.kind,
+        p_heading: values.heading,
+        p_currency: cash ? values.currency : null,
+        p_amount: cash ? values.amount : null,
+        p_mode: cash ? values.mode : "in_kind",
+        p_description: values.description ?? "",
+        p_partial: values.outcome === "partial",
+        p_requested: cash ? values.requested : null,
+        p_comment: values.comment,
+      });
+    }
+    return context.supabase.rpc("social_set_status", { p_case: caseId, p_status: values.outcome, p_note: values.comment, p_partner: values.partner_id }).then(done);
+  }, checkDecision);
 }
-const pastorSchema = z.object({ decision: option(["approve", "refuse"] as const), note: text(600) });
+const pastorSchema = z.object({ outcome: option(OUTCOMES), amount: optionalAmount, comment: text(600), partner_id: optionalUuid });
 export async function pastorDecision(aidId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(aidId)) return fail("invalid");
-  if (formData.get("decision") === "refuse" && !String(formData.get("note") ?? "").trim()) return fail("invalid", { note: "required" });
-  return write(pastorSchema, formData, (context, values) => context.supabase.rpc("social_pastor_decision", { p_aid: aidId, p_approve: values.decision === "approve", p_note: values.note }));
+  return write(pastorSchema, formData, (context, values) =>
+    context.supabase.rpc("social_pastor_decide", { p_aid: aidId, p_outcome: values.outcome, p_amount: values.outcome === "partial" ? values.amount : null, p_note: values.comment, p_partner: values.partner_id }), checkPastor);
 }
-const paySchema = z.object({ paid_on: date, mode: option(MODES), receipt: text(120) });
+type Decision = { outcome: string; amount: number | null; comment: string | null; partner_id: string | null };
+function checkPastor(values: Decision): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (["deferred", "refused"].includes(values.outcome) && !values.comment) errors.comment = "required";
+  if (values.outcome === "referred" && !values.partner_id) errors.partner_id = "required";
+  if (values.outcome === "referred" && !values.comment) errors.comment = "required";
+  if (values.outcome === "partial" && values.amount === null) errors.amount = "required";
+  return errors;
+}
+function checkDecision(values: z.infer<typeof aidSchema>): Record<string, string> {
+  if (values.outcome !== "full" && values.outcome !== "partial") {
+    const errors = checkPastor(values);
+    if (values.outcome === "referred") delete errors.comment;
+    return errors;
+  }
+  const errors: Record<string, string> = {};
+  if ((values.description ?? "").length < 3) errors.description = "tooShort";
+  if (values.kind === "cash") {
+    if (values.amount === null) errors.amount = "required";
+    if (values.outcome === "partial" && (values.requested === null || (values.amount !== null && values.requested <= values.amount))) errors.requested = values.requested === null ? "required" : "aboveAmount";
+  }
+  return errors;
+}
+const paySchema = z.object({ paid_on: date, mode: option(MODES), receipt: text(120), paid_to: text(160), acknowledged: checked });
 export async function payAid(aidId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(aidId)) return fail("invalid");
-  return write(paySchema, formData, (context, values) => context.supabase.rpc("social_pay_aid", { p_aid: aidId, p_paid_on: values.paid_on, p_mode: values.mode, p_receipt: values.receipt }).then(done));
+  return write(paySchema, formData, (context, values) => context.supabase.rpc("social_pay_aid", { p_aid: aidId, p_paid_on: values.paid_on, p_mode: values.mode, p_receipt: values.receipt, p_paid_to: values.paid_to, p_acknowledged: values.acknowledged }).then(done));
 }
 export async function cosignAid(aidId: string): Promise<ActionResult> {
   if (!validId(aidId)) return fail("invalid");
@@ -239,14 +291,16 @@ export async function cancelAid(aidId: string, formData: FormData): Promise<Acti
 }
 const disbursementSchema = z.object({
   recurring_id: optionalUuid,
-  beneficiary_id: optionalUuid,
+  beneficiary_id: uuid,
   heading: option(HEADINGS),
   currency,
   amount: positive,
-  description: required(600, 3),
+  description: required(600, 10),
   mode: option(MODES),
   paid_on: date,
   receipt: text(120),
+  paid_to: text(160),
+  acknowledged: checked,
   due_on: optionalDate,
 });
 export async function recordDisbursement(formData: FormData): Promise<ActionResult> {
@@ -263,9 +317,75 @@ export async function recordDisbursement(formData: FormData): Promise<ActionResu
       p_paid_on: values.paid_on,
       p_receipt: values.receipt,
       p_due_on: values.due_on,
+      p_paid_to: values.paid_to,
+      p_acknowledged: values.acknowledged,
     }),
   );
 }
+const completeSchema = z.object({ beneficiary_id: optionalUuid, description: required(600, 10), receipt: text(120), paid_to: text(160), acknowledged: checked });
+/** Fills in what a payment lacked; the earlier value stays written with the author's name. */
+export async function completePayment(aidId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(aidId)) return fail("invalid");
+  return write(completeSchema, formData, (context, values) =>
+    context.supabase.rpc("social_complete_payment", { p_aid: aidId, p_beneficiary: values.beneficiary_id, p_description: values.description, p_receipt: values.receipt, p_paid_to: values.paid_to, p_acknowledged: values.acknowledged }).then(done),
+  );
+}
+export async function attachReceipt(aidId: string, name: string, data: string): Promise<ActionResult> {
+  if (!validId(aidId) || data.length > 700_000 || !data.startsWith("data:image/jpeg;base64,")) return fail("invalid");
+  return write(null, null, (context) => context.supabase.rpc("social_attach_receipt", { p_aid: aidId, p_name: name.slice(0, 80), p_data: data }));
+}
+export async function readReceipt(fileId: string): Promise<string | null> {
+  if (!validId(fileId)) return null;
+  const context = await staffContext();
+  if (!context.ok) return null;
+  const { data } = await context.supabase.from("social_aid_files").select("data").eq("id", fileId).maybeSingle();
+  return data?.data ?? null;
+}
+
+// Money received -------------------------------------------------------------------------
+
+const heading = z.string().default("").refine((value) => value === "" || (HEADINGS as readonly string[]).includes(value), "optionInvalid").transform((value) => value || null);
+const incomeSchema = z.object({ received_on: date, currency, amount: positive, source: option(INCOME_SOURCES), heading, note: text(300) });
+export async function recordIncome(formData: FormData): Promise<ActionResult> {
+  return write(incomeSchema, formData, (context, values) =>
+    context.supabase.rpc("social_record_income", { p_organization_id: context.organizationId, p_on: values.received_on, p_currency: values.currency, p_amount: values.amount, p_source: values.source, p_heading: values.heading, p_note: values.note }),
+  );
+}
+const decideIncomeSchema = z.object({ decision: option(["validate", "refuse"] as const), note: text(300) });
+export async function decideIncome(incomeId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(incomeId)) return fail("invalid");
+  return write(
+    decideIncomeSchema,
+    formData,
+    async (context, values) => {
+      const result = await context.supabase.rpc("social_decide_income", { p_income: incomeId, p_validate: values.decision === "validate", p_note: values.note });
+      return result.data === "no_transfer" ? { error: { code: "noTransfer" } } : result;
+    },
+    (values) => (values.decision === "refuse" && !values.note ? { note: "required" } : ({} as Record<string, string>)),
+  );
+}
+
+// Visits ---------------------------------------------------------------------------------
+
+const visitSchema = z.object({ visited_on: date, place: option(VISIT_PLACES), visitors: required(300, 2), observations: required(4000, 5), needs: text(2000), recommended_priority: option(PRIORITIES), danger: checked });
+export async function recordVisit(caseId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(caseId)) return fail("invalid");
+  return write(visitSchema, formData, (context, values) => context.supabase.from("social_visits").insert({ organization_id: context.organizationId, case_id: caseId, ...values }).select("id").maybeSingle());
+}
+export async function clearDanger(caseId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(caseId)) return fail("invalid");
+  return write(cancelSchema, formData, (context, values) => context.supabase.rpc("social_clear_danger", { p_case: caseId, p_note: values.note }).then(done));
+}
+
+// Team -----------------------------------------------------------------------------------
+
+/** Signs the confidentiality commitment: oneself, or on paper for a leader's record. */
+export async function commitTeam(personId: string, signed: boolean, formData: FormData): Promise<ActionResult> {
+  if (!validId(personId)) return fail("invalid");
+  if (signed && formData.get("agree") !== "on") return fail("invalid", { agree: "required" });
+  return write(z.object({ signed_on: optionalDate }), formData, (context, values) => context.supabase.rpc("social_commit", { p_organization_id: context.organizationId, p_person: personId, p_signed: signed, p_on: values.signed_on }).then(done));
+}
+
 export async function refusePayment(aidId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(aidId)) return fail("invalid");
   return write(cancelSchema, formData, (context, values) => context.supabase.rpc("social_refuse_payment", { p_aid: aidId, p_note: values.note }).then(done));
@@ -363,6 +483,65 @@ const itemSchema = z.object({ name: required(120), unit: required(30) });
 export async function addStockItem(formData: FormData): Promise<ActionResult> {
   return write(itemSchema, formData, (context, values) => context.supabase.from("social_stock_items").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle());
 }
+const giftSchema = z.object({
+  moved_on: date,
+  kind: option(["goods", "cash"] as const),
+  donor: text(160),
+  item: text(120),
+  unit: text(30),
+  quantity: optionalAmount,
+  expires_on: optionalDate,
+  value: optionalAmount,
+  currency,
+  wish: heading,
+  receipt_given: checked,
+  received_with: required(160, 2),
+  note: text(300),
+});
+/** A gift received by two people: goods enter the store, money waits for a leader's validation. */
+export async function receiveGift(formData: FormData): Promise<ActionResult> {
+  return write(
+    giftSchema,
+    formData,
+    (context, values) =>
+      context.supabase.rpc("social_receive_gift", {
+        p_organization_id: context.organizationId, p_on: values.moved_on, p_kind: values.kind, p_donor: values.donor, p_item: values.item, p_unit: values.unit, p_quantity: values.quantity, p_expires_on: values.expires_on,
+        p_value: values.value, p_currency: values.currency, p_wish: values.wish, p_receipt_given: values.receipt_given, p_received_with: values.received_with, p_note: values.note,
+      }),
+    (values) => ({ ...(values.kind === "goods" && !values.item ? { item: "required" } : {}), ...(values.kind === "goods" && !values.quantity ? { quantity: "required" } : {}), ...(values.kind === "cash" && !values.value ? { value: "required" } : {}) }) as Record<string, string>,
+  );
+}
+const distributionSchema = z.object({ moved_on: date, beneficiary_id: optionalUuid, household: text(160), acknowledged: checked, ...Object.fromEntries([1, 2, 3, 4].flatMap((n) => [[`item${n}`, optionalUuid], [`quantity${n}`, optionalAmount]])) });
+/** Up to four articles handed over at once. */
+export async function distribute(formData: FormData): Promise<ActionResult> {
+  const lines = (values: Record<string, unknown>) => [1, 2, 3, 4].map((n) => ({ n, item: values[`item${n}`] as string | null, quantity: values[`quantity${n}`] as number | null }));
+  return write(
+    distributionSchema,
+    formData,
+    (context, values) =>
+      context.supabase.rpc("social_distribute", {
+        p_organization_id: context.organizationId,
+        p_on: values.moved_on as string,
+        p_beneficiary: values.beneficiary_id as string | null,
+        p_household: values.beneficiary_id ? null : (values.household as string | null),
+        p_items: lines(values as Record<string, unknown>).filter((line) => line.item).map((line) => ({ item: line.item, quantity: line.quantity })) as never,
+        p_acknowledged: values.acknowledged as boolean,
+      }),
+    (values) => {
+      const errors: Record<string, string> = {};
+      const rows = lines(values as Record<string, unknown>);
+      if (!values.beneficiary_id && !values.household) errors.household = "required";
+      if (rows.every((line) => !line.item)) errors.item1 = "required";
+      for (const line of rows) if (line.item && !line.quantity) errors[`quantity${line.n}`] = "required";
+      return errors;
+    },
+  );
+}
+export async function acknowledgeDelivery(batch: string): Promise<ActionResult> {
+  if (!validId(batch)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.rpc("social_acknowledge", { p_batch: batch }).then(done));
+}
+
 const moveSchema = z.object({
   item_id: uuid,
   direction: option(["in", "out"] as const),

@@ -182,7 +182,7 @@ select tests.login('overseer');
 select tests.row_count('EE01 [+] an overdue first contact shows on the coordinators'' dashboard', $q$ select 1 where (public.evangelism_dashboard(tests.org('org1'), extract(year from current_date)::int) ->> 'overdue')::int = 1 $q$, 1);
 select tests.login('b1_admin');
 select tests.rejects('EE02 [-] money is asked only for an approved campaign', $q$ select public.evangelism_submit_request(tests.ecamp('Campagne brouillon'), 'Sono', null, 'USD', 80, null, 'Location de sonorisation pour le marché') $q$, '23514');
-select tests.affects('EE03 [+] the coordinator asks finance for the campaign''s sound system', $q$ select public.evangelism_submit_request(tests.ecamp('Campagne approuvée'), 'Sono', 'Loueur', 'USD', 80, null, 'Location de sonorisation pour le marché') $q$, 1);
+select tests.affects('EE03 [+] the coordinator asks finance for the campaign''s sound system', $q$ select public.evangelism_submit_request(tests.ecamp('Campagne approuvée'), 'Sonorisation', 'Loueur', 'USD', 80, null, 'Location de sonorisation pour le marché') $q$, 1);
 select tests.row_count('EE04 [+] … the request carries the campaign and follows finance''s circuit', $q$ select 1 where tests.ecount($s$select count(*) from public.fin_requests where campaign_id is not null and status = 'in_progress' and subject like '[Campagne approuvée]%'$s$) = 1 $q$, 1);
 select tests.login('member1');
 select tests.rejects('EE05 [-] a team member does not ask for money', $q$ select public.evangelism_submit_request(tests.ecamp('Campagne approuvée'), 'Eau', null, 'USD', 10, null, 'Eau pour l''équipe sur le terrain') $q$);

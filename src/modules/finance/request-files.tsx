@@ -39,7 +39,7 @@ async function shrink(file: File): Promise<string> {
 }
 
 /** Photos of the quote, the invoice or the receipt that support a request. */
-export function RequestFiles({ requestId, files, canAdd, labels }: { requestId: string; files: RequestFile[]; canAdd: boolean; labels: RequestFileLabels }) {
+export function RequestFiles({ requestId, files, canAdd, labels, attach = attachRequestFile, read = readRequestFile }: { requestId: string; files: RequestFile[]; canAdd: boolean; labels: RequestFileLabels; attach?: typeof attachRequestFile; read?: typeof readRequestFile }) {
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState(false);
@@ -50,7 +50,7 @@ export function RequestFiles({ requestId, files, canAdd, labels }: { requestId: 
     setSaving(true);
     setFailed(false);
     try {
-      const result = await attachRequestFile(requestId, file.name, await shrink(file));
+      const result = await attach(requestId, file.name, await shrink(file));
       setFailed(!result.ok);
     } catch {
       setFailed(true);
@@ -59,7 +59,7 @@ export function RequestFiles({ requestId, files, canAdd, labels }: { requestId: 
   }
   async function open(file: RequestFile) {
     setFailed(false);
-    const data = await readRequestFile(file.id).catch(() => null);
+    const data = await read(file.id).catch(() => null);
     if (!data) return setFailed(true);
     setPicture({ name: file.name, data });
     dialog.current?.showModal();

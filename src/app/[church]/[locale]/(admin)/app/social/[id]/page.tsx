@@ -14,9 +14,12 @@ import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
-import { addFollowup, assessCase, cancelAid, completeFollowup, cosignAid, pastorDecision, payAid, proposeAid, qualifyCase, setCaseStatus, tickStep, updateCaseSummary } from "@/modules/social/actions";
-import { CLOSED_STATUSES, CRITERIA_COUNT, headingFor, HEADINGS, MANUAL_STATUSES, MODES, PRIORITIES, socialAbilities, socialRoles } from "@/modules/social/model";
+import { addFollowup, assessCase, cancelAid, clearDanger, completeFollowup, cosignAid, decideCase, pastorDecision, qualifyCase, recordVisit, setCaseStatus, tickStep, updateCaseSummary } from "@/modules/social/actions";
+import { CLOSED_STATUSES, CRITERIA_COUNT, headingFor, MANUAL_STATUSES, PRIORITIES, socialAbilities, socialRoles, VISIT_PLACES, type Heading } from "@/modules/social/model";
 import { loadCase } from "@/modules/social/queries";
+import { DecisionForm } from "@/modules/social/decision-form";
+import { decisionLabels } from "@/modules/social/labels";
+import { PaymentTrail, PayForm } from "@/modules/social/payment";
 import { CaseForm, FORM_NAMES, formsFor, procedureOf } from "@/modules/social/forms";
 import { CASE_DETAILS, DETAIL_LABELS, LINKS, MANUAL, stepDue } from "@/modules/social/schedule";
 import { buttonClasses } from "@/components/ui/button";
@@ -50,6 +53,10 @@ export default async function SocialCasePage({ params, searchParams }: { params:
   const late = row.respond_by && row.respond_by < today && ["registered", "assessed", "in_decision", "deferred"].includes(row.status);
   const s = board.settings;
   const scale = s.bereavement_scale ?? {};
+  const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string;
+  const envelope = headingFor(row.type) as Heading;
+  const planned = Number(board.budget?.envelopes?.[envelope] ?? 0);
+  const used = Number(board.spent[envelope]?.usd ?? 0);
   const criteria = Array.from({ length: CRITERIA_COUNT }, (_, index) => index + 1);
 
   const details = (row.details ?? {}) as Record<string, string>;
@@ -77,6 +84,7 @@ export default async function SocialCasePage({ params, searchParams }: { params:
           level: latest ? t(`levels.${latest.level}`) : "",
           heading: (value) => t(`headings.${value}`),
           mode: (value) => t(`modes.${value}`),
+          place: (value) => t(`tools.visit.places.${value}`),
           criterion: (index) => t(`criteria.c${index}.label`),
         }}
       />
@@ -93,6 +101,22 @@ export default async function SocialCasePage({ params, searchParams }: { params:
         {late && <Badge tone="danger">{t("case.lateSince", { date: day(row.respond_by!) })}</Badge>}
         {!late && row.respond_by && !closed && ["registered", "assessed", "in_decision", "deferred"].includes(row.status) && <span className="text-caption text-neutral-600">{t("case.answerBy", { date: day(row.respond_by) })}</span>}
       </div>
+
+      {row.danger_on && (
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-danger bg-danger-soft p-4 text-danger-ink">
+          <p className="text-body font-bold">{t("tools.danger.title", { date: day(row.danger_on) })}</p>
+          <p className="whitespace-pre-line text-body-sm">{row.danger_note}</p>
+          <p className="text-body-sm font-semibold">{t("tools.danger.act")}</p>
+          {(can.lead || can.approve) && (
+            <details>
+              <summary className="cursor-pointer text-body-sm font-semibold underline underline-offset-2">{t("tools.danger.clear")}</summary>
+              <ActionForm action={clearDanger.bind(null, id)} labels={formLabels} submitLabel={t("tools.danger.clear")} variant="secondary" connected>
+                <Input id="dg_note" name="note" label={t("tools.danger.done")} maxLength={600} required />
+              </ActionForm>
+            </details>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-3 [&>*]:min-w-0">
         <Panel title={t("case.request")} className="xl:col-span-2">
@@ -179,6 +203,42 @@ export default async function SocialCasePage({ params, searchParams }: { params:
         </Panel>
       </div>
 
+      <Panel title={t("tools.visit.title")} description={t("tools.visit.body")}>
+        {data.visits.length === 0 ? (
+          <p className="text-body-sm text-neutral-600">{t("tools.visit.none")}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-neutral-200">
+            {data.visits.map((visit) => (
+              <li key={visit.id} className="flex flex-col gap-1 py-3 text-body-sm">
+                <p className="flex flex-wrap items-center justify-between gap-2">
+                  <b className="text-neutral-900">{day(visit.visited_on)} · {t(`tools.visit.places.${visit.place}`)}</b>
+                  <span className="flex gap-1.5"><Badge tone={visit.recommended_priority === "P1" ? "danger" : "neutral"}>{t("tools.visit.advised", { priority: visit.recommended_priority })}</Badge>{visit.danger && <Badge tone="danger">{t("tools.visit.danger")}</Badge>}</span>
+                </p>
+                <p className="whitespace-pre-line text-neutral-800">{visit.observations}</p>
+                {visit.needs && <p className="whitespace-pre-line text-neutral-800"><b>{t("tools.visit.needs")}&nbsp;: </b>{visit.needs}</p>}
+                <p className="text-caption text-neutral-600">{t("tools.visit.by", { visitors: visit.visitors, name: visit.recorded_by_name ?? "—" })}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {can.field && !closed && (
+          <details>
+            <summary className="cursor-pointer text-body-sm font-medium text-link">{t("tools.visit.add")}</summary>
+            <ActionForm action={recordVisit.bind(null, id)} labels={formLabels} submitLabel={t("tools.visit.submit")} connected resetOnSuccess>
+              <div className="grid gap-3 md:grid-cols-4">
+                <Input id="vi_date" name="visited_on" type="date" label={t("fields.date")} defaultValue={today} min={row.opened_on} max={today} required />
+                <Select id="vi_place" name="place" label={t("tools.visit.place")} defaultValue={row.type === "prisoner" ? "prison" : "home"}>{VISIT_PLACES.map((place) => <option key={place} value={place}>{t(`tools.visit.places.${place}`)}</option>)}</Select>
+                <Input id="vi_who" name="visitors" label={t("tools.visit.visitors")} helper={t("tools.visit.pair")} minLength={2} maxLength={300} required className="md:col-span-2" />
+              </div>
+              <Textarea id="vi_obs" name="observations" label={t("tools.visit.observations")} minLength={5} maxLength={4000} rows={4} required />
+              <Textarea id="vi_needs" name="needs" label={t("tools.visit.needs")} maxLength={2000} rows={2} />
+              <Select id="vi_prio" name="recommended_priority" label={t("tools.visit.priority")} helper={t("tools.visit.priorityHelper")} defaultValue={row.priority}>{PRIORITIES.map((priority) => <option key={priority} value={priority}>{t(`priorities.${priority}`)}</option>)}</Select>
+              <label className="flex items-start gap-2 text-body-sm font-semibold text-danger-ink"><input type="checkbox" name="danger" className="mt-0.5 size-5 shrink-0" /> {t("tools.visit.dangerBox")}</label>
+            </ActionForm>
+          </details>
+        )}
+      </Panel>
+
       <Panel title={t("grid.title")} description={t("grid.body")}>
         {latest ? (
           <div className="flex flex-col gap-2">
@@ -240,28 +300,15 @@ export default async function SocialCasePage({ params, searchParams }: { params:
                 {aid.paid_by_name && <li>{t("steps.paid", { name: aid.paid_by_name, date: aid.paid_on ? day(aid.paid_on) : "" })}{aid.receipt ? ` · ${aid.receipt}` : ""}</li>}
                 {aid.cosigned_by_name && <li>{t("steps.cosigned", { name: aid.cosigned_by_name })}</li>}
               </ol>
+              {aid.decision === "partial" && <p className="text-body-sm text-neutral-800">{t("tools.decision.partial", { asked: aid.requested_amount ? money(Number(aid.requested_amount), aid.currency ?? "USD") : "—" })}</p>}
+              {aid.comment && <p className="text-body-sm text-neutral-700">{aid.comment}</p>}
+              <PaymentTrail aid={{ ...aid, case_id: id, beneficiary_id: row.beneficiary_id }} files={data.files} changes={data.changes} people={beneficiary ? [beneficiary] : []} canEdit={can.money} formLabels={formLabels} t={tt} />
               {aid.pastor_note && <p className="text-body-sm text-neutral-700">{aid.pastor_note}</p>}
               {aid.status === "awaiting_pastor" && can.approve && (
-                <ActionForm action={pastorDecision.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.decide")} variant="secondary" connected>
-                  <div className="grid gap-3 md:grid-cols-3">
-                    <Select id={`pd_${aid.id}`} name="decision" label={t("aids.decision")} defaultValue="approve">
-                      <option value="approve">{t("aids.approve")}</option>
-                      <option value="refuse">{t("aids.refuse")}</option>
-                    </Select>
-                    <Input id={`pn_${aid.id}`} name="note" label={t("aids.note")} maxLength={600} className="md:col-span-2" />
-                  </div>
-                </ActionForm>
+                <DecisionForm id={`pd_${aid.id}`} action={pastorDecision.bind(null, aid.id)} formLabels={formLabels} labels={decisionLabels(tt, t("aids.decide"))} partners={data.partners} full={false} defaults={{ heading: aid.heading, mode: "cash", cash: aid.kind === "cash" }} />
               )}
               {aid.status === "granted" && can.treasurer && (
-                <ActionForm action={payAid.bind(null, aid.id)} labels={formLabels} submitLabel={aid.kind === "cash" ? t("aids.pay") : t("aids.handOver")} variant="secondary" connected>
-                  <div className="grid gap-3 md:grid-cols-3">
-                    <Input id={`po_${aid.id}`} name="paid_on" type="date" label={t("fields.date")} defaultValue={today} max={today} required />
-                    <Select id={`pm_${aid.id}`} name="mode" label={t("fields.mode")} defaultValue={aid.mode ?? "cash"}>
-                      {MODES.map((mode) => <option key={mode} value={mode}>{t(`modes.${mode}`)}</option>)}
-                    </Select>
-                    <Input id={`pr_${aid.id}`} name="receipt" label={t("fields.receipt")} maxLength={120} />
-                  </div>
-                </ActionForm>
+                <PayForm aid={{ ...aid, amount: aid.amount === null ? null : Number(aid.amount) }} fund={data.fund} today={today} formLabels={formLabels} t={tt} paidTo={row.type === "medical" ? details.provider : beneficiary?.full_name} />
               )}
               {aid.status === "paid" && can.lead && <ActionForm action={cosignAid.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.cosign")} variant="secondary" confirm={t("aids.cosignConfirm")} connected quiet />}
               {["awaiting_pastor", "granted"].includes(aid.status) && can.lead && (
@@ -278,30 +325,17 @@ export default async function SocialCasePage({ params, searchParams }: { params:
         {can.lead && !closed && !underWay && ["registered", "assessed", "deferred", "follow_up", "long_term"].includes(row.status) && (
           <details open={row.status === "assessed"}>
             <summary className="cursor-pointer text-body-sm font-medium text-link">{t("decision.propose")}</summary>
-            <ActionForm action={proposeAid.bind(null, id)} labels={formLabels} submitLabel={t("decision.submit")} connected resetOnSuccess>
-              <div className="grid gap-3 md:grid-cols-4">
-                <Select id="ad_kind" name="kind" label={t("decision.kind")} defaultValue="cash">
-                  <option value="cash">{t("decision.cash")}</option>
-                  <option value="in_kind">{t("aids.inKind")}</option>
-                </Select>
-                <Select id="ad_head" name="heading" label={t("fields.heading")} defaultValue={headingFor(row.type)}>
-                  {HEADINGS.map((heading) => <option key={heading} value={heading}>{t(`headings.${heading}`)}</option>)}
-                </Select>
-                <Input id="ad_amount" name="amount" inputMode="decimal" label={t("fields.amount")} />
-                <Select id="ad_cur" name="currency" label={t("fields.currency")} defaultValue="USD"><option value="USD">USD</option><option value="CDF">CDF</option></Select>
-                <Select id="ad_mode" name="mode" label={t("fields.mode")} defaultValue={row.type === "medical" ? "provider" : "cash"}>
-                  {MODES.map((mode) => <option key={mode} value={mode}>{t(`modes.${mode}`)}</option>)}
-                </Select>
-                <Input id="ad_desc" name="description" label={t("fields.description")} minLength={3} maxLength={600} required className="md:col-span-3" />
-              </div>
-              <p className="text-caption text-neutral-600">
-                {beneficiary?.team_member ? t("decision.teamMember") : t("decision.rule", { usd: money(s.threshold_usd, "USD"), cdf: money(s.threshold_cdf, "CDF") })}
-                {row.type === "urgent" ? ` ${t("decision.urgentLimit", { count: s.max_urgent_per_year })}` : ""}
-                {row.type === "bereavement" ? ` ${t("decision.scale", { member: money(Number(scale.member ?? 0), "USD"), spouse: money(Number(scale.spouse ?? 0), "USD"), parent: money(Number(scale.parent ?? 0), "USD") })}` : ""}
-              </p>
-              {suggested && <p className="text-body-sm font-semibold text-neutral-900">Aide suggérée : {suggested}.</p>}
-              {latest && <p className="text-caption text-neutral-600">{t("decision.assessorRule")}</p>}
-            </ActionForm>
+            <div className="mt-3 flex flex-col gap-3">
+            {board.budget && <p className="text-body-sm text-neutral-800">{t("tools.decision.envelope", { heading: t(`headings.${envelope}`), planned: money(planned, "USD"), used: money(used, "USD"), left: money(planned - used, "USD") })}</p>}
+            <p className="text-caption text-neutral-600">
+              {beneficiary?.team_member ? t("decision.teamMember") : t("decision.rule", { usd: money(s.threshold_usd, "USD"), cdf: money(s.threshold_cdf, "CDF") })}
+              {row.type === "urgent" ? ` ${t("decision.urgentLimit", { count: s.max_urgent_per_year })}` : ""}
+              {row.type === "bereavement" ? ` ${t("decision.scale", { member: money(Number(scale.member ?? 0), "USD"), spouse: money(Number(scale.spouse ?? 0), "USD"), parent: money(Number(scale.parent ?? 0), "USD") })}` : ""}
+            </p>
+            {suggested && <p className="text-body-sm font-semibold text-neutral-900">Aide suggérée : {suggested}.</p>}
+            {latest && <p className="text-caption text-neutral-600">{t("decision.assessorRule")}</p>}
+            <DecisionForm id="ad" action={decideCase.bind(null, id)} formLabels={formLabels} labels={decisionLabels(tt, t("decision.submit"))} partners={data.partners} full defaults={{ heading: envelope, mode: row.type === "medical" ? "provider" : "cash" }} />
+            </div>
           </details>
         )}
       </Panel>

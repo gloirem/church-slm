@@ -1,6 +1,6 @@
 import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
-import type { CampaignSummary, EvangelismDashboard, EvangelismTab } from "./model";
+import type { BudgetData, CampaignSummary, EvangelismDashboard, EvangelismTab, ReportData } from "./model";
 
 /** Everything the evangelism screens need for one tab, as far as this reader may see it. */
 export async function loadEvangelism(access: MembersAccess, year: number, tab: EvangelismTab, responseId: string | null) {
@@ -13,8 +13,8 @@ export async function loadEvangelism(access: MembersAccess, year: number, tab: E
   const [dashboard, campaigns, responses, strategies, plans, settings, ministries] = await Promise.all([
     canView && wants("overview") ? supabase.rpc("evangelism_dashboard", { p_organization_id: organizationId, p_year: year }) : Promise.resolve({ data: null }),
     supabase.from("evangelism_campaigns").select("id, title, category, branch_id, starts_on, ends_on, status, minors_involved, location").eq("organization_id", organizationId).order("starts_on", { ascending: false }).limit(200),
-    wants("followup", "field")
-      ? supabase.from("gospel_responses").select("id, reference, branch_id, campaign_id, responded_on, place, requests, full_name, phone, email, channel, language, age_band, guardian_consent, consent_follow_up, consent_withdrawn_at, follow_up_status, worker_person_id, due_on, person_id, prayer_request, recorded_by, recorded_by_name, anonymised_at").eq("organization_id", organizationId).order("responded_on", { ascending: false }).limit(300)
+    wants("followup")
+      ? supabase.from("gospel_responses").select("id, reference, branch_id, campaign_id, responded_on, place, requests, full_name, phone, email, channel, language, age_band, guardian_consent, consent_follow_up, consent_withdrawn_at, follow_up_status, worker_person_id, due_on, person_id, prayer_request, needs, sex, age_group, recorded_by, recorded_by_name, anonymised_at").eq("organization_id", organizationId).order("responded_on", { ascending: false }).limit(300)
       : Promise.resolve({ data: [] }),
     wants("strategy", "overview", "settings") ? supabase.from("evangelism_strategies").select("id, year, title, vision, objectives, target_reached, target_responses, target_followed, budget_usd, status, evaluation").eq("organization_id", organizationId).order("year", { ascending: false }) : Promise.resolve({ data: [] }),
     wants("strategy", "campaigns") ? supabase.from("evangelism_plans").select("id, strategy_id, branch_id, period, title, objectives, target_reached, target_responses, budget_usd, status").eq("organization_id", organizationId).order("period") : Promise.resolve({ data: [] }),
@@ -55,6 +55,33 @@ export async function loadEvangelism(access: MembersAccess, year: number, tab: E
   };
 }
 
+/** The timetable, the team, the budget and the monthly report, for the tab that shows them. */
+export async function loadEvangelismTools(access: MembersAccess, year: number, tab: EvangelismTab, people: string[], personQuery: string) {
+  const db = access.supabase!;
+  const org = access.organizationId!;
+  const wants = (...tabs: EvangelismTab[]) => tabs.includes(tab);
+  const view = access.can("evangelism.view");
+  const empty = Promise.resolve({ data: [] as never[] });
+  const [steps, budget, report, team, numbers, found, activities] = await Promise.all([
+    wants("followup", "reports") && people.length ? db.from("evangelism_steps").select("response_id, step, done_on, by_name").in("response_id", people.slice(0, 300)) : empty,
+    view && wants("budget", "overview") ? db.rpc("evangelism_budget", { p_organization_id: org, p_year: year }) : Promise.resolve({ data: null }),
+    view && wants("reports", "overview") ? db.rpc("evangelism_report", { p_organization_id: org, p_year: year }) : Promise.resolve({ data: null }),
+    view && wants("team") ? db.from("evangelism_team").select("id, branch_id, person_id, name, role, phone, active").eq("organization_id", org).order("active", { ascending: false }).order("name") : empty,
+    view && wants("team") ? db.rpc("evangelism_team_numbers", { p_organization_id: org, p_year: year }) : empty,
+    wants("team") && personQuery.trim().length >= 2 ? db.rpc("evangelism_people", { p_organization_id: org, p_query: personQuery.trim().slice(0, 60) }) : empty,
+    view && wants("reports") ? db.from("outreach_activities").select("campaign_id, activity_on, people_reached, decisions, reconciliations, tracts, bibles, prayers, testimony, cost, cost_currency, reported_by_name").eq("organization_id", org).gte("activity_on", `${year}-01-01`).lte("activity_on", `${year}-12-31`).order("activity_on").limit(2000) : empty,
+  ]);
+  return {
+    steps: steps.data ?? [],
+    budget: (budget.data ?? null) as unknown as BudgetData | null,
+    report: (report.data ?? null) as unknown as ReportData | null,
+    team: team.data ?? [],
+    numbers: new Map((numbers.data ?? []).map((row) => [row.id, row])),
+    found: found.data ?? [],
+    activities: activities.data ?? [],
+  };
+}
+
 /** One campaign with its places, teams, field work, reports, money and approval history. */
 export async function loadCampaign(access: MembersAccess, campaignId: string, personQuery: string) {
   if (!access.supabase || !access.organizationId) return null;
@@ -64,7 +91,7 @@ export async function loadCampaign(access: MembersAccess, campaignId: string, pe
   const [locations, assignments, activities, reports, approvals, summary, ministries, people, plans] = await Promise.all([
     supabase.from("campaign_locations").select("id, name, area, notes").eq("campaign_id", campaignId).order("name"),
     supabase.from("evangelism_assignments").select("id, ministry_id, person_id, location_id, on_date, responsibility, is_leader").eq("campaign_id", campaignId).order("on_date", { nullsFirst: true }),
-    supabase.from("outreach_activities").select("id, location_id, activity_on, people_reached, prayers, info_requests, decisions, team_present, notes, needs_pastor, reported_by_name").eq("campaign_id", campaignId).order("activity_on", { ascending: false }).limit(100),
+    supabase.from("outreach_activities").select("id, location_id, activity_on, people_reached, prayers, info_requests, decisions, team_present, notes, needs_pastor, reconciliations, tracts, bibles, testimony, cost, cost_currency, reported_by_name").eq("campaign_id", campaignId).order("activity_on", { ascending: false }).limit(100),
     supabase.from("campaign_reports").select("id, kind, report_on, summary, challenges, expenditure_usd, by_name").eq("campaign_id", campaignId).order("report_on", { ascending: false }),
     supabase.from("evangelism_approvals").select("id, decision, note, actor_name, created_at").eq("object_id", campaignId).order("created_at"),
     supabase.rpc("campaign_summary", { p_campaign: campaignId }),

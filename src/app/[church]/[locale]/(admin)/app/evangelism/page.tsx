@@ -24,6 +24,7 @@ import {
   purgeOldResponses,
   saveCampaign,
   saveEvangelismSettings,
+  saveNeeds,
   saveStrategy,
   setFollowUp,
   setReferral,
@@ -32,10 +33,11 @@ import {
 } from "@/modules/evangelism/actions";
 import { FieldForms } from "@/modules/evangelism/field-forms";
 import {
-  AGE_BANDS,
+  AGE_GROUPS,
   CATEGORIES,
   CHANNELS,
   EVANGELISM_TABS,
+  FIELD_REQUESTS,
   INTERACTION_KINDS,
   isEvangelismTab,
   LANGUAGES,
@@ -43,7 +45,6 @@ import {
   OPEN_FOLLOW_UP,
   PERIODS,
   REFERRAL_TARGETS,
-  REQUESTS,
   share,
   type EvangelismTab,
 } from "@/modules/evangelism/model";
@@ -51,7 +52,9 @@ import { DigitalView } from "@/modules/evangelism/digital-view";
 import { loadDigital, loadMissions, loadPrayer } from "@/modules/evangelism/extension-queries";
 import { MissionsView } from "@/modules/evangelism/missions-view";
 import { PrayerView } from "@/modules/evangelism/prayer-view";
-import { loadEvangelism } from "@/modules/evangelism/queries";
+import { loadEvangelism, loadEvangelismTools } from "@/modules/evangelism/queries";
+import { csv, stageOf, STEPS } from "@/modules/evangelism/timetable";
+import { Alerts, BudgetView, PersonSteps, ReportsView, TeamView, Timetable } from "@/modules/evangelism/tools-view";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -62,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const STATUS_TONE: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = { draft: "neutral", submitted: "warning", approved: "success", returned: "danger", completed: "info", cancelled: "neutral" };
+const STATUS_TONE: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = { draft: "neutral", submitted: "warning", approved: "success", returned: "danger", postponed: "warning", completed: "info", cancelled: "neutral" };
 
 /** Evangelism: counts for leadership, campaigns, follow-up of those who asked for it, the year's strategy, and the field. */
 export default async function EvangelismPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -80,7 +83,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
   if (!data) return <NoAccess />;
   const inField = data.fieldCount > 0;
   const allowed: EvangelismTab[] = EVANGELISM_TABS.filter((tab) =>
-    tab === "overview" || tab === "strategy"
+    tab === "overview" || tab === "strategy" || tab === "team" || tab === "budget" || tab === "reports"
       ? data.canView
       : tab === "campaigns"
         ? data.canView || inField
@@ -98,6 +101,13 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
   );
   if (allowed.length === 0) return <NoAccess />;
   const tab: EvangelismTab = allowed.includes(requested) ? requested : allowed[0];
+  const personQuery = typeof query.q === "string" ? query.q.slice(0, 60) : "";
+  // The contacts of the year go out only for those who coordinate the follow-up.
+  const contactRows = tab === "reports" && data.canManage ? (await loadEvangelism(access, year, "followup", null))?.responses.filter((row) => row.consent_follow_up && row.responded_on.startsWith(String(year))) ?? [] : [];
+  const people = tab === "reports" ? contactRows : data.responses;
+  const tools = await loadEvangelismTools(access, year, tab === "reports" && contactRows.length ? "reports" : tab, people.map((row) => row.id), personQuery);
+  const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string;
+  const shared = { tools, year, today, locale, formLabels, t: tt };
   const number = (value: number) => formatNumber(Math.round(value), locale);
   const pct = (value: number | null) => (value === null ? "—" : `${value}\u00a0%`);
   const usd = (value: number) => `${formatNumber(Math.round(value), locale)}\u00a0USD`;
@@ -133,6 +143,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
     return (
       <>
         {yearNav}
+        <Alerts tools={tools} locale={locale} t={tt} />
         <dl className="grid grid-cols-2 gap-3 xl:grid-cols-6 [&>*]:min-w-0">
           <Kpi label={t("kpi.reached")} value={number(d.reached)} note={t("kpi.selfReported")} />
           <Kpi label={t("kpi.responses")} value={number(d.responses)} note={t("kpi.decisions", { count: d.responses_by_request.decision ?? 0 })} />
@@ -301,10 +312,23 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
               {r.email && <div><dt className="inline text-neutral-600">{t("field.email")}&nbsp;: </dt><dd className="inline">{r.email}</dd></div>}
               {r.channel && <div><dt className="inline text-neutral-600">{t("field.channel")}&nbsp;: </dt><dd className="inline">{t(`channels.${r.channel}`)}</dd></div>}
               {r.language && <div><dt className="inline text-neutral-600">{t("field.language")}&nbsp;: </dt><dd className="inline">{t(`languages.${r.language}`)}</dd></div>}
+              {(r.age_group || r.sex) && <div><dt className="inline text-neutral-600">{t("field.ageBand")}&nbsp;: </dt><dd className="inline">{[r.sex ? t(r.sex === "F" ? "field.woman" : "field.man") : null, r.age_group ? t(`ageGroups.${r.age_group}`) : null].filter(Boolean).join(", ")}</dd></div>}
               {r.place && <div><dt className="inline text-neutral-600">{t("field.place")}&nbsp;: </dt><dd className="inline">{r.place}</dd></div>}
               {r.due_on && <div><dt className="inline text-neutral-600">{t("followup.due")}&nbsp;: </dt><dd className="inline">{day(r.due_on)}</dd></div>}
               <div><dt className="inline text-neutral-600">{t("followup.recordedBy")}&nbsp;: </dt><dd className="inline">{r.recorded_by_name}</dd></div>
             </dl>
+            {(r.needs || (data.canManage && !r.anonymised_at)) && (
+              <div className="flex flex-col gap-1 text-body-sm">
+                {r.needs && <p className="whitespace-pre-line text-neutral-800"><b>{t("field.needs")}&nbsp;: </b>{r.needs}</p>}
+                {!closed && (
+                  <details>
+                    <summary className="cursor-pointer text-caption font-medium text-link">{t("tools.steps.needsEdit")}</summary>
+                    <ActionForm action={saveNeeds.bind(null, r.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected><Textarea id="nd_text" name="needs" label={t("field.needs")} maxLength={1000} rows={2} defaultValue={r.needs ?? ""} /></ActionForm>
+                  </details>
+                )}
+              </div>
+            )}
+            <PersonSteps person={r} done={tools.steps} canTick={(data.canManage || r.worker_person_id === data.me) && !["declined", "closed"].includes(r.follow_up_status ?? "")} today={today} locale={locale} formLabels={formLabels} t={tt} />
             {r.prayer_request && <p className="rounded-md bg-neutral-50 p-3 text-body-sm whitespace-pre-line text-neutral-800">{r.prayer_request}</p>}
             {r.consent_withdrawn_at && <Notice tone="error">{t("followup.withdrawn")}</Notice>}
             {!r.consent_follow_up && !r.consent_withdrawn_at && <Notice tone="info">{t("followup.noConsentBody")}</Notice>}
@@ -392,6 +416,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
             )}
           </Panel>
         )}
+        {(data.canManage || mine.length > 0) && <Timetable people={data.canManage ? data.responses : mine} done={tools.steps} workers={new Map(data.workers.map((worker) => [worker.id, worker.name]))} canTick={(person) => data.canManage || person.worker_person_id === data.me} today={today} locale={locale} formLabels={formLabels} href={(id) => href("followup", `&r=${id}`)} t={tt} />}
         {mine.length > 0 && <Panel title={t("followup.mine", { count: mine.length })}>{list(mine, "")}</Panel>}
         {data.canManage && (
           <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
@@ -530,12 +555,24 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
           sendActivity: t("field.sendActivity"),
           responseTitle: t("field.responseTitle"),
           responseHelp: t("field.responseHelp"),
-          requests: Object.fromEntries(REQUESTS.map((request) => [request, t(`requests.${request}`)])),
+          requests: Object.fromEntries(FIELD_REQUESTS.map((request) => [request, t(`requests.${request}`)])),
           name: t("field.name"),
           consent: t("field.consent"),
           consentHelp: t("field.consentHelp"),
           ageBand: t("field.ageBand"),
-          ageBands: Object.fromEntries(AGE_BANDS.map((band) => [band, t(`ageBands.${band}`)])),
+          ageGroups: Object.fromEntries(AGE_GROUPS.map((group) => [group, t(`ageGroups.${group}`)])),
+          notSaid: t("ageBands.unknown"),
+          sex: t("field.sex"),
+          woman: t("field.woman"),
+          man: t("field.man"),
+          needs: t("field.needs"),
+          reconciliations: t("field.reconciliations"),
+          tracts: t("field.tracts"),
+          bibles: t("field.bibles"),
+          testimony: t("field.testimony"),
+          cost: t("field.cost"),
+          currency: t("campaign.currency"),
+          tooManyDecisions: t("field.tooManyDecisions"),
           guardian: t("field.guardian"),
           phone: t("field.phone"),
           email: t("field.email"),
@@ -570,7 +607,6 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
     </Panel>
   );
 
-  const personQuery = typeof query.q === "string" ? query.q.slice(0, 60) : "";
   const pick = (key: string) => (typeof query[key] === "string" && UUID_SCHEMA.safeParse(query[key]).success ? (query[key] as string) : null);
   const [missionData, prayerData, digitalData] = await Promise.all([
     tab === "missions" ? loadMissions(access, pick("m"), personQuery) : null,
@@ -582,11 +618,22 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
   const missions = () => (missionData ? <MissionsView access={access} data={missionData} year={year} locale={locale} today={today} formLabels={formLabels} personQuery={personQuery} yearNav={yearNav} /> : <NoAccess />);
   const prayer = () => (prayerData ? <PrayerView access={access} data={prayerData} year={year} locale={locale} today={today} formLabels={formLabels} /> : <NoAccess />);
   const digital = () => (digitalData ? <DigitalView access={access} data={digitalData} year={year} locale={locale} today={today} formLabels={formLabels} origin={origin} /> : <NoAccess />);
-  const sections: Record<EvangelismTab, () => React.ReactNode> = { overview, campaigns, missions, prayer, followup, digital, strategy, field, settings };
+  const team = () => <>{yearNav}<TeamView {...shared} canManage={data.canManage} branches={manageBranches} personQuery={personQuery} /></>;
+  const budget = () => <>{yearNav}<BudgetView {...shared} canSet={data.canManage && manageBranches.length === access.branches.length} branches={data.canManage ? manageBranches : []} /></>;
+  const reports = () => {
+    const sheet = contactRows.length
+      ? csv([
+          [t("field.date"), t("field.name"), t("field.phone"), t("field.place"), t("field.ageBand"), t("tools.reports.answer"), t("field.needs"), ...STEPS.map(({ step }) => t(`tools.steps.names.${step}`)), t("tools.steps.reached"), t("followup.status")],
+          ...contactRows.map((row) => [row.responded_on, row.full_name, row.phone, row.place, row.age_group ? t(`ageGroups.${row.age_group}`) : "", row.requests.map((request) => t(`requests.${request}`)).join(", "), row.needs, ...STEPS.map(({ step }) => tools.steps.find((mark) => mark.response_id === row.id && mark.step === step)?.done_on ?? ""), stageOf(row.id, tools.steps) >= 0 ? t(`tools.steps.names.${STEPS[stageOf(row.id, tools.steps)].step}`) : t("tools.steps.met"), row.follow_up_status ? t(`followStatus.${row.follow_up_status}`) : ""]),
+        ])
+      : null;
+    return <><div className="print:hidden">{yearNav}</div><ReportsView {...shared} titles={campaignTitle} categories={new Map(data.campaigns.map((row) => [row.id, row.category]))} contacts={sheet} /></>;
+  };
+  const sections: Record<EvangelismTab, () => React.ReactNode> = { team, budget, reports, overview, campaigns, missions, prayer, followup, digital, strategy, field, settings };
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1">
+      <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1 md:flex-wrap print:hidden">
         {allowed.map((value) => (
           <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
             {t(`tabs.${value}`)}

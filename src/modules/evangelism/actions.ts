@@ -4,8 +4,9 @@ import { refresh } from "next/cache";
 import * as z from "zod";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
+import { STEPS } from "./timetable";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
-import { AGE_BANDS, CATEGORIES, CHANNELS, INTERACTION_KINDS, LANGUAGES, MANUAL_FOLLOW_UP, MISSION_SCOPES, PARTICIPANT_ROLES, PARTNER_KINDS, PERIODS, PRAYER_CONFIDENTIALITY, REFERRAL_TARGETS, REQUESTS, RESOURCE_KINDS } from "./model";
+import { AGE_BANDS, AGE_GROUPS, BUDGET_LINES, CATEGORIES, CHANNELS, FIELD_REQUESTS, INTERACTION_KINDS, LANGUAGES, MANUAL_FOLLOW_UP, MISSION_SCOPES, PARTICIPANT_ROLES, PARTNER_KINDS, PERIODS, PRAYER_CONFIDENTIALITY, REFERRAL_TARGETS, RESOURCE_KINDS, TEAM_ROLES } from "./model";
 
 const validId = (id: string) => UUID_SCHEMA.safeParse(id).success;
 const uuid = z.string().refine(validId, "optionInvalid");
@@ -109,6 +110,19 @@ export async function decide(kind: string, id: string, formData: FormData): Prom
   return write(decisionSchema, formData, (context, values) => context.supabase.rpc("evangelism_decide", { p_type: kind, p_id: id, p_decision: values.decision, p_note: values.note }).then(done));
 }
 
+const noteSchema = z.object({ note: required(1000) });
+/** Puts off an approved outing, with the reason. */
+export async function postponeCampaign(campaignId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(campaignId)) return fail("invalid");
+  return write(noteSchema, formData, (context, values) => context.supabase.rpc("evangelism_postpone", { p_campaign: campaignId, p_note: values.note }).then(done));
+}
+const datesSchema = z.object({ starts_on: date, ends_on: date });
+export async function rescheduleCampaign(campaignId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(campaignId)) return fail("invalid");
+  if (String(formData.get("ends_on") ?? "") < String(formData.get("starts_on") ?? "")) return fail("invalid", { ends_on: "endBeforeStart" });
+  return write(datesSchema, formData, (context, values) => context.supabase.rpc("evangelism_reschedule", { p_campaign: campaignId, p_starts_on: values.starts_on, p_ends_on: values.ends_on }).then(done));
+}
+
 // Campaign set-up ---------------------------------------------------------------------------
 
 const locationSchema = z.object({ name: required(160), area: text(200), notes: text(1000) });
@@ -133,12 +147,48 @@ export async function addCampaignReport(campaignId: string, formData: FormData):
   if (!validId(campaignId)) return fail("invalid");
   return write(reportSchema, formData, (context, values) => context.supabase.from("campaign_reports").insert({ organization_id: context.organizationId, campaign_id: campaignId, ...values }).select("id").maybeSingle());
 }
-const requestSchema = z.object({ subject: required(120), beneficiary: text(160), currency: option(["USD", "CDF"] as const), amount: positive, due_on: optionalDate, justification: required(2000, 15) });
+const requestSchema = z.object({ line: option(BUDGET_LINES).default("misc"), subject: required(120, 5), beneficiary: text(160), currency: option(["USD", "CDF"] as const), amount: positive, due_on: optionalDate, justification: required(600, 15) });
 export async function requestCampaignFunds(campaignId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(campaignId)) return fail("invalid");
   return write(requestSchema, formData, (context, values) =>
-    context.supabase.rpc("evangelism_submit_request", { p_campaign: campaignId, p_subject: values.subject, p_beneficiary: values.beneficiary, p_currency: values.currency, p_amount: values.amount, p_due_on: values.due_on, p_justification: values.justification }),
+    context.supabase.rpc("evangelism_submit_request", { p_campaign: campaignId, p_subject: values.subject, p_beneficiary: values.beneficiary, p_currency: values.currency, p_amount: values.amount, p_due_on: values.due_on, p_justification: values.justification, p_line: values.line }),
   );
+}
+/** A need of the department itself, without an outing. */
+export async function requestFunds(formData: FormData): Promise<ActionResult> {
+  return write(requestSchema.extend({ branch_id: uuid }), formData, (context, values) =>
+    context.supabase.rpc("evangelism_request_funds", { p_branch: values.branch_id, p_line: values.line, p_subject: values.subject, p_beneficiary: values.beneficiary, p_currency: values.currency, p_amount: values.amount, p_due_on: values.due_on, p_justification: values.justification }),
+  );
+}
+const budgetSchema = z.object(Object.fromEntries(BUDGET_LINES.map((line) => [line, money])));
+export async function saveBudget(year: number, formData: FormData): Promise<ActionResult> {
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) return fail("invalid");
+  return write(budgetSchema, formData, (context, values) =>
+    context.supabase.from("evangelism_budget_lines").upsert(BUDGET_LINES.map((line) => ({ organization_id: context.organizationId, year, line, planned_usd: (values as Record<string, number | null>)[line] ?? 0 })), { onConflict: "organization_id,year,line" }).then(done),
+  );
+}
+
+// Team ---------------------------------------------------------------------------------------
+
+const teamSchema = z.object({ branch_id: uuid, person_id: optionalUuid, name: text(160), role: option(TEAM_ROLES), phone: text(40), active: checked });
+export async function saveTeamMember(memberId: string | null, formData: FormData): Promise<ActionResult> {
+  if (memberId !== null && !validId(memberId)) return fail("invalid");
+  return write(teamSchema, formData, async (context, values) => {
+    let name = values.name;
+    if (values.person_id) {
+      const { data } = await context.supabase.rpc("evangelism_person_names", { p_organization_id: context.organizationId, p_ids: [values.person_id] });
+      name = data?.[0]?.name ?? name;
+    }
+    if (!name || name.length < 2) return { error: { code: "23514", message: "name" } };
+    const row = { branch_id: values.branch_id, person_id: values.person_id, name, role: values.role, phone: values.phone, active: values.active };
+    return memberId
+      ? context.supabase.from("evangelism_team").update(row).eq("id", memberId).select("id").maybeSingle()
+      : context.supabase.from("evangelism_team").insert({ organization_id: context.organizationId, ...row }).select("id").maybeSingle();
+  });
+}
+export async function removeTeamMember(memberId: string): Promise<ActionResult> {
+  if (!validId(memberId)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("evangelism_team").delete().eq("id", memberId).select("id").maybeSingle());
 }
 
 // Field: called by the offline queue with plain objects --------------------------------------
@@ -157,6 +207,12 @@ const activitySchema = z.object({
   team_present: count(10_000),
   notes: text(2000),
   needs_pastor: checked,
+  reconciliations: count(1_000_000),
+  tracts: count(1_000_000),
+  bibles: count(1_000_000),
+  testimony: text(4000),
+  cost: money,
+  cost_currency: option(["USD", "CDF"] as const).default("USD"),
 });
 export async function recordActivity(input: Record<string, unknown>): Promise<FieldResult> {
   const parsed = activitySchema.safeParse(input);
@@ -164,6 +220,7 @@ export async function recordActivity(input: Record<string, unknown>): Promise<Fi
   const context = await staffContext();
   if (!context.ok) return { ok: false, error: "signedOut" };
   const values = parsed.data;
+  if ((values.decisions ?? 0) > (values.people_reached ?? 0)) return { ok: false, error: "refused" };
   const { error } = await context.supabase.from("outreach_activities").upsert(
     {
       organization_id: context.organizationId,
@@ -172,6 +229,9 @@ export async function recordActivity(input: Record<string, unknown>): Promise<Fi
       prayers: values.prayers ?? 0,
       info_requests: values.info_requests ?? 0,
       decisions: values.decisions ?? 0,
+      reconciliations: values.reconciliations ?? 0,
+      tracts: values.tracts ?? 0,
+      bibles: values.bibles ?? 0,
     },
     { onConflict: "organization_id,client_ref", ignoreDuplicates: true },
   );
@@ -185,7 +245,7 @@ const responseSchema = z.object({
   client_ref: uuid,
   responded_on: date,
   place: text(200),
-  requests: z.array(option(REQUESTS)).min(1, "required"),
+  requests: z.array(option(FIELD_REQUESTS)).min(1, "required"),
   full_name: text(160),
   phone: text(40),
   email: z.string().trim().max(200).default("").pipe(z.string().regex(/^([^\s@]+@[^\s@]+\.[^\s@]+)?$/, "emailInvalid")).transform((value) => value || null),
@@ -195,6 +255,9 @@ const responseSchema = z.object({
   guardian_consent: checked,
   consent_follow_up: checked,
   prayer_request: text(1000),
+  needs: text(1000),
+  sex: z.string().default("").transform((value) => (value === "F" || value === "M" ? value : null)),
+  age_group: z.string().default("").transform((value) => ((AGE_GROUPS as readonly string[]).includes(value) ? value : null)),
 });
 export async function recordResponse(input: Record<string, unknown>): Promise<FieldResult> {
   const parsed = responseSchema.safeParse(input);
@@ -257,6 +320,17 @@ const referralStatusSchema = z.object({ status: option(["started", "declined"] a
 export async function setReferral(referralId: string, formData: FormData): Promise<ActionResult> {
   if (!validId(referralId)) return fail("invalid");
   return write(referralStatusSchema, formData, (context, values) => context.supabase.from("discipleship_referrals").update(values).eq("id", referralId).select("id").maybeSingle());
+}
+
+/** Ticks a step of the timetable with its date; an empty date clears it. */
+export async function setStep(responseId: string, step: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(responseId) || !STEPS.some((row) => row.step === step)) return fail("invalid");
+  return write(z.object({ done_on: optionalDate }), formData, (context, values) => context.supabase.rpc("evangelism_step", { p_response: responseId, p_step: step, p_done_on: values.done_on }).then(done));
+}
+const needsSchema = z.object({ needs: text(1000) });
+export async function saveNeeds(responseId: string, formData: FormData): Promise<ActionResult> {
+  if (!validId(responseId)) return fail("invalid");
+  return write(needsSchema, formData, (context, values) => context.supabase.from("gospel_responses").update(values).eq("id", responseId).select("id").maybeSingle());
 }
 
 // Settings --------------------------------------------------------------------------------

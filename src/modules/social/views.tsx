@@ -14,6 +14,7 @@ import { addRegisterEntry, auditRegisters, recordDisbursement, reviewRegisterEnt
 import { EXIT_REASONS, HEADINGS, MODES, REGISTERS, type socialAbilities, type SocialDashboard } from "./model";
 import type { loadSocialExtra } from "./queries";
 import { addDays, budgetByHeading, lastDay, MANUAL, monday, monthlyDates, occurrences, REPORT_TEXTS, shiftMonth, type Recurring, type SocialEvent } from "./schedule";
+import { PaidToFields } from "./payment";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 /** Screens carried over from the church's "Social SLM" tool. Their wording is the tool's own. */
@@ -28,7 +29,7 @@ export interface ViewProps {
   today: string;
   /** Pastors and the team see names here; the page already keeps everyone else out. */
   formLabels: ActionFormLabels;
-  t: (key: string) => string;
+  t: (key: string, values?: Record<string, string | number>) => string;
   link: (tab: string, params?: Record<string, string>) => string;
 }
 
@@ -132,15 +133,16 @@ export function ScheduleView({ extra, board, can, people, year, month, today, fo
                         <input type="hidden" name="amount" value={String(need.amount)} />
                         <input type="hidden" name="currency" value={need.currency} />
                         <div className="grid gap-3 md:grid-cols-4">
-                          <Select id={`sc_b_${need.id}${on}`} name="beneficiary_id" label="Bénéficiaire" defaultValue={need.beneficiary_ids[0] ?? ""}>
+                          <Select id={`sc_b_${need.id}${on}`} name="beneficiary_id" label="Bénéficiaire" defaultValue={need.beneficiary_ids[0] ?? ""} required>
                             <option value="">—</option>
                             {people.filter((row) => !row.archived_at).map((row) => <option key={row.id} value={row.id}>{row.full_name}</option>)}
                           </Select>
                           <Input id={`sc_d_${need.id}${on}`} name="paid_on" type="date" label="Payé le" defaultValue={today} max={today} required />
                           <Select id={`sc_m_${need.id}${on}`} name="mode" label="Mode" defaultValue="cash">{MODES.filter((mode) => mode !== "in_kind").map((mode) => <option key={mode} value={mode}>{t(`modes.${mode}`)}</option>)}</Select>
                           <Input id={`sc_r_${need.id}${on}`} name="receipt" label="Pièce ou reçu" maxLength={120} />
+                          <PaidToFields id={`sc_${need.id}${on}`} t={t} />
                         </div>
-                        <Input id={`sc_o_${need.id}${on}`} name="description" label="Objet" defaultValue={`${need.label}, ${monthName(on.slice(0, 7))}`} minLength={3} maxLength={600} required />
+                        <Input id={`sc_o_${need.id}${on}`} name="description" label="Objet" defaultValue={`${need.label}, ${monthName(on.slice(0, 7))}`} minLength={10} maxLength={600} required />
                       </ActionForm>
                     </details>
                   ) : null

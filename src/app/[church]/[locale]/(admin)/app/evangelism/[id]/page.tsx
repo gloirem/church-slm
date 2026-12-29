@@ -14,8 +14,9 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
-import { addAssignment, addCampaignReport, addLocation, decide, removeAssignment, requestCampaignFunds, saveCampaign, submitForApproval } from "@/modules/evangelism/actions";
+import { addAssignment, addCampaignReport, addLocation, decide, postponeCampaign, removeAssignment, requestCampaignFunds, rescheduleCampaign, saveCampaign, submitForApproval } from "@/modules/evangelism/actions";
 import { CATEGORIES, share } from "@/modules/evangelism/model";
+import { LineSelect } from "@/modules/evangelism/tools-view";
 import { loadCampaign } from "@/modules/evangelism/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
@@ -55,7 +56,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
       <PageHeader title={c.title} description={[t(`categories.${c.category}`), branch, `${day(c.starts_on)} – ${day(c.ends_on)}`, c.location].filter(Boolean).join(" · ")} />
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/app/evangelism?tab=campaigns" className="text-body-sm text-link underline-offset-2 hover:underline">← {t("campaign.back")}</Link>
-        <Badge tone={c.status === "approved" ? "success" : c.status === "returned" ? "danger" : c.status === "submitted" ? "warning" : "neutral"}>{t(`statuses.${c.status}`)}</Badge>
+        <Badge tone={c.status === "approved" ? "success" : c.status === "returned" ? "danger" : ["submitted", "postponed"].includes(c.status) ? "warning" : "neutral"}>{t(`statuses.${c.status}`)}</Badge>
         {c.minors_involved && <Badge tone="warning">{t("campaigns.minors")}</Badge>}
       </div>
 
@@ -136,7 +137,19 @@ export default async function CampaignPage({ params, searchParams }: { params: P
               <Input id="ap_note" name="note" label={t("approval.note")} maxLength={1000} />
             </ActionForm>
           )}
-          {manage && ["approved", "submitted", "draft", "returned"].includes(c.status) && (
+          {manage && c.status === "approved" && (
+            <details>
+              <summary className="cursor-pointer text-body-sm font-medium text-link">{t("tools.postpone.title")}</summary>
+              <ActionForm action={postponeCampaign.bind(null, c.id)} labels={formLabels} submitLabel={t("tools.postpone.submit")} variant="secondary" connected><Input id="pp_note" name="note" label={t("tools.postpone.reason")} maxLength={1000} required /></ActionForm>
+            </details>
+          )}
+          {manage && c.status === "postponed" && (
+            <ActionForm action={rescheduleCampaign.bind(null, c.id)} labels={formLabels} submitLabel={t("tools.postpone.reschedule")} connected>
+              <p className="text-body-sm text-neutral-700">{t("tools.postpone.body")}</p>
+              <div className="grid grid-cols-2 gap-3"><Input id="rs_start" name="starts_on" type="date" label={t("fields.start")} min={today} required /><Input id="rs_end" name="ends_on" type="date" label={t("fields.end")} min={today} required /></div>
+            </ActionForm>
+          )}
+          {manage && ["approved", "submitted", "draft", "returned", "postponed"].includes(c.status) && (
             <details>
               <summary className="cursor-pointer text-body-sm font-medium text-link">{c.status === "approved" ? t("campaign.close") : t("campaign.cancel")}</summary>
               <ActionForm action={decide.bind(null, "campaign", c.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>
@@ -215,7 +228,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
       <Panel title={t("campaign.fieldWork")} description={t("campaign.fieldWorkBody")}>
         {data.activities.length === 0 ? <p className="text-body-sm text-neutral-600">{t("campaign.noActivities")}</p> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-body-sm tabular-nums">
+            <table className="w-full min-w-[820px] text-body-sm tabular-nums">
               <thead>
                 <tr className="border-b border-neutral-200 text-left text-caption tracking-wide text-neutral-600 uppercase">
                   <th className="py-2 pr-3 font-medium">{t("field.date")}</th>
@@ -223,6 +236,9 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                   <th className="px-3 py-2 text-right font-medium">{t("field.reached")}</th>
                   <th className="px-3 py-2 text-right font-medium">{t("field.prayers")}</th>
                   <th className="px-3 py-2 text-right font-medium">{t("field.decisions")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("field.reconciliations")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("tools.reports.columns.literature")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t("field.cost")}</th>
                   <th className="py-2 pl-3 font-medium">{t("campaign.by")}</th>
                 </tr>
               </thead>
@@ -234,11 +250,20 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                     <td className="px-3 py-2 text-right">{row.people_reached}</td>
                     <td className="px-3 py-2 text-right">{row.prayers}</td>
                     <td className="px-3 py-2 text-right">{row.decisions}</td>
+                    <td className="px-3 py-2 text-right">{row.reconciliations}</td>
+                    <td className="px-3 py-2 text-right">{row.tracts + row.bibles}</td>
+                    <td className="px-3 py-2 text-right">{row.cost === null ? "—" : `${formatNumber(Number(row.cost), locale)}\u00a0${row.cost_currency}`}</td>
                     <td className="py-2 pl-3 text-neutral-600">{row.reported_by_name}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {data.activities.some((row) => row.testimony) && (
+          <div className="flex flex-col gap-3">
+            <h3 className="text-body font-bold text-neutral-900">{t("field.testimony")}</h3>
+            {data.activities.filter((row) => row.testimony).map((row) => <p key={row.id} className="border-l-4 border-brand pl-4 text-body whitespace-pre-line text-neutral-900">{row.testimony}<span className="block text-caption text-neutral-600">{day(row.activity_on)} · {row.reported_by_name}</span></p>)}
           </div>
         )}
         {["approved", "completed"].includes(c.status) && <Link href="/app/evangelism?tab=field" className={buttonClasses("secondary", "self-start")}>{t("campaign.toField")}</Link>}
@@ -295,13 +320,14 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                 <summary className="cursor-pointer text-body-sm font-medium text-link">{t("campaign.askFunds")}</summary>
                 <ActionForm action={requestCampaignFunds.bind(null, c.id)} labels={formLabels} submitLabel={t("campaign.sendRequest")} confirm={t("campaign.sendRequestConfirm")} connected resetOnSuccess>
                   <div className="grid gap-3 md:grid-cols-3">
-                    <Input id="fr_subject" name="subject" label={t("campaign.subject")} maxLength={120} required />
+                    <LineSelect id="fr_line" t={t as unknown as (key: string) => string} />
+                    <Input id="fr_subject" name="subject" label={t("campaign.subject")} minLength={5} maxLength={120} required />
                     <Input id="fr_amount" name="amount" inputMode="decimal" label={t("campaign.amount")} required />
                     <Select id="fr_cur" name="currency" label={t("campaign.currency")} defaultValue="USD"><option value="USD">USD</option><option value="CDF">CDF</option></Select>
                     <Input id="fr_benef" name="beneficiary" label={t("campaign.payee")} maxLength={160} />
-                    <Input id="fr_due" name="due_on" type="date" label={t("campaign.dueOn")} />
+                    <Input id="fr_due" name="due_on" type="date" label={t("campaign.dueOn")} min={today} />
                   </div>
-                  <Textarea id="fr_just" name="justification" label={t("campaign.justification")} minLength={15} maxLength={2000} rows={2} required />
+                  <Textarea id="fr_just" name="justification" label={t("campaign.justification")} minLength={15} maxLength={600} rows={2} required />
                 </ActionForm>
               </details>
             ) : (

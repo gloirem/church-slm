@@ -710,7 +710,11 @@
       "beforeBirth": "This date is before the birth.",
       "baptismAge": "Baptism before the age of 5: check the dates.",
       "childrenCount": "Check the number of children: too high, or lower than the children listed.",
-      "samePhone": "This is the member’s number: give the spouse’s, or leave it empty."
+      "samePhone": "This is the member’s number: give the spouse’s, or leave it empty.",
+      "aboveAmount": "must be more than the amount granted",
+      "aboveReached": "more than the people reached",
+      "noTransfer": "Finances has not transferred this amount to the social fund’s cash box yet. Ask for the transfer, then validate.",
+      "noStock": "The store does not hold that much. Check the quantities."
     },
     "status": {
       "draft": "Draft",
@@ -4961,6 +4965,22 @@
           "duties": "Check the journal and balances afterwards\nCheck the history of changes\nReport to the council, with no power to act"
         }
       }
+    },
+    "social": {
+      "title": "Social care {year}",
+      "body": "Totals of the department, without any name.",
+      "spent": "Aid paid ({count})",
+      "fund": "{name}: {usd} and {cdf} in hand.",
+      "noFund": "The social fund’s cash box is not chosen yet (Social care, Settings).",
+      "headings": {
+        "bereavement": "Bereavement",
+        "medical": "Illness",
+        "schooling": "School fees",
+        "other": "Other assistance",
+        "christmas": "Christmas parcels",
+        "reserve": "Emergency reserve",
+        "operations": "Running costs"
+      }
     }
   },
   "ministries": {
@@ -5430,13 +5450,14 @@
       "people": "Beneficiaries",
       "registers": "Registers",
       "store": "Store",
-      "budget": "Budget and fund",
+      "budget": "Budget",
       "settings": "Settings",
       "statement": "Monthly statement",
       "calendar": "Calendar",
       "report": "Yearly report",
-      "oncall": "On call",
-      "guide": "Procedures"
+      "oncall": "Team and on call",
+      "guide": "Procedures",
+      "fund": "Social fund"
     },
     "roles": {
       "leader": "Department leader",
@@ -5627,7 +5648,8 @@
       "church": "Church",
       "government": "Public service",
       "business": "Business",
-      "other": "Other"
+      "other": "Other",
+      "employment": "Jobs and training"
     },
     "scale": {
       "member": "member",
@@ -5660,7 +5682,10 @@
       "countersigned": "Payment countersigned",
       "aid_cancelled": "Aid cancelled",
       "step_done": "Step done",
-      "step_reopened": "Step reopened"
+      "step_reopened": "Step reopened",
+      "visited": "Visit recorded",
+      "visited_danger": "Visit recorded, danger reported to the pastor",
+      "danger_cleared": "Danger dealt with"
     },
     "kpi": {
       "fundUsd": "Social fund (USD)",
@@ -5680,7 +5705,8 @@
       "cosign": "Payments to countersign",
       "late": "Cases past their answer date",
       "followups": "Follow-up visits within 7 days",
-      "reviews": "Register entries to review"
+      "reviews": "Register entries to review",
+      "income": "Money received to validate"
     },
     "charts": {
       "spending": "Aid by heading",
@@ -5832,7 +5858,7 @@
       "otherCases": "Other cases"
     },
     "grid": {
-      "title": "Visit and assessment grid",
+      "title": "Assessment grid",
       "body": "Nine criteria scored 0 to 3 (27 points). Recommended, optional.",
       "none": "No grid yet.",
       "fill": "Fill in the grid",
@@ -5929,6 +5955,226 @@
       "scale": "Bereavement scale",
       "split": "Fund split (must total 100%)",
       "edit": "Edit the rules"
+    },
+    "tools": {
+      "yes": "yes",
+      "no": "no",
+      "total": "Total",
+      "danger": {
+        "alert": "Danger reported on {date}: {name}. Act without delay.",
+        "title": "Danger reported on {date}",
+        "act": "Alert the pastor without delay. If a life is at stake, first bring the person to safety.",
+        "clear": "The danger is dealt with",
+        "done": "What was done"
+      },
+      "visit": {
+        "title": "Visits",
+        "body": "Form 2: what the team saw on the spot, always two together.",
+        "none": "No visit yet.",
+        "add": "Record a visit",
+        "submit": "Save the visit",
+        "place": "Place",
+        "places": {
+          "home": "Home",
+          "hospital": "Hospital",
+          "prison": "Prison",
+          "church": "Church",
+          "other": "Other"
+        },
+        "visitors": "Visitors",
+        "pair": "Both names, separated by a comma",
+        "observations": "Living conditions observed",
+        "needs": "Needs expressed and seen",
+        "priority": "Recommended priority",
+        "priorityHelper": "It becomes the priority of the case.",
+        "dangerBox": "Someone is in danger: report it to the pastor",
+        "advised": "Advised priority: {priority}",
+        "danger": "Danger",
+        "by": "Visitors: {visitors}. Written by {name}."
+      },
+      "decision": {
+        "outcomes": {
+          "full": "Granted",
+          "partial": "Granted in part",
+          "deferred": "Put off, papers missing",
+          "refused": "Refused",
+          "referred": "Referred to a partner"
+        },
+        "amount": "Amount granted",
+        "requested": "Amount asked",
+        "comment": "Comment",
+        "reason": "Reason",
+        "partner": "Partner",
+        "partial": "Granted in part. Amount asked: {asked}.",
+        "envelope": "“{heading}” envelope: {planned} set aside for needs, {used} used, {left} left."
+      },
+      "pay": {
+        "paidTo": "Handed to",
+        "acknowledged": "Receipt signed by the person",
+        "room": "Available on “{heading}”: {amount}.",
+        "short": "Not enough: the payment will be refused.",
+        "threshold": "For a one-off aid up to {usd} or {cdf}. Above that, open a case."
+      },
+      "trail": {
+        "missing": "To complete: {list}",
+        "traced": "Complete",
+        "signed": "Receipt signed",
+        "unsigned": "Receipt not signed",
+        "paidTo": "Handed to {name}",
+        "complete": "Complete this payment",
+        "see": "See the receipt",
+        "photos": "{count, plural, one {# photo} other {# photos}}",
+        "kept": "The earlier value and your name stay written.",
+        "fields": {
+          "beneficiary": "Beneficiary",
+          "description": "Purpose",
+          "receipt": "Document or receipt",
+          "paid_to": "Handed to",
+          "acknowledged": "Receipt signed"
+        },
+        "photoTitle": "Photos of the receipt",
+        "photoNone": "No photo.",
+        "photoAdd": "Add a photo of the receipt",
+        "photoSaving": "Sending…",
+        "photoFailed": "The photo was not saved. Try again.",
+        "photoOpen": "Open",
+        "photoClose": "Close"
+      },
+      "income": {
+        "new": "Record money received",
+        "body": "It counts in the fund once a leader who did not record it has validated it.",
+        "submit": "Save",
+        "source": "Source",
+        "sources": {
+          "offering": "Monthly social offering",
+          "allocation": "Budget allocation from Finances",
+          "gift": "Specific gift",
+          "collection": "Special collection",
+          "fundraising": "Fundraising"
+        },
+        "use": "Use",
+        "shared": "Shared by the voted parts",
+        "only": "Only: {heading}",
+        "note": "Note",
+        "waiting": "Money to validate ({count})",
+        "waitingBody": "They do not count in the fund yet.",
+        "other": "You recorded it: another leader validates it.",
+        "validate": "Validate",
+        "reason": "Reason, if you refuse",
+        "allocationHint": "Validate once Finances has transferred this amount to the fund’s cash box: it is counted only once.",
+        "pending": "To validate"
+      },
+      "fund": {
+        "period": "Period",
+        "wholeYear": "Year {year}",
+        "journal": "Finance entry",
+        "noAccount": "Choose the social fund’s cash box in the Settings tab: it is needed to validate money and to pay.",
+        "allocation": "{year} allocation received",
+        "toValidate": "Money to validate",
+        "headings": "Available and {year} budget by heading",
+        "headingsBody": "Money received is shared by the voted parts, unless given for one heading. A heading never pays more than it holds; payments still to countersign are already deducted.",
+        "nothingReceived": "Nothing has been received in {year} yet. Record the allocation from Finances, then a leader validates it: the headings then fill up.",
+        "columns": {
+          "share": "Share",
+          "roomUsd": "Available $",
+          "roomCdf": "Available FC",
+          "budget": "Budget",
+          "received": "Received",
+          "spent": "Paid",
+          "left": "Budget left"
+        }
+      },
+      "shares": {
+        "title": "Where the aid goes, {period}",
+        "none": "No payment or request over this period.",
+        "top": "“{heading}” has the strongest demand: {amount}, or {share}% of payments ({count, plural, one {# payment} other {# payments}}).",
+        "part": "{share}% of the total",
+        "count": "{count, plural, =0 {no payment} one {# payment} other {# payments}}",
+        "average": "average {amount}",
+        "requests": "{count, plural, one {# request received} other {# requests received}}",
+        "total": "Total: {amount} in {count, plural, =0 {no payment} one {# payment} other {# payments}} ($1 = {rate} FC)."
+      },
+      "register": {
+        "title": "Fund register, {period}",
+        "inUsd": "In, dollars",
+        "outUsd": "Out, dollars",
+        "inCdf": "In, francs",
+        "outCdf": "Out, francs",
+        "traced": "Payments that say who was helped and why: {done} of {count}.",
+        "useFilter": "See the others with “To complete”.",
+        "none": "Nothing to show here.",
+        "filters": {
+          "all": "All",
+          "in": "In",
+          "out": "Out",
+          "pending": "Waiting",
+          "fill": "To complete"
+        }
+      },
+      "never": {
+        "title": "Never helped ({count})",
+        "body": "Registered people who have received neither money nor goods yet."
+      },
+      "partner": {
+        "terms": "Agreed terms"
+      },
+      "store": {
+        "other": "Other movement or new article",
+        "why": "Why (loss, correction…)"
+      },
+      "gift": {
+        "title": "Receive a gift",
+        "submit": "Save the gift",
+        "kind": "Kind of gift",
+        "goods": "Goods",
+        "cash": "Money",
+        "donorHelper": "Anonymous if left empty",
+        "receivedWith": "Received with (second person)",
+        "unitHelper": "Bags, boxes, pieces…",
+        "expires": "Use before",
+        "value": "Estimated value",
+        "wish": "Donor’s wish",
+        "free": "Free",
+        "receiptGiven": "A receipt was given to the donor",
+        "for": "for: {heading}",
+        "with": "received with {name}",
+        "receiptYes": "receipt given",
+        "receiptNo": "receipt still to give"
+      },
+      "give": {
+        "title": "Hand out",
+        "body": "Hand over two together, discreetly. Choose a registered person, or write the name of the household.",
+        "household": "Or household not registered",
+        "item": "Article {n}",
+        "submit": "Save the distribution",
+        "unsigned": "receipt to sign",
+        "sign": "The receipt is signed"
+      },
+      "team": {
+        "title": "Team and confidentiality commitment",
+        "body": "Every worker signs the commitment and the code of conduct before serving.",
+        "count": "{done} of {count} have signed.",
+        "read": "Read the commitment and the code of conduct",
+        "none": "Nobody in the team. Add members in Departments.",
+        "signed": "Signed on {date}",
+        "unsigned": "Not signed yet",
+        "paper": "Signed on paper, noted by {name}",
+        "sign": "Sign",
+        "agree": "I commit to confidentiality and to the code of conduct, during and after my service.",
+        "onPaper": "Signed on paper",
+        "date": "Signed on",
+        "withdraw": "Withdraw the signature",
+        "withdrawConfirm": "Withdraw the signed commitment of {name}?",
+        "rules": {
+          "r1": "Serve with love, humility and fairness.",
+          "r2": "Keep things confidential, even after your service ends.",
+          "r3": "Never accept a gift, money or a favour from someone who is helped.",
+          "r4": "Never promise help before the decision.",
+          "r5": "Visit two together, never alone with a child or a vulnerable person.",
+          "r6": "Account for every sum and every item received or handed over.",
+          "r7": "Report without delay any danger, abuse or irregularity."
+        }
+      }
     }
   },
   "evangelism": {
@@ -5949,7 +6195,10 @@
       "settings": "Settings",
       "missions": "Missions",
       "prayer": "Prayer",
-      "digital": "Digital"
+      "digital": "Digital",
+      "team": "Team",
+      "budget": "Budget",
+      "reports": "Reports"
     },
     "statuses": {
       "draft": "Draft",
@@ -5957,14 +6206,17 @@
       "approved": "Approved",
       "returned": "Returned",
       "completed": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "postponed": "Postponed"
     },
     "decisions": {
       "submitted": "Submitted for approval",
       "approved": "Approved",
       "returned": "Returned for changes",
       "completed": "Closed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "postponed": "Postponed",
+      "rescheduled": "New dates"
     },
     "categories": {
       "street": "Street evangelism",
@@ -5976,13 +6228,21 @@
       "church_planting": "Church planting",
       "mission_trip": "Mission trip",
       "digital": "Digital evangelism",
-      "seasonal": "Seasonal campaign"
+      "seasonal": "Seasonal campaign",
+      "hospital": "Hospital",
+      "prison": "Prison",
+      "market": "Market",
+      "media": "Radio, television or social media",
+      "village": "Village",
+      "other": "Other"
     },
     "requests": {
       "prayer": "Prayer",
       "information": "Information about the church",
       "decision": "Decision for Christ",
-      "follow_up": "To be contacted"
+      "follow_up": "To be contacted",
+      "reconciliation": "Reconciliation, coming back to faith",
+      "churched": "Already in a church"
     },
     "followStatus": {
       "awaiting_assignment": "To assign",
@@ -6296,7 +6556,17 @@
         "invalid": "Check the fields.",
         "refused": "Refused by the church's rules.",
         "failed": "Could not send, try again."
-      }
+      },
+      "sex": "Sex",
+      "woman": "Woman",
+      "man": "Man",
+      "needs": "Prayer or social needs",
+      "reconciliations": "Reconciliations",
+      "tracts": "Tracts given",
+      "bibles": "Bibles given",
+      "testimony": "Testimonies",
+      "cost": "Actual cost",
+      "tooManyDecisions": "There cannot be more decisions than people reached."
     },
     "settings": {
       "title": "Settings",
@@ -6491,6 +6761,137 @@
       "archived": "Withdrawn",
       "archive": "Withdraw",
       "restore": "Restore"
+    },
+    "ageGroups": {
+      "child": "Child (under 12)",
+      "teen": "Teenager (12 to 17)",
+      "young": "Young adult (18 to 35)",
+      "adult": "Adult (36 to 59)",
+      "senior": "60 and over"
+    },
+    "tools": {
+      "total": "Total",
+      "alerts": {
+        "title": "To do",
+        "report": "Results",
+        "reportBody": "Ended on {date}: say whether it took place, with its figures, then close it.",
+        "budget": "Budget",
+        "budgetBody": "Outing on {date}, {amount} planned and not yet asked from Finances."
+      },
+      "postpone": {
+        "title": "Postpone the outing",
+        "submit": "Postpone",
+        "reason": "Why",
+        "reschedule": "Set the new dates",
+        "body": "The approval stands: choose the new dates."
+      },
+      "steps": {
+        "title": "Next follow-up actions ({count})",
+        "body": "Call within 2 days, visit within 7, class within 30, baptism within 90, joining within 120, counted from the meeting.",
+        "none": "Nobody to follow up.",
+        "toDo": "To do",
+        "names": {
+          "call": "First call",
+          "visit": "Home visit",
+          "class": "New believers’ class",
+          "baptism": "Baptism",
+          "joined": "Joined the church"
+        },
+        "late": "{count} late",
+        "before": "before {date}",
+        "noWorker": "nobody follows them yet",
+        "tick": "Done",
+        "path": "Follow-up path",
+        "doneOn": "Done on {date}",
+        "skipped": "Step skipped",
+        "enter": "Enter the date",
+        "correct": "Correct",
+        "clear": "Empty the box to clear this step.",
+        "needsEdit": "Write their needs",
+        "reached": "Step reached",
+        "met": "Contact recorded"
+      },
+      "team": {
+        "title": "Evangelism team ({count})",
+        "body": "Evangelists, team leaders, intercessors, follow-up team. Outings are counted from the teams sent.",
+        "none": "Nobody yet. Add the first team members.",
+        "role": "Role",
+        "roles": {
+          "evangelist": "Evangelist",
+          "team_leader": "Team leader",
+          "intercessor": "Intercessor",
+          "follow_up": "New believers’ follow-up",
+          "logistics": "Logistics",
+          "singer": "Singer",
+          "other": "Other"
+        },
+        "active": "Active in the team",
+        "inactive": "Inactive",
+        "outings": "{count, plural, =0 {no outing} one {# outing} other {# outings}} in {year}",
+        "followed": "{count, plural, =0 {nobody to follow} one {# person followed} other {# people followed}}",
+        "notMember": "No member record: outings not counted",
+        "removeConfirm": "Remove {name} from the team?",
+        "add": "Add a team member",
+        "addBody": "Look for the person among the members so that outings are counted.",
+        "addPerson": "Add {name}",
+        "submit": "Add to the team",
+        "byHand": "The person has no member record",
+        "name": "Full name"
+      },
+      "budget": {
+        "title": "{year} budget by line",
+        "body": "Planned by the leader, asked from Finances, then paid. Left: planned minus asked.",
+        "line": "Budget line",
+        "lines": {
+          "transport": "Transport and fuel",
+          "literature": "Bibles, tracts and literature",
+          "sound": "Sound and equipment hire",
+          "media": "Posters, radio and social media",
+          "welcome": "Refreshments and welcome",
+          "crusade": "Crusades and large campaigns",
+          "follow_up": "Follow-up and new believers’ class",
+          "misc": "Other"
+        },
+        "columns": {
+          "planned": "Planned",
+          "requested": "Asked",
+          "paid": "Paid",
+          "left": "Left",
+          "used": "Use"
+        },
+        "francs": "Only amounts in dollars are counted here. Requests in francs are in the list below.",
+        "edit": "Set the year’s budget",
+        "ask": "Ask for funds",
+        "askBody": "For a need of the department. For an outing, ask from its own page.",
+        "sent": "Requests sent to Finances ({count})"
+      },
+      "reports": {
+        "title": "Monthly report {year}",
+        "month": "Month",
+        "columns": {
+          "outings": "Outings",
+          "reached": "Reached",
+          "decisions": "Decisions",
+          "reconciliations": "Reconciliations",
+          "literature": "Tracts and Bibles",
+          "contacts": "Contacts followed",
+          "baptised": "Baptised",
+          "joined": "Joined",
+          "spent_usd": "Spent"
+        },
+        "literature": "{count} tracts and Bibles given",
+        "followRate": "Follow-up rate",
+        "followRateBody": "contacts followed per 100 decisions",
+        "joinRate": "Joining rate",
+        "joinRateBody": "contacts who joined the church",
+        "byKind": "By kind of outing",
+        "perOuting": "Decisions per outing",
+        "exportOutings": "Outings for Excel",
+        "exportContacts": "Contacts for Excel",
+        "print": "Print the report",
+        "outing": "Outing",
+        "answer": "Answer"
+      }
     }
   },
   "respond": {
@@ -11236,12 +11637,13 @@
         "title": "Social action",
         "purpose": "All the work of the social department: requests, visits, decisions, payments, registers, budget and report.",
         "steps": [
-          "“Dossiers”: record a request, then follow the steps shown in the case.",
-          "“Registres”: enter people by category and review them at the end of their period.",
-          "“Budget et fonds”: see the budget, and pay the scheduled needs on their date.",
-          "“Permanence”, “Calendrier” and “Procédures” guide the team every day."
+          "“Cases”: record a request, then the visit, the grid and the decision (granted, in part, put off, refused or referred).",
+          "“Social fund”: record money received, a leader validates it, and each heading shows what it has left.",
+          "“Store”: a gift is received by two people, and one distribution may hold several articles.",
+          "“Team and on call”: every worker signs the confidentiality commitment.",
+          "“Registers”, “Calendar” and “Procedures” guide the team day to day."
         ],
-        "tip": "The role “Social Department Leader” is given in Administration, Accounts."
+        "tip": "“To complete” shows the payments that lack the person helped or the purpose. You can add the photo of the receipt there too."
       },
       "socialCase": {
         "title": "Social case",
@@ -11257,7 +11659,9 @@
         "purpose": "Campaigns, field teams and follow-up of people reached.",
         "steps": [
           "“New campaign” then submit it for approval.",
-          "Note contacts so nobody is forgotten."
+          "Note contacts so nobody is forgotten.",
+          "“Follow-up” shows whom to call, visit or invite to the class, and by when.",
+          "“Budget”, “Team” and “Reports”: the year’s eight lines, the team members and the month-by-month table."
         ]
       },
       "campaign": {

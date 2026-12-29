@@ -36,6 +36,8 @@ export type ActionError =
   | "monthClosed"
   | "duplicateReference"
   | "pendingEntries"
+  | "noTransfer"
+  | "noStock"
   | "failed";
 export type ActionResult =
   | { ok: true; id?: string }

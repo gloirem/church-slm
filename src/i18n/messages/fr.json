@@ -710,7 +710,11 @@
       "beforeBirth": "Cette date vient avant la naissance.",
       "baptismAge": "Baptême avant 5 ans : vérifiez les dates.",
       "childrenCount": "Vérifiez le nombre d’enfants : il est trop grand, ou plus petit que les enfants inscrits.",
-      "samePhone": "C’est le numéro du membre : indiquez celui du conjoint, ou laissez vide."
+      "samePhone": "C’est le numéro du membre : indiquez celui du conjoint, ou laissez vide.",
+      "aboveAmount": "doit dépasser le montant accordé",
+      "aboveReached": "plus que les personnes touchées",
+      "noTransfer": "Les Finances n’ont pas encore transféré ce montant vers la caisse du fonds social. Demandez le transfert, puis validez.",
+      "noStock": "Le magasin n’en contient pas autant. Vérifiez les quantités."
     },
     "status": {
       "draft": "Brouillon",
@@ -4961,6 +4965,22 @@
           "duties": "Contrôler le journal et les soldes après coup\nVérifier l’historique des modifications\nFaire rapport au conseil, sans pouvoir d’exécution"
         }
       }
+    },
+    "social": {
+      "title": "Action sociale {year}",
+      "body": "Totaux du département, sans aucun nom.",
+      "spent": "Aides versées ({count})",
+      "fund": "{name} : {usd} et {cdf} en caisse.",
+      "noFund": "La caisse du fonds social n’est pas encore choisie (Action sociale, Paramètres).",
+      "headings": {
+        "bereavement": "Deuil",
+        "medical": "Maladie",
+        "schooling": "Frais scolaires",
+        "other": "Autres assistances",
+        "christmas": "Colis de Noël",
+        "reserve": "Réserve d'urgence",
+        "operations": "Fonctionnement"
+      }
     }
   },
   "ministries": {
@@ -5430,13 +5450,14 @@
       "people": "Bénéficiaires",
       "registers": "Registres",
       "store": "Magasin",
-      "budget": "Budget et fonds",
+      "budget": "Budget",
       "settings": "Paramètres",
       "statement": "État mensuel",
       "calendar": "Calendrier",
       "report": "Rapport annuel",
-      "oncall": "Permanence",
-      "guide": "Procédures"
+      "oncall": "Équipe et permanence",
+      "guide": "Procédures",
+      "fund": "Fonds social"
     },
     "roles": {
       "leader": "Responsable du département",
@@ -5627,7 +5648,8 @@
       "church": "Église",
       "government": "Service public",
       "business": "Entreprise",
-      "other": "Autre"
+      "other": "Autre",
+      "employment": "Emploi et formation"
     },
     "scale": {
       "member": "membre",
@@ -5660,7 +5682,10 @@
       "countersigned": "Décaissement contresigné",
       "aid_cancelled": "Aide annulée",
       "step_done": "Étape faite",
-      "step_reopened": "Étape rouverte"
+      "step_reopened": "Étape rouverte",
+      "visited": "Visite enregistrée",
+      "visited_danger": "Visite enregistrée, danger signalé au pasteur",
+      "danger_cleared": "Danger traité"
     },
     "kpi": {
       "fundUsd": "Fonds social (USD)",
@@ -5680,7 +5705,8 @@
       "cosign": "Paiements à contresigner",
       "late": "Dossiers en retard de réponse",
       "followups": "Visites de suivi dans les 7 jours",
-      "reviews": "Inscriptions à réévaluer"
+      "reviews": "Inscriptions à réévaluer",
+      "income": "Entrées d’argent à valider"
     },
     "charts": {
       "spending": "Aides par poste",
@@ -5832,7 +5858,7 @@
       "otherCases": "Autres dossiers"
     },
     "grid": {
-      "title": "Visite et grille d'évaluation",
+      "title": "Grille d’évaluation",
       "body": "Neuf critères notés de 0 à 3 (27 points). Recommandée, facultative.",
       "none": "Pas encore de grille.",
       "fill": "Remplir la grille",
@@ -5929,6 +5955,226 @@
       "scale": "Barème décès",
       "split": "Répartition du fonds (doit totaliser 100 %)",
       "edit": "Modifier les règles"
+    },
+    "tools": {
+      "yes": "oui",
+      "no": "non",
+      "total": "Total",
+      "danger": {
+        "alert": "Danger signalé le {date} : {name}. Agissez sans délai.",
+        "title": "Danger signalé le {date}",
+        "act": "Alertez le pasteur sans délai. Si une vie est en jeu, mettez d’abord la personne en sécurité.",
+        "clear": "Le danger est traité",
+        "done": "Ce qui a été fait"
+      },
+      "visit": {
+        "title": "Visites",
+        "body": "Formulaire 2 : ce que l’équipe a vu sur place, toujours en binôme.",
+        "none": "Aucune visite pour le moment.",
+        "add": "Enregistrer une visite",
+        "submit": "Enregistrer la visite",
+        "place": "Lieu",
+        "places": {
+          "home": "Domicile",
+          "hospital": "Hôpital",
+          "prison": "Établissement pénitentiaire",
+          "church": "Église",
+          "other": "Autre"
+        },
+        "visitors": "Visiteurs",
+        "pair": "Les deux noms, séparés par une virgule",
+        "observations": "Conditions de vie observées",
+        "needs": "Besoins exprimés et constatés",
+        "priority": "Priorité recommandée",
+        "priorityHelper": "Elle devient la priorité du dossier.",
+        "dangerBox": "Quelqu’un est en danger : le signaler au pasteur",
+        "advised": "Priorité conseillée : {priority}",
+        "danger": "Danger",
+        "by": "Visiteurs : {visitors}. Écrit par {name}."
+      },
+      "decision": {
+        "outcomes": {
+          "full": "Accordée",
+          "partial": "Accordée en partie",
+          "deferred": "Ajournée, pièces manquantes",
+          "refused": "Refusée",
+          "referred": "Orientée vers un partenaire"
+        },
+        "amount": "Montant accordé",
+        "requested": "Montant demandé",
+        "comment": "Commentaire",
+        "reason": "Motif",
+        "partner": "Partenaire",
+        "partial": "Accordée en partie. Montant demandé : {asked}.",
+        "envelope": "Enveloppe « {heading} » : {planned} prévus en cas de besoin, {used} utilisés, reste {left}."
+      },
+      "pay": {
+        "paidTo": "Remis à",
+        "acknowledged": "Accusé de réception signé",
+        "room": "Disponible sur « {heading} » : {amount}.",
+        "short": "Insuffisant : le paiement sera refusé.",
+        "threshold": "Pour une aide ponctuelle jusqu’à {usd} ou {cdf}. Au-delà, ouvrez un dossier."
+      },
+      "trail": {
+        "missing": "À compléter : {list}",
+        "traced": "Complet",
+        "signed": "Accusé signé",
+        "unsigned": "Accusé non signé",
+        "paidTo": "Remis à {name}",
+        "complete": "Compléter ce paiement",
+        "see": "Voir le reçu",
+        "photos": "{count, plural, one {# photo} other {# photos}}",
+        "kept": "L’ancienne valeur et votre nom restent écrits.",
+        "fields": {
+          "beneficiary": "Bénéficiaire",
+          "description": "Objet",
+          "receipt": "Pièce ou reçu",
+          "paid_to": "Remis à",
+          "acknowledged": "Accusé signé"
+        },
+        "photoTitle": "Photos du reçu",
+        "photoNone": "Aucune photo.",
+        "photoAdd": "Ajouter une photo du reçu",
+        "photoSaving": "Envoi…",
+        "photoFailed": "La photo n’a pas été enregistrée. Réessayez.",
+        "photoOpen": "Ouvrir",
+        "photoClose": "Fermer"
+      },
+      "income": {
+        "new": "Enregistrer une entrée d’argent",
+        "body": "Elle compte dans le fonds une fois validée par un responsable qui ne l’a pas saisie.",
+        "submit": "Enregistrer l’entrée",
+        "source": "Source",
+        "sources": {
+          "offering": "Offrande sociale mensuelle",
+          "allocation": "Allocation budgétaire des Finances",
+          "gift": "Don spécifique",
+          "collection": "Collecte spéciale",
+          "fundraising": "Levée de fonds"
+        },
+        "use": "Affectation",
+        "shared": "Répartie selon les parts votées",
+        "only": "Seulement : {heading}",
+        "note": "Note",
+        "waiting": "Entrées à valider ({count})",
+        "waitingBody": "Elles ne comptent pas encore dans le fonds.",
+        "other": "Vous l’avez saisie : un autre responsable la valide.",
+        "validate": "Valider",
+        "reason": "Motif, si vous refusez",
+        "allocationHint": "Validez une fois que les Finances ont transféré ce montant vers la caisse du fonds : il n’est compté qu’une fois.",
+        "pending": "À valider"
+      },
+      "fund": {
+        "period": "Période",
+        "wholeYear": "Année {year}",
+        "journal": "Écriture des Finances",
+        "noAccount": "Choisissez la caisse du fonds social dans l’onglet Paramètres : elle est nécessaire pour valider une entrée et pour payer.",
+        "allocation": "Allocation {year} reçue",
+        "toValidate": "Entrées à valider",
+        "headings": "Disponible et budget {year} par poste",
+        "headingsBody": "Chaque entrée est répartie selon les parts votées, sauf si elle est donnée pour un poste. Un poste ne paie jamais plus que ce qu’il contient ; les paiements à contresigner sont déjà déduits.",
+        "nothingReceived": "Rien n’a encore été reçu en {year}. Enregistrez l’allocation des Finances, puis un responsable la valide : les postes se remplissent alors.",
+        "columns": {
+          "share": "Part",
+          "roomUsd": "Disponible $",
+          "roomCdf": "Disponible FC",
+          "budget": "Budget",
+          "received": "Reçu",
+          "spent": "Payé",
+          "left": "Reste du budget"
+        }
+      },
+      "shares": {
+        "title": "Où va l’aide, {period}",
+        "none": "Aucun paiement ni demande sur cette période.",
+        "top": "« {heading} » concentre la plus forte demande : {amount}, soit {share} % des paiements ({count, plural, one {# paiement} other {# paiements}}).",
+        "part": "{share} % du total",
+        "count": "{count, plural, =0 {aucun paiement} one {# paiement} other {# paiements}}",
+        "average": "moyenne {amount}",
+        "requests": "{count, plural, one {# demande reçue} other {# demandes reçues}}",
+        "total": "Total : {amount} en {count, plural, =0 {aucun paiement} one {# paiement} other {# paiements}} (1 $ = {rate} FC)."
+      },
+      "register": {
+        "title": "Registre du fonds, {period}",
+        "inUsd": "Entrées en dollars",
+        "outUsd": "Sorties en dollars",
+        "inCdf": "Entrées en francs",
+        "outCdf": "Sorties en francs",
+        "traced": "Paiements qui disent qui a été aidé et pourquoi : {done} sur {count}.",
+        "useFilter": "Voyez les autres avec « À compléter ».",
+        "none": "Rien à montrer ici.",
+        "filters": {
+          "all": "Tout",
+          "in": "Entrées",
+          "out": "Sorties",
+          "pending": "En attente",
+          "fill": "À compléter"
+        }
+      },
+      "never": {
+        "title": "Jamais aidées ({count})",
+        "body": "Personnes enregistrées qui n’ont encore reçu ni argent ni article."
+      },
+      "partner": {
+        "terms": "Conditions convenues"
+      },
+      "store": {
+        "other": "Autre mouvement ou nouvel article",
+        "why": "Pourquoi (perte, correction…)"
+      },
+      "gift": {
+        "title": "Recevoir un don",
+        "submit": "Enregistrer le don",
+        "kind": "Type de don",
+        "goods": "En nature",
+        "cash": "En argent",
+        "donorHelper": "Anonyme si vous laissez vide",
+        "receivedWith": "Reçu avec (deuxième personne)",
+        "unitHelper": "Sacs, cartons, pièces…",
+        "expires": "À utiliser avant le",
+        "value": "Valeur estimée",
+        "wish": "Souhait du donateur",
+        "free": "Libre",
+        "receiptGiven": "Un reçu a été remis au donateur",
+        "for": "pour : {heading}",
+        "with": "reçu avec {name}",
+        "receiptYes": "reçu remis",
+        "receiptNo": "reçu à remettre"
+      },
+      "give": {
+        "title": "Distribuer",
+        "body": "Remise en binôme, avec discrétion. Choisissez une personne enregistrée, ou écrivez le nom du ménage.",
+        "household": "Ou ménage non enregistré",
+        "item": "Article {n}",
+        "submit": "Enregistrer la distribution",
+        "unsigned": "accusé à signer",
+        "sign": "L’accusé est signé"
+      },
+      "team": {
+        "title": "Équipe et engagement de confidentialité",
+        "body": "Chaque serviteur signe l’engagement et le code de conduite avant de servir.",
+        "count": "{done} sur {count} ont signé.",
+        "read": "Lire l’engagement et le code de conduite",
+        "none": "Personne dans l’équipe. Ajoutez les membres dans Départements.",
+        "signed": "Signé le {date}",
+        "unsigned": "Pas encore signé",
+        "paper": "Signé sur papier, noté par {name}",
+        "sign": "Signer",
+        "agree": "Je m’engage à garder la confidentialité et à respecter le code de conduite, pendant et après mon service.",
+        "onPaper": "Signé sur papier",
+        "date": "Signé le",
+        "withdraw": "Retirer la signature",
+        "withdrawConfirm": "Retirer l’engagement signé de {name} ?",
+        "rules": {
+          "r1": "Servir avec amour, humilité et impartialité.",
+          "r2": "Respecter la confidentialité, y compris après la fin du service.",
+          "r3": "Ne jamais accepter de cadeau, d’argent ou de faveur d’un bénéficiaire.",
+          "r4": "Ne jamais promettre une aide avant la décision.",
+          "r5": "Visites en binôme, jamais seul avec un enfant ou une personne vulnérable.",
+          "r6": "Rendre compte de toute somme ou de tout bien reçu ou remis.",
+          "r7": "Signaler sans délai toute situation de danger, d’abus ou d’irrégularité."
+        }
+      }
     }
   },
   "evangelism": {
@@ -5949,7 +6195,10 @@
       "settings": "Réglages",
       "missions": "Missions",
       "prayer": "Prière",
-      "digital": "Numérique"
+      "digital": "Numérique",
+      "team": "Équipe",
+      "budget": "Budget",
+      "reports": "Rapports"
     },
     "statuses": {
       "draft": "Brouillon",
@@ -5957,14 +6206,17 @@
       "approved": "Approuvé",
       "returned": "Renvoyé",
       "completed": "Terminé",
-      "cancelled": "Annulé"
+      "cancelled": "Annulé",
+      "postponed": "Reporté"
     },
     "decisions": {
       "submitted": "Soumis pour approbation",
       "approved": "Approuvé",
       "returned": "Renvoyé pour correction",
       "completed": "Clôturé",
-      "cancelled": "Annulé"
+      "cancelled": "Annulé",
+      "postponed": "Reporté",
+      "rescheduled": "Nouvelles dates"
     },
     "categories": {
       "street": "Évangélisation de rue",
@@ -5976,13 +6228,21 @@
       "church_planting": "Implantation d'église",
       "mission_trip": "Voyage missionnaire",
       "digital": "Évangélisation numérique",
-      "seasonal": "Campagne de saison"
+      "seasonal": "Campagne de saison",
+      "hospital": "Hôpital",
+      "prison": "Prison",
+      "market": "Marché",
+      "media": "Radio, télévision ou réseaux sociaux",
+      "village": "Village",
+      "other": "Autre"
     },
     "requests": {
       "prayer": "Prière",
       "information": "Informations sur l'église",
       "decision": "Décision pour Christ",
-      "follow_up": "Être recontacté"
+      "follow_up": "Être recontacté",
+      "reconciliation": "Réconciliation, revient à la foi",
+      "churched": "Déjà membre d’une église"
     },
     "followStatus": {
       "awaiting_assignment": "À attribuer",
@@ -6296,7 +6556,17 @@
         "invalid": "Vérifiez les champs.",
         "refused": "Refusé par les règles de l'église.",
         "failed": "Envoi impossible, réessayez."
-      }
+      },
+      "sex": "Sexe",
+      "woman": "Femme",
+      "man": "Homme",
+      "needs": "Besoins de prière ou besoins sociaux",
+      "reconciliations": "Réconciliations",
+      "tracts": "Tracts distribués",
+      "bibles": "Bibles données",
+      "testimony": "Témoignages",
+      "cost": "Dépense réelle",
+      "tooManyDecisions": "Il ne peut pas y avoir plus de décisions que de personnes touchées."
     },
     "settings": {
       "title": "Réglages",
@@ -6491,6 +6761,137 @@
       "archived": "Retiré",
       "archive": "Retirer",
       "restore": "Remettre"
+    },
+    "ageGroups": {
+      "child": "Enfant (moins de 12 ans)",
+      "teen": "Adolescent (12 à 17 ans)",
+      "young": "Jeune (18 à 35 ans)",
+      "adult": "Adulte (36 à 59 ans)",
+      "senior": "60 ans et plus"
+    },
+    "tools": {
+      "total": "Total",
+      "alerts": {
+        "title": "À faire",
+        "report": "Bilan",
+        "reportBody": "Terminée le {date} : dites si elle a eu lieu, avec ses chiffres, puis clôturez-la.",
+        "budget": "Budget",
+        "budgetBody": "Sortie le {date}, {amount} prévus et pas encore demandés aux Finances."
+      },
+      "postpone": {
+        "title": "Reporter la sortie",
+        "submit": "Reporter",
+        "reason": "Pourquoi",
+        "reschedule": "Fixer les nouvelles dates",
+        "body": "L’approbation reste valable : choisissez les nouvelles dates."
+      },
+      "steps": {
+        "title": "Prochaines actions du suivi ({count})",
+        "body": "Appel sous 2 jours, visite sous 7, classe sous 30, baptême sous 90, intégration sous 120, comptés depuis la rencontre.",
+        "none": "Personne à relancer.",
+        "toDo": "À faire",
+        "names": {
+          "call": "Premier appel",
+          "visit": "Visite à domicile",
+          "class": "Classe des nouveaux convertis",
+          "baptism": "Baptême",
+          "joined": "Intégration à l’église"
+        },
+        "late": "{count} en retard",
+        "before": "avant le {date}",
+        "noWorker": "personne ne le suit encore",
+        "tick": "C’est fait",
+        "path": "Parcours de suivi",
+        "doneOn": "Fait le {date}",
+        "skipped": "Étape passée",
+        "enter": "Mettre la date",
+        "correct": "Corriger",
+        "clear": "Videz la case pour effacer cette étape.",
+        "needsEdit": "Écrire ses besoins",
+        "reached": "Étape atteinte",
+        "met": "Contact enregistré"
+      },
+      "team": {
+        "title": "Équipe d’évangélisation ({count})",
+        "body": "Évangélistes, chefs d’équipe, intercesseurs, équipe de suivi. Les sorties sont comptées d’après les équipes envoyées.",
+        "none": "Personne pour le moment. Ajoutez les premiers équipiers.",
+        "role": "Rôle",
+        "roles": {
+          "evangelist": "Évangéliste",
+          "team_leader": "Chef d’équipe",
+          "intercessor": "Intercesseur",
+          "follow_up": "Suivi des nouveaux convertis",
+          "logistics": "Logistique",
+          "singer": "Chantre",
+          "other": "Autre"
+        },
+        "active": "Actif dans l’équipe",
+        "inactive": "Inactif",
+        "outings": "{count, plural, =0 {aucune sortie} one {# sortie} other {# sorties}} en {year}",
+        "followed": "{count, plural, =0 {personne à suivre} one {# personne suivie} other {# personnes suivies}}",
+        "notMember": "Sans fiche membre : sorties non comptées",
+        "removeConfirm": "Retirer {name} de l’équipe ?",
+        "add": "Ajouter un équipier",
+        "addBody": "Cherchez-le parmi les membres pour que ses sorties soient comptées.",
+        "addPerson": "Ajouter {name}",
+        "submit": "Ajouter à l’équipe",
+        "byHand": "Il n’a pas de fiche membre",
+        "name": "Nom complet"
+      },
+      "budget": {
+        "title": "Budget {year} par ligne",
+        "body": "Prévu par le responsable, demandé aux Finances, puis payé. Reste : prévu moins demandé.",
+        "line": "Ligne du budget",
+        "lines": {
+          "transport": "Transport et carburant",
+          "literature": "Bibles, tracts et littérature",
+          "sound": "Sonorisation et location de matériel",
+          "media": "Affiches, radio et réseaux sociaux",
+          "welcome": "Collation et accueil",
+          "crusade": "Croisades et grandes campagnes",
+          "follow_up": "Suivi et classe des nouveaux convertis",
+          "misc": "Divers"
+        },
+        "columns": {
+          "planned": "Prévu",
+          "requested": "Demandé",
+          "paid": "Payé",
+          "left": "Reste",
+          "used": "Utilisation"
+        },
+        "francs": "Seuls les montants en dollars sont comptés ici. Les demandes en francs sont dans la liste plus bas.",
+        "edit": "Fixer le budget de l’année",
+        "ask": "Demander des fonds",
+        "askBody": "Pour un besoin du département. Pour une sortie, faites la demande depuis sa page.",
+        "sent": "Demandes envoyées aux Finances ({count})"
+      },
+      "reports": {
+        "title": "Rapport mensuel {year}",
+        "month": "Mois",
+        "columns": {
+          "outings": "Sorties",
+          "reached": "Touchés",
+          "decisions": "Décisions",
+          "reconciliations": "Réconciliations",
+          "literature": "Tracts et bibles",
+          "contacts": "Contacts suivis",
+          "baptised": "Baptisés",
+          "joined": "Intégrés",
+          "spent_usd": "Dépenses"
+        },
+        "literature": "{count} tracts et bibles donnés",
+        "followRate": "Taux de suivi",
+        "followRateBody": "contacts suivis pour 100 décisions",
+        "joinRate": "Taux d’intégration",
+        "joinRateBody": "contacts devenus membres de l’église",
+        "byKind": "Par type de sortie",
+        "perOuting": "Décisions par sortie",
+        "exportOutings": "Sorties pour Excel",
+        "exportContacts": "Contacts pour Excel",
+        "print": "Imprimer le rapport",
+        "outing": "Sortie",
+        "answer": "Réponse"
+      }
     }
   },
   "respond": {
@@ -11236,12 +11637,13 @@
         "title": "Action sociale",
         "purpose": "Tout le travail du département social : demandes, visites, décisions, paiements, registres, budget et rapport.",
         "steps": [
-          "« Dossiers » : enregistrez une demande, puis suivez les étapes affichées dans le dossier.",
-          "« Registres » : inscrivez les personnes par catégorie et réévaluez-les à la fin de leur période.",
-          "« Budget et fonds » : voyez le budget, et payez les besoins programmés à leur date.",
-          "« Permanence », « Calendrier » et « Procédures » guident l’équipe au quotidien."
+          "« Dossiers » : enregistrez une demande, puis la visite, la grille et la décision (accordée, en partie, ajournée, refusée ou orientée).",
+          "« Fonds social » : enregistrez l’argent reçu, un responsable le valide, et chaque poste montre ce qu’il lui reste.",
+          "« Magasin » : un don se reçoit à deux, et une distribution peut réunir plusieurs articles.",
+          "« Équipe et permanence » : chaque serviteur signe l’engagement de confidentialité.",
+          "« Registres », « Calendrier » et « Procédures » guident l’équipe au quotidien."
         ],
-        "tip": "Le rôle « Responsable de l’action sociale » se donne dans Administration, Comptes."
+        "tip": "« À compléter » montre les paiements où il manque la personne aidée ou l’objet. Vous pouvez aussi y joindre la photo du reçu."
       },
       "socialCase": {
         "title": "Dossier social",
@@ -11257,7 +11659,9 @@
         "purpose": "Les campagnes, les équipes sur le terrain et le suivi des personnes touchées.",
         "steps": [
           "« Nouvelle campagne » puis soumettez-la pour approbation.",
-          "Notez les contacts pour que personne ne soit oublié."
+          "Notez les contacts pour que personne ne soit oublié.",
+          "« Suivi » montre qui appeler, visiter ou inviter à la classe, et avant quelle date.",
+          "« Budget », « Équipe » et « Rapports » : les huit lignes de l’année, les équipiers et le tableau mois par mois."
         ]
       },
       "campaign": {

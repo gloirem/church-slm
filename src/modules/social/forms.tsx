@@ -50,18 +50,21 @@ export function CaseForm({ data, church, form, labels, today, back }: {
   data: CaseData;
   church: Church;
   form: number;
-  labels: { type: string; priority: string; status: string; category: string; level: string; heading: (value: string) => string; mode: (value: string) => string; criterion: (index: number) => string };
+  labels: { type: string; priority: string; status: string; category: string; level: string; heading: (value: string) => string; mode: (value: string) => string; place: (value: string) => string; criterion: (index: number) => string };
   today: string;
   back: string;
 }) {
   const { row, beneficiary: person } = data;
   const details = (row.details ?? {}) as Record<string, string>;
   const grid = data.assessments[0];
+  const visit = data.visits[0];
+  const seenOn = visit?.visited_on ?? grid?.visited_on;
+  const seenBy = visit?.visitors ?? grid?.visitors;
   const aid = data.aids.find((entry) => !["refused", "cancelled"].includes(entry.status));
   const amount = aid ? (aid.kind === "cash" ? `${Number(aid.amount).toLocaleString("fr-FR")} ${aid.currency}` : "En nature") : "";
   const age = person?.birth_year ? `${Number(today.slice(0, 4)) - person.birth_year} ans environ` : "";
   const sex = person?.sex === "F" ? "Femme" : person?.sex === "M" ? "Homme" : "";
-  const visitors = (grid?.visitors ?? "").split(",").map((name) => name.trim());
+  const visitors = (seenBy ?? "").split(",").map((name) => name.trim());
   const text = (value: string | null | undefined) => <p className="min-h-10 text-body-sm whitespace-pre-line">{value}</p>;
   const body: Record<number, ReactNode> = {
     1: (
@@ -78,9 +81,9 @@ export function CaseForm({ data, church, form, labels, today, back }: {
     ),
     2: (
       <>
-        <Facts rows={[["Date de la visite", grid?.visited_on ? fdate(grid.visited_on) : ""], ["Lieu", person?.place], ["Visiteurs (binôme)", grid?.visitors]]} />
-        <Part title="Conditions de vie, besoins exprimés et constatés">{text(grid?.notes)}</Part>
-        <Part title="Avis des visiteurs">{text(`Priorité : ${labels.priority}. Situation de danger : ☐ Oui ☐ Non`)}</Part>
+        <Facts rows={[["Date de la visite", seenOn ? fdate(seenOn) : ""], ["Lieu", visit ? labels.place(visit.place) : person?.place], ["Visiteurs (binôme)", seenBy]]} />
+        <Part title="Conditions de vie, besoins exprimés et constatés">{text([visit?.observations ?? grid?.notes, visit?.needs].filter(Boolean).join("\n"))}</Part>
+        <Part title="Avis des visiteurs">{text(`Priorité recommandée : ${visit?.recommended_priority ?? labels.priority}. Situation de danger : ${visit ? (visit.danger ? "☒ Oui ☐ Non" : "☐ Oui ☒ Non") : "☐ Oui ☐ Non"}`)}</Part>
         <Sign rows={[["Visiteur 1", visitors[0]], ["Visiteur 2", visitors[1]]]} />
       </>
     ),
@@ -103,7 +106,7 @@ export function CaseForm({ data, church, form, labels, today, back }: {
       <>
         <Facts rows={[["Type d’aide demandée", labels.type], ["Priorité et score", [labels.priority, grid ? `${grid.total} sur 27` : ""].filter(Boolean).join(" · ")], ["Catégorie du bénéficiaire", labels.category], ["État du dossier", labels.status]]} />
         <Part title="Décision">
-          <Facts rows={[["Date de la décision", aid ? fdate(aid.created_at.slice(0, 10)) : ""], ["Aide et motivation", aid?.description], ["Montant", amount], ["Poste du fonds", aid ? labels.heading(aid.heading) : ""], ["Niveau de décision", aid ? (aid.needs_pastor ? "Responsable, puis pasteur principal" : "Responsable") : ""], ["Décidé par", aid?.decided_by_name], ["Approuvé par le pasteur", aid?.pastor_by_name], ["Visite de suivi", row.follow_up_on ? fdate(row.follow_up_on) : ""]]} />
+          <Facts rows={[["Date de la décision", aid ? fdate(aid.created_at.slice(0, 10)) : ""], ["Aide et motivation", aid?.description], ["Montant", aid?.decision === "partial" && aid.requested_amount ? `${amount} (accordée en partie, ${Number(aid.requested_amount).toLocaleString("fr-FR")} ${aid.currency} demandés)` : amount], ["Commentaire", aid?.comment], ["Poste du fonds", aid ? labels.heading(aid.heading) : ""], ["Niveau de décision", aid ? (aid.needs_pastor ? "Responsable, puis pasteur principal" : "Responsable") : ""], ["Décidé par", aid?.decided_by_name], ["Approuvé par le pasteur", aid?.pastor_by_name], ["Visite de suivi", row.follow_up_on ? fdate(row.follow_up_on) : ""]]} />
         </Part>
         <Sign rows={[["Responsable du département", aid?.decided_by_name ?? ""], ["Pasteur principal (au-delà du seuil)", aid?.pastor_by_name ?? ""], ["Trésorier social (exécution)", aid?.paid_by_name ?? ""]]} />
       </>
@@ -135,8 +138,8 @@ export function CaseForm({ data, church, form, labels, today, back }: {
     ),
     8: (
       <>
-        <Facts rows={[["Détenu", person?.full_name], ["Établissement", details.facility ?? person?.facility], ["Date de la visite", grid?.visited_on ? fdate(grid.visited_on) : ""], ["Visiteurs (binôme)", grid?.visitors]]} />
-        <Part title="Déroulement, besoins, état moral et spirituel">{text(grid?.notes)}</Part>
+        <Facts rows={[["Détenu", person?.full_name], ["Établissement", details.facility ?? person?.facility], ["Date de la visite", seenOn ? fdate(seenOn) : ""], ["Visiteurs (binôme)", seenBy]]} />
+        <Part title="Déroulement, besoins, état moral et spirituel">{text(visit?.observations ?? grid?.notes)}</Part>
         <Part title="Besoins de la famille">{text("")}</Part>
         <Sign rows={[["Visiteur 1", visitors[0]], ["Visiteur 2", visitors[1]]]} />
       </>

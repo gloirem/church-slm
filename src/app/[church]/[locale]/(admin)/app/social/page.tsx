@@ -15,17 +15,18 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 import {
-  addPartner,
+  acknowledgeDelivery,
   addStockItem,
   addStockMove,
   cosignAid,
   openCase,
-  payAid,
   pastorDecision,
   recordDisbursement,
+  distribute,
   refusePayment,
   removeRecurring,
   saveBeneficiary,
+  savePartner,
   saveRecurring,
   saveSocialBudget,
   saveSocialSettings,
@@ -46,7 +47,14 @@ import {
   socialRoles,
   type SocialTab,
 } from "@/modules/social/model";
-import { loadSocial, loadSocialExtra, socialYear } from "@/modules/social/queries";
+import { loadFund, loadHelped, loadSocial, loadSocialExtra, loadTeam, socialYear } from "@/modules/social/queries";
+import { DecisionForm } from "@/modules/social/decision-form";
+import { neverHelped, REGISTER_FILTERS, headingShares, type RegisterFilter } from "@/modules/social/fund";
+import { FundView, HeadingShares } from "@/modules/social/fund-view";
+import { GiftForm } from "@/modules/social/gift-form";
+import { PaidToFields, PayForm } from "@/modules/social/payment";
+import { decisionLabels } from "@/modules/social/labels";
+import { TeamCommitment } from "@/modules/social/team-view";
 import { CaseTypeFields } from "@/modules/social/case-fields";
 import { BudgetTable, CalendarView, GuideView, OncallView, OverviewExtras, RegistersView, ReportView, ScheduleView, StatementView, type ViewProps } from "@/modules/social/views";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
@@ -97,6 +105,14 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   const month = typeof query.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month) ? query.month : tab === "budget" && year !== thisYear ? `${year}-01` : today.slice(0, 7);
   const extra = board ? await loadSocialExtra(access, year, month, tab, board.settings.ministry_id) : null;
   const rate = Number(loaded.budget?.rate ?? 2300);
+  const [fundData, helped, team] = await Promise.all([
+    board && ["overview", "budget", "fund"].includes(tab) ? loadFund(access, year) : null,
+    board && tab === "people" ? loadHelped(access) : null,
+    board && tab === "oncall" ? loadTeam(access) : null,
+  ]);
+  const period = typeof query.period === "string" && new RegExp(`^${year}(-(0[1-9]|1[0-2]))?$`).test(query.period) ? query.period : String(year);
+  const shown = (REGISTER_FILTERS as readonly string[]).includes(String(query.show)) ? (query.show as RegisterFilter) : "all";
+  const tt = t as unknown as (key: string, values?: Record<string, string | number>) => string;
   const number = (value: number) => formatNumber(Math.round(value), locale);
   const money = (value: number | null | undefined, cur: string) => (value === null || value === undefined ? "—" : `${formatNumber(Number(value), locale)}\u00a0${cur}`);
   const day = (value: string) => formatDayAndMonth(value, locale);
@@ -155,26 +171,10 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
             </div>
             {aid.case_id && <Link href={`/app/social/${aid.case_id}`} className="self-start text-caption text-link underline-offset-2 hover:underline">{t("aids.openCase")}</Link>}
             {aid.status === "awaiting_pastor" && can.approve && (
-              <ActionForm action={pastorDecision.bind(null, aid.id)} labels={formLabels} submitLabel={t("aids.decide")} variant="secondary" connected>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <Select id={`pd_${aid.id}`} name="decision" label={t("aids.decision")} defaultValue="approve">
-                    <option value="approve">{t("aids.approve")}</option>
-                    <option value="refuse">{t("aids.refuse")}</option>
-                  </Select>
-                  <Input id={`pn_${aid.id}`} name="note" label={t("aids.note")} maxLength={600} className="md:col-span-2" />
-                </div>
-              </ActionForm>
+              <DecisionForm id={`pd_${aid.id}`} action={pastorDecision.bind(null, aid.id)} formLabels={formLabels} labels={decisionLabels(tt, t("aids.decide"))} partners={loaded.partners} full={false} defaults={{ heading: aid.heading, mode: "cash", cash: aid.kind === "cash" }} />
             )}
             {aid.status === "granted" && can.treasurer && (
-              <ActionForm action={payAid.bind(null, aid.id)} labels={formLabels} submitLabel={aid.kind === "cash" ? t("aids.pay") : t("aids.handOver")} variant="secondary" connected>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <Input id={`po_${aid.id}`} name="paid_on" type="date" label={t("fields.date")} defaultValue={today} max={today} required />
-                  <Select id={`pm_${aid.id}`} name="mode" label={t("fields.mode")} defaultValue={aid.mode ?? "cash"}>
-                    {MODES.map((mode) => <option key={mode} value={mode}>{t(`modes.${mode}`)}</option>)}
-                  </Select>
-                  <Input id={`pr_${aid.id}`} name="receipt" label={t("fields.receipt")} maxLength={120} />
-                </div>
-              </ActionForm>
+              <PayForm aid={{ ...aid, amount: aid.amount === null ? null : Number(aid.amount) }} fund={fundData?.fund ?? null} today={today} formLabels={formLabels} t={tt} paidTo={aid.beneficiary_id ? loaded.nameOf.get(aid.beneficiary_id) : null} />
             )}
             {aid.status === "paid" && (
               <div className="flex flex-wrap items-center gap-2 text-caption text-neutral-600">
@@ -202,6 +202,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
     const followed = (board.cases_by_status.follow_up ?? 0) + (board.cases_by_status.long_term ?? 0);
     const reserveLow = board.balance_usd !== null && board.balance_usd < board.settings.reserve_floor_usd;
     const todo = [
+      [fundData?.income.filter((row) => row.status === "pending").length ?? 0, "todo.income"],
       [board.aids_awaiting_pastor, "todo.pastor"],
       [board.aids_to_pay, "todo.pay"],
       [board.aids_to_cosign, "todo.cosign"],
@@ -221,6 +222,11 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         </dl>
         {!board.settings.fund_account_id && <Notice tone="info">Le budget est en place. Pour payer les aides, choisissez la caisse du fonds social dans l’onglet Paramètres.</Notice>}
         {reserveLow && <Notice tone="error">{t("reserveLow", { floor: money(board.settings.reserve_floor_usd, "USD") })}</Notice>}
+        {(extra?.dangers ?? []).map((row) => (
+          <Notice key={row.id} tone="error">
+            <Link href={`/app/social/${row.id}`} className="font-semibold underline underline-offset-2">{t("tools.danger.alert", { name: loaded.nameOf.get(row.beneficiary_id) ?? row.number, date: day(row.danger_on!) })}</Link>
+          </Notice>
+        ))}
         {view && <OverviewExtras {...view} rate={rate} />}
         <div className="grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
           <Panel title={t("todo.title")}>
@@ -252,6 +258,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           </Panel>
           <Panel title={t("overview.aids")}>{aidList(loaded.aids.filter((aid) => ["awaiting_pastor", "granted", "paid"].includes(aid.status)).slice(0, 8))}</Panel>
         </div>
+        {fundData && <HeadingShares data={headingShares(fundData.aids, fundData.cases, new Map(fundData.aids.flatMap((aid) => (aid.case_id ? [[aid.case_id, aid.heading] as const] : []))), String(year), rate)} period={String(year)} rate={rate} locale={locale} t={tt} />}
         {Object.keys(board.cases_by_type).length > 0 && (
           <Panel title={t("charts.types", { year })}>
             <HBars rows={Object.entries(board.cases_by_type).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({ label: t(`types.${type}`), value: count }))} format={number} />
@@ -324,6 +331,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   );
 
   // -- People and partners -------------------------------------------------------------------
+  const never = helped ? neverHelped(loaded.beneficiaries, helped.aids, helped.moves) : [];
   const people = () => (
     <>
       {can.intake && (
@@ -361,6 +369,11 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           </ul>
         )}
       </Panel>
+      {never.length > 0 && (
+        <Panel title={t("tools.never.title", { count: never.length })} description={t("tools.never.body")}>
+          <ul className="flex flex-wrap gap-2 text-body-sm">{never.map((row) => <li key={row.id} className="rounded-full border border-neutral-200 px-3 py-1">{row.full_name}</li>)}</ul>
+        </Panel>
+      )}
       <Panel title={t("partners.title")} description={t("partners.body")}>
         {loaded.partners.length === 0 ? (
           <p className="text-body-sm text-neutral-600">{t("partners.none")}</p>
@@ -370,7 +383,14 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
               <li key={row.id} className="rounded-md border border-neutral-200 p-3 text-body-sm">
                 <p className="font-medium text-neutral-900">{row.name} <span className="font-normal text-neutral-600">· {t(`partnerKinds.${row.kind}`)}</span></p>
                 {row.services && <p className="text-neutral-700">{row.services}</p>}
-                {row.contact && <p className="text-caption text-neutral-600">{row.contact}</p>}
+                {row.terms && <p className="text-neutral-700"><span className="text-neutral-600">{t("tools.partner.terms")}&nbsp;: </span>{row.terms}</p>}
+                {(row.contact || row.phone) && <p className="text-caption text-neutral-600">{[row.contact, row.phone].filter(Boolean).join(" · ")}</p>}
+                {can.desk && (
+                  <details>
+                    <summary className="cursor-pointer text-caption font-medium text-link">{t("people.edit")}</summary>
+                    <ActionForm action={savePartner.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected>{partnerFields(`pe_${row.id}`, row)}</ActionForm>
+                  </details>
+                )}
                 <DeleteRecord kind="partner" id={row.id} allowed={can.lead} />
               </li>
             ))}
@@ -379,21 +399,28 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         {can.desk && (
           <details>
             <summary className="cursor-pointer text-body-sm font-medium text-link">{t("partners.add")}</summary>
-            <ActionForm action={addPartner} labels={formLabels} submitLabel={t("partners.addSubmit")} connected resetOnSuccess>
-              <div className="grid gap-4 md:grid-cols-2">
-                <Input id="pa_name" name="name" label={t("fields.name")} maxLength={160} required />
-                <Select id="pa_kind" name="kind" label={t("fields.type")} defaultValue="health">
-                  {PARTNER_KINDS.map((kind) => <option key={kind} value={kind}>{t(`partnerKinds.${kind}`)}</option>)}
-                </Select>
-                <Input id="pa_contact" name="contact" label={t("fields.contact")} maxLength={300} />
-                <Input id="pa_services" name="services" label={t("partners.services")} maxLength={1000} />
-              </div>
+            <ActionForm action={savePartner.bind(null, null)} labels={formLabels} submitLabel={t("partners.addSubmit")} connected resetOnSuccess>
+              {partnerFields("pa", null)}
             </ActionForm>
           </details>
         )}
       </Panel>
     </>
   );
+  function partnerFields(prefix: string, row: (typeof loaded.partners)[number] | null) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2">
+        <Input id={`${prefix}_name`} name="name" label={t("fields.name")} maxLength={160} defaultValue={row?.name ?? ""} required />
+        <Select id={`${prefix}_kind`} name="kind" label={t("fields.type")} defaultValue={row?.kind ?? "health"}>
+          {PARTNER_KINDS.map((kind) => <option key={kind} value={kind}>{t(`partnerKinds.${kind}`)}</option>)}
+        </Select>
+        <Input id={`${prefix}_contact`} name="contact" label={t("fields.contact")} maxLength={300} defaultValue={row?.contact ?? ""} />
+        <Input id={`${prefix}_phone`} name="phone" type="tel" label={t("fields.phone")} maxLength={40} defaultValue={row?.phone ?? ""} />
+        <Input id={`${prefix}_services`} name="services" label={t("partners.services")} maxLength={1000} defaultValue={row?.services ?? ""} />
+        <Input id={`${prefix}_terms`} name="terms" label={t("tools.partner.terms")} maxLength={1000} defaultValue={row?.terms ?? ""} />
+      </div>
+    );
+  }
   function beneficiaryFields(prefix: string, row: (typeof loaded.beneficiaries)[number] | null) {
     return (
       <>
@@ -424,6 +451,9 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
     const stock = new Map<string, number>();
     for (const move of loaded.moves) stock.set(move.item_id, (stock.get(move.item_id) ?? 0) + (move.direction === "in" ? 1 : -1) * Number(move.quantity));
     const itemName = new Map(loaded.items.map((item) => [item.id, item]));
+    const available = loaded.items.filter((item) => (stock.get(item.id) ?? 0) > 0);
+    const seen = new Set<string>();
+    const waiting = new Set(loaded.moves.filter((move) => { const first = move.batch && !move.acknowledged && !seen.has(move.batch); if (move.batch) seen.add(move.batch); return first; }).map((move) => move.id));
     return (
       <>
         <Panel title={t("store.title")} description={t("store.body")}>
@@ -441,8 +471,39 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
             </ul>
           )}
           {can.team && (
-            <div className="grid gap-4 lg:grid-cols-3">
-              {loaded.items.length > 0 && (
+            <div className="flex flex-col gap-4">
+              <details>
+                <summary className="cursor-pointer text-body font-semibold text-link">{t("tools.gift.title")}</summary>
+                <div className="mt-3"><GiftForm formLabels={formLabels} today={today} items={loaded.items} headings={Object.fromEntries(HEADINGS.map((heading) => [heading, t(`headings.${heading}`)]))} labels={{ submit: t("tools.gift.submit"), kind: t("tools.gift.kind"), goods: t("tools.gift.goods"), cash: t("tools.gift.cash"), date: t("fields.date"), donor: t("store.donor"), donorHelper: t("tools.gift.donorHelper"), receivedWith: t("tools.gift.receivedWith"), item: t("store.item"), quantity: t("store.quantity"), unit: t("store.unit"), unitHelper: t("tools.gift.unitHelper"), expires: t("tools.gift.expires"), value: t("tools.gift.value"), amount: t("fields.amount"), currency: t("fields.currency"), wish: t("tools.gift.wish"), free: t("tools.gift.free"), note: t("fields.notes"), receiptGiven: t("tools.gift.receiptGiven") }} /></div>
+              </details>
+              {available.length > 0 && (
+                <details>
+                  <summary className="cursor-pointer text-body font-semibold text-link">{t("tools.give.title")}</summary>
+                  <div className="mt-3">
+                    <ActionForm action={distribute} labels={formLabels} submitLabel={t("tools.give.submit")} connected resetOnSuccess>
+                      <p className="text-body-sm text-neutral-700">{t("tools.give.body")}</p>
+                      <div className="grid gap-3 md:grid-cols-3">
+                        <Input id="dt_date" name="moved_on" type="date" label={t("fields.date")} defaultValue={today} max={today} required />
+                        <Select id="dt_ben" name="beneficiary_id" label={t("store.to")} defaultValue="">{beneficiaryOptions}</Select>
+                        <Input id="dt_house" name="household" label={t("tools.give.household")} maxLength={160} />
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {[1, 2, 3, 4].map((n) => (
+                          <div key={n} className="grid grid-cols-[1fr_7rem] gap-2">
+                            <Select id={`dt_i${n}`} name={`item${n}`} label={t("tools.give.item", { n })} defaultValue=""><option value="">—</option>{available.map((item) => <option key={item.id} value={item.id}>{item.name} ({formatNumber(stock.get(item.id) ?? 0, locale)} {item.unit})</option>)}</Select>
+                            <Input id={`dt_q${n}`} name={`quantity${n}`} inputMode="decimal" label={t("store.quantity")} />
+                          </div>
+                        ))}
+                      </div>
+                      <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="acknowledged" className="size-5" /> {t("tools.pay.acknowledged")}</label>
+                    </ActionForm>
+                  </div>
+                </details>
+              )}
+              <details>
+                <summary className="cursor-pointer text-body-sm font-medium text-link">{t("tools.store.other")}</summary>
+                <div className="mt-3 grid gap-6 lg:grid-cols-2">
+                  {loaded.items.length > 0 && (
                 <ActionForm action={addStockMove} labels={formLabels} submitLabel={t("store.record")} connected resetOnSuccess>
                   <div className="grid gap-3 md:grid-cols-3">
                     <Select id="mv_item" name="item_id" label={t("store.item")} defaultValue={loaded.items[0]?.id}>
@@ -454,17 +515,16 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                     </Select>
                     <Input id="mv_qty" name="quantity" inputMode="decimal" label={t("store.quantity")} required />
                     <Input id="mv_date" name="moved_on" type="date" label={t("fields.date")} defaultValue={today} required />
-                    <Input id="mv_donor" name="donor" label={t("store.donor")} maxLength={160} />
-                    <Input id="mv_exp" name="expires_on" type="date" label="Péremption (entrée)" />
-                    <Select id="mv_ben" name="beneficiary_id" label={t("store.to")} defaultValue="">{beneficiaryOptions}</Select>
+                    <Input id="mv_note" name="note" label={t("tools.store.why")} maxLength={300} required className="md:col-span-2" />
                   </div>
-                  <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="acknowledged" className="size-4" /> {t("store.acknowledged")}</label>
                 </ActionForm>
-              )}
+                  )}
               <ActionForm action={addStockItem} labels={formLabels} submitLabel={t("store.addItem")} variant="secondary" connected resetOnSuccess>
                 <Input id="si_name" name="name" label={t("store.item")} maxLength={120} required />
                 <Input id="si_unit" name="unit" label={t("store.unit")} maxLength={30} defaultValue={t("store.defaultUnit")} required />
               </ActionForm>
+                </div>
+              </details>
             </div>
           )}
         </Panel>
@@ -477,9 +537,11 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                     {day(move.moved_on)} · {move.direction === "in" ? "+" : "−"}{formatNumber(Number(move.quantity), locale)} {itemName.get(move.item_id)?.unit} {itemName.get(move.item_id)?.name}
                   </span>
                   <span className="text-neutral-600">
-                    {move.direction === "in" ? move.donor : move.beneficiary_id ? loaded.nameOf.get(move.beneficiary_id) : null}
-                    {move.direction === "out" && move.acknowledged ? ` · ${t("store.ack")}` : ""}
+                    {move.direction === "in"
+                      ? [move.donor, move.value_amount ? money(Number(move.value_amount), move.value_currency ?? "USD") : null, move.wish ? t("tools.gift.for", { heading: t(`headings.${move.wish}`) }) : null, move.received_with ? t("tools.gift.with", { name: move.received_with }) : null, move.donor && move.received_with ? t(move.receipt_given ? "tools.gift.receiptYes" : "tools.gift.receiptNo") : null, move.note].filter(Boolean).join(" · ")
+                      : [move.beneficiary_id ? loaded.nameOf.get(move.beneficiary_id) : move.household, move.beneficiary_id || move.household ? t(move.acknowledged ? "store.ack" : "tools.give.unsigned") : null, move.note].filter(Boolean).join(" · ")}
                   </span>
+                  {can.team && waiting.has(move.id) && <ActionForm action={acknowledgeDelivery.bind(null, move.batch!)} labels={formLabels} submitLabel={t("tools.give.sign")} variant="ghost" connected quiet />}
                 </li>
               ))}
             </ul>
@@ -587,13 +649,14 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         </Panel>
         {can.treasurer && (
           <Panel title={t("disburse.title")} description={t("disburse.body")}>
+            {board && <p className="text-body-sm text-neutral-700">{t("tools.pay.threshold", { usd: money(board.settings.threshold_usd, "USD"), cdf: money(board.settings.threshold_cdf, "CDF") })}</p>}
             <ActionForm action={recordDisbursement} labels={formLabels} submitLabel={t("disburse.submit")} confirm={t("disburse.confirm")} connected resetOnSuccess>
               <div className="grid gap-3 md:grid-cols-4">
                 <Select id="db_rec" name="recurring_id" label={t("disburse.recurring")} defaultValue="">
                   <option value="">—</option>
                   {loaded.recurring.map((row) => <option key={row.id} value={row.id}>{row.label}</option>)}
                 </Select>
-                <Select id="db_ben" name="beneficiary_id" label={t("disburse.beneficiary")} defaultValue="">{beneficiaryOptions}</Select>
+                <Select id="db_ben" name="beneficiary_id" label={t("disburse.beneficiary")} defaultValue="" required>{beneficiaryOptions}</Select>
                 <Select id="db_head" name="heading" label={t("fields.heading")} defaultValue="other">
                   {HEADINGS.map((heading) => <option key={heading} value={heading}>{t(`headings.${heading}`)}</option>)}
                 </Select>
@@ -604,8 +667,9 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
                   {MODES.filter((mode) => mode !== "in_kind").map((mode) => <option key={mode} value={mode}>{t(`modes.${mode}`)}</option>)}
                 </Select>
                 <Input id="db_receipt" name="receipt" label={t("fields.receipt")} maxLength={120} />
+                <PaidToFields id="db" t={tt} />
               </div>
-              <Input id="db_desc" name="description" label={t("fields.description")} minLength={3} maxLength={600} required />
+              <Input id="db_desc" name="description" label={t("fields.description")} minLength={10} maxLength={600} required />
             </ActionForm>
           </Panel>
         )}
@@ -726,7 +790,8 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
     statement: () => view && <StatementView {...view} />,
     calendar: () => view && <CalendarView {...view} />,
     report: () => view && <>{yearNav}<ReportView {...view} /></>,
-    oncall: () => view && <OncallView {...view} />,
+    fund: () => view && fundData && <FundView data={fundData} view={view} period={period} filter={shown} rate={rate} locale={locale} userId={access.userId ?? null} t={tt} />,
+    oncall: () => view && <><TeamCommitment team={team ?? []} lead={can.lead} today={today} formLabels={formLabels} t={tt} locale={locale} /><OncallView {...view} /></>,
     guide: () => view && <GuideView {...view} />,
   };
   const tabs = board ? SOCIAL_TABS : (["settings"] as const);

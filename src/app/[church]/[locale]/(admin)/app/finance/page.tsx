@@ -20,7 +20,7 @@ import { isReportPeriod, itemAmount, planFor, plusDays, treasury, budgetUse, who
 import { CountMoney } from "@/modules/finance/count-money";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, isRubric, occurrences, RUBRICS, STEP_PERMISSIONS, supplierState, topSlices } from "@/modules/finance/model";
 import { PeriodPicker } from "@/modules/finance/parts";
-import { loadBook, loadFinanceDashboard, loadJournalSpan, loadOpenRequests, loadPlanSource, loadSupplierSchedule } from "@/modules/finance/queries";
+import { loadBook, loadFinanceDashboard, loadJournalSpan, loadOpenRequests, loadPlanSource, loadSocialTotals, loadSupplierSchedule } from "@/modules/finance/queries";
 import { FinanceNav } from "@/modules/finance/nav";
 import { PaymentFields } from "@/modules/finance/payment-fields";
 import { getMembersAccess } from "@/modules/members/access";
@@ -49,13 +49,14 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const range = { from: whole.from > today ? today : whole.from, to: whole.to < today ? whole.to : today };
   const thisYear = Number(today.slice(0, 4));
   const soon = plusDays(today, 14);
-  const [data, suppliers, book, yearBook, { source }, requests] = await Promise.all([
+  const [data, suppliers, book, yearBook, { source }, requests, social] = await Promise.all([
     loadFinanceDashboard(access, range.from, range.to),
     loadSupplierSchedule(access),
     loadBook(access, range.from, range.to),
     loadBook(access, `${thisYear}-01-01`, `${thisYear}-12-31`),
     loadPlanSource(access, [thisYear], today),
     loadOpenRequests(access),
+    loadSocialTotals(access, thisYear),
   ]);
   const owed = suppliers.filter((payment) => supplierState(payment, today) === "toValidate");
   const owedIn = (currency: "USD" | "CDF") => owed.filter((payment) => payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0);
@@ -296,6 +297,18 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             </ul>
           )}
         </Panel>
+        {social && (
+          <Panel title={t("social.title", { year: thisYear })} description={t("social.body")}>
+            <HBars
+              format={(value) => usd(value)}
+              rows={[
+                { label: t("social.spent", { count: social.payments }), value: Number(social.spent_usd), of: social.budget_usd === null ? undefined : Number(social.budget_usd), hint: social.budget_usd === null ? undefined : t("overview.of", { amount: usd(Number(social.budget_usd)) }) },
+                ...Object.entries(social.by_heading).sort((a, b) => Number(b[1]) - Number(a[1])).map(([key, value]) => ({ label: t(`social.headings.${key}`), value: Number(value) })),
+              ]}
+            />
+            <p className="text-body-sm text-neutral-700">{social.fund_account ? t("social.fund", { name: social.fund_account, usd: usd(Number(social.balance_usd ?? 0)), cdf: formatMoney(Number(social.balance_cdf ?? 0), "CDF", locale) }) : t("social.noFund")}</p>
+          </Panel>
+        )}
         <Panel title={t("budget.title", { year: thisYear })}>
           {yearPlan.totalIn + yearPlan.totalOut <= 0 ? (
             <p className="text-body-sm text-neutral-600">{t("budget.none", { year: thisYear })}</p>

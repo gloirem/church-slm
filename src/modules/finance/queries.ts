@@ -427,3 +427,19 @@ export async function loadOpenRequests(access: MembersAccess) {
   const { data: signed } = await access.supabase.from("fin_request_events").select("request_id, round, actor").in("request_id", data.map((row) => row.id)).eq("action", "approved");
   return data.map((row) => ({ ...row, signedBy: (signed ?? []).filter((event) => event.request_id === row.id && event.round === row.round).map((event) => event.actor) }));
 }
+
+export interface SocialTotals {
+  budget_usd: number | null;
+  spent_usd: number;
+  payments: number;
+  by_heading: Record<string, number>;
+  fund_account: string | null;
+  balance_usd: number | null;
+  balance_cdf: number | null;
+}
+/** Totals of the social department for Finances: never a name nor a case. */
+export async function loadSocialTotals(access: MembersAccess, year: number): Promise<SocialTotals | null> {
+  if (!access.supabase || !access.organizationId) return null;
+  const { data } = await access.supabase.rpc("social_totals", { p_organization_id: access.organizationId, p_year: year });
+  return (data ?? null) as unknown as SocialTotals | null;
+}

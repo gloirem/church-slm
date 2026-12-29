@@ -14,8 +14,13 @@ export const MODES = ["provider", "mobile_money", "cash", "bank", "in_kind"] as 
 export const AID_STATUSES = ["awaiting_pastor", "granted", "paid", "countersigned", "refused", "cancelled"] as const;
 export const REGISTERS = ["schooling", "chronic", "bereavement", "monthly", "christmas", "widow", "orphan", "prisoner", "other"] as const;
 export const EXIT_REASONS = ["studies_done", "improved", "no_longer_eligible", "healed", "deceased", "moved", "helped_elsewhere", "other"] as const;
-export const PARTNER_KINDS = ["health", "school", "legal", "ngo", "church", "government", "business", "other"] as const;
-export const SOCIAL_TABS = ["overview", "cases", "people", "registers", "budget", "statement", "store", "calendar", "report", "oncall", "guide", "settings"] as const;
+export const PARTNER_KINDS = ["health", "school", "legal", "ngo", "church", "government", "business", "employment", "other"] as const;
+export const INCOME_SOURCES = ["offering", "allocation", "gift", "collection", "fundraising"] as const;
+export const VISIT_PLACES = ["home", "hospital", "prison", "church", "other"] as const;
+/** The five answers to a request, for a leader and for the senior pastor. */
+export const OUTCOMES = ["full", "partial", "deferred", "refused", "referred"] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+export const SOCIAL_TABS = ["overview", "cases", "people", "registers", "budget", "fund", "statement", "store", "calendar", "report", "oncall", "guide", "settings"] as const;
 export type SocialTab = (typeof SOCIAL_TABS)[number];
 export const isSocialTab = (value: unknown): value is SocialTab => typeof value === "string" && (SOCIAL_TABS as readonly string[]).includes(value);
 
@@ -98,6 +103,24 @@ export interface SocialDashboard {
   settings: { threshold_usd: number; threshold_cdf: number; reserve_floor_usd: number; max_urgent_per_year: number; bereavement_scale: Record<string, number>; fund_split: Record<Heading, number>; ministry_id: string; fund_account_id: string | null };
 }
 
+export interface SocialFund {
+  available: Record<Heading, { USD: number; CDF: number }>;
+  received: Partial<Record<Heading, number>>;
+  allocation_usd: number;
+  /** Entries made in Finances directly on the fund's cash box. */
+  journal: { id: string; on: string; direction: "in" | "out"; currency: string; amount: number; label: string | null }[];
+}
+export interface TeamPerson {
+  person_id: string;
+  name: string;
+  phone: string | null;
+  roles: string[];
+  me: boolean | null;
+  signed_on: string | null;
+  in_person: boolean | null;
+  recorded_by: string | null;
+}
+
 /** Roles in the department: from the team, and from the roles given in Administration. */
 export function socialRoles(board: Pick<SocialDashboard, "my_roles"> | null, held: (permission: "social.manage" | "social.treasury") => boolean): string[] {
   return [...new Set([...(board?.my_roles ?? []), ...(held("social.manage") ? ["leader"] : []), ...(held("social.treasury") ? ["treasurer"] : [])])];
@@ -112,6 +135,8 @@ export function socialAbilities(roles: string[], canApprove: boolean) {
     intake: has("leader", "assistant", "secretary", "coordinator", "member", "volunteer"),
     field: has("leader", "assistant", "coordinator", "member", "volunteer"),
     treasurer: has("treasurer"),
+    /** Records money received, completes a payment, adds a receipt. */
+    money: has("treasurer", "leader", "assistant"),
     team: roles.length > 0,
     approve: canApprove,
   };

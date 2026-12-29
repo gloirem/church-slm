@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { recordActivity, recordResponse, type FieldResult } from "./actions";
-import { AGE_BANDS, CHANNELS, LANGUAGES, parseQueue, QUEUE_KEY, REQUESTS, type QueuedRecord } from "./model";
+import { AGE_GROUPS, bandOf, CHANNELS, FIELD_REQUESTS, LANGUAGES, parseQueue, QUEUE_KEY, type QueuedRecord } from "./model";
 
 export interface FieldLabels {
   campaign: string;
@@ -26,7 +26,19 @@ export interface FieldLabels {
   consent: string;
   consentHelp: string;
   ageBand: string;
-  ageBands: Record<string, string>;
+  ageGroups: Record<string, string>;
+  notSaid: string;
+  sex: string;
+  woman: string;
+  man: string;
+  needs: string;
+  reconciliations: string;
+  tracts: string;
+  bibles: string;
+  testimony: string;
+  cost: string;
+  currency: string;
+  tooManyDecisions: string;
   guardian: string;
   phone: string;
   email: string;
@@ -79,7 +91,8 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
   const [queue, setQueue] = useState<QueuedRecord[]>([]);
   const [message, setMessage] = useState<{ tone: "ok" | "info" | "error"; text: string } | null>(null);
   const [consent, setConsent] = useState(false);
-  const [ageBand, setAgeBand] = useState("adult");
+  const [ageGroup, setAgeGroup] = useState("");
+  const ageBand = bandOf(ageGroup);
   const [busy, setBusy] = useState(false);
 
   const flush = useCallback(async () => {
@@ -115,8 +128,9 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
       else data[key] = value;
     }
     if (kind === "response" && !(data.requests as string[] | undefined)?.length) return setMessage({ tone: "error", text: labels.errors.invalid });
+    if (kind === "activity" && Number(data.decisions || 0) > Number(data.people_reached || 0)) return setMessage({ tone: "error", text: labels.tooManyDecisions });
     const branchId = campaigns.find((campaign) => campaign.id === campaignId)?.branchId ?? "";
-    if (kind === "response") data.branch_id = branchId;
+    if (kind === "response") Object.assign(data, { branch_id: branchId, age_band: ageBand });
     const record: QueuedRecord = { kind, clientRef: crypto.randomUUID(), campaignId, savedAt: new Date().toISOString(), data };
     setBusy(true);
     const result = typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : await send(record);
@@ -128,14 +142,14 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
       setMessage({ tone: "info", text: labels.savedOffline });
       form.reset();
       setConsent(false);
-      setAgeBand("adult");
+      setAgeGroup("");
       return;
     }
     if (!result.ok) return setMessage({ tone: "error", text: labels.errors[result.error] });
     setMessage({ tone: "ok", text: labels.sent });
     form.reset();
     setConsent(false);
-    setAgeBand("adult");
+    setAgeGroup("");
   }
 
   const places = locations.filter((location) => location.campaign_id === campaignId);
@@ -181,8 +195,16 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
           <label className={labelClass}>{labels.prayers}<input name="prayers" inputMode="numeric" pattern="\d*" className={field} /></label>
           <label className={labelClass}>{labels.infoRequests}<input name="info_requests" inputMode="numeric" pattern="\d*" className={field} /></label>
           <label className={labelClass}>{labels.decisions}<input name="decisions" inputMode="numeric" pattern="\d*" className={field} /></label>
+          <label className={labelClass}>{labels.reconciliations}<input name="reconciliations" inputMode="numeric" pattern="\d*" className={field} /></label>
+          <label className={labelClass}>{labels.tracts}<input name="tracts" inputMode="numeric" pattern="\d*" className={field} /></label>
+          <label className={labelClass}>{labels.bibles}<input name="bibles" inputMode="numeric" pattern="\d*" className={field} /></label>
           <label className={labelClass}>{labels.team}<input name="team_present" inputMode="numeric" pattern="\d*" className={field} /></label>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelClass}>{labels.cost}<input name="cost" inputMode="decimal" className={field} /></label>
+          <label className={labelClass}>{labels.currency}<select name="cost_currency" className={field} defaultValue="USD"><option value="USD">USD</option><option value="CDF">CDF</option></select></label>
+        </div>
+        <label className={labelClass}>{labels.testimony}<textarea name="testimony" rows={3} maxLength={4000} className={field} /></label>
         <label className={labelClass}>{labels.notes}<textarea name="notes" rows={2} maxLength={2000} className={field} /></label>
         <label className="flex items-center gap-2 text-body-sm"><input type="checkbox" name="needs_pastor" className="size-5" /> {labels.needsPastor}</label>
         <button type="submit" disabled={busy || !campaignId} className={buttonClasses("primary", "self-start")}>{labels.sendActivity}</button>
@@ -198,7 +220,7 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
         <h2 className="font-display text-h3 font-semibold text-neutral-900">{labels.responseTitle}</h2>
         <p className="text-body-sm text-neutral-700">{labels.responseHelp}</p>
         <fieldset className="grid grid-cols-2 gap-2 text-body-sm">
-          {REQUESTS.map((request) => (
+          {FIELD_REQUESTS.map((request) => (
             <label key={request} className="flex items-center gap-2"><input type="checkbox" name="requests" value={request} className="size-5" /> {labels.requests[request]}</label>
           ))}
         </fieldset>
@@ -208,10 +230,12 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
           <label className={`${labelClass} col-span-2`}>{labels.name}<input name="full_name" maxLength={160} autoComplete="off" className={field} /></label>
           <label className={labelClass}>
             {labels.ageBand}
-            <select name="age_band" className={field} value={ageBand} onChange={(event) => setAgeBand(event.target.value)}>
-              {AGE_BANDS.map((band) => <option key={band} value={band}>{labels.ageBands[band]}</option>)}
+            <select name="age_group" className={field} value={ageGroup} onChange={(event) => setAgeGroup(event.target.value)}>
+              <option value="">{labels.notSaid}</option>
+              {AGE_GROUPS.map((group) => <option key={group} value={group}>{labels.ageGroups[group]}</option>)}
             </select>
           </label>
+          <label className={labelClass}>{labels.sex}<select name="sex" className={field} defaultValue=""><option value="">{labels.notSaid}</option><option value="F">{labels.woman}</option><option value="M">{labels.man}</option></select></label>
           <label className={labelClass}>
             {labels.language}
             <select name="language" className={field} defaultValue="fr">
@@ -233,6 +257,7 @@ export function FieldForms({ campaigns, locations, today, labels }: { campaigns:
             </label>
           </div>
         )}
+        <label className={labelClass}>{labels.needs}<textarea name="needs" rows={2} maxLength={1000} className={field} /></label>
         <label className={labelClass}>{labels.prayerRequest}<textarea name="prayer_request" rows={2} maxLength={1000} className={field} /></label>
         <button type="submit" disabled={busy || !campaignId} className={buttonClasses("primary", "self-start")}>{labels.sendResponse}</button>
       </form>

@@ -1,11 +1,18 @@
 /** Division 14: evangelism and soul winning. Rules shared by the screens and the field forms. */
 
-export const CATEGORIES = ["street", "door_to_door", "community", "workplace", "university", "crusade", "church_planting", "mission_trip", "digital", "seasonal"] as const;
+export const CATEGORIES = ["street", "door_to_door", "community", "workplace", "university", "crusade", "church_planting", "mission_trip", "digital", "seasonal", "hospital", "prison", "market", "media", "village", "other"] as const;
 export const PLAN_STATUSES = ["draft", "submitted", "approved", "returned"] as const;
-export const CAMPAIGN_STATUSES = ["draft", "submitted", "approved", "returned", "completed", "cancelled"] as const;
+export const CAMPAIGN_STATUSES = ["draft", "submitted", "approved", "returned", "postponed", "completed", "cancelled"] as const;
 /** What a person may ask for when they leave a response; "reached" is only ever a count. */
 export const REQUESTS = ["prayer", "information", "decision", "follow_up"] as const;
 export type RequestKind = (typeof REQUESTS)[number];
+/** In the field, two more answers: someone coming back to faith, someone who already has a church. */
+export const FIELD_REQUESTS = ["decision", "reconciliation", "prayer", "information", "follow_up", "churched"] as const;
+export const AGE_GROUPS = ["child", "teen", "young", "adult", "senior"] as const;
+/** Guardian rules follow from the age group. */
+export const bandOf = (group: string) => (group === "child" || group === "teen" ? "minor" : group ? "adult" : "unknown");
+export const TEAM_ROLES = ["evangelist", "team_leader", "intercessor", "follow_up", "logistics", "singer", "other"] as const;
+export const BUDGET_LINES = ["transport", "literature", "sound", "media", "welcome", "crusade", "follow_up", "misc"] as const;
 export const CHANNELS = ["phone", "sms", "whatsapp", "email", "visit"] as const;
 export const LANGUAGES = ["fr", "en", "sw", "ln", "lu", "kg", "other"] as const;
 export const AGE_BANDS = ["adult", "minor", "unknown"] as const;
@@ -15,7 +22,7 @@ export const OPEN_FOLLOW_UP = ["awaiting_assignment", "assigned", "first_contact
 export const INTERACTION_KINDS = ["call", "visit", "message", "meeting", "attempt"] as const;
 export const REFERRAL_TARGETS = ["bible_study", "new_believers", "pathway", "programme", "small_group", "mentor"] as const;
 export const PERIODS = ["q1", "q2", "q3", "q4", ...Array.from({ length: 12 }, (_, index) => `m${index + 1}`)] as const;
-export const EVANGELISM_TABS = ["overview", "campaigns", "missions", "prayer", "followup", "digital", "strategy", "field", "settings"] as const;
+export const EVANGELISM_TABS = ["overview", "campaigns", "missions", "prayer", "followup", "team", "budget", "reports", "digital", "strategy", "field", "settings"] as const;
 export const MISSION_SCOPES = ["local", "regional", "national", "international"] as const;
 export const PARTNER_KINDS = ["host_church", "organisation", "sponsor", "other"] as const;
 export const PARTICIPANT_ROLES = ["leader", "pastor", "member", "medical", "logistics", "media", "intercessor", "other"] as const;
@@ -61,6 +68,20 @@ export interface EvangelismDashboard {
   missions: { by_status: Record<string, number>; participants: number; reached: number };
   prayer: { campaigns: number; participants: number; commitments: number; prayed: number };
   strategy: { id: string; title: string; status: string; target_reached: number | null; target_responses: number | null; target_followed: number | null } | null;
+}
+
+export interface BudgetData {
+  lines: { line: string; planned: number; requested: number; paid: number }[];
+  requests: { reference: string | null; subject: string; line: string; currency: string; amount: number; status: string; on: string }[];
+  /** Approved outings within two weeks whose budget has not been asked for. */
+  without_request: { id: string; title: string; starts_on: string; budget_usd: number }[];
+}
+export const REPORT_COLUMNS = ["outings", "reached", "decisions", "reconciliations", "literature", "contacts", "baptised", "joined", "spent_usd"] as const;
+export interface ReportData {
+  months: ({ month: number } & Record<(typeof REPORT_COLUMNS)[number], number>)[];
+  by_category: { category: string; outings: number; reached: number; decisions: number }[];
+  /** Approved outings whose dates have passed without being closed. */
+  late_reports: { id: string; title: string; ends_on: string }[];
 }
 
 export interface CampaignSummary {
