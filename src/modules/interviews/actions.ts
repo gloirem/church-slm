@@ -86,13 +86,14 @@ const commentSchema = z.object({
   body: z.string().trim().min(1, "required").max(4000, "tooLong"),
 });
 
-/** A pastor's comment on a person, with the need it is about (7.5's "Ajouter un commentaire"). */
+/** A pastor's note on a person, with the need it is about; written during an interview, it stays tied to it. */
 export async function addComment(formData: FormData): Promise<ActionResult> {
   const parsed = commentSchema.safeParse({ comment_on: formData.get("comment_on"), label: formData.get("label"), body: formData.get("body") });
   if (!parsed.success) return fail("invalid", Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
   const personId = String(formData.get("person_id") ?? "");
   const externalName = String(formData.get("external_name") ?? "").trim().slice(0, 160);
   const branchId = String(formData.get("branch_id") ?? "");
+  const interviewId = String(formData.get("interview_id") ?? "");
   if (!UUID_SCHEMA.safeParse(branchId).success || (!UUID_SCHEMA.safeParse(personId).success && !externalName)) return fail("invalid");
   const context = await staffContext();
   if (!context.ok) return context.result;
@@ -105,6 +106,7 @@ export async function addComment(formData: FormData): Promise<ActionResult> {
     comment_on: parsed.data.comment_on,
     label: normaliseLabel(parsed.data.label, JSON.parse(String(formData.get("known") ?? "[]")) as { key: string; text: string }[]),
     body: parsed.data.body,
+    interview_id: UUID_SCHEMA.safeParse(interviewId).success ? interviewId : null,
     author_name: (me as { display_name?: string | null } | null)?.display_name ?? null,
   });
   if (error) return failure(error);
@@ -112,7 +114,7 @@ export async function addComment(formData: FormData): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** The author corrects their comment. */
+/** The author corrects their note. */
 export async function updateComment(id: string, formData: FormData): Promise<ActionResult> {
   if (!UUID_SCHEMA.safeParse(id).success) return fail("invalid");
   const parsed = commentSchema.safeParse({ comment_on: formData.get("comment_on"), label: formData.get("label"), body: formData.get("body") });
@@ -126,7 +128,7 @@ export async function updateComment(id: string, formData: FormData): Promise<Act
   return { ok: true };
 }
 
-/** The author deletes their comment (as in 7.5). */
+/** The author deletes their note (as in 7.5). */
 export async function deleteComment(id: string): Promise<ActionResult> {
   if (!UUID_SCHEMA.safeParse(id).success) return fail("invalid");
   const context = await staffContext();

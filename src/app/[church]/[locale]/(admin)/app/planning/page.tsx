@@ -14,21 +14,19 @@ import { getMembersAccess } from "@/modules/members/access";
 import { oneOf } from "@/modules/operations/model";
 import { loadPeople } from "@/modules/operations/queries";
 import {
-  addCalendarEntry,
-  addDelegate,
   addGuestSpeaker,
   addPreachingSlot,
   createSermonDraft,
   createYearPlan,
   recordInvitation,
-  removeCalendarEntry,
-  removeDelegate,
   saveYearPlanMonth,
   setInvitationStatus,
   setPreachingStatus,
   updateYearPlan,
 } from "@/modules/planning/actions";
-import { ENTRY_KINDS, groupByDay, INVITATION_STATUSES, OPEN_INVITATION, SLOT_STATUSES, statusesFor } from "@/modules/planning/model";
+import { INVITATION_STATUSES, OPEN_INVITATION, SLOT_STATUSES, statusesFor } from "@/modules/planning/model";
+import { CalendarPanel } from "@/modules/planning/calendar-panel";
+import { SharePanel } from "@/modules/planning/share-panel";
 import { loadCalendars, loadPlanning, loadSermonDrafts } from "@/modules/planning/queries";
 import { todayIn } from "@/modules/reading/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
@@ -62,7 +60,6 @@ export default async function PlanningPage() {
   const manageBranches = access.branchesFor("planning.manage");
   const orgManager = manageBranches.length === access.branches.length && canManage;
   const branchName = new Map(access.branches.map((branch) => [branch.id, branch.name]));
-  const time = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: church.timeZone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
   const monthName = (month: number) => new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, month - 1, 1)));
   const ownCalendar = agenda.calendars.find((calendar) => calendar.mine);
 
@@ -70,100 +67,9 @@ export default async function PlanningPage() {
     <>
       <PageHeader title={t("title")} description={t("description")} />
 
-      {agenda.calendars.map((calendar) => (
-        <Panel key={calendar.ownerId} title={calendar.mine ? t("agenda.mine") : t("agenda.of", { name: calendar.name })} description={t(calendar.mine ? "agenda.bodyMine" : "agenda.bodyDelegate")}>
-          {calendar.entries.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("agenda.none")}</p>
-          ) : (
-            <div className="flex flex-col gap-5">
-              {groupByDay(calendar.entries, church.timeZone).map(({ day, rows }) => (
-                <section key={day} className="flex flex-col gap-2">
-                  <h3 className="text-body-sm font-semibold text-neutral-600">{formatLongDate(day, locale, "UTC")}</h3>
-                  <ul className="flex flex-col divide-y divide-neutral-200">
-                    {rows.map((row) => (
-                      <li key={row.entry_id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-                        <p className="shrink-0 text-body-sm text-neutral-600 tabular-nums sm:w-32">
-                          {Date.parse(row.ends_at) - Date.parse(row.starts_at) >= 86_400_000 && time(row.starts_at) === time(row.ends_at) ? t("agenda.allDay") : `${time(row.starts_at)} – ${time(row.ends_at)}`}
-                        </p>
-                        <p className="min-w-0 flex-1 text-body text-neutral-900">
-                          <span className="font-medium">{row.title ?? t("agenda.busy")}</span>
-                          <span className="text-body-sm text-neutral-600">
-                            {[row.source === "counselling" ? t("agenda.counselling") : row.title ? t(`kinds.${oneOf(ENTRY_KINDS, row.kind, "other")}`) : null, row.place].filter(Boolean).map((part) => ` · ${part}`).join("")}
-                          </span>
-                        </p>
-                        {(row.conflict || (row.is_private && row.title)) && (
-                          <div className="flex flex-wrap gap-2">
-                            {row.conflict && <Badge tone="warning">{t("agenda.conflict")}</Badge>}
-                            {row.is_private && row.title && <Badge tone="neutral">{t("agenda.private")}</Badge>}
-                          </div>
-                        )}
-                        {calendar.mine && row.source === "entry" && (
-                          <ActionForm action={removeCalendarEntry.bind(null, row.entry_id)} labels={formLabels} submitLabel={t("remove")} variant="ghost" confirm={t("agenda.removeConfirm")} connected quiet />
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
-          {calendar.canBook && (
-            <details className="rounded-md border border-neutral-200 p-4">
-              <summary className="cursor-pointer text-body font-semibold text-neutral-900">{t("agenda.add")}</summary>
-              <div className="mt-4">
-                <ActionForm action={addCalendarEntry} labels={formLabels} submitLabel={t("agenda.addSubmit")} connected resetOnSuccess>
-                  <input type="hidden" name="owner" value={calendar.ownerId} />
-                  <Input id={`et_${calendar.ownerId}`} name="title" label={t("agenda.what")} maxLength={160} required />
-                  <div className="grid gap-4 md:grid-cols-4">
-                    <Input id={`ed_${calendar.ownerId}`} name="date" type="date" label={t("date")} defaultValue={today} required />
-                    <Input id={`ef_${calendar.ownerId}`} name="from" type="time" label={t("from")} required />
-                    <Input id={`eo_${calendar.ownerId}`} name="to" type="time" label={t("to")} required />
-                    <Select id={`ek_${calendar.ownerId}`} name="kind" label={t("agenda.kind")} defaultValue="meeting">
-                      {ENTRY_KINDS.map((kind) => (
-                        <option key={kind} value={kind}>{t(`kinds.${kind}`)}</option>
-                      ))}
-                    </Select>
-                  </div>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <Input id={`ep_${calendar.ownerId}`} name="place" label={t("place")} optionalLabel={t("optional")} maxLength={200} />
-                    {calendar.mine && (
-                      <Select id={`ev_${calendar.ownerId}`} name="visibility" label={t("agenda.visibility")} helper={t("agenda.visibilityHelper")} defaultValue="delegates">
-                        <option value="delegates">{t("agenda.visible")}</option>
-                        <option value="private">{t("agenda.private")}</option>
-                      </Select>
-                    )}
-                  </div>
-                </ActionForm>
-              </div>
-            </details>
-          )}
-        </Panel>
-      ))}
+      {agenda.calendars.map((calendar) => <CalendarPanel key={calendar.ownerId} calendar={calendar} locale={locale} timeZone={church.timeZone} today={today} formLabels={formLabels} />)}
 
-      {ownCalendar && (
-        <Panel title={t("delegates.title")} description={t("delegates.body")}>
-          {agenda.delegates.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("delegates.none")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {agenda.delegates.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                  <p className="text-body text-neutral-900">{row.name}</p>
-                  <ActionForm action={removeDelegate.bind(null, row.id)} labels={formLabels} submitLabel={t("delegates.remove")} variant="ghost" confirm={t("delegates.removeConfirm")} connected quiet />
-                </li>
-              ))}
-            </ul>
-          )}
-          <ActionForm action={addDelegate} labels={formLabels} submitLabel={t("delegates.add")} variant="secondary" connected resetOnSuccess>
-            <Select id="delegate_profile_id" name="delegate_profile_id" label={t("delegates.who")} defaultValue="" required>
-              <option value="" disabled>—</option>
-              {agenda.staff.filter((person) => person.id !== access.userId && !agenda.delegates.some((row) => row.profileId === person.id)).map((person) => (
-                <option key={person.id} value={person.id}>{person.name}</option>
-              ))}
-            </Select>
-          </ActionForm>
-        </Panel>
-      )}
+      {ownCalendar && <SharePanel entries={ownCalendar.entries} shares={agenda.shares} accounts={agenda.accounts} me={access.userId ?? null} church={church} locale={locale} today={today} formLabels={formLabels} />}
 
       {planning && (
         <Panel title={t("schedule.title")} description={t("schedule.body")}>

@@ -54,7 +54,8 @@ export function GuidedTour({ steps, labels }: { steps: TourStep[]; labels: TourL
     window.addEventListener(TOUR_EVENT, start);
     let first: number | undefined;
     try {
-      if (!window.localStorage.getItem(DONE_KEY)) first = window.setTimeout(start, 900);
+      // An interview sheet has no menu to show: the tour waits for another page.
+      if (!window.localStorage.getItem(DONE_KEY) && !/\/care\/appointments\/[0-9a-f-]{36}$/i.test(window.location.pathname)) first = window.setTimeout(start, 900);
     } catch {
       /* no storage: no automatic tour */
     }

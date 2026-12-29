@@ -12651,6 +12651,8 @@ export type Database = {
       pastor_calendar_delegates: {
         Row: {
           can_book: boolean
+          detail: string
+          until_on: string | null
           created_at: string
           created_by: string | null
           delegate_profile_id: string
@@ -12663,6 +12665,8 @@ export type Database = {
         }
         Insert: {
           can_book?: boolean
+          detail?: string
+          until_on?: string | null
           created_at?: string
           created_by?: string | null
           delegate_profile_id: string
@@ -12675,6 +12679,8 @@ export type Database = {
         }
         Update: {
           can_book?: boolean
+          detail?: string
+          until_on?: string | null
           created_at?: string
           created_by?: string | null
           delegate_profile_id?: string
@@ -13327,12 +13333,40 @@ export type Database = {
         Relationships: []
       }
       pastoral_comments: {
-        Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; comment_on: string; label: string; body: string; author_name: string | null; author_profile_id: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
-        Insert: { id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label: string; body: string; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
-        Update: { id?: string; organization_id?: string; branch_id?: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label?: string; body?: string; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; comment_on: string; label: string; body: string; interview_id: string | null; author_name: string | null; author_profile_id: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label: string; body: string; interview_id?: string | null; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; branch_id?: string; person_id?: string | null; external_name?: string | null; comment_on?: string; label?: string; body?: string; interview_id?: string | null; author_name?: string | null; author_profile_id?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
         Relationships: [
           { foreignKeyName: "pastoral_comments_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
         ]
+      }
+      pastoral_needs: {
+        Row: { id: string; organization_id: string; name: string; name_key: string; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; name: string; name_key: string; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; name?: string; name_key?: string; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: []
+      }
+      pastoral_need_people: {
+        Row: { id: string; organization_id: string; branch_id: string; need_id: string; person_id: string | null; external_name: string | null; status: string; resolved_on: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; branch_id: string; need_id: string; person_id?: string | null; external_name?: string | null; status?: string; resolved_on?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; branch_id?: string; need_id?: string; person_id?: string | null; external_name?: string | null; status?: string; resolved_on?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: [
+          { foreignKeyName: "pastoral_need_people_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
+        ]
+      }
+      pastoral_assignments: {
+        Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; need_id: string | null; assignee_profile_id: string; assigned_by: string; instruction: string; show_need: boolean; due_on: string | null; status: string; closed_at: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
+        Insert: { id?: string; organization_id: string; branch_id: string; person_id?: string | null; external_name?: string | null; need_id?: string | null; assignee_profile_id: string; assigned_by: string; instruction: string; show_need?: boolean; due_on?: string | null; status?: string; closed_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Update: { id?: string; organization_id?: string; branch_id?: string; person_id?: string | null; external_name?: string | null; need_id?: string | null; assignee_profile_id?: string; assigned_by?: string; instruction?: string; show_need?: boolean; due_on?: string | null; status?: string; closed_at?: string | null; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
+        Relationships: [
+          { foreignKeyName: "pastoral_assignments_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
+        ]
+      }
+      pastoral_assignment_news: {
+        Row: { id: string; organization_id: string; assignment_id: string; author_profile_id: string; author_name: string; body: string; created_at: string }
+        Insert: { id?: string; organization_id: string; assignment_id: string; author_profile_id: string; author_name: string; body: string; created_at?: string }
+        Update: { id?: string; organization_id?: string; assignment_id?: string; author_profile_id?: string; author_name?: string; body?: string; created_at?: string }
+        Relationships: []
       }
       interview_bookings: {
         Row: { id: string; organization_id: string; branch_id: string; person_id: string | null; external_name: string | null; phone: string | null; email: string | null; occupation: string | null; district: string | null; home_church: string | null; wants_to_join: boolean; booked_on: string; booked_time: string | null; counselor_name: string | null; topic: string | null; source: string; status: string; arrived_at: string | null; started_at: string | null; started_by: string | null; finished_at: string | null; interview_id: string | null; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
@@ -14992,8 +15026,17 @@ export type Database = {
       }
       my_calendars: {
         Args: { p_organization_id: string }
-        Returns: { owner_profile_id: string; display_name: string; mine: boolean; can_book: boolean }[]
+        Returns: { owner_profile_id: string; display_name: string; mine: boolean; can_book: boolean; detail: string; until_on: string | null }[]
       }
+      group_people_under_need: { Args: { p_organization_id: string; p_name: string; p_people?: string[]; p_branch_id?: string }; Returns: string }
+      rename_need: { Args: { p_need_id: string; p_name: string }; Returns: string }
+      remove_need: { Args: { p_need_id: string }; Returns: undefined }
+      church_accounts: { Args: { p_organization_id: string }; Returns: { profile_id: string; display_name: string; phone: string | null; is_staff: boolean }[] }
+      entrust_followup: { Args: { p_organization_id: string; p: Json }; Returns: number }
+      my_entrusted: { Args: { p_organization_id: string }; Returns: Json }
+      write_followup_news: { Args: { p_id: string; p_body: string; p_status?: string }; Returns: undefined }
+      withdraw_followup: { Args: { p_id: string }; Returns: undefined }
+      share_my_agenda: { Args: { p_organization_id: string; p_profile: string; p_detail: string; p_can_book: boolean; p_until?: string }; Returns: string }
       staff_directory: {
         Args: { p_organization_id: string }
         Returns: { profile_id: string; display_name: string }[]

@@ -20,6 +20,7 @@ import { getFormLabels, Panel } from "@/modules/cms/ui";
 import { eventTitle } from "@/modules/events/model";
 import { loadMemberEvents } from "@/modules/events/queries";
 import { when } from "@/modules/events/views";
+import { loadMyEntrusted } from "@/modules/interviews/followup-queries";
 import { loadMyMeetings } from "@/modules/governance/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { applyForMembership, withdrawApplication } from "@/modules/members/lifecycle-actions";
@@ -55,12 +56,14 @@ export default async function MemberHomePage() {
   ]);
   await connection();
   const access = await getMembersAccess(church.slug);
-  const [portal, reading, events, meetings, service] = await Promise.all([
+  const [portal, reading, events, meetings, service, entrusted, calendars] = await Promise.all([
     loadPortal(church.slug),
     loadMyReading(church.slug, todayIn(church.timeZone), church.timeZone),
     isModuleEnabled(church, "events") ? loadMemberEvents(access) : Promise.resolve(null),
     loadMyMeetings(access),
     loadMyService(access),
+    loadMyEntrusted(access),
+    access.supabase && access.organizationId ? access.supabase.rpc("my_calendars", { p_organization_id: access.organizationId }) : Promise.resolve({ data: [] }),
   ]);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
@@ -76,12 +79,17 @@ export default async function MemberHomePage() {
     .slice(0, 2);
   const waitingMeetings = meetings ? meetings.meetings.filter((row) => row.status === "planned").length + meetings.actions.filter((row) => row.status === "open").length : 0;
 
+  const toFollow = (entrusted ?? []).filter((row) => row.status === "open").length;
+  const shared = (calendars.data ?? []).filter((row) => !row.mine).length;
+
   const tiles: { key: string; href: string; icon: IconName; count?: number }[] = [
     ...(isModuleEnabled(church, "pastoralCare") ? [{ key: "care", href: "/me/care", icon: "heart" as const }] : []),
     { key: "formation", href: "/me/formation", icon: "drop" },
     ...(isModuleEnabled(church, "academy") ? [{ key: "academy", href: STUDENT_HOME, icon: "cap" as const }] : []),
     { key: "giving", href: "/me/giving", icon: "gift" },
     ...(meetings && meetings.meetings.length > 0 ? [{ key: "meetings", href: "/me/meetings", icon: "users" as const, count: waitingMeetings }] : []),
+    ...((entrusted ?? []).length > 0 ? [{ key: "entrusted", href: "/me/entrusted", icon: "users" as const, count: toFollow }] : []),
+    ...(shared > 0 ? [{ key: "agenda", href: "/me/agenda", icon: "calendar" as const }] : []),
   ];
 
   const todays = reading.state === "reading" ? (reading.days.find((day) => day.day_number === reading.todayDay) ?? null) : null;
@@ -150,7 +158,7 @@ export default async function MemberHomePage() {
                   <Icon name={tile.icon} className="size-7" />
                   {tile.count ? <b>{tile.count}</b> : null}
                 </span>
-                {a(`tiles.${tile.key as "care" | "formation" | "academy" | "giving" | "meetings"}`)}
+                {a(`tiles.${tile.key as "care" | "formation" | "academy" | "giving" | "meetings" | "entrusted" | "agenda"}`)}
               </Link>
             </li>
           ))}

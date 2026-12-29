@@ -12,6 +12,9 @@ import { formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { fdate } from "@/modules/interviews/model";
+import { isLate } from "@/modules/interviews/followup-model";
+import { loadAssignments } from "@/modules/interviews/followup-queries";
+import { CareTabs } from "@/modules/interviews/followup-views";
 import { QueuePanel } from "@/modules/interviews/queue-panel";
 import { workLine } from "@/modules/interviews/queue";
 import { fold, groupPeople, labelIndex } from "@/modules/interviews/people";
@@ -49,7 +52,8 @@ export default async function InterviewsPage({ searchParams }: Props) {
       </>
     );
   }
-  const [interviews, comments] = await Promise.all([loadInterviews(access), loadComments(access)]);
+  const [interviews, comments, assignments] = await Promise.all([loadInterviews(access), loadComments(access), loadAssignments(access, [])]);
+  const today = todayIn(church.timeZone);
   const people = groupPeople(interviews ?? [], comments);
   const labels = labelIndex(comments, people);
   const search = fold(one(query.q));
@@ -65,7 +69,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
   rows = [...rows].sort((a, b) => b.last.localeCompare(a.last) || nameOf(a).localeCompare(nameOf(b)));
   const { situations } = await getWorkLabels();
   const workOf = (person: (typeof people)[number]) => workLine(person.interviews[0]?.person?.custom_fields as Record<string, string> | undefined, situations);
-  const month = todayIn(church.timeZone).slice(0, 7);
+  const month = today.slice(0, 7);
   const href = (params: Record<string, string>) => {
     const next = new URLSearchParams({ ...(search ? { q: one(query.q) } : {}), ...(selected ? { need: selected } : {}), ...params });
     for (const [key, value] of [...next.entries()]) if (!value) next.delete(key);
@@ -80,7 +84,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
     <>
       <PageHeader
         title="Entretiens"
-        description="Suivi pastoral — chaque personne reçue, sa fiche complète et les commentaires des pasteurs. Visible uniquement par les responsables."
+        description="Suivi pastoral — chaque personne reçue, sa fiche complète et les notes des pasteurs. Visible uniquement par les responsables."
         actions={
           <Link href="/app/care/appointments/new" className={buttonClasses("primary")}>
             <Icon name="plus" className="size-4" />
@@ -88,6 +92,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
           </Link>
         }
       />
+      <CareTabs current="interviews" late={assignments.filter((row) => isLate(row, today)).length} />
       {interviews === null && <Notice tone="error">{t("failed")}</Notice>}
 
       <QueuePanel access={access} church={church} day={one(query.day)} formLabels={formLabels} interviews={interviews ?? []} comments={comments} />
@@ -95,7 +100,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <Kpi label="Personnes suivies" value={formatNumber(people.length, locale)} />
         <Kpi label="Entretiens ce mois" value={formatNumber((interviews ?? []).filter((row) => row.interview_on.startsWith(month)).length, locale)} />
-        <Kpi label="Commentaires" value={formatNumber(comments.length, locale)} />
+        <Kpi label="Notes du pasteur" value={formatNumber(comments.length, locale)} />
         <Kpi label="Besoins notés" value={formatNumber(labels.list.length, locale)} />
       </dl>
 
@@ -103,7 +108,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
         <form className="flex flex-wrap gap-2" role="search">
           {selected && <input type="hidden" name="need" value={selected} />}
           <label className="sr-only" htmlFor="q">Rechercher</label>
-          <input id="q" name="q" type="search" defaultValue={one(query.q)} placeholder="Rechercher une personne, un besoin, un mot dans les commentaires…" className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-neutral-0 px-4 py-2.5 text-body-sm" />
+          <input id="q" name="q" type="search" defaultValue={one(query.q)} placeholder="Rechercher une personne, un besoin, un mot dans les notes…" className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-neutral-0 px-4 py-2.5 text-body-sm" />
         </form>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -120,7 +125,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
               ))}
             </>
           ) : (
-            <span className="text-caption font-bold tracking-wider text-neutral-600 uppercase">Les besoins apparaîtront ici dès que les pasteurs auront ajouté des commentaires.</span>
+            <span className="text-caption font-bold tracking-wider text-neutral-600 uppercase">Les besoins apparaîtront ici dès que les pasteurs auront écrit des notes.</span>
           )}
         </div>
 
@@ -139,11 +144,11 @@ export default async function InterviewsPage({ searchParams }: Props) {
               <thead>
                 <tr className="border-b border-neutral-300 text-neutral-600">
                   <th scope="col" className="py-2 pr-3 font-medium">Personne</th>
-                  <th scope="col" className="py-2 pr-3 font-medium">Besoins et dernier commentaire</th>
+                  <th scope="col" className="py-2 pr-3 font-medium">Besoins et dernière note</th>
                   <th scope="col" className="py-2 pr-3 font-medium">Dernière activité</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Entretiens</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">Commentaires</th>
-                  <th scope="col" className="py-2 font-medium"><span className="sr-only">Commentaire</span></th>
+                  <th scope="col" className="py-2 pr-3 text-right font-medium">Notes</th>
+                  <th scope="col" className="py-2 font-medium"><span className="sr-only">Écrire</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -178,7 +183,7 @@ export default async function InterviewsPage({ searchParams }: Props) {
                       <td className="py-2.5 pr-3 text-right tabular-nums">{person.interviews.length}</td>
                       <td className="py-2.5 pr-3 text-right tabular-nums">{person.comments.length}</td>
                       <td className="py-2.5 text-right">
-                        <Link href={`${personHref(person)}#commenter`} className={buttonClasses("ghost")}>💬 Ajouter un commentaire</Link>
+                        <Link href={`${personHref(person)}#note`} className={buttonClasses("ghost")}>📝 Écrire une note</Link>
                       </td>
                     </tr>
                   );

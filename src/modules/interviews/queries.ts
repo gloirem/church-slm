@@ -52,6 +52,7 @@ export interface CommentRow {
   comment_on: string;
   label: string;
   body: string;
+  interview_id: string | null;
   author_name: string | null;
   author_profile_id: string | null;
   created_at: string;
@@ -63,7 +64,7 @@ export async function loadComments(access: MembersAccess): Promise<CommentRow[]>
   if (!access.supabase || !access.organizationId) return [];
   const { data, error } = await access.supabase
     .from("pastoral_comments")
-    .select("id, branch_id, person_id, external_name, comment_on, label, body, author_name, author_profile_id, created_at, person:persons(first_name, last_name, other_names, phone)")
+    .select("id, branch_id, person_id, external_name, comment_on, label, body, interview_id, author_name, author_profile_id, created_at, person:persons(first_name, last_name, other_names, phone)")
     .eq("organization_id", access.organizationId)
     .order("comment_on", { ascending: false })
     .limit(2000);

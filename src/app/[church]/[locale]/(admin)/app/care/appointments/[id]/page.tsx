@@ -3,14 +3,20 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess } from "@/modules/cms/ui";
 import { PrintButton } from "@/modules/finance/print-button";
 import { saveInterview } from "@/modules/interviews/actions";
 import { fdate, interviewNumber, NEXT_STEPS, ORIENTATIONS, readSheet, sheetName } from "@/modules/interviews/model";
 import { personKey } from "@/modules/interviews/people";
-import { loadInterviews } from "@/modules/interviews/queries";
+import { loadComments, loadInterviews } from "@/modules/interviews/queries";
+import { CloseSheet, SheetWithNotes } from "@/modules/interviews/followup-client";
+import { loadAccounts, loadAssignments, loadNeeds } from "@/modules/interviews/followup-queries";
+import { PersonFollowup } from "@/modules/interviews/followup-views";
+import { requestOrigin } from "@/modules/website/site-files";
+import { headers } from "next/headers";
+import { localizePath } from "@/lib/routing";
 import { getMembersAccess } from "@/modules/members/access";
 import { getWorkLabels } from "@/modules/members/ui";
 import { workLine } from "@/modules/interviews/queue";
@@ -44,8 +50,9 @@ const age = (born: string | null | undefined, today: string) => {
 };
 
 /**
- * The interview sheet exactly as SLM App v7.5 draws it ("Fiche d'entretien
- * pastoral"), on the church's letterhead; saved with the interview.
+ * The interview sheet as SLM App v7.5 draws it ("Fiche d'entretien
+ * pastoral"), on the church's letterhead; saved with the interview. It has a
+ * page of its own, with the pastor's notes and the follow-up beside it.
  */
 export default async function InterviewSheetPage({ params }: Props) {
   const [{ id }, church, formLabels, t] = await Promise.all([params, getCurrentChurch(), getFormLabels(), getTranslations("interviews")]);
@@ -78,6 +85,9 @@ export default async function InterviewSheetPage({ params }: Props) {
   const lastSheet = last ? readSheet(last.sheet) : null;
   const suite = f.suite ?? (c.next_followup_on ? ["Nouveau rendez-vous"] : []);
   const personHref = c.person_id ? `/app/care/appointments/person?m=${c.person_id}` : `/app/care/appointments/person?x=${encodeURIComponent(c.external_name ?? "")}`;
+  const [locale, accounts, needs, allNotes, host] = await Promise.all([getCurrentLocale(), loadAccounts(access), loadNeeds(access), loadComments(access), headers()]);
+  const notes = allNotes.filter((row) => personKey(row) === personKey(c));
+  const assignments = await loadAssignments(access, accounts, personKey(c));
   const info: [string, string][] = [
     ["Date", fdate(c.interview_on) + (c.interview_time ? ` à ${c.interview_time.slice(0, 5)}` : "")],
     ["Personne reçue", name],
@@ -91,17 +101,36 @@ export default async function InterviewSheetPage({ params }: Props) {
   ];
 
   return (
-    <div className="f75">
-      <div className="fibar print:hidden">
-        <b>📄 Fiche d’entretien</b>
-        <span className="fcstate">{name}</span>
-        <div className="r">
-          <Link href={`/app/care/appointments/new?id=${c.id}`} className="b75 ghost">Modifier l’entretien</Link>
-          <PrintButton label="🖨 Imprimer" />
-          <Link href={personHref} className="b75 ghost">Fermer</Link>
-        </div>
-      </div>
-      <div className="fiscroll">
+    <SheetWithNotes
+      count={notes.length}
+      bar={
+        <>
+          <b>📄 Fiche d’entretien</b>
+          <span className="fcstate">{name}</span>
+          <div className="r">
+            <Link href={`/app/care/appointments/new?id=${c.id}`} className="b75 ghost">Modifier l’entretien</Link>
+            <PrintButton label="🖨 Imprimer" />
+            <CloseSheet href={personHref} label="Fermer" />
+          </div>
+        </>
+      }
+      notes={
+        <PersonFollowup
+          who={c}
+          comments={notes}
+          needs={needs}
+          accounts={accounts}
+          assignments={assignments}
+          branchId={c.branch_id}
+          interviewId={c.id}
+          today={today}
+          me={access.userId ?? null}
+          canEditAll={access.can("care.interviews.all")}
+          formLabels={formLabels}
+          link={`${requestOrigin(church, host.get("host"))}${localizePath(locale, "/me/entrusted")}`}
+        />
+      }
+    >
         <ActionForm action={saveInterview.bind(null, c.id)} labels={formLabels} submitLabel="Enregistrer la fiche" connected warnOnLeave className="flex flex-col gap-4">
           <input type="hidden" name="interview_on" value={c.interview_on} />
           <input type="hidden" name="interview_time" value={c.interview_time?.slice(0, 5) ?? ""} />
@@ -242,7 +271,6 @@ export default async function InterviewSheetPage({ params }: Props) {
           </div>
         </ActionForm>
         <DeleteRecord kind="interview" id={c.id} allowed={true} redirectTo="/app/care/appointments" />
-      </div>
-    </div>
+    </SheetWithNotes>
   );
 }

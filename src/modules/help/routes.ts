@@ -41,6 +41,8 @@ const ROUTES: readonly (readonly [pattern: string, key: string])[] = [
   ["/app/care/appointments", "interviews"],
   ["/app/care/appointments/new", "interviewNew"],
   ["/app/care/appointments/person", "interviewPerson"],
+  ["/app/care/appointments/needs", "interviewNeeds"],
+  ["/app/care/appointments/entrusted", "interviewEntrusted"],
   ["/app/care/appointments/*", "interviewSheet"],
   ["/app/planning", "planning"],
   ["/app/planning/*", "planningItem"],

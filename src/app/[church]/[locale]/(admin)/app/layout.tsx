@@ -15,6 +15,7 @@ import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { CommandPalette, type PaletteItem } from "@/modules/admin/command-palette";
 import { AdminDrawer } from "@/modules/admin/drawer";
 import { NavLink } from "@/modules/admin/nav-link";
+import { SheetPageMode } from "@/modules/interviews/followup-client";
 import { OfflineBanner } from "@/modules/admin/offline-banner";
 import {
   ADMIN_GROUPS,
@@ -198,6 +199,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[church]/[
       style={appearanceStyle(settings) as CSSProperties}
       {...appearanceData(settings)}
     >
+      <Suspense fallback={null}><SheetPageMode /></Suspense>
       {/* A normal flex child, so its border and background run the full page height. */}
       <aside className="staff-aside hidden w-[17.5rem] shrink-0 py-3 pl-3 lg:block print:hidden">
         <div className="floating sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-[26px]">{sidebar}</div>

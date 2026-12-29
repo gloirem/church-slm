@@ -892,6 +892,17 @@ html:has(#mobile-menu) {
 @media(max-width:700px){.f75 .fiche{padding:20px 16px}.f75 .finfo{grid-template-columns:110px 1fr}.f75 .fhead img{width:44px;height:44px}.f75 .fconf{display:none}}
 @media print{.f75 .fibar{display:none}.f75 .fiscroll{padding:0;background:none}.f75 .fiche{box-shadow:none;max-width:none;padding:0}.f75 textarea{border:0;resize:none;overflow:visible}.f75 input{border:0}}
 
+/* An interview sheet on a page of its own, the pastor's notes beside it. */
+.sheet-page{display:flex;flex-direction:column;min-height:100dvh}
+.sheet-page>.fibar{position:sticky;top:0;z-index:20;border-radius:0}
+.sheet-page__body{display:flex;flex:1;align-items:stretch;min-width:0}
+.sheet-page .fiscroll{flex:1;min-width:0;border-radius:0;background:var(--color-neutral-200)}
+.sheet-page__notes{display:flex;flex-direction:column;gap:1rem;padding:1rem;background:var(--color-neutral-50);overflow-y:auto}
+@media (min-width:80rem){.sheet-page>.fibar>.b75.gold{display:none}.sheet-page__notes{width:27rem;flex-shrink:0;position:sticky;top:57px;height:calc(100dvh - 57px);border-left:1px solid var(--color-neutral-200)}}
+@media (max-width:79.99rem){.sheet-page__notes{visibility:hidden;position:fixed;inset:0 0 0 auto;z-index:40;width:min(27rem,100%);opacity:0;transition:opacity .15s ease,visibility .15s;box-shadow:-12px 0 40px rgb(16 24 40/.25)}.sheet-page__notes[data-open]{visibility:visible;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet-page__notes{transition:none}}
+@media print{.sheet-page{min-height:0}.sheet-page .fiscroll{background:none}}
+
 /* Membership cards: credit-card size (85.6 × 54 mm), two per row on A4. */
 .member-card { aspect-ratio: 85.6 / 54; width: 100%; max-width: 26rem; }
 @media print {

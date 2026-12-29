@@ -59,12 +59,19 @@ export async function removeCalendarEntry(entryId: string): Promise<ActionResult
   if (!validId(entryId)) return fail("invalid");
   return write(null, null, (context) => context.supabase.from("pastor_calendar_entries").delete().eq("id", entryId).select("id").maybeSingle());
 }
-const delegateSchema = z.object({ delegate_profile_id: uuid });
-export async function addDelegate(formData: FormData): Promise<ActionResult> {
-  return write(delegateSchema, formData, (context, values) =>
-    context.supabase.from("pastor_calendar_delegates").insert({ organization_id: context.organizationId, owner_profile_id: context.userId, delegate_profile_id: values.delegate_profile_id }).select("id").maybeSingle());
+const shareSchema = z.object({ profile: uuid, access: z.enum(["busy", "full", "book"], "optionInvalid"), until: optionalDate });
+/** Shares my agenda with someone, or changes what they see: the busy hours, everything but the private, or that and the right to add. */
+export async function shareAgenda(formData: FormData): Promise<ActionResult> {
+  return write(shareSchema, formData, (context, values) =>
+    context.supabase.rpc("share_my_agenda", {
+      p_organization_id: context.organizationId,
+      p_profile: values.profile,
+      p_detail: values.access === "busy" ? "busy" : "full",
+      p_can_book: values.access === "book",
+      ...(values.until ? { p_until: values.until } : {}),
+    }));
 }
-export async function removeDelegate(delegationId: string): Promise<ActionResult> {
+export async function stopSharing(delegationId: string): Promise<ActionResult> {
   if (!validId(delegationId)) return fail("invalid");
   return write(null, null, (context) => context.supabase.from("pastor_calendar_delegates").update({ revoked_at: new Date().toISOString() }).eq("id", delegationId).select("id").maybeSingle());
 }

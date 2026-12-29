@@ -17,15 +17,17 @@ export async function loadHomeHelp(access: MembersAccess) {
   if (!access.supabase || !access.organizationId) return null;
   const today = new Date().toISOString().slice(0, 10);
   const from = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-  const [todo, board] = await Promise.all([
+  const [todo, board, entrusted] = await Promise.all([
     access.supabase.rpc("my_todo", { p_organization_id: access.organizationId }),
     access.supabase.rpc("gov_dashboard", { p_organization_id: access.organizationId, p_branch_id: null, p_from: from, p_to: today }),
+    access.supabase.rpc("my_entrusted", { p_organization_id: access.organizationId }),
   ]);
   if (todo.error || !todo.data) return null;
   const attention = Array.isArray((board.data as { attention?: unknown } | null)?.attention)
     ? ((board.data as { attention: { key: string; count: number | string; href: string }[] }).attention)
     : [];
-  return { todo: todo.data as unknown as TodoData, attention };
+  const waiting = (Array.isArray(entrusted.data) ? (entrusted.data as { status: string }[]) : []).filter((row) => row.status === "open").length;
+  return { todo: todo.data as unknown as TodoData, attention, entrusted: waiting };
 }
 
 type FirstStep = { key: string; fact: string; href: string };
@@ -92,6 +94,7 @@ export async function TodoCard({ data, celebrations }: { data: NonNullable<Await
   const [t, g] = await Promise.all([getTranslations("dashboard.todo"), getTranslations("governance.attention")]);
   const rows: { key: string; label: string; count: string; href: string }[] = [];
   if (data.todo.interviews_due > 0) rows.push({ key: "interviews", label: t("interviews"), count: String(data.todo.interviews_due), href: "/app/care/appointments" });
+  if (data.entrusted > 0) rows.push({ key: "entrusted", label: t("entrusted"), count: String(data.entrusted), href: "/me/entrusted" });
   if (data.todo.my_tasks > 0) rows.push({ key: "tasks", label: t("tasks"), count: String(data.todo.my_tasks), href: "/me" });
   if (data.todo.applications > 0) rows.push({ key: "applications", label: t("applications"), count: String(data.todo.applications), href: "/app/members/applications" });
   for (const item of data.attention) {

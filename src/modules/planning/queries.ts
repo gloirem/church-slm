@@ -2,25 +2,30 @@ import "server-only";
 import type { MembersAccess } from "@/modules/members/access";
 import { displayName } from "@/modules/members/model";
 
-/** Calendars this reader may open, each with its agenda for the coming weeks. */
+export type SharedCalendar = Awaited<ReturnType<typeof loadCalendars>>["calendars"][number];
+export type AgendaShare = Awaited<ReturnType<typeof loadCalendars>>["shares"][number];
+
+/** Calendars this reader may open, each with its agenda for the coming weeks; and whom the reader's own is shared with. */
 export async function loadCalendars(access: MembersAccess, from: string, to: string) {
-  if (!access.supabase || !access.organizationId) return { calendars: [], delegates: [], staff: [] };
+  if (!access.supabase || !access.organizationId) return { calendars: [], shares: [], accounts: [], staff: [] };
   const { supabase, organizationId, userId } = access;
-  const [{ data: calendars }, { data: delegates }, { data: staff }] = await Promise.all([
+  const [{ data: calendars }, { data: shares }, { data: staff }, { data: accounts }] = await Promise.all([
     supabase.rpc("my_calendars", { p_organization_id: organizationId }),
-    supabase.from("pastor_calendar_delegates").select("id, delegate_profile_id").eq("organization_id", organizationId).eq("owner_profile_id", userId ?? "").is("revoked_at", null),
+    supabase.from("pastor_calendar_delegates").select("id, delegate_profile_id, detail, can_book, until_on").eq("organization_id", organizationId).eq("owner_profile_id", userId ?? "").is("revoked_at", null).order("created_at"),
     supabase.rpc("staff_directory", { p_organization_id: organizationId }),
+    supabase.rpc("church_accounts", { p_organization_id: organizationId }),
   ]);
   const withAgenda = await Promise.all(
-    (calendars ?? []).slice(0, 4).map(async (calendar) => {
+    (calendars ?? []).slice(0, 8).map(async (calendar) => {
       const { data } = await supabase.rpc("pastor_agenda", { p_organization_id: organizationId, p_owner: calendar.owner_profile_id, p_from: from, p_to: to });
-      return { ownerId: calendar.owner_profile_id, name: calendar.display_name, mine: calendar.mine, canBook: calendar.can_book, entries: data ?? [] };
+      return { ownerId: calendar.owner_profile_id, name: calendar.display_name, mine: calendar.mine, canBook: calendar.can_book, detail: calendar.detail, until: calendar.until_on, entries: data ?? [] };
     }),
   );
-  const names = new Map((staff ?? []).map((row) => [row.profile_id, row.display_name]));
+  const names = new Map((accounts ?? []).map((row) => [row.profile_id, row.display_name]));
   return {
     calendars: withAgenda,
-    delegates: (delegates ?? []).map((row) => ({ id: row.id, name: names.get(row.delegate_profile_id) ?? "—", profileId: row.delegate_profile_id })),
+    shares: (shares ?? []).map((row) => ({ id: row.id, profileId: row.delegate_profile_id, name: names.get(row.delegate_profile_id) ?? "—", detail: row.detail, canBook: row.can_book, until: row.until_on })),
+    accounts: (accounts ?? []).map((row) => ({ id: row.profile_id, name: row.display_name, staff: row.is_staff })),
     staff: (staff ?? []).map((row) => ({ id: row.profile_id, name: row.display_name })),
   };
 }

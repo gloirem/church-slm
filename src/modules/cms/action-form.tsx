@@ -39,6 +39,7 @@ export function ActionForm({
   connected,
   allowed = true,
   redirectTo,
+  newTab = false,
   resetOnSuccess = false,
   confirm,
   warnOnLeave = false,
@@ -58,6 +59,8 @@ export function ActionForm({
   allowed?: boolean;
   /** Path to open after success; `{id}` is replaced by the saved row's id. */
   redirectTo?: string;
+  /** Opens `redirectTo` in a page of its own, leaving this one where it is. */
+  newTab?: boolean;
   resetOnSuccess?: boolean;
   /** Question asked before a destructive action. */
   confirm?: string;
@@ -102,19 +105,27 @@ export function ActionForm({
     const formData = new FormData(event.currentTarget);
     setResult(null);
     setProblems([]);
+    // Browsers only allow a new page during the press itself; without one, this page goes there.
+    const page = newTab && redirectTo ? window.open("", "_blank") : null;
     startTransition(async () => {
       try {
         const outcome = await action(formData);
         setResult(outcome);
         if (!outcome.ok) {
+          page?.close();
           setProblems(showFieldErrors(outcome.fields ?? {}));
           return;
         }
         setDirty(false);
         showFieldErrors({});
         if (resetOnSuccess) form.current?.reset();
-        if (redirectTo && outcome.id) router.replace(localizePath(locale, redirectTo.replace("{id}", outcome.id)));
+        if (redirectTo && outcome.id) {
+          const target = localizePath(locale, redirectTo.replace("{id}", outcome.id));
+          if (page) page.location.replace(target);
+          else router.replace(target);
+        } else page?.close();
       } catch {
+        page?.close();
         setResult("network");
       }
     });

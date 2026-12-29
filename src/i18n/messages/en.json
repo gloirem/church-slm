@@ -544,7 +544,8 @@
       "interviews": "Interviews to follow up this week",
       "tasks": "My tasks to do",
       "applications": "Membership requests to handle",
-      "celebrations": "Celebrations this week"
+      "celebrations": "Celebrations this week",
+      "entrusted": "People the pastor entrusted to you"
     },
     "firstSteps": {
       "title": "First steps",
@@ -2632,7 +2633,9 @@
         "formation": "Growing",
         "academy": "Courses",
         "giving": "Give",
-        "meetings": "Meetings"
+        "meetings": "Meetings",
+        "entrusted": "Entrusted to me",
+        "agenda": "Pastor’s agenda"
       },
       "coming": "Coming up",
       "seeAll": "See all"
@@ -3651,31 +3654,26 @@
     "agenda": {
       "mine": "My agenda (21 days)",
       "of": "Agenda of {name} (21 days)",
-      "bodyMine": "You alone read everything. Your delegates see your private entries as “Busy”, with no title or place.",
-      "bodyDelegate": "You manage this agenda as a delegate. Private entries appear as “Busy”.",
+      "bodyMine": "You alone read everything. The people you share with see your private entries as “Busy”, with no title or place.",
+      "bodyDelegate": "You may add entries here. Private entries appear as “Busy”.",
       "none": "Nothing planned in the next 21 days. Click “Add an entry”.",
       "busy": "Busy",
       "counselling": "pastoral appointment",
       "conflict": "Overlap",
       "private": "Private",
-      "visible": "Visible to my delegates",
+      "visible": "Visible to those I share with",
       "visibility": "Visibility",
-      "visibilityHelper": "Private: your delegates only see that you are busy.",
+      "visibilityHelper": "Private: others only see that you are busy.",
       "removeConfirm": "Remove this entry?",
       "add": "Add an entry",
       "addSubmit": "Add to the agenda",
       "what": "Subject",
       "kind": "Type",
-      "allDay": "All day"
-    },
-    "delegates": {
-      "title": "My delegates",
-      "body": "The people who may read your agenda and book entries in it, for example a secretary.",
-      "none": "No delegate.",
-      "who": "Person",
-      "add": "Name as delegate",
-      "remove": "Remove",
-      "removeConfirm": "Remove this delegation?"
+      "allDay": "All day",
+      "bodyRead": "This agenda is shared with you to read. Private entries appear as “Busy”.",
+      "bodyBusy": "You see the hours when this person is busy, without more detail.",
+      "until": "Shared until {date}.",
+      "noneOther": "Nothing planned in the next 21 days."
     },
     "schedule": {
       "title": "Preaching schedule",
@@ -3789,6 +3787,49 @@
       },
       "archive": "Archive this draft",
       "archiveConfirm": "Archive this draft? It will leave your list."
+    },
+    "share": {
+      "title": "Share my agenda",
+      "body": "Choose who sees your agenda and what each person sees. You can stop at any time.",
+      "none": "You share your agenda with nobody.",
+      "who": "With whom?",
+      "whoHelper": "People with an account in the app. They receive a message and find your agenda in their space.",
+      "staff": "Leaders and teams",
+      "members": "Members with an account",
+      "access": "What this person may do",
+      "levels": {
+        "full": "See my entries",
+        "book": "See and add entries",
+        "busy": "Only see when I am busy"
+      },
+      "until": "Until",
+      "untilDay": "Until {date}",
+      "over": "Ended on {date}",
+      "submit": "Share",
+      "change": "Change",
+      "stop": "Stop sharing",
+      "stopConfirm": "{name} will no longer see your agenda. Continue?"
+    },
+    "send": {
+      "title": "Send it to someone without an account",
+      "body": "A message ready to send. Your private entries and interviews are shown as “Busy”. Once sent, it no longer changes.",
+      "period": "Period",
+      "week": "Next 7 days",
+      "weeks": "Next 21 days",
+      "busyOnly": "Only my busy hours",
+      "preview": "The message",
+      "whatsapp": "Send by WhatsApp",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "heading": "Pastor’s agenda, {church}",
+      "none": "Nothing planned in this period."
+    },
+    "sharedWithMe": {
+      "title": "Agenda shared with me",
+      "description": "The entries of the pastors who share their agenda with you.",
+      "none": "No shared agenda",
+      "noneBody": "When a pastor shares an agenda with you, it appears here.",
+      "preview": "Preview: agendas will open once the app is connected."
     }
   },
   "finance": {
@@ -11787,26 +11828,30 @@
       },
       "interviewPerson": {
         "title": "Person’s file",
-        "purpose": "All of one person’s interviews and the pastors’ comments.",
+        "purpose": "All of one person’s interviews, the pastors’ notes, their groups and who follows them.",
         "steps": [
           "Read the history, newest first.",
-          "Add a comment with a need (e.g. prayer, advice).",
+          "Write a note with a need (e.g. work, marriage).",
           "“New interview” to receive them again."
         ]
       },
       "interviewSheet": {
         "title": "Interview sheet",
-        "purpose": "The full sheet of one interview.",
+        "purpose": "The sheet opens on a page of its own, with your notes beside it.",
         "steps": [
-          "Complete or correct, then “Save the sheet”.",
-          "Print it with the browser’s print button."
-        ]
+          "Fill in the sheet, then “Enregistrer la fiche”.",
+          "Write a note during the interview and choose the need: the person joins its group.",
+          "“Confier le suivi”: choose someone and say what they should do.",
+          "On a tablet, the “Notes du pasteur” button opens the notes without leaving the sheet."
+        ],
+        "tip": "The sheet stays with the pastor who receives and the senior pastor. Notes are read by all the pastors of the church."
       },
       "planning": {
         "title": "Pastoral planning",
         "purpose": "The pastor’s diary, the year plan and the preaching schedule.",
         "steps": [
           "“Add an entry” to your diary.",
+          "“Share” your agenda with the person you choose, and decide what they see.",
           "“Schedule a sermon” for a Sunday.",
           "“Start a draft” to prepare a message."
         ]
@@ -12456,6 +12501,26 @@
           "Save your criteria to find them again, then take the list out to Excel, as numbers to copy, or on paper."
         ],
         "tip": "When an age or a number is missing on a record, the person is shown apart, so nobody is forgotten."
+      },
+      "interviewNeeds": {
+        "title": "Groups by need",
+        "purpose": "Bring together the people living the same situation.",
+        "steps": [
+          "A note with a need puts the person in its group by itself.",
+          "To add several at once, choose the need and tick the names.",
+          "Open a group to entrust it whole to someone.",
+          "“Marquer résolu” when the situation is settled."
+        ]
+      },
+      "interviewEntrusted": {
+        "title": "Follow-ups entrusted",
+        "purpose": "Who cares for whom, and the news received.",
+        "steps": [
+          "Late follow-ups come first.",
+          "“Répondre” to write to the person following up.",
+          "“Reprendre” to take the follow-up back."
+        ],
+        "tip": "The person chosen sees the name, telephone, district and your instruction. Never your notes."
       }
     },
     "tour": {
@@ -13053,5 +13118,31 @@
       "confirm": "Delete this note? It cannot be brought back.",
       "forTeam": "Notes from the leadership"
     }
+  },
+  "entrusted": {
+    "title": "Entrusted to me",
+    "description": "The people a pastor asks you to care for.",
+    "preview": "Preview: follow-ups will open once the app is connected.",
+    "failed": "The follow-ups could not be loaded. Try again.",
+    "none": "Nothing is entrusted to you",
+    "noneBody": "When a pastor entrusts someone to you, you find them here.",
+    "by": "Entrusted by {name} on {date}",
+    "due": "Before {date}",
+    "late": "Late, planned for {date}",
+    "call": "Call {phone}",
+    "noPhone": "No known telephone. Ask the pastor.",
+    "news": "News",
+    "me": "You",
+    "write": "Give the pastor some news",
+    "placeholder": "What you did, how the person is…",
+    "where": "Where does this stand?",
+    "steps": {
+      "open": "I am continuing",
+      "done": "It is finished",
+      "returned": "I cannot do it"
+    },
+    "send": "Send",
+    "closed": "Closed follow-ups",
+    "discreet": "Be discreet: speak of these people only with the pastor."
   }
 }

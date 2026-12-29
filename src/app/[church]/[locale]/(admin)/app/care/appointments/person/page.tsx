@@ -4,16 +4,18 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
-import { getCurrentChurch } from "@/lib/tenant/current";
-import { ActionForm } from "@/modules/cms/action-form";
+import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { getFormLabels, NoAccess } from "@/modules/cms/ui";
-import { addComment, deleteComment, updateComment } from "@/modules/interviews/actions";
+import { loadAccounts, loadAssignments, loadNeeds } from "@/modules/interviews/followup-queries";
+import { PersonFollowup } from "@/modules/interviews/followup-views";
+import { requestOrigin } from "@/modules/website/site-files";
+import { headers } from "next/headers";
+import { localizePath } from "@/lib/routing";
 import { fdate } from "@/modules/interviews/model";
-import { fold, groupPeople, labelIndex } from "@/modules/interviews/people";
+import { fold, groupPeople } from "@/modules/interviews/people";
 import { interviewName, loadComments, loadInterviews, loadPersonFile, type PersonFile } from "@/modules/interviews/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { isWorkSituation } from "@/modules/members/model";
@@ -92,7 +94,6 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
   const [interviews, comments, file] = await Promise.all([loadInterviews(access), loadComments(access), memberId ? loadPersonFile(access, memberId) : Promise.resolve(null)]);
   const key = memberId ? `m:${memberId}` : `x:${fold(externalName)}`;
   const people = groupPeople(interviews ?? [], comments);
-  const labels = labelIndex(comments, people);
   const person = people.find((entry) => entry.key === key) ?? { key, personId: memberId || null, externalName, interviews: [], comments: [], last: "", labels: [] };
   if (memberId && !file && person.interviews.length === 0 && person.comments.length === 0) return <NoAccess />;
   const today = todayIn(church.timeZone);
@@ -102,44 +103,15 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
   const branchId = file?.person.primary_branch_id ?? person.interviews[0]?.branch_id ?? person.comments[0]?.branch_id ?? access.branchesFor("care.appointments.manage")[0]?.id ?? access.branchesFor("care.interviews.all")[0]?.id ?? "";
   const branchName = access.branches.find((branch) => branch.id === (file?.member?.branch_id ?? branchId))?.name ?? "";
   const phone = (file?.person as Record<string, string | null> | undefined)?.phone ?? person.interviews[0]?.person?.phone ?? "";
-  const known = JSON.stringify(labels.list.map(({ key: k, text }) => ({ key: k, text })));
   const canEditAll = access.can("care.interviews.all");
   const newHref = memberId ? `/app/care/appointments/new?m=${memberId}` : `/app/care/appointments/new?x=${encodeURIComponent(externalName)}`;
   const memberRecord = file?.member ? (await access.supabase!.from("members").select("id").eq("person_id", memberId).maybeSingle()).data?.id : null;
 
-  const commentForm = (comment?: (typeof comments)[number]) => (
-    <ActionForm
-      action={comment ? updateComment.bind(null, comment.id) : addComment}
-      labels={formLabels}
-      submitLabel="Enregistrer"
-      connected
-      resetOnSuccess={!comment}
-    >
-      {!comment && (
-        <>
-          <input type="hidden" name="person_id" value={memberId} />
-          <input type="hidden" name="external_name" value={memberId ? "" : externalName} />
-          <input type="hidden" name="branch_id" value={branchId} />
-          <input type="hidden" name="known" value={known} />
-        </>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input id={`cd_${comment?.id ?? "new"}`} name="comment_on" type="date" label="Date" defaultValue={comment?.comment_on ?? today} required />
-        <div className="flex flex-col gap-1.5">
-          <Input id={`cl_${comment?.id ?? "new"}`} name="label" label="Besoin" helper="Un mot ou deux : Emploi, Mariage, Santé…" defaultValue={comment?.label ?? ""} list="besoins" maxLength={40} autoComplete="off" required />
-        </div>
-      </div>
-      <Textarea id={`cb_${comment?.id ?? "new"}`} name="body" rows={5} label="Commentaire" helper="Ce que la personne a partagé, ce qui a été conseillé, la suite à donner…" defaultValue={comment?.body ?? ""} maxLength={4000} required />
-    </ActionForm>
-  );
+  const [locale, accounts, needs, host] = await Promise.all([getCurrentLocale(), loadAccounts(access), loadNeeds(access), headers()]);
+  const assignments = await loadAssignments(access, accounts, person.key);
 
   return (
     <>
-      <datalist id="besoins">
-        {labels.list.map((label) => (
-          <option key={label.key} value={label.text} />
-        ))}
-      </datalist>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <Link href="/app/care/appointments" className="text-body-sm font-semibold text-link underline underline-offset-4">← Toutes les personnes</Link>
@@ -158,7 +130,7 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href="#commenter" className={buttonClasses("primary")}>💬 Ajouter un commentaire</a>
+          <a href="#note" className={buttonClasses("primary")}>📝 Écrire une note</a>
           <Link href={newHref} className={buttonClasses("secondary")}>+ Nouvel entretien</Link>
           {memberRecord && access.can("persons.edit") && (
             <Link href={`/app/members/${memberRecord}/edit`} className={buttonClasses("secondary")}>Modifier la fiche membre</Link>
@@ -197,58 +169,26 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
         </Card>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <Card className="flex flex-col gap-3 p-4 md:p-6">
-            <h2 className="text-h3 font-bold text-neutral-900">
-              Commentaires des pasteurs <span className="text-neutral-500">{person.comments.length}</span>
-            </h2>
-            {person.labels.length > 0 && (
-              <p className="flex flex-wrap gap-1">
-                {person.labels.map((label) => (
-                  <Link key={label} href={`/app/care/appointments?need=${encodeURIComponent(label)}`}>
-                    <Badge tone="warning">{labels.text(label)}</Badge>
-                  </Link>
-                ))}
-              </p>
-            )}
-            <details id="commenter" className="rounded-xl border border-neutral-200 p-3" open={person.comments.length === 0}>
-              <summary className="cursor-pointer text-body-sm font-semibold text-neutral-900">💬 Ajouter un commentaire</summary>
-              <div className="mt-3">{commentForm()}</div>
-            </details>
-            {person.comments.length === 0 ? (
-              <p className="py-4 text-center text-body-sm text-neutral-600">Aucun commentaire pour l’instant.</p>
-            ) : (
-              <ul className="flex flex-col">
-                {person.comments.map((comment) => {
-                  const own = canEditAll || comment.author_profile_id === access.userId;
-                  return (
-                    <li key={comment.id} className="flex flex-col gap-1.5 border-t border-neutral-200 py-3">
-                      <div className="flex flex-wrap items-center gap-2 text-caption text-neutral-600">
-                        <Badge tone="warning">{labels.text(fold(comment.label))}</Badge>
-                        <span>{fdate(comment.comment_on)} · {comment.author_name || "Pasteur"}</span>
-                      </div>
-                      <p className="text-body-sm whitespace-pre-wrap text-neutral-900">{comment.body}</p>
-                      {own && (
-                        <div className="flex flex-wrap items-start gap-2">
-                          <details>
-                            <summary className="cursor-pointer text-caption font-semibold text-link">Modifier</summary>
-                            <div className="mt-2">{commentForm(comment)}</div>
-                          </details>
-                          <ActionForm action={deleteComment.bind(null, comment.id)} labels={formLabels} submitLabel="Supprimer" variant="ghost" confirm="Supprimer ce commentaire ?" connected quiet />
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
+          <PersonFollowup
+            who={{ person_id: memberId || null, external_name: memberId ? null : externalName }}
+            comments={person.comments}
+            needs={needs}
+            accounts={accounts}
+            assignments={assignments}
+            branchId={branchId}
+            today={today}
+            me={access.userId ?? null}
+            canEditAll={canEditAll}
+            formLabels={formLabels}
+            link={`${requestOrigin(church, host.get("host"))}${localizePath(locale, "/me/entrusted")}`}
+          />
 
           <Card className="flex flex-col gap-3 p-4 md:p-6">
             <h2 className="text-h3 font-bold text-neutral-900">
               Historique des entretiens <span className="text-neutral-500">{person.interviews.length}</span>
             </h2>
             {person.interviews.length === 0 ? (
-              <p className="py-4 text-center text-body-sm text-neutral-600">Aucun entretien enregistré — seulement des commentaires.</p>
+              <p className="py-4 text-center text-body-sm text-neutral-600">Aucun entretien enregistré pour l’instant.</p>
             ) : (
               <table className="w-full text-left text-body-sm">
                 <thead>
@@ -264,7 +204,7 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
                       <td className="py-2 pr-3 whitespace-nowrap">{fdate(row.interview_on)}{row.interview_time ? ` · ${row.interview_time.slice(0, 5)}` : ""}</td>
                       <td className="py-2 pr-3">{row.counselor_name ?? ""}</td>
                       <td className="py-2">
-                        <Link href={`/app/care/appointments/${row.id}`} className={buttonClasses(Object.keys((row.sheet as object) ?? {}).length ? "primary" : "ghost")}>
+                        <Link href={`/app/care/appointments/${row.id}`} target="_blank" className={buttonClasses(Object.keys((row.sheet as object) ?? {}).length ? "primary" : "ghost")}>
                           📄 {Object.keys((row.sheet as object) ?? {}).length ? "Fiche" : "Ouvrir"}
                         </Link>
                       </td>

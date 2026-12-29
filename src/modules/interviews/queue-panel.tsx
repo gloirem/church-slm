@@ -101,7 +101,7 @@ export async function QueuePanel({ access, church, day, formLabels, interviews, 
   const past = rows.filter((row) => ["done", "missed", "cancelled"].includes(row.status));
   const otherDays = (days ?? []).filter((entry) => entry.booked_on !== today);
   const act = (row: QueueRow, action: Parameters<typeof actOnBooking>[1], label: string, variant: "primary" | "secondary" | "ghost" = "secondary", confirm?: string) => (
-    <ActionForm key={action} action={actOnBooking.bind(null, row.id, action)} labels={formLabels} submitLabel={label} variant={variant} confirm={confirm} redirectTo={action === "start" ? "/app/care/appointments/{id}" : undefined} connected quiet />
+    <ActionForm key={action} action={actOnBooking.bind(null, row.id, action)} labels={formLabels} submitLabel={label} variant={variant} confirm={confirm} redirectTo={action === "start" ? "/app/care/appointments/{id}" : undefined} newTab={action === "start"} connected quiet />
   );
 
   const details = (row: QueueRow): [string, ReactNode][] => {
@@ -130,7 +130,7 @@ export async function QueuePanel({ access, church, day, formLabels, interviews, 
       ["Entretiens précédents", row.pastoral ? (last ? `${before.length} · dernier le ${fdate(last.interview_on)}${last.counselor_name ? ` avec ${last.counselor_name}` : ""}` : "Premier entretien") : null],
       ["Suivi prévu", last?.next_followup_on ? fdate(last.next_followup_on) : null],
       ["Besoins notés", [...new Set(notes.map((entry) => entry.label))].join(", ")],
-      ["Dernier commentaire", notes[0] ? `${fdate(notes[0].comment_on)} — ${notes[0].body.slice(0, 220)}` : null],
+      ["Dernière note du pasteur", notes[0] ? `${fdate(notes[0].comment_on)} — ${notes[0].body.slice(0, 220)}` : null],
       ["Inscription", `${SOURCES[row.source]}, le ${fdate(row.booked_at.slice(0, 10))}`],
     ];
     return cells.filter(([, value]) => value);
@@ -176,7 +176,7 @@ export async function QueuePanel({ access, church, day, formLabels, interviews, 
           <div className="flex flex-col gap-4 border-t border-neutral-200 p-3.5 md:p-4">
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
               {details(row).map(([label, value]) => (
-                <div key={label} className={label === "Motif du rendez-vous" || label === "Dernier commentaire" ? "sm:col-span-2 lg:col-span-3" : undefined}>
+                <div key={label} className={label === "Motif du rendez-vous" || label === "Dernière note du pasteur" ? "sm:col-span-2 lg:col-span-3" : undefined}>
                   <dt className="text-caption text-neutral-600">{label}</dt>
                   <dd className="text-body-sm font-medium break-words whitespace-pre-line text-neutral-900">{value}</dd>
                 </div>
@@ -211,7 +211,7 @@ export async function QueuePanel({ access, church, day, formLabels, interviews, 
           {row.pastoral && row.status === "arrived" && act(row, "start", "Commencer l’entretien", rank === 1 && inside.length === 0 ? "primary" : "secondary")}
           {row.status === "booked" && on <= today && act(row, "missed", "Absent", "ghost")}
           {row.status === "missed" && on === today && act(row, "arrive", "Finalement arrivé")}
-          {row.pastoral && row.interview_id && <Link href={`/app/care/appointments/${row.interview_id}`} className={buttonClasses(row.status === "in_progress" ? "primary" : "secondary")}>Ouvrir la fiche d’entretien</Link>}
+          {row.pastoral && row.interview_id && <Link href={`/app/care/appointments/${row.interview_id}`} target="_blank" className={buttonClasses(row.status === "in_progress" ? "primary" : "secondary")}>Ouvrir la fiche d’entretien</Link>}
           {row.pastoral && row.status === "in_progress" && act(row, "finish", "Terminer")}
         </div>
       </li>

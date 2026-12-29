@@ -544,7 +544,8 @@
       "interviews": "Entretiens à revoir cette semaine",
       "tasks": "Mes tâches à faire",
       "applications": "Demandes d’adhésion à traiter",
-      "celebrations": "Célébrations cette semaine"
+      "celebrations": "Célébrations cette semaine",
+      "entrusted": "Personnes que le pasteur vous a confiées"
     },
     "firstSteps": {
       "title": "Premiers pas",
@@ -2632,7 +2633,9 @@
         "formation": "Grandir",
         "academy": "Cours",
         "giving": "Donner",
-        "meetings": "Réunions"
+        "meetings": "Réunions",
+        "entrusted": "Confié à moi",
+        "agenda": "Agenda du pasteur"
       },
       "coming": "À venir",
       "seeAll": "Tout voir"
@@ -3651,31 +3654,26 @@
     "agenda": {
       "mine": "Mon agenda (21 jours)",
       "of": "Agenda de {name} (21 jours)",
-      "bodyMine": "Vous seul lisez tout. Vos délégués voient vos rendez-vous privés comme « Occupé », sans titre ni lieu.",
-      "bodyDelegate": "Vous gérez cet agenda par délégation. Les rendez-vous privés apparaissent comme « Occupé ».",
+      "bodyMine": "Vous seul lisez tout. Les personnes avec qui vous partagez voient vos rendez-vous privés comme « Occupé », sans titre ni lieu.",
+      "bodyDelegate": "Vous pouvez y inscrire des rendez-vous. Les rendez-vous privés apparaissent comme « Occupé ».",
       "none": "Rien de prévu dans les 21 jours. Cliquez sur « Ajouter un rendez-vous ».",
       "busy": "Occupé",
       "counselling": "entretien pastoral",
       "conflict": "Chevauchement",
       "private": "Privé",
-      "visible": "Visible par mes délégués",
+      "visible": "Visible par ceux avec qui je partage",
       "visibility": "Visibilité",
-      "visibilityHelper": "Privé : vos délégués voient seulement que vous êtes occupé.",
+      "visibilityHelper": "Privé : les autres voient seulement que vous êtes occupé.",
       "removeConfirm": "Retirer ce rendez-vous ?",
       "add": "Ajouter un rendez-vous",
       "addSubmit": "Ajouter à l’agenda",
       "what": "Objet",
       "kind": "Type",
-      "allDay": "Toute la journée"
-    },
-    "delegates": {
-      "title": "Mes délégués",
-      "body": "Les personnes qui peuvent lire votre agenda et y inscrire des rendez-vous, par exemple un secrétariat.",
-      "none": "Aucun délégué.",
-      "who": "Personne",
-      "add": "Nommer délégué",
-      "remove": "Retirer",
-      "removeConfirm": "Retirer cette délégation ?"
+      "allDay": "Toute la journée",
+      "bodyRead": "Cet agenda est partagé avec vous en lecture. Les rendez-vous privés apparaissent comme « Occupé ».",
+      "bodyBusy": "Vous voyez les heures où cette personne est occupée, sans plus de détail.",
+      "until": "Partagé jusqu’au {date}.",
+      "noneOther": "Rien de prévu dans les 21 jours."
     },
     "schedule": {
       "title": "Calendrier des prédications",
@@ -3789,6 +3787,49 @@
       },
       "archive": "Archiver ce brouillon",
       "archiveConfirm": "Archiver ce brouillon ? Il disparaîtra de votre liste."
+    },
+    "share": {
+      "title": "Partager mon agenda",
+      "body": "Choisissez qui voit votre agenda et ce que chacun voit. Vous pouvez arrêter à tout moment.",
+      "none": "Vous ne partagez votre agenda avec personne.",
+      "who": "Avec qui ?",
+      "whoHelper": "Les personnes ayant un compte dans l’application. Elles reçoivent un message et trouvent votre agenda dans leur espace.",
+      "staff": "Responsables et équipes",
+      "members": "Membres ayant un compte",
+      "access": "Ce que la personne peut faire",
+      "levels": {
+        "full": "Voir mes rendez-vous",
+        "book": "Voir et ajouter des rendez-vous",
+        "busy": "Voir seulement quand je suis occupé"
+      },
+      "until": "Jusqu’au",
+      "untilDay": "Jusqu’au {date}",
+      "over": "Terminé depuis le {date}",
+      "submit": "Partager",
+      "change": "Changer",
+      "stop": "Arrêter le partage",
+      "stopConfirm": "{name} ne verra plus votre agenda. Continuer ?"
+    },
+    "send": {
+      "title": "L’envoyer à quelqu’un sans compte",
+      "body": "Un message prêt à envoyer. Vos rendez-vous privés et vos entretiens y sont notés « Occupé ». Une fois envoyé, il ne change plus.",
+      "period": "Période",
+      "week": "7 prochains jours",
+      "weeks": "21 prochains jours",
+      "busyOnly": "Seulement mes heures occupées",
+      "preview": "Le message",
+      "whatsapp": "Envoyer par WhatsApp",
+      "copy": "Copier",
+      "copied": "Copié.",
+      "heading": "Agenda du pasteur, {church}",
+      "none": "Rien de prévu sur cette période."
+    },
+    "sharedWithMe": {
+      "title": "Agenda partagé avec moi",
+      "description": "Les rendez-vous des pasteurs qui partagent leur agenda avec vous.",
+      "none": "Aucun agenda partagé",
+      "noneBody": "Quand un pasteur partage son agenda avec vous, il apparaît ici.",
+      "preview": "Aperçu : les agendas s’ouvriront dès que l’application sera reliée."
     }
   },
   "finance": {
@@ -11787,26 +11828,30 @@
       },
       "interviewPerson": {
         "title": "Dossier de la personne",
-        "purpose": "Tous les entretiens d’une personne et les commentaires des pasteurs.",
+        "purpose": "Tous les entretiens d’une personne, les notes des pasteurs, ses groupes et qui la suit.",
         "steps": [
           "Lisez l’historique, du plus récent au plus ancien.",
-          "Ajoutez un commentaire avec un besoin (ex. : prière, conseil).",
+          "Écrivez une note avec un besoin (ex. : emploi, mariage).",
           "« Nouvel entretien » pour la recevoir à nouveau."
         ]
       },
       "interviewSheet": {
         "title": "Fiche d’entretien",
-        "purpose": "La fiche complète d’un entretien.",
+        "purpose": "La fiche s’ouvre sur sa propre page, avec vos notes à côté.",
         "steps": [
-          "Complétez ou corrigez puis « Enregistrer la fiche ».",
-          "Imprimez-la avec le bouton d’impression du navigateur."
-        ]
+          "Remplissez la fiche puis « Enregistrer la fiche ».",
+          "Écrivez une note pendant l’entretien et choisissez le besoin : la personne rejoint son groupe.",
+          "« Confier le suivi » à quelqu’un : choisissez la personne et dites ce qu’elle doit faire.",
+          "Sur une tablette, le bouton « Notes du pasteur » ouvre les notes sans quitter la fiche."
+        ],
+        "tip": "La fiche reste au pasteur qui reçoit et au pasteur principal. Les notes sont lues par tous les pasteurs de l’église."
       },
       "planning": {
         "title": "Agenda pastoral",
         "purpose": "L’agenda du pasteur, le plan de l’année et le calendrier des prédications.",
         "steps": [
           "« Ajouter un rendez-vous » à votre agenda.",
+          "« Partager » votre agenda avec la personne de votre choix, et choisir ce qu’elle voit.",
           "« Programmer une prédication » pour un dimanche.",
           "« Commencer un brouillon » pour préparer un message."
         ]
@@ -12456,6 +12501,26 @@
           "Enregistrez vos critères pour les retrouver, puis sortez la liste en Excel, en numéros à copier ou sur papier."
         ],
         "tip": "Quand l’âge ou un nombre manque sur une fiche, la personne est montrée à part : elle n’est pas oubliée."
+      },
+      "interviewNeeds": {
+        "title": "Groupes par besoin",
+        "purpose": "Réunir les personnes qui vivent la même situation.",
+        "steps": [
+          "Une note avec un besoin range la personne dans son groupe toute seule.",
+          "Pour en ajouter plusieurs d’un coup, choisissez le besoin et cochez les noms.",
+          "Ouvrez un groupe pour le confier en entier à quelqu’un.",
+          "« Marquer résolu » quand la situation est réglée."
+        ]
+      },
+      "interviewEntrusted": {
+        "title": "Suivis confiés",
+        "purpose": "Qui accompagne qui, et les nouvelles reçues.",
+        "steps": [
+          "Les suivis en retard viennent en premier.",
+          "« Répondre » pour écrire à la personne qui suit.",
+          "« Reprendre » pour lui retirer le suivi."
+        ],
+        "tip": "La personne choisie voit le nom, le téléphone, le quartier et votre consigne. Jamais vos notes."
       }
     },
     "tour": {
@@ -13053,5 +13118,31 @@
       "confirm": "Supprimer cette note ? Elle ne pourra pas être remise.",
       "forTeam": "Notes de la direction"
     }
+  },
+  "entrusted": {
+    "title": "Confié à moi",
+    "description": "Les personnes qu’un pasteur vous demande d’accompagner.",
+    "preview": "Aperçu : les suivis s’ouvriront dès que l’application sera reliée.",
+    "failed": "Les suivis n’ont pas pu être chargés. Réessayez.",
+    "none": "Rien ne vous est confié",
+    "noneBody": "Quand un pasteur vous confie quelqu’un, vous le trouvez ici.",
+    "by": "Confié par {name} le {date}",
+    "due": "Avant le {date}",
+    "late": "En retard, prévu le {date}",
+    "call": "Appeler le {phone}",
+    "noPhone": "Pas de téléphone connu. Demandez au pasteur.",
+    "news": "Nouvelles",
+    "me": "Vous",
+    "write": "Donner des nouvelles au pasteur",
+    "placeholder": "Ce que vous avez fait, comment va la personne…",
+    "where": "Où en est ce suivi ?",
+    "steps": {
+      "open": "Je continue",
+      "done": "C’est terminé",
+      "returned": "Je ne peux pas le faire"
+    },
+    "send": "Envoyer",
+    "closed": "Suivis clos",
+    "discreet": "Restez discret : ne parlez de ces personnes qu’avec le pasteur."
   }
 }

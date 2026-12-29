@@ -181,8 +181,8 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules" |
   if (segment === VISITORS_SEGMENT) return enabled && deeper.length <= 1 && isMembersRoute(deeper);
   // Academy: the workspace, or one course, class or student.
   if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
-  // Pastoral interviews: the register, `new`, or one interview sheet.
-  if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || UUID.test(deeper[1]));
+  // Pastoral interviews: the register, `new`, the needs, the follow-ups entrusted, or one interview sheet.
+  if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || deeper[1] === "needs" || deeper[1] === "entrusted" || UUID.test(deeper[1]));
   if (segment === "activities" && (deeper[0] === "new" || deeper[0] === "file")) return enabled && deeper.length === 1;
   // Assets: the register, `new`, the Excel file, one asset, its works or its running sheet.
   if (segment === "assets") return enabled && (deeper.length === 0 || (deeper.length === 1 && (deeper[0] === "new" || deeper[0] === "export" || UUID.test(deeper[0]))) || (deeper.length === 2 && UUID.test(deeper[0]) && (deeper[1] === "work" || deeper[1] === "sheet")));
