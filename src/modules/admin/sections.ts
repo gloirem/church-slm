@@ -183,12 +183,15 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules" |
   if (segment === "academy") return enabled && (deeper.length === 0 || (deeper.length === 2 && ACADEMY_RECORDS.includes(deeper[0]) && UUID.test(deeper[1])));
   // Pastoral interviews: the register, `new`, or one interview sheet.
   if (segment === "care" && deeper[0] === "appointments" && deeper.length === 2) return enabled && (deeper[1] === "new" || deeper[1] === "person" || UUID.test(deeper[1]));
-  if (segment === "activities" && deeper[0] === "new") return enabled && deeper.length === 1;
+  if (segment === "activities" && (deeper[0] === "new" || deeper[0] === "file")) return enabled && deeper.length === 1;
   // Assets: the register, `new`, the Excel file, one asset, its works or its running sheet.
   if (segment === "assets") return enabled && (deeper.length === 0 || (deeper.length === 1 && (deeper[0] === "new" || deeper[0] === "export" || UUID.test(deeper[0]))) || (deeper.length === 2 && UUID.test(deeper[0]) && (deeper[1] === "work" || deeper[1] === "sheet")));
   if (segment === "ministries" && deeper[0] === "couples") return enabled && deeper.length === 1;
   // Reports of the week, and one department's questions.
   if (segment === "ministries" && deeper[0] === "service") return enabled && (deeper.length === 1 || (deeper.length === 2 && UUID.test(deeper[1])));
+  // The report as a file, and the safety copy.
+  if (segment === "finance" && deeper[0] === "reports" && deeper[1] === "file") return enabled && deeper.length === 2;
+  if (segment === "admin" && deeper[0] === "settings" && deeper[1] === "backup") return deeper.length === 2;
   if (segment === "admin") return deeper.length === 0 || (deeper.length === 1 && ADMINISTRATION_TOOLS.includes(deeper[0]));
   if (RECORD_SEGMENTS.includes(segment)) {
     const tool = deeper.length === 1 && ((segment === "attendance" && OPERATIONS_TOOLS.includes(deeper[0])) || (segment === "care" && CARE_TOOLS.includes(deeper[0])) || (segment === "reading" && READING_TOOLS.includes(deeper[0])) || (segment === "finance" && FINANCE_TOOLS.includes(deeper[0])));

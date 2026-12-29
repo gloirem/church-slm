@@ -5,6 +5,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Kpi } from "@/components/ui/charts";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { FileButtons } from "@/components/ui/file-buttons";
 import { Link } from "@/i18n/navigation";
 import { formatMonthYear, formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -13,7 +14,7 @@ import { CalendarDownload } from "@/modules/activities/client";
 import { addDays, calendarFile, CATEGORY_KEYS, daysBetween, defaultYear, fundsOf, isCategory, isView, lengthOf, shiftMonth, stateOf, sumLines, taskState, VIEWS, yearOf, type Category } from "@/modules/activities/model";
 import { editsCalendar, loadActivities, loadActivityLog, loadActivityParts, seesCalendar, seesFunds, yearsOf } from "@/modules/activities/queries";
 import { TaskLine } from "@/modules/activities/task-line";
-import { ActivityList, Dot, LogList, MonthView, period, TrackingTable, YearView } from "@/modules/activities/views";
+import { ActivityList, calendarEntries, Dot, LogList, MonthView, period, TrackingTable, YearView } from "@/modules/activities/views";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { PrintButton } from "@/modules/finance/print-button";
@@ -72,14 +73,7 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
     return `/app/activities?${new URLSearchParams(Object.entries(values).filter((entry): entry is [string, string] => entry[1] !== null))}`;
   };
   const choices = [...new Set([...years, Number(today.slice(0, 4)), Number(today.slice(0, 4)) + 1, year])].sort();
-  const file = calendarFile(
-    t("fileName", { church: church.name, year }),
-    live.map((activity) => ({
-      id: activity.id, title: activity.dates_to_confirm ? `${activity.title} (${t("toConfirm")})` : activity.title, from: activity.starts_on, to: activity.ends_on, place: activity.place, category: t(`categories.${activity.category}`),
-      details: [activity.theme, activity.goal, activity.description, parts.speakers.filter((speaker) => speaker.activity_id === activity.id).map((speaker) => speaker.name).join(", ")].filter(Boolean).join("\n"),
-    })),
-    today,
-  );
+  const file = calendarFile(t("fileName", { church: church.name, year }), calendarEntries(live, parts, t, locale), today);
   const weekLine = (task: (typeof week)[number]) => (
     <TaskLine
       key={task.id}
@@ -100,7 +94,8 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
         actions={
           <div className="flex flex-wrap gap-2 print:hidden">
             {canEdit && <Link href="/app/activities/new" className={buttonClasses("primary")}>{t("new")}</Link>}
-            {live.length > 0 && <CalendarDownload label={t("download")} name={`activites-${year}.ics`} content={file} />}
+            {live.length > 0 && <CalendarDownload label={t("download")} name={`${t("file.calendarName", { church: church.shortName, year })}.ics`} content={file} />}
+            {live.length > 0 && <FileButtons locale={locale} path="/app/activities/file" query={{ year: String(year) }} labels={{ pptx: t("file.pptx"), pdf: t("file.pdf"), busy: t("file.busy"), failed: t("file.failed") }} />}
             {live.length > 0 && <PrintButton label={t("print")} />}
           </div>
         }

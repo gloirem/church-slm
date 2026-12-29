@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Badge, type Tone } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { formatDateRange, formatNumber, formatWeekday } from "@/lib/format";
-import { barIn, CATEGORIES, daysBetween, lengthOf, monthWeeks, stateOf, sumLines, type Activity, type ActivityState, type FundRequest, type Line, type Task, fundsOf } from "./model";
+import { formatDateRange, formatMoney, formatNumber, formatWeekday } from "@/lib/format";
+import { barIn, CATEGORIES, daysBetween, lengthOf, monthWeeks, stateOf, sumLines, type Activity, type ActivityState, type CalendarEntry, type FundRequest, type Line, type Speaker, type Task, fundsOf } from "./model";
 
 export const STATE_TONES: Record<ActivityState, Tone> = { upcoming: "info", ongoing: "warning", ended: "warning", done: "success", cancelled: "neutral" };
 export interface Parts { lines: Line[]; tasks: Task[]; requests: FundRequest[] }
@@ -13,6 +13,31 @@ export const period = (activity: Pick<Activity, "starts_on" | "ends_on">, locale
 export const href = (id: string) => `/app/activities/${id}`;
 export function Dot({ category }: { category: Activity["category"] }) {
   return <span aria-hidden="true" className="inline-block size-2.5 shrink-0 rounded-full" style={{ background: CATEGORIES[category] }} />;
+}
+/** The activities as entries of a phone's calendar, with everything the sheet says. */
+export function calendarEntries(activities: Activity[], parts: { lines: Line[]; speakers: Speaker[] }, t: Awaited<ReturnType<typeof getTranslations<"activities">>>, locale: Locale): CalendarEntry[] {
+  return activities.map((activity) => {
+    const names = parts.speakers.filter((speaker) => speaker.activity_id === activity.id).map((speaker) => speaker.name + (speaker.from_on && speaker.to_on ? ` (${period({ starts_on: speaker.from_on, ends_on: speaker.to_on }, locale)})` : ""));
+    const budget = sumLines(parts.lines.filter((line) => line.activity_id === activity.id), "out");
+    return {
+      id: activity.id,
+      title: activity.dates_to_confirm ? `${activity.title} (${t("toConfirm")})` : activity.title,
+      from: activity.starts_on,
+      to: activity.ends_on,
+      place: activity.place,
+      category: t(`categories.${activity.category}`),
+      details: [
+        activity.goal,
+        activity.description,
+        activity.theme && t("file.theme", { text: activity.theme }),
+        names.length > 0 && t("file.speakers", { list: names.join(", ") }),
+        activity.audience && t("file.audience", { text: activity.audience }),
+        activity.lead && t("file.lead", { text: activity.lead }),
+        budget > 0 && t("file.budget", { amount: formatMoney(budget, "USD", locale) }),
+        activity.notes,
+      ].filter(Boolean).join("\n"),
+    };
+  });
 }
 const monthNames = (year: number, locale: Locale, style: "narrow" | "short") => Array.from({ length: 12 }, (_, month) => new Intl.DateTimeFormat(locale, { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(year, month, 1))));
 

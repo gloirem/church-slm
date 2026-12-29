@@ -6,15 +6,17 @@ import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
+import { FileButtons } from "@/components/ui/file-buttons";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatMoney, formatNumber, formatShortDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActivityForm } from "@/modules/activities/activity-form";
 import { createStandardTasks, removeActivity, removeLine, removeTask, reopenActivity, requestFunds, saveLine, saveResults, saveTask, setTaskDone } from "@/modules/activities/actions";
-import { daysBetween, daysWithoutSpeaker, fundsOf, lengthOf, stateOf, sumLines, taskState, yearOf } from "@/modules/activities/model";
+import { CalendarDownload } from "@/modules/activities/client";
+import { calendarFile, daysBetween, daysWithoutSpeaker, fundsOf, lengthOf, stateOf, sumLines, taskState, yearOf } from "@/modules/activities/model";
 import { editsCalendar, loadActivities, loadActivityLog, loadActivityParts, seesCalendar, seesFunds } from "@/modules/activities/queries";
 import { TaskLine } from "@/modules/activities/task-line";
-import { Dot, LogList, period, STATE_TONES } from "@/modules/activities/views";
+import { calendarEntries, Dot, LogList, period, STATE_TONES } from "@/modules/activities/views";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { CURRENCIES, isRequestStatus } from "@/modules/finance/model";
@@ -115,7 +117,13 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <p className="text-body-sm print:hidden"><Link href={`/app/activities?year=${yearOf(activity)}`} className="font-semibold text-link">← {t("backTo", { year: yearOf(activity) })}</Link></p>
-      <PageHeader title={activity.title} description={`${period(activity, locale)} · ${t("days", { count: lengthOf(activity) })}`} actions={<PrintButton label={t("print")} />} />
+      <PageHeader title={activity.title} description={`${period(activity, locale)} · ${t("days", { count: lengthOf(activity) })}`} actions={
+        <div className="flex flex-wrap gap-2 print:hidden">
+          {activity.status !== "cancelled" && <CalendarDownload label={t("download")} name={`${activity.title.replace(/[\\/:*?"<>|«»]/g, "").trim()}.ics`} content={calendarFile(activity.title, calendarEntries([activity], { lines, speakers }, t, locale), today)} />}
+          <FileButtons locale={locale} path="/app/activities/file" query={{ id }} labels={{ pptx: t("file.pptx"), pdf: t("file.pdf"), busy: t("file.busy"), failed: t("file.failed") }} />
+          <PrintButton label={t("print")} />
+        </div>
+      } />
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 pr-1 text-body-sm text-neutral-700"><Dot category={activity.category} />{t(`categories.${activity.category}`)}</span>
         <Badge tone={STATE_TONES[state]}>{t(`states.${state}`)}</Badge>

@@ -6,18 +6,19 @@ import { Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
+import { FileButtons } from "@/components/ui/file-buttons";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatMoney, formatMonthYear, formatNumber, formatShortDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
-import { cashSteps, forecastFor, gapSteps, isReportPeriod, monthsBetween, planFor, reportFor, seriesFor, treasury, whyLine, wholePeriod, type ReportLine } from "@/modules/finance/book";
+import { cashSteps, gapSteps, monthsBetween, seriesFor, treasury, whyLine, type ReportLine } from "@/modules/finance/book";
 import { commentReport } from "@/modules/finance/detail-actions";
 import { isRubric } from "@/modules/finance/model";
 import { FinanceNav } from "@/modules/finance/nav";
-import { lineName, PeriodPicker, Unexplained, Waterfall, WaterfallKey, whyText } from "@/modules/finance/parts";
+import { PeriodPicker, Unexplained, Waterfall, WaterfallKey, whyText } from "@/modules/finance/parts";
 import { PrintButton } from "@/modules/finance/print-button";
-import { loadAccounts, loadActivitySpending, loadBook, loadFinanceReport, loadJournalSpan, loadPlanSource, loadReportComments } from "@/modules/finance/queries";
+import { loadReport, readPeriod, reportWords } from "@/modules/finance/report-data";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/reading/model";
 
@@ -28,8 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("reports.title") };
 }
 
-const DATE = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-
 /** The report of any period: a summary in words, two waterfalls, the budget line by line with what explains it, and where the year is heading. */
 export default async function FinanceReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [query, church, locale, t, formLabels] = await Promise.all([searchParams, getCurrentChurch(), getCurrentLocale(), getTranslations("finance"), getFormLabels()]);
@@ -38,13 +37,16 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
   if (!access.can("finance.view")) return <NoAccess />;
   if (!access.connected) return <Notice tone="info">{t("preview")}</Notice>;
   const today = todayIn(church.timeZone);
-  const typed = typeof query.from === "string" && DATE.test(query.from) && typeof query.to === "string" && DATE.test(query.to) ? { from: query.from, to: query.to } : null;
-  const period = isReportPeriod(query.p) ? query.p : typed ? "custom" : "year";
-  const range = period === "custom" ? (typed ? (typed.from <= typed.to ? typed : { from: typed.to, to: typed.from }) : wholePeriod("month", today, null)) : wholePeriod(period, today, period === "all" ? (await loadJournalSpan(access)).first : null);
-  const end = range.to < today ? range.to : today;
+  const { period, range, end } = await readPeriod(access, query, today);
+  const fileLabels = { pdf: t("reports.file.pdf"), pptx: t("reports.file.pptx"), busy: t("reports.file.busy"), failed: t("reports.file.failed") };
   const header = (
     <>
-      <PageHeader title={t("reports.title")} description={t("reports.period", { from: formatLongDate(range.from, locale, "UTC"), to: formatLongDate(range.to, locale, "UTC") })} actions={<PrintButton label={t("reports.print")} />} />
+      <PageHeader title={t("reports.title")} description={t("reports.period", { from: formatLongDate(range.from, locale, "UTC"), to: formatLongDate(range.to, locale, "UTC") })} actions={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {range.from <= today && <FileButtons locale={locale} path="/app/finance/reports/file" query={{ p: "custom", ...range }} labels={fileLabels} />}
+            <PrintButton label={t("reports.print")} />
+          </div>
+        } />
       <div className="print:hidden">
         <FinanceNav current="reports" access={access} />
       </div>
@@ -59,42 +61,12 @@ export default async function FinanceReportsPage({ searchParams }: { searchParam
       </>
     );
   }
-  const years = [...new Set(monthsBetween(range.from, end).map((month) => Number(month.slice(0, 4))))];
-  const yearStart = `${end.slice(0, 4)}-01-01`;
-  const [{ source }, book, sinceJanuary, accounts, comments, byChurch, spending] = await Promise.all([
-    loadPlanSource(access, years, today),
-    loadBook(access, range.from, end),
-    range.from === yearStart ? null : loadBook(access, yearStart, end),
-    loadAccounts(access),
-    loadReportComments(access, range.from, range.to),
-    loadFinanceReport(access, range.from, end),
-    loadActivitySpending(access),
-  ]);
+  const data = await loadReport(access, range, end, today);
+  const { source, book, accounts, comments, byChurch, spending, plan, report, forecast, held, result, plannedResult, unexplained } = data;
   if (!book.allowed) return <NoAccess />;
   const canComment = access.can("finance.manage");
-  const names = new Map(source.projects.map((project) => [project.id, project.name]));
-  const usd = (value: number) => formatMoney(value, "USD", locale);
-  const short = (value: number) => formatNumber(Math.round(value), locale);
-  const compact = (value: number) => `${short(value)}\u00a0USD`;
+  const { usd, short, compact, signed, share, name, summary } = reportWords(data, t, locale);
   const money = (value: number, currency: string) => formatMoney(Number(value), currency === "CDF" ? "CDF" : "USD", locale);
-  const plan = planFor(source, range.from, end);
-  const report = reportFor(book, plan);
-  const forecast = forecastFor(source, sinceJanuary ?? book, end);
-  const held = treasury(book, source.rate);
-  const result = report.actualIn - report.actualOut;
-  const plannedResult = report.plannedIn - report.plannedOut;
-  const share = (actual: number, planned: number) => (planned > 0 && actual / planned < 20 ? `${formatNumber(Math.round((actual * 100) / planned), locale)}\u00a0%` : "—");
-  const signed = (value: number, format = usd) => `${value >= 0 ? "+" : "−"}${format(Math.abs(value))}`;
-  const name = (key: string) => lineName(key, t, names);
-  const unexplained = book.unexplained.reduce((sum, row) => sum + Number(row.usd), 0);
-  const widest = report.lines.filter((line) => line.planned > 0 && Math.abs(line.gap) > 0.5).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 3);
-  const summary = [
-    t(result >= 0 ? "report.sum.surplus" : "report.sum.deficit", { income: usd(report.actualIn), expense: usd(report.actualOut), result: usd(Math.abs(result)) }),
-    report.hasBudget ? t("report.sum.budget", { income: usd(report.plannedIn), incomeShare: share(report.actualIn, report.plannedIn), expense: usd(report.plannedOut), expenseShare: share(report.actualOut, report.plannedOut), result: usd(plannedResult) }) : t("report.sum.noBudget"),
-    report.hasBudget && widest.length > 0 ? t("report.sum.gaps", { list: widest.map((line) => `${name(line.key)} (${signed(line.gap)}, ${t(line.gap >= 0 ? "report.good" : "report.bad")})`).join(", ") }) : null,
-    t("report.sum.cash", { before: usd(held.before), after: usd(held.after) }),
-    book.unexplained.length > 0 ? t("report.sum.unexplained", { count: book.unexplained.length, amount: usd(unexplained) }) : null,
-  ].filter((text): text is string => text !== null);
   const series = seriesFor(book, range.from, end);
   const byMonth = monthsBetween(range.from, end).length >= 2;
   const actuals = (group: "in" | "out") => report.lines.filter((line) => line.group === group && line.actual > 0).sort((a, b) => b.actual - a.actual).map((line) => ({ label: name(line.key), value: line.actual, of: line.planned > 0 ? line.planned : undefined, hint: line.planned > 0 ? t("report.plannedHint", { amount: compact(line.planned) }) : undefined }));

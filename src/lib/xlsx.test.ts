@@ -1,6 +1,6 @@
 import { inflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { columnName, excelDate, xlsxFile } from "./xlsx";
+import { columnName, excelDate, workbookFile, xlsxFile } from "./xlsx";
 
 /** Reads one file of the archive back. */
 function read(file: Uint8Array, name: string): string {
@@ -24,5 +24,12 @@ describe("Excel file", () => {
     expect(sheet).not.toContain("<f>");
     expect(sheet).toContain('<c r="C2" s="2"><v>46384</v></c>');
     expect(sheet).toContain('<autoFilter ref="A1:C3"/>');
+  });
+});
+
+describe("workbookFile", () => {
+  it("writes one sheet per list and never the same name twice", () => {
+    const text = new TextDecoder().decode(workbookFile([{ name: "Aides", header: ["Nom"], rows: [["A"]] }, { name: "aides", header: ["Nom"], rows: [] }]));
+    expect(text).toContain("xl/worksheets/sheet2.xml");
   });
 });

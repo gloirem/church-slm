@@ -496,6 +496,7 @@ export async function AuditView({ context, data, filters }: { context: GovContex
                 <span className="text-neutral-600 tabular-nums">{formatShortDate(row.occurred_at, locale, timeZone)} {formatTime(row.occurred_at, locale, timeZone)}</span>
                 <span className="font-medium text-neutral-900">{t.has(`audit.events.${row.event}`) ? t(`audit.events.${row.event}` as "audit.events.export") : row.event}</span>
                 <span className="text-neutral-700">{row.name ?? "—"}</span>
+                {row.detail && typeof row.detail.what === "string" && t.has(`audit.files.${row.detail.what}`) && <span className="text-neutral-600">{t(`audit.files.${row.detail.what}` as "audit.files.backup")}</span>}
                 {row.detail && typeof row.detail.request === "string" && <span className="text-neutral-600">{row.detail.request}</span>}
               </li>
             ))}

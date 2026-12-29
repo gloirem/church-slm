@@ -1,7 +1,7 @@
 import { crc32, deflateRawSync } from "node:zlib";
 
 /**
- * A small Excel file (.xlsx) with one sheet: bold header kept in view, filter
+ * A small Excel file (.xlsx), one sheet or several: bold header kept in view, filter
  * arrows, column widths, real dates. Text is written as text, so a phone
  * number keeps its zeros and nothing typed by a member can act as a formula.
  */
@@ -81,39 +81,62 @@ const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const PACKAGE = "http://schemas.openxmlformats.org/package/2006";
 const TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml";
 
-export function xlsxFile(sheetName: string, header: string[], rows: Cell[][]): Uint8Array<ArrayBuffer> {
-  const name = sheetName.replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "1";
-  const last = `${columnName(Math.max(header.length, 1) - 1)}${rows.length + 1}`;
-  const columns = header
-    .map((title, i) => {
-      const width = Math.min(48, Math.max(title.length + 4, ...rows.slice(0, 500).map((row) => widthOf(row[i]) + 2), 8));
-      return `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`;
-    })
-    .join("");
+/** One sheet of a workbook. */
+export interface Sheet {
+  name: string;
+  header: string[];
+  rows: Cell[][];
+}
+export const xlsxFile = (sheetName: string, header: string[], rows: Cell[][]): Uint8Array<ArrayBuffer> => workbookFile([{ name: sheetName, header, rows }]);
+
+/** Several sheets in one file; each keeps its own header, filter and widths. */
+export function workbookFile(sheets: Sheet[]): Uint8Array<ArrayBuffer> {
+  const names: string[] = [];
+  for (const sheet of sheets) {
+    const base = sheet.name.replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "1";
+    let name = base;
+    for (let copy = 2; names.some((other) => other.toLowerCase() === name.toLowerCase()); copy += 1) name = `${base.slice(0, 28)} ${copy}`;
+    names.push(name);
+  }
   const line = (cells: Cell[], number: number, style: number) =>
     `<row r="${number}">${cells.map((cell, i) => cellXml(cell, `${columnName(i)}${number}`, style)).join("")}</row>`;
-  const sheet =
-    `${XML}<worksheet xmlns="${MAIN}"><dimension ref="A1:${last}"/>` +
-    '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
-    `<cols>${columns}</cols><sheetData>${line(header, 1, 1)}${rows.map((row, i) => line(row, i + 2, 0)).join("")}</sheetData>` +
-    `<autoFilter ref="A1:${last}"/>` +
-    '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';
+  const drawn = sheets.map(({ header, rows }, position) => {
+    const last = `${columnName(Math.max(header.length, 1) - 1)}${rows.length + 1}`;
+    const columns = header
+      .map((title, i) => {
+        const width = Math.min(48, Math.max(title.length + 4, ...rows.slice(0, 500).map((row) => widthOf(row[i]) + 2), 8));
+        return `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`;
+      })
+      .join("");
+    const xml =
+      `${XML}<worksheet xmlns="${MAIN}"><dimension ref="A1:${last}"/>` +
+      `<sheetViews><sheetView${position === 0 ? ' tabSelected="1"' : ""} workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+      `<cols>${columns}</cols><sheetData>${line(header, 1, 1)}${rows.map((row, i) => line(row, i + 2, 0)).join("")}</sheetData>` +
+      `<autoFilter ref="A1:${last}"/>` +
+      '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';
+    return { xml, last };
+  });
   const styles =
     `${XML}<styleSheet xmlns="${MAIN}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>` +
     '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
     '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EDF4"/></patternFill></fill></fills>' +
     "<borders count=\"1\"><border/></borders><cellStyleXfs count=\"1\"><xf/></cellStyleXfs>" +
     '<cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const each = (draw: (number: number, index: number) => string) => sheets.map((_, index) => draw(index + 1, index)).join("");
   return zip([
     [
       "[Content_Types].xml",
       `${XML}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
-        `<Override PartName="/xl/workbook.xml" ContentType="${TYPE}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${TYPE}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${TYPE}.styles+xml"/></Types>`,
+        `<Override PartName="/xl/workbook.xml" ContentType="${TYPE}.sheet.main+xml"/>${each((n) => `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="${TYPE}.worksheet+xml"/>`)}<Override PartName="/xl/styles.xml" ContentType="${TYPE}.styles+xml"/></Types>`,
     ],
     ["_rels/.rels", `${XML}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ["xl/workbook.xml", `${XML}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets><sheet name="${escape(name)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${escape(name.replace(/'/g, "''"))}'!$A$1:$${last.replace(/(\d+)$/, "$$$1")}</definedName></definedNames></workbook>`],
-    ["xl/_rels/workbook.xml.rels", `${XML}<Relationships xmlns="${PACKAGE}/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
-    ["xl/worksheets/sheet1.xml", sheet],
+    [
+      "xl/workbook.xml",
+      `${XML}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${each((n, i) => `<sheet name="${escape(names[i])}" sheetId="${n}" r:id="rId${n}"/>`)}</sheets>` +
+        `<definedNames>${each((_, i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${escape(names[i].replace(/'/g, "''"))}'!$A$1:$${drawn[i].last.replace(/(\d+)$/, "$$$1")}</definedName>`)}</definedNames></workbook>`,
+    ],
+    ["xl/_rels/workbook.xml.rels", `${XML}<Relationships xmlns="${PACKAGE}/relationships">${each((n) => `<Relationship Id="rId${n}" Type="${REL}/worksheet" Target="worksheets/sheet${n}.xml"/>`)}<Relationship Id="rId${sheets.length + 1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ...drawn.map(({ xml }, index): [string, string] => [`xl/worksheets/sheet${index + 1}.xml`, xml]),
     ["xl/styles.xml", styles],
   ]);
 }

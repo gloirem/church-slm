@@ -14372,6 +14372,8 @@ export type Database = {
         Returns: Json
       }
       people_sheet: { Args: { p_organization_id: string }; Returns: Json }
+      log_export: { Args: { p_organization_id: string; p_what: string; p_detail: Json }; Returns: undefined }
+      last_backup: { Args: { p_organization_id: string }; Returns: string | null }
       log_people_extract: { Args: { p_organization_id: string; p_what: string; p_rows: number; p_query: Json }; Returns: string[] }
       create_families: { Args: { p_organization_id: string; p_plan: Json }; Returns: number }
       add_person_file: { Args: { p_person: string; p_name: string; p_data: string }; Returns: string }

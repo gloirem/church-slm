@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Kpi } from "@/components/ui/charts";
 import { cn } from "@/components/ui/cn";
 import { Input, Select, Textarea } from "@/components/ui/field";
+import { FileButtons } from "@/components/ui/file-buttons";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/status-chip";
 import type { Locale } from "@/i18n/config";
@@ -407,7 +408,7 @@ export async function ChurchesView({ context, data }: { context: AdminContext; d
 
 const TIME_ZONES = ["Africa/Lubumbashi", "Africa/Kinshasa", "Africa/Johannesburg", "Africa/Lusaka", "Europe/Brussels", "Europe/Paris", "UTC"];
 
-export async function SettingsView({ context, data, branches, externalSite }: { externalSite?: string; context: AdminContext; data: NonNullable<Awaited<ReturnType<typeof loadSettings>>>; branches: { id: string; name: string }[] }) {
+export async function SettingsView({ context, data, branches, externalSite, lastBackup, backupIsOld }: { lastBackup: string | null; backupIsOld: boolean; externalSite?: string; context: AdminContext; data: NonNullable<Awaited<ReturnType<typeof loadSettings>>>; branches: { id: string; name: string }[] }) {
   const t = await getTranslations("administration");
   const { formLabels, access } = context;
   const canOrg = access.can("organization.edit");
@@ -463,6 +464,16 @@ export async function SettingsView({ context, data, branches, externalSite }: { 
           )}
         </Panel>
       </div>
+
+      <Panel title={t("backup.title")} description={t("backup.body")}>
+        <p className="text-body-sm text-neutral-900">
+          {lastBackup ? t("backup.last", { date: formatShortDate(lastBackup, context.locale, context.timeZone) }) : t("backup.never")} {backupIsOld && <strong>{t("backup.old")}</strong>}
+        </p>
+        <p className="text-body-sm text-neutral-600">{t("backup.privacy")}</p>
+        <div className="flex flex-wrap gap-2">
+          <FileButtons locale={context.locale} path="/app/admin/settings/backup" labels={{ xlsx: t("backup.take"), busy: t("backup.busy"), failed: t("backup.failed") }} />
+        </div>
+      </Panel>
 
       <Panel title={t("settings.moreTitle")}>
         <ul className="grid gap-3 text-body-sm md:grid-cols-3">
