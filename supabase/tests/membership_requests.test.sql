@@ -61,3 +61,22 @@ select tests.anon();
 do $$ begin for i in 1..20 loop begin perform tests.ask('Prenom', 'Nom' || chr(96 + i), '+24397500' || lpad(i::text, 4, '0')); exception when others then null; end; end loop; end $$;
 select tests.rejects('MR29 [-] too many requests at once are refused', $q$ select tests.ask('Encore', 'Quelquun', '+243975009999') $q$, '54000');
 rollback;
+
+\echo
+\echo == MR. … with the whole member form
+begin;
+select tests.membership_setup();
+select tests.anon();
+select tests.row_count('MR30 [+] a visitor reads the empty form', $q$ select 1 where jsonb_typeof(public.public_member_form('org1') -> 'fields') = 'array' and jsonb_typeof(public.public_member_form('org1') -> 'departments') = 'array' $q$, 1);
+select tests.row_count('MR31 [-] … nothing for an unknown church', $q$ select 1 where public.public_member_form('nowhere') is not null $q$, 0);
+select tests.affects('MR32 [+] a short request', $q$ select tests.ask('Lydie', 'Mwamba', '+260971234567', tests.branch('B2')) $q$, 1);
+select tests.affects('MR33 [+] the whole form sent afterwards', $q$ select tests.ask('Lydie', 'Mwamba', '+260971234567', tests.branch('B2'), '{"details":{"other_names":"Kapya","gender":"female","cf_etat_civil":"Célibataire","child_0_first":"Ruth"}}') $q$, 1);
+select tests.rejects('MR34 [-] an unknown name of field is refused', $q$ select tests.ask('Luc', 'Mwila', '+243974280999', null, '{"details":{"status":"active"}}') $q$, '22023');
+select tests.rejects('MR35 [-] anything but a text is refused', $q$ select tests.ask('Luc', 'Mwila', '+243974280999', null, '{"details":{"gender":{"a":1}}}') $q$, '22023');
+select tests.rejects('MR36 [-] a text too long is refused', $q$ select tests.ask('Luc', 'Mwila', '+243974280999', null, jsonb_build_object('details', jsonb_build_object('address', repeat('a', 301)))) $q$, '22023');
+select tests.login('b2_admin');
+select tests.row_count('MR37 [+] one request, completed, and the office reads the form',
+  $q$ select 1 from jsonb_array_elements(public.membership_requests_waiting(tests.org('org1'))) r where r ->> 'last_name' = 'MWAMBA' and r #>> '{details,other_names}' = 'Kapya' $q$, 1);
+select tests.affects('MR38 [+] refused', $q$ select public.decide_membership_request(tests.request('Mwamba'), false) $q$, 1);
+select tests.row_count('MR39 [+] … and the rest of the form is erased', $q$ select 1 from public.membership_requests where last_name = 'MWAMBA' and details = '{}' $q$, 1);
+rollback;

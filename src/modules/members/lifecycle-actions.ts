@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { ActionResult } from "@/modules/cms/actions";
+import { writeRequestDetails } from "./request-details";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext, type Failure } from "./context";
 import { fieldKey, IMPORT_MAX_ROWS, readImportSheet } from "./csv";
@@ -90,8 +91,10 @@ export async function decideRequest(requestId: string, accept: boolean, personId
   const { data: person, error } = await context.supabase.rpc("decide_membership_request", { p_id: requestId, p_accept: accept, p_person_id: personId ?? undefined });
   if (error) return failure(error);
   refresh();
+  // The rest of the form is written on the record. If a part is refused, the member exists all the same: the page says so.
+  const complete = accept && person ? await writeRequestDetails(context, requestId, person, personId === null) : true;
   // The new member's record: the page then prepares the welcome message.
-  return { ok: true, id: person ?? requestId };
+  return { ok: true, id: person ? `${person}${complete ? "" : "&incomplete=1"}` : requestId };
 }
 
 /** Creates the person's baptism record, or corrects the one they have. */

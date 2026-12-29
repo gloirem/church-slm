@@ -1402,7 +1402,11 @@
         "posterTitle": "Become a member",
         "posterScan": "Scan this code with your phone’s camera.",
         "posterFill": "Fill in your form in a few minutes: it goes straight to the church."
-      }
+      },
+      "sheet": "See the completed form",
+      "child": "Child",
+      "department": "Department",
+      "incomplete": "Part of the form could not be copied. Open “Complete the record” and add what is missing."
     },
     "dashboard": {
       "title": "People dashboard",
@@ -13159,5 +13163,20 @@
     "send": "Send",
     "closed": "Closed follow-ups",
     "discreet": "Be discreet: speak of these people only with the pastor."
+  },
+  "joinForm": {
+    "title": "Become a member",
+    "intro": "Fill in this form. The church will call you about the next step. Fields marked “(optional)” can stay empty.",
+    "privacy": "We use these details to call you back and prepare your member record. Only authorised people in the church see them.",
+    "submit": "Send my form",
+    "sending": "Sending…",
+    "done": "Your form has been sent. Thank you!",
+    "doneBody": "The church will call you on the number you gave. Your record is created once the church has accepted your request.",
+    "again": "Fill in another form",
+    "failed": "The form was not sent",
+    "check": "Correct the points below, then send again.",
+    "tooMany": "Many forms are arriving right now. Try again in a few minutes.",
+    "later": "Check your connection, then try again. What you wrote is kept on this page.",
+    "closed": "The form is not available right now. Try again in a few minutes."
   }
 }

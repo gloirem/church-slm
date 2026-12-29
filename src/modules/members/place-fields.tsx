@@ -112,7 +112,7 @@ export function CityField({ id, label, value, country: first, province: firstPro
 }
 
 /** The country code apart, then the number: checked for that country and written the same way for everybody. */
-export function PhoneField({ id, name = id, label, value, helper }: { id: string; name?: string; label: string; value: string; helper?: string }) {
+export function PhoneField({ id, name = id, label, value, helper, required = false }: { id: string; name?: string; label: string; value: string; helper?: string; required?: boolean }) {
   const place = usePlace();
   const { names, words } = place;
   const [start] = useState(() => splitPhone(value, place.country || "CD"));
@@ -128,7 +128,7 @@ export function PhoneField({ id, name = id, label, value, helper }: { id: string
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-body-sm font-semibold text-neutral-900">
         {label}
-        <span className="font-normal text-neutral-600"> {words.optional}</span>
+        {!required && <span className="font-normal text-neutral-600"> {words.optional}</span>}
       </label>
       <div className="flex gap-2">
         <select name={`${name}_country`} aria-label={`${label} : ${words.countryCode}`} value={country} onChange={(event) => { setPicked(event.target.value); setWrong(false); }} className={cn(box, "w-32 shrink-0 border-neutral-500")}>
@@ -138,6 +138,7 @@ export function PhoneField({ id, name = id, label, value, helper }: { id: string
           id={id}
           name={name}
           type="tel"
+          required={required}
           inputMode="tel"
           autoComplete="off"
           maxLength={32}

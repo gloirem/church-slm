@@ -42,7 +42,7 @@ const SLM: Church = {
       en: { text: "“Ye are the salt of the earth... Ye are the light of the world.”", reference: "Matthew 5:13-14" },
     },
   },
-  joinForm: "#devenir-membre",
+  joinForm: "devenir-membre",
   // Owner, 22 Dec 2026: this platform's public site is switched off for SLM; visitors use SLM's own site, which reads its events from here (/site-feed.json).
   // As published on SLM's own site: every Tuesday, 17:00 to 21:00, 20 minutes each.
   receiving: { weekday: 2, from: "17:00", to: "21:00", stepMinutes: 20, pastors: ["Pasteur Jacques Cremer", "Pasteure Flore Cremer"] },

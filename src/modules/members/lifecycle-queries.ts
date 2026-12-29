@@ -98,6 +98,8 @@ export interface WebsiteRequest {
   phone: string;
   email: string | null;
   message: string | null;
+  /** The rest of the member form, by name of field. */
+  details: Record<string, string>;
   branch: string;
   sent_at: string;
   can_decide: boolean;

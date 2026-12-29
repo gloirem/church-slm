@@ -34,6 +34,7 @@ export type ComingSoonSlug = keyof typeof COMING_SOON;
 
 /** Slugs a CMS page may not take over: they are routes of the application. */
 export const RESERVED_SLUGS = [
+  "adhesion",
   "about",
   "leadership",
   "branches",

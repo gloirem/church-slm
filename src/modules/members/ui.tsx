@@ -57,7 +57,7 @@ export interface PersonValues {
   activite?: string | null;
 }
 
-const GROUP = "grid gap-5 md:grid-cols-2";
+const GROUP = "grid grid-cols-1 gap-5 md:grid-cols-2";
 const LEGEND = "mb-4 text-h3 font-semibold text-neutral-900";
 
 /**
@@ -68,6 +68,7 @@ const LEGEND = "mb-4 text-h3 font-semibold text-neutral-900";
 export async function MemberFields({
   values = {},
   membership,
+  visitor = false,
   record,
   extra = {},
   locale,
@@ -78,7 +79,9 @@ export async function MemberFields({
   /** The person's answers to the church's own fields. */
   extra?: Record<string, string>;
   locale: string;
-  membership?: { branches: BranchOption[]; statusLabels: Record<MemberStatus, string> };
+  membership?: { branches: Pick<BranchOption, "id" | "name">[]; statusLabels: Record<MemberStatus, string> };
+  /** The same form on the church's website: the office decides the status, and a telephone number is needed to call back. */
+  visitor?: boolean;
 }) {
   const [t, workLabels] = await Promise.all([getTranslations("members"), getWorkLabels()]);
   const optional = t("fields.optional");
@@ -109,7 +112,7 @@ export async function MemberFields({
 
   return (
     <PlaceProvider country={countryCode} province={extra.province ?? ""} names={place.names} words={place.words}>
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={LEGEND}>{t("new.identity")}</legend>
         <div className={GROUP}>
           <Input id="last_name" name="last_name" label={t("fields.lastName")} defaultValue={values.last_name ?? ""} required maxLength={80} autoComplete="off" />
@@ -127,10 +130,10 @@ export async function MemberFields({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={LEGEND}>{t("new.contact")}</legend>
         <div className={GROUP}>
-          <PhoneField id="phone" label={t("fields.phone")} value={values.phone ?? ""} />
+          <PhoneField id="phone" label={t("fields.phone")} value={values.phone ?? ""} required={visitor} />
           <Input id="email" name="email" type="email" label={t("fields.email")} optionalLabel={optional} defaultValue={values.email ?? ""} maxLength={254} autoComplete="off" />
           <div className="md:col-span-2">
             <Textarea id="address" name="address" rows={2} label={t("fields.address")} helper={t("form.addressHelper")} optionalLabel={optional} defaultValue={values.address ?? ""} maxLength={300} />
@@ -148,7 +151,7 @@ export async function MemberFields({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={LEGEND}>{t("form.family")}</legend>
         <FamilySection
           fields={familyFields}
@@ -163,7 +166,7 @@ export async function MemberFields({
         />
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={LEGEND}>{t("form.work")}</legend>
         <div className={GROUP}>
           <WorkFields labels={workLabels} values={values} />
@@ -171,7 +174,7 @@ export async function MemberFields({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={LEGEND}>{t("new.membership")}</legend>
         <div className={GROUP}>
           {membership && (
@@ -183,13 +186,13 @@ export async function MemberFields({
                   </option>
                 ))}
               </Select>
-              <Select id="status" name="status" label={t("fields.status")} required defaultValue="active">
+              {!visitor && <Select id="status" name="status" label={t("fields.status")} required defaultValue="active">
                 {MEMBER_STATUSES.filter((status) => status === "active" || status === "candidate").map((status) => (
                   <option key={status} value={status}>
                     {membership.statusLabels[status]}
                   </option>
                 ))}
-              </Select>
+              </Select>}
             </>
           )}
           <Input id="joined_on" name="joined_on" type="date" max={today} label={t("fields.joinedOn")} optionalLabel={optional} defaultValue={values.joined_on ?? ""} />
@@ -197,7 +200,7 @@ export async function MemberFields({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className={LEGEND}>{t("form.faith")}</legend>
         <div className={GROUP}>
           {show("forme_bapteme")}
@@ -209,7 +212,7 @@ export async function MemberFields({
       </fieldset>
 
       {record.departments && record.departments.length > 0 && (
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className={LEGEND}>{t("form.departments")}</legend>
           <p className="mb-3 text-body-sm text-neutral-600">{t("form.departmentsHelper")}</p>
           <DepartmentsSection departments={record.departments} words={words} />
@@ -217,7 +220,7 @@ export async function MemberFields({
       )}
 
       {(others.length > 0 || field("notes_75")) && (
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className={LEGEND}>{t("form.more")}</legend>
           <div className={GROUP}>
             {others.map((row) => (

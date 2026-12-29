@@ -13154,6 +13154,7 @@ export type Database = {
       }
       membership_requests: {
         Row: {
+          details: Json
           acknowledged_at: string | null
           refusal_reason: string | null
           branch_id: string
@@ -13174,6 +13175,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          details?: Json
           acknowledged_at?: string | null
           refusal_reason?: string | null
           branch_id: string
@@ -13194,6 +13196,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          details?: Json
           acknowledged_at?: string | null
           refusal_reason?: string | null
           branch_id?: string
@@ -14540,6 +14543,7 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      public_member_form: { Args: { p_organization_slug: string }; Returns: Json }
       submit_membership_request: { Args: { p_organization_slug: string; p: Json }; Returns: string }
       membership_requests_waiting: { Args: { p_organization_id: string }; Returns: Json }
       decide_membership_request: { Args: { p_id: string; p_accept: boolean; p_person_id?: string }; Returns: string | null }

@@ -15,6 +15,7 @@ import { getMemberStatusLabels } from "@/modules/members/ui";
 import { isMemberStatus } from "@/modules/members/model";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { AcknowledgeLink } from "@/modules/members/acknowledge-link";
+import { getRequestSheet } from "@/modules/members/request-sheet";
 import { refuseRequest } from "@/modules/members/people-actions";
 import { ShareForm } from "@/modules/members/share-form";
 import { getWhatsappLabels } from "@/modules/members/whatsapp-labels";
@@ -52,6 +53,7 @@ export default async function ApplicationsPage({ searchParams }: Props) {
   const accepted = typeof query.welcome === "string" && UUID_SCHEMA.safeParse(query.welcome).success ? query.welcome : null;
   const [pending, found, requests, welcome, whatsapp] = await Promise.all([loadApplications(access), findApplicants(access, search), loadRequests(access), accepted ? loadWelcome(access, accepted) : null, getWhatsappLabels()]);
   const joinLink = church.externalSite && church.joinForm ? `${church.externalSite}${church.joinForm}` : null;
+  const sheet = await getRequestSheet(access, locale, requests.rows);
   const deciders = access.branchesFor("persons.edit").map((branch) => branch.id);
 
   return (
@@ -68,6 +70,7 @@ export default async function ApplicationsPage({ searchParams }: Props) {
 
       {welcome && (
         <Panel title={t("welcome.title", { name: welcome.name })} description={t("welcome.body", { number: welcome.number })}>
+          {query.incomplete === "1" && <Notice tone="pending" title={m("form.incompleteTitle")}>{t("incomplete")}</Notice>}
           {welcome.phone ? <WhatsappMessage contacts={[{ label: welcome.name, phone: welcome.phone }]} message={t("welcome.message", { first: welcome.first, church: church.name, number: welcome.number })} labels={whatsapp} /> : <p className="text-body-sm text-neutral-600">{t("welcome.noPhone")}</p>}
           <div className="flex flex-wrap gap-3">
             <Link href={`/app/members/${welcome.memberId}/edit`} className={buttonClasses("secondary")}>{t("welcome.complete")}</Link>
@@ -94,6 +97,19 @@ export default async function ApplicationsPage({ searchParams }: Props) {
                     <p className="flex flex-wrap gap-4 text-body-sm">
                       <a href={`tel:${row.phone.replace(/[^+0-9]/g, "")}`} className="font-medium text-link underline">{row.phone}</a>
                     </p>
+                    {sheet(row).length > 0 && (
+                      <details className="rounded-md border border-neutral-200 px-4 py-2.5">
+                        <summary className="cursor-pointer text-body-sm font-semibold text-neutral-800">{t("sheet")}</summary>
+                        <dl className="mt-3 grid gap-x-6 gap-y-2 text-body-sm md:grid-cols-2">
+                          {sheet(row).map(({ label, value }, index) => (
+                            <div key={index} className="flex flex-col">
+                              <dt className="text-neutral-600">{label}</dt>
+                              <dd className="font-medium text-neutral-900">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </details>
+                    )}
                     {number && row.can_decide && (
                       <div>
                         <AcknowledgeLink requestId={row.id} done={Boolean(row.acknowledged_at)} href={`https://wa.me/${number}?text=${encodeURIComponent(t("acknowledge.message", { first: row.first_name, church: church.name }))}`} labels={{ confirm: t("acknowledge.confirm"), done: t("acknowledge.done") }} />

@@ -58,7 +58,7 @@ export function ChurchField({ field, value, words, helper, onChange, required = 
   );
 }
 
-const GRID = "grid gap-5 md:grid-cols-2";
+const GRID = "grid grid-cols-1 gap-5 md:grid-cols-2";
 
 /** Marital status and what depends on it, as on the earlier form: the marriage and the spouse for a married person, the children for whoever has been married. */
 export function FamilySection({
@@ -110,7 +110,7 @@ export function FamilySection({
             <p className="text-body-sm text-neutral-700">{words.spouseOnFile.replace("{name}", spouse)}</p>
           ) : (
             <>
-              <div className="grid gap-5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 {input("spouse_last", words.spouseLast, "text", true)}
                 {input("spouse_other", words.spouseOther, "text", true)}
                 {input("spouse_first", words.spouseFirst, "text", true)}
@@ -126,7 +126,7 @@ export function FamilySection({
           <p className="text-body font-semibold text-neutral-900">{words.children}</p>
           {childrenOnFile.length > 0 && <p className="text-body-sm text-neutral-700">{words.childrenOnFile.replace("{names}", childrenOnFile.join(", "))}</p>}
           {rows.map((row) => (
-            <div key={row} className="grid gap-4 rounded-md border border-neutral-200 p-4 md:grid-cols-3">
+            <div key={row} className="grid grid-cols-1 gap-4 rounded-md border border-neutral-200 p-4 md:grid-cols-3">
               {input(`child_${row}_last`, words.childLast)}
               {input(`child_${row}_other`, words.childOther)}
               <Input id={`child_${row}_first`} name={`child_${row}_first`} label={words.childFirst} maxLength={80} required autoComplete="off" />
@@ -167,7 +167,7 @@ export function FamilySection({
 export function DepartmentsSection({ departments, words }: { departments: { id: string; name: string; member: boolean; duty: string }[]; words: Pick<FormWords, "departmentDuty"> }) {
   const [ticked, setTicked] = useState(() => new Set(departments.filter((row) => row.member).map((row) => row.id)));
   return (
-    <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-5 gap-y-1 md:grid-cols-2">
       <input type="hidden" name="departments_shown" value="1" />
       {departments.map((row) => (
         <div key={row.id} className="flex flex-col gap-1 py-1">

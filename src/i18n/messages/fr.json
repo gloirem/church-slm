@@ -1402,7 +1402,11 @@
         "posterTitle": "Devenir membre",
         "posterScan": "Scannez ce code avec l’appareil photo de votre téléphone.",
         "posterFill": "Remplissez votre fiche en quelques minutes : elle arrive directement à l’église."
-      }
+      },
+      "sheet": "Voir la fiche remplie",
+      "child": "Enfant",
+      "department": "Département",
+      "incomplete": "Une partie de la fiche envoyée n’a pas pu être recopiée. Ouvrez « Compléter la fiche » et ajoutez ce qui manque."
     },
     "dashboard": {
       "title": "Tableau de bord des personnes",
@@ -13159,5 +13163,20 @@
     "send": "Envoyer",
     "closed": "Suivis clos",
     "discreet": "Restez discret : ne parlez de ces personnes qu’avec le pasteur."
+  },
+  "joinForm": {
+    "title": "Devenir membre",
+    "intro": "Remplissez cette fiche. L’église vous rappelle pour la suite. Les champs marqués « (facultatif) » peuvent rester vides.",
+    "privacy": "Ces renseignements servent à vous rappeler et à préparer votre fiche de membre. Seules les personnes autorisées de l’église les voient.",
+    "submit": "Envoyer ma fiche",
+    "sending": "Envoi…",
+    "done": "Votre fiche est envoyée. Merci !",
+    "doneBody": "L’église vous rappellera au numéro indiqué. Votre fiche sera créée quand l’église aura accepté votre demande.",
+    "again": "Remplir une autre fiche",
+    "failed": "La fiche n’a pas été envoyée",
+    "check": "Corrigez les points ci-dessous, puis envoyez à nouveau.",
+    "tooMany": "Trop de fiches arrivent en ce moment. Réessayez dans quelques minutes.",
+    "later": "Vérifiez votre connexion, puis réessayez. Ce que vous avez écrit est gardé sur cette page.",
+    "closed": "La fiche n’est pas disponible pour le moment. Réessayez dans quelques minutes."
   }
 }
