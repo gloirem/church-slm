@@ -22,6 +22,10 @@ export function groupByDay<T extends { starts_at: string }>(rows: T[], timeZone:
   return [...days].map(([day, list]) => ({ day, rows: list }));
 }
 
+/** Time already taken, in the church's own time: "2026-12-31T14:00". */
+export interface Taken { from: string; to: string; text: string }
+export const overlaps = (taken: Taken[], day: string, from: string, to: string) => (day && from && to ? taken.filter((one) => one.from < `${day}T${to}` && one.to > `${day}T${from}`) : []);
+
 /** Rough reading time of a sermon text, at 130 spoken words a minute. */
 export function speakingMinutes(body: string): number {
   const words = body.trim().split(/\s+/).filter(Boolean).length;

@@ -3718,16 +3718,12 @@
       "of": "Agenda of {name} (21 days)",
       "bodyMine": "You alone read everything. The people you share with see your private entries as “Busy”, with no title or place.",
       "bodyDelegate": "You may add entries here. Private entries appear as “Busy”.",
-      "none": "Nothing planned in the next 21 days. Click “Add an entry”.",
+      "none": "Nothing planned in the next 21 days.",
       "busy": "Busy",
       "counselling": "pastoral appointment",
       "conflict": "Overlap",
       "private": "Private",
-      "visible": "Visible to those I share with",
-      "visibility": "Visibility",
-      "visibilityHelper": "Private: others only see that you are busy.",
       "removeConfirm": "Remove this entry?",
-      "add": "Add an entry",
       "addSubmit": "Add to the agenda",
       "what": "Subject",
       "kind": "Type",
@@ -3735,7 +3731,15 @@
       "bodyRead": "This agenda is shared with you to read. Private entries appear as “Busy”.",
       "bodyBusy": "You see the hours when this person is busy, without more detail.",
       "until": "Shared until {date}.",
-      "noneOther": "Nothing planned in the next 21 days."
+      "noneOther": "Nothing planned in the next 21 days.",
+      "whatExample": "Meeting with the elders",
+      "privately": "Private: others only see that you are busy",
+      "check": "Check the subject, the day and the time, then touch “Add to the agenda”.",
+      "noHour": "I did not understand the time: please fill it in.",
+      "noTitle": "I did not understand the subject: please write it.",
+      "taken": "You already have something at that time",
+      "far": "This entry will be saved. It will appear in the list 21 days before its date.",
+      "example": "For example: “Meeting with the elders tomorrow from 2 pm to 4 pm at the church.”"
     },
     "schedule": {
       "title": "Preaching schedule",
@@ -12104,7 +12108,7 @@
         "steps": [
           "To call back: touch “Speak” and say who and when, or type the name. “Call”, then “Done”.",
           "Year programme: add a seminar with its dates, theme and speaker.",
-          "My agenda: your appointments, to share with the person you choose.",
+          "My agenda: touch “Speak” and say the subject, the day and the time, check, then add. You can share it with the person you choose.",
           "Sermons: give a title and start writing, or choose a Sunday and a name."
         ]
       },

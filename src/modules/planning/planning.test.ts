@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isAdminRoute } from "@/modules/admin/sections";
-import { agendaText, groupByDay, speakingMinutes, statusesFor, callFile, sortCalls, speakerNames, nextInvitationSteps, nextSlotSteps, sundaysFrom } from "./model";
+import { agendaText, groupByDay, speakingMinutes, statusesFor, callFile, sortCalls, speakerNames, overlaps, nextInvitationSteps, nextSlotSteps, sundaysFrom } from "./model";
 import { addDays } from "@/modules/activities/model";
 
 describe("planning helpers", () => {
@@ -83,4 +83,11 @@ describe("the preaching, simply", () => {
     expect(nextInvitationSteps("outgoing", "draft")).toEqual(["sent"]);
     expect(nextInvitationSteps("incoming", "declined")).toEqual([]);
   });
+});
+
+it("says when the hour is already taken", () => {
+  const taken = [{ from: "2026-12-31T14:00", to: "2026-12-31T15:00", text: "Réunion" }];
+  expect(overlaps(taken, "2026-12-31", "14:30", "16:00")).toHaveLength(1);
+  expect(overlaps(taken, "2026-12-31", "15:00", "16:00")).toHaveLength(0);
+  expect(overlaps(taken, "2026-12-31", "", "")).toHaveLength(0);
 });

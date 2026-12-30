@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import { Input, Select } from "@/components/ui/field";
 import { Badge } from "@/components/ui/status-chip";
 import type { Locale } from "@/i18n/config";
 import { formatLongDate } from "@/lib/format";
+import { addDays } from "@/modules/activities/model";
 import { ActionForm, type ActionFormLabels } from "@/modules/cms/action-form";
 import { Panel } from "@/modules/cms/ui";
 import { oneOf } from "@/modules/operations/model";
-import { addCalendarEntry, removeCalendarEntry } from "./actions";
+import { removeCalendarEntry } from "./actions";
+import { AgendaForm } from "./agenda-form";
 import { ENTRY_KINDS, groupByDay } from "./model";
 import type { SharedCalendar } from "./queries";
 
@@ -14,8 +15,27 @@ import type { SharedCalendar } from "./queries";
 export async function CalendarPanel({ calendar, locale, timeZone, today, formLabels }: { calendar: SharedCalendar; locale: Locale; timeZone: string; today: string; formLabels: ActionFormLabels }) {
   const t = await getTranslations("planning");
   const time = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  const local = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)).replace(" ", "T");
   return (
     <Panel title={calendar.mine ? t("agenda.mine") : t("agenda.of", { name: calendar.name })} description={calendar.mine ? t("agenda.bodyMine") : [t(calendar.detail === "busy" ? "agenda.bodyBusy" : calendar.canBook ? "agenda.bodyDelegate" : "agenda.bodyRead"), calendar.until ? t("agenda.until", { date: formatLongDate(calendar.until, locale, "UTC") }) : null].filter(Boolean).join(" ")}>
+      {calendar.canBook && (
+        <AgendaForm
+          owner={calendar.ownerId}
+          mine={calendar.mine}
+          kinds={ENTRY_KINDS.map((kind) => ({ value: kind, text: t(`kinds.${kind}`) }))}
+          taken={calendar.entries.map((row) => ({ from: local(row.starts_at), to: local(row.ends_at), text: `${time(row.starts_at)} – ${time(row.ends_at)}, ${row.title ?? t("agenda.busy")}` }))}
+          today={today}
+          tomorrow={addDays(today, 1)}
+          lastDay={addDays(today, 20)}
+          timeZone={timeZone}
+          language={locale === "en" ? "en-US" : "fr-FR"}
+          labels={{
+            what: t("agenda.what"), whatExample: t("agenda.whatExample"), date: t("date"), today: t("calls.todayShort"), tomorrow: t("calls.tomorrow"), from: t("from"), to: t("to"), kind: t("agenda.kind"), place: t("place"), optional: t("optional"), privately: t("agenda.privately"), add: t("agenda.addSubmit"), manual: t("calls.manual"), check: t("agenda.check"), noHour: t("agenda.noHour"), noTitle: t("agenda.noTitle"), taken: t("agenda.taken"), far: t("agenda.far"),
+            voice: { speak: t("calls.voice.speak"), listening: t("calls.voice.listening"), example: t("agenda.example"), writeLabel: t("calls.voice.writeLabel"), fill: t("calls.voice.fill"), denied: t("calls.voice.denied"), nothing: t("calls.voice.nothing"), heard: t("calls.voice.heard") },
+          }}
+          formLabels={formLabels}
+        />
+      )}
       {calendar.entries.length === 0 ? (
         <p className="text-body-sm text-neutral-600">{t(calendar.mine ? "agenda.none" : "agenda.noneOther")}</p>
       ) : (
@@ -50,36 +70,6 @@ export async function CalendarPanel({ calendar, locale, timeZone, today, formLab
             </section>
           ))}
         </div>
-      )}
-      {calendar.canBook && (
-        <details className="rounded-md border border-neutral-200 p-4">
-          <summary className="cursor-pointer text-body font-semibold text-neutral-900">{t("agenda.add")}</summary>
-          <div className="mt-4">
-            <ActionForm action={addCalendarEntry} labels={formLabels} submitLabel={t("agenda.addSubmit")} connected resetOnSuccess>
-              <input type="hidden" name="owner" value={calendar.ownerId} />
-              <Input id={`et_${calendar.ownerId}`} name="title" label={t("agenda.what")} maxLength={160} required />
-              <div className="grid gap-4 md:grid-cols-4">
-                <Input id={`ed_${calendar.ownerId}`} name="date" type="date" label={t("date")} defaultValue={today} required />
-                <Input id={`ef_${calendar.ownerId}`} name="from" type="time" label={t("from")} required />
-                <Input id={`eo_${calendar.ownerId}`} name="to" type="time" label={t("to")} required />
-                <Select id={`ek_${calendar.ownerId}`} name="kind" label={t("agenda.kind")} defaultValue="meeting">
-                  {ENTRY_KINDS.map((kind) => (
-                    <option key={kind} value={kind}>{t(`kinds.${kind}`)}</option>
-                  ))}
-                </Select>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <Input id={`ep_${calendar.ownerId}`} name="place" label={t("place")} optionalLabel={t("optional")} maxLength={200} />
-                {calendar.mine && (
-                  <Select id={`ev_${calendar.ownerId}`} name="visibility" label={t("agenda.visibility")} helper={t("agenda.visibilityHelper")} defaultValue="delegates">
-                    <option value="delegates">{t("agenda.visible")}</option>
-                    <option value="private">{t("agenda.private")}</option>
-                  </Select>
-                )}
-              </div>
-            </ActionForm>
-          </div>
-        </details>
       )}
     </Panel>
   );

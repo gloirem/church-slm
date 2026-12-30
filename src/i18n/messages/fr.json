@@ -3718,16 +3718,12 @@
       "of": "Agenda de {name} (21 jours)",
       "bodyMine": "Vous seul lisez tout. Les personnes avec qui vous partagez voient vos rendez-vous privés comme « Occupé », sans titre ni lieu.",
       "bodyDelegate": "Vous pouvez y inscrire des rendez-vous. Les rendez-vous privés apparaissent comme « Occupé ».",
-      "none": "Rien de prévu dans les 21 jours. Cliquez sur « Ajouter un rendez-vous ».",
+      "none": "Rien de prévu dans les 21 jours.",
       "busy": "Occupé",
       "counselling": "entretien pastoral",
       "conflict": "Chevauchement",
       "private": "Privé",
-      "visible": "Visible par ceux avec qui je partage",
-      "visibility": "Visibilité",
-      "visibilityHelper": "Privé : les autres voient seulement que vous êtes occupé.",
       "removeConfirm": "Retirer ce rendez-vous ?",
-      "add": "Ajouter un rendez-vous",
       "addSubmit": "Ajouter à l’agenda",
       "what": "Objet",
       "kind": "Type",
@@ -3735,7 +3731,15 @@
       "bodyRead": "Cet agenda est partagé avec vous en lecture. Les rendez-vous privés apparaissent comme « Occupé ».",
       "bodyBusy": "Vous voyez les heures où cette personne est occupée, sans plus de détail.",
       "until": "Partagé jusqu’au {date}.",
-      "noneOther": "Rien de prévu dans les 21 jours."
+      "noneOther": "Rien de prévu dans les 21 jours.",
+      "whatExample": "Réunion avec les diacres",
+      "privately": "Privé : les autres voient seulement que vous êtes occupé",
+      "check": "Vérifiez l’objet, le jour et l’heure, puis touchez « Ajouter à l’agenda ».",
+      "noHour": "Je n’ai pas compris l’heure : indiquez-la.",
+      "noTitle": "Je n’ai pas compris l’objet : écrivez-le.",
+      "taken": "Vous avez déjà quelque chose à ce moment",
+      "far": "Ce rendez-vous sera bien enregistré. Il apparaîtra dans la liste 21 jours avant sa date.",
+      "example": "Dites par exemple : « Réunion avec les diacres demain de 14 heures à 16 heures à l’église. »"
     },
     "schedule": {
       "title": "Calendrier des prédications",
@@ -12104,7 +12108,7 @@
         "steps": [
           "À rappeler : touchez « Parler » et dites qui rappeler et quand, ou écrivez le nom. « Appeler », puis « C’est fait ».",
           "Programme de l’année : ajoutez un séminaire avec ses dates, son thème et son orateur.",
-          "Mon agenda : vos rendez-vous, à partager avec la personne de votre choix.",
+          "Mon agenda : touchez « Parler » et dites l’objet, le jour et l’heure, vérifiez, puis ajoutez. Vous pouvez le partager avec la personne de votre choix.",
           "Prédications : donnez un titre et commencez à écrire, ou choisissez un dimanche et un nom."
         ]
       },
