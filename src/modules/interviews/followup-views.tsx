@@ -8,8 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { ActionForm, type ActionFormLabels } from "@/modules/cms/action-form";
 import { whatsappLink } from "@/modules/members/celebrations";
 import { addComment, deleteComment, updateComment } from "./actions";
-import { entrust, groupPeople, leaveNeed, setNeedStatus, withdrawFollowup, writeNews } from "./followup-actions";
-import { NeedField } from "./followup-client";
+import { entrust, joinNeeds, leaveNeed, setNeedStatus, withdrawFollowup, writeNews } from "./followup-actions";
+import { NeedField, NeedsField } from "./followup-client";
 import { ASSIGNMENT_LABEL, ASSIGNMENT_TONE, isLate, nudge, personValue } from "./followup-model";
 import type { Account, Assignment, Need, NeedPerson } from "./followup-queries";
 import { fdate } from "./model";
@@ -167,6 +167,7 @@ export function NoteForm({ who, branchId = "", interviewId, note, need = "", nee
       )}
       <Textarea id={`nb_${note?.id ?? id}`} name="body" rows={note ? 5 : 6} label="Note" placeholder="Ce que la personne partage, ce que vous conseillez, la suite à donner…" helper={note ? "Le texte d’avant reste visible sous « Texte d’avant »." : undefined} defaultValue={note?.body ?? ""} maxLength={4000} required />
       <NeedField id={`nl_${note?.id ?? id}`} name="label" label="Besoin" needs={byUse(needs)} defaultValue={note?.label ?? need} helper="La personne rejoint d’elle-même le groupe de ce besoin." />
+      <NeedsField id={`na_${note?.id ?? id}`} label="Aussi dans d’autres groupes (facultatif)" needs={byUse(needs).filter((name) => !current.some((place) => place.need.name === name))} helper={current.length > 0 ? `Déjà dans : ${current.map((place) => place.need.name).join(", ")}.` : "Une personne peut être dans plusieurs groupes à la fois."} />
       {current.length > 0 && (
         <fieldset className="flex flex-col gap-1.5 rounded-xl border border-neutral-200 p-3">
           <legend className="px-1 text-body-sm font-semibold text-neutral-900">Un besoin est-il réglé ?</legend>
@@ -176,11 +177,28 @@ export function NoteForm({ who, branchId = "", interviewId, note, need = "", nee
               <span>« {known.name} » est réglé</span>
             </label>
           ))}
-          <p className="text-body-sm text-neutral-600">La personne passe dans les situations réglées de ce groupe. Ses notes restent.</p>
+          <p className="text-body-sm text-neutral-600">Cochez seulement ce qui est réglé. Sans coche, la personne reste dans le groupe.</p>
         </fieldset>
       )}
       <Input id={`nd_${note?.id ?? id}`} name="comment_on" type="date" label="Date" defaultValue={note?.comment_on ?? today} required />
     </ActionForm>
+  );
+}
+
+/** Puts someone in one or several more groups, without writing a note. */
+export function JoinNeeds({ who, branchId, needs, formLabels, id }: { who: { person_id: string | null; external_name: string | null }; branchId: string; needs: Need[]; formLabels: ActionFormLabels; id: string }) {
+  const inside = placesOf(who, needs).filter(({ row }) => row.status === "open").map((place) => place.need.name);
+  return (
+    <details>
+      <summary className="flex min-h-11 w-max cursor-pointer items-center text-body-sm font-semibold text-link">+ Ajouter à d’autres groupes</summary>
+      <div className="mt-2">
+        <ActionForm action={joinNeeds} labels={formLabels} submitLabel="Ajouter aux groupes" connected resetOnSuccess>
+          <input type="hidden" name="people" value={personValue(who)} />
+          <input type="hidden" name="branch_id" value={branchId} />
+          <NeedsField id={`join_${id}`} label="Groupes" needs={byUse(needs).filter((name) => !inside.includes(name))} helper="Choisissez-en un ou plusieurs." />
+        </ActionForm>
+      </div>
+    </details>
   );
 }
 
@@ -239,7 +257,6 @@ export function PersonFollowup({ who, comments, needs, accounts, assignments, br
   who: { person_id: string | null; external_name: string | null }; comments: CommentRow[]; needs: Need[]; accounts: Account[]; assignments: Assignment[];
   branchId: string; interviewId?: string; today: string; me: string | null; canEditAll: boolean; formLabels: ActionFormLabels; link: string; timeZone: string;
 }) {
-  const names = [...needs].sort((a, b) => b.people.length - a.people.length).map((need) => need.name);
   const places = placesOf(who, needs);
   return (
     <>
@@ -273,16 +290,7 @@ export function PersonFollowup({ who, comments, needs, accounts, assignments, br
             ))}
           </ul>
         )}
-        <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-body-sm font-semibold text-link">+ Ajouter à un groupe</summary>
-          <div className="mt-2">
-            <ActionForm action={groupPeople} labels={formLabels} submitLabel="Ajouter au groupe" connected resetOnSuccess>
-              <input type="hidden" name="people" value={personValue(who)} />
-              <input type="hidden" name="branch_id" value={branchId} />
-              <NeedField id="group_need" name="need" label="Besoin" needs={names.filter((name) => !places.some((place) => place.need.name === name))} />
-            </ActionForm>
-          </div>
-        </details>
+        <JoinNeeds who={who} branchId={branchId} needs={needs} formLabels={formLabels} id="person" />
       </Section>
 
       <Section id="entrust-title" title="Confier le suivi" count={assignments.length}>

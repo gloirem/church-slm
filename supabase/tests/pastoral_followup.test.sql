@@ -163,4 +163,16 @@ select tests.row_count('PW06 [+] …', $q$ select 1 where tests.state('Member1',
 select tests.login('b1_admin');
 select tests.rejects('PW07 [-] an administrator writes no note', $q$ select public.save_pastoral_note(null, tests.words('Alpha', 'Santé', 'x')) $q$);
 select tests.rejects('PW08 [-] … and corrects none', $q$ select public.save_pastoral_note(gen_random_uuid(), tests.words('Alpha', 'Santé', 'x')) $q$);
+select tests.login('delegate');
+select tests.affects('PW09 [+] one note, three groups at once', $q$ select public.save_pastoral_note(null, tests.words('Member1', 'Emploi', 'trois') || '{"also": ["Santé", " mariage ", "Logement"]}') $q$, 1);
+select tests.row_count('PW10 [+] … she is followed in all four', $q$ select 1 where tests.state('Member1', 'Emploi') = 'open' and tests.state('Member1', 'Santé') = 'open' and tests.state('Member1', 'Mariage') = 'open' and tests.state('Member1', 'Logement') = 'open' $q$, 1);
+select tests.affects('PW11 [+] one need settled', $q$ select public.save_pastoral_note(null, tests.words('Member1', 'Santé', 'suite'), array[tests.place('Member1', 'Emploi')]) $q$, 1);
+select tests.row_count('PW12 [+] … she stays in the others', $q$ select 1 where tests.state('Member1', 'Emploi') = 'resolved' and tests.state('Member1', 'Santé') = 'open' and tests.state('Member1', 'Logement') = 'open' $q$, 1);
+select tests.affects('PW13 [+] someone put in two groups without a note', $q$ select public.group_people_under_needs(tests.org('org1'), array['Deuil', 'Logement'], array['m:' || tests.person('Alpha')]) $q$, 1);
+select tests.row_count('PW14 [+] …', $q$ select 1 where tests.state('Alpha', 'Deuil') = 'open' and tests.state('Alpha', 'Logement') = 'open' $q$, 1);
+select tests.rejects('PW15 [-] no group chosen', $q$ select public.group_people_under_needs(tests.org('org1'), '{}', array['m:' || tests.person('Alpha')]) $q$, '23514');
+select tests.rejects('PW16 [-] one name too long refuses the whole', $q$ select public.group_people_under_needs(tests.org('org1'), array['Voyage', repeat('x', 41)], array['m:' || tests.person('Alpha')]) $q$, '23514');
+select tests.row_count('PW17 [+] … nothing half done', $q$ select 1 where tests.state('Alpha', 'Voyage') is null $q$, 1);
+select tests.login('b1_admin');
+select tests.rejects('PW18 [-] an administrator groups nobody', $q$ select public.group_people_under_needs(tests.org('org1'), array['Deuil'], array['m:' || tests.person('Alpha')]) $q$);
 rollback;

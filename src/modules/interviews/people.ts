@@ -36,6 +36,16 @@ export interface PersonEntry<I, C> {
 export const fold = (text: string | null | undefined) =>
   String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
+/** The groups chosen in a form: no blanks, no repeats, whatever the capitals or accents. */
+export function chosenNeeds(values: string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const value of values) {
+    const name = normaliseLabel(value, []);
+    if (name && !seen.has(fold(name))) seen.set(fold(name), name);
+  }
+  return [...seen.values()];
+}
+
 /** "m:<person id>" for a member, "x:<folded name>" for someone outside the register. */
 export const personKey = (row: { person_id: string | null; external_name: string | null }) =>
   row.person_id ? `m:${row.person_id}` : row.external_name ? `x:${fold(row.external_name)}` : "";

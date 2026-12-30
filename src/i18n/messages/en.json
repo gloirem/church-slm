@@ -12585,7 +12585,7 @@
           "A note with a need puts the person in its group by itself.",
           "To add several at once, choose the need and tick the names.",
           "Open a group to entrust it whole to someone.",
-          "When one need is settled and another begins, write a new note and tick the old need: the person changes group and their notes stay."
+          "When one need is settled and another begins, write a new note and tick the old need: the person changes group and their notes stay. A person can also be in several groups at once."
         ]
       },
       "interviewEntrusted": {

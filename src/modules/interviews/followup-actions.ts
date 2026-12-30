@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { ActionResult } from "@/modules/cms/actions";
 import { UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, staffContext } from "@/modules/members/context";
-import { normaliseLabel } from "./people";
+import { chosenNeeds, normaliseLabel } from "./people";
 
 const uuid = (value: string) => UUID_SCHEMA.safeParse(value).success;
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
@@ -31,6 +31,17 @@ export async function groupPeople(formData: FormData): Promise<ActionResult> {
   if (chosen.length === 0 && formData.get("needs_people") === "1") return fail("invalid", { people_search: "required" });
   const branch = text(formData, "branch_id");
   return run((context) => context.supabase.rpc("group_people_under_need", { p_organization_id: context.organizationId, p_name: name, p_people: chosen, ...(uuid(branch) ? { p_branch_id: branch } : {}) }));
+}
+
+/** Puts one person in several groups at once. */
+export async function joinNeeds(formData: FormData): Promise<ActionResult> {
+  const names = chosenNeeds(formData.getAll("also").map(String));
+  const chosen = people(formData);
+  if (names.length === 0) return fail("invalid", { also: "required" });
+  if (names.length > 20 || names.some((name) => name.length > 40)) return fail("invalid", { also: "tooLong" });
+  if (chosen.length === 0) return fail("invalid");
+  const branch = text(formData, "branch_id");
+  return run((context) => context.supabase.rpc("group_people_under_needs", { p_organization_id: context.organizationId, p_names: names, p_people: chosen, ...(uuid(branch) ? { p_branch_id: branch } : {}) }));
 }
 
 export async function setNeedStatus(id: string, status: "open" | "resolved"): Promise<ActionResult> {

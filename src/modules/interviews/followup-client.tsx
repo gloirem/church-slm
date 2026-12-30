@@ -43,6 +43,50 @@ export function NeedField({ id, name, label, needs, defaultValue = "", helper }:
   );
 }
 
+/** Several needs at once: press the known ones, or type a new one. What is still being typed counts too. */
+export function NeedsField({ id, label, needs, helper }: { id: string; label: string; needs: string[]; helper?: string }) {
+  const [typed, setTyped] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
+  useEffect(() => {
+    const form = document.getElementById(id)?.closest("form");
+    const clear = () => { setChosen([]); setTyped(""); };
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, [id]);
+  const has = (need: string) => chosen.some((entry) => fold(entry) === fold(need));
+  const toggle = (need: string) => { setChosen((list) => (list.some((entry) => fold(entry) === fold(need)) ? list.filter((entry) => fold(entry) !== fold(need)) : [...list, need])); setTyped(""); };
+  const add = () => {
+    const name = typed.trim();
+    if (!name) return;
+    if (has(name)) setTyped("");
+    else toggle(needs.find((need) => fold(need) === fold(name)) ?? name);
+  };
+  const others = needs.filter((need) => !has(need) && fold(need).includes(fold(typed))).slice(0, 12);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-body-sm font-semibold text-neutral-900">{label}</label>
+      {chosen.map((need) => <input key={need} type="hidden" name="also" value={need} />)}
+      <div className="flex gap-2">
+        <input id={id} name="also" value={typed} onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(); } }} maxLength={40} autoComplete="off" placeholder={others.length > 0 ? "Choisissez ci-dessous ou écrivez" : "Écrivez le nom d’un groupe"} className={FIELD} />
+        {typed.trim() && <button type="button" onClick={add} className="min-h-11 shrink-0 rounded-md border border-neutral-500 px-3 text-body-sm font-semibold text-neutral-900">Ajouter</button>}
+      </div>
+      {(chosen.length > 0 || others.length > 0) && (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Groupes">
+          {chosen.map((need) => (
+            <button key={need} type="button" aria-pressed="true" onClick={() => toggle(need)} className="flex min-h-9 items-center gap-1.5 rounded-full border-[1.5px] border-transparent px-3 text-body-sm font-semibold text-white" style={{ background: "var(--button-fill)" }}>
+              {need}<Icon name="close" className="size-3.5" />
+            </button>
+          ))}
+          {others.map((need) => (
+            <button key={need} type="button" aria-pressed="false" onClick={() => toggle(need)} className="min-h-9 rounded-full border-[1.5px] border-neutral-300 bg-neutral-0 px-3 text-body-sm font-semibold text-neutral-800 hover:bg-neutral-50">+ {need}</button>
+          ))}
+        </div>
+      )}
+      {helper && <p className="text-body-sm text-neutral-600">{helper}</p>}
+    </div>
+  );
+}
+
 export interface PickOption { value: string; name: string; hint?: string }
 
 /** Several people from a long list: type a few letters, press the names. */

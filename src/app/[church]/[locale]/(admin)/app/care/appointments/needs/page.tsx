@@ -14,7 +14,7 @@ import { groupPeople as addToNeed, leaveNeed, removeNeed, renameNeed } from "@/m
 import { NeedField, PeoplePicker, type PickOption } from "@/modules/interviews/followup-client";
 import { isLate, personValue } from "@/modules/interviews/followup-model";
 import { loadAccounts, loadAssignments, loadNeeds, type Need, type NeedPerson } from "@/modules/interviews/followup-queries";
-import { AssignmentCard, CARE, CareTabs, EntrustForm, NeedState, NoteForm, NoteList, personPage, placesOf } from "@/modules/interviews/followup-views";
+import { AssignmentCard, CARE, CareTabs, EntrustForm, JoinNeeds, NeedState, NoteForm, NoteList, personPage, placesOf } from "@/modules/interviews/followup-views";
 import { fdate } from "@/modules/interviews/model";
 import { groupPeople, personKey } from "@/modules/interviews/people";
 import { AutoRefresh } from "@/modules/interviews/auto-refresh";
@@ -66,6 +66,7 @@ export default async function NeedsPage({ searchParams }: Props) {
     const byName = (a: NeedPerson, b: NeedPerson) => interviewName(a).localeCompare(interviewName(b));
     const card = (row: NeedPerson) => {
                     const notes = notesOf(personKey(row));
+                    const others = placesOf(row, needs).filter((place) => place.need.id !== selected.id && place.row.status === "open");
                     const carer = assignments.find((entry) => entry.status === "open" && personKey(entry) === personKey(row));
                     return (
                       <li key={row.id} className="flex flex-col gap-2 py-4 first:pt-0">
@@ -75,7 +76,12 @@ export default async function NeedsPage({ searchParams }: Props) {
                           <p className="flex flex-wrap items-center gap-1.5 text-body-sm text-neutral-700">
                             {row.status === "resolved" && <Badge tone="success">Réglé le {fdate(row.resolved_on)}</Badge>}
                             {carer && <Badge tone={isLate(carer, today) ? "danger" : "info"}>Confié à {carer.assignee}</Badge>}
-                            {placesOf(row, needs).filter((place) => place.need.id !== selected.id && place.row.status === "open").map((place) => <Link key={place.need.id} href={`${CARE}/needs?n=${place.need.id}`} className="text-body-sm font-medium text-link underline">Suivi aussi pour : {place.need.name}</Link>)}
+                            {others.length > 0 && (
+                              <span className="flex flex-wrap items-center gap-x-2.5">
+                                Aussi dans :
+                                {others.map((place) => <Link key={place.need.id} href={`${CARE}/needs?n=${place.need.id}`} className="flex min-h-9 items-center font-medium text-link underline">{place.need.name}</Link>)}
+                              </span>
+                            )}
                             {row.person?.phone && <a href={`tel:${row.person.phone.replace(/[^\d+]/g, "")}`} className="flex min-h-9 items-center text-link">{row.person.phone}</a>}
                           </p>
                         </div>
@@ -97,6 +103,7 @@ export default async function NeedsPage({ searchParams }: Props) {
                             <NoteForm who={row} branchId={row.branch_id} need={selected.name} needs={needs} today={today} formLabels={formLabels} id={row.id} />
                           </div>
                         </details>
+                        <JoinNeeds who={row} branchId={row.branch_id} needs={needs} formLabels={formLabels} id={row.id} />
                       </li>
                     );
                   };
