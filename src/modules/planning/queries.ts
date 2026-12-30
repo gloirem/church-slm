@@ -98,3 +98,10 @@ export async function loadContacts(access: MembersAccess) {
   const { data } = await access.supabase.from("persons").select("id, first_name, last_name, other_names, phone").eq("organization_id", access.organizationId).is("archived_at", null).order("last_name").order("first_name").limit(1000);
   return (data ?? []).map((row) => ({ id: row.id, name: displayName({ firstName: row.first_name, lastName: row.last_name, otherNames: row.other_names }), phone: row.phone ?? "" }));
 }
+
+/** What a phone needs to accept the church's notifications; null while sending is not set up. */
+export async function loadPublicKey(access: MembersAccess): Promise<string | null> {
+  if (!access.supabase) return null;
+  const { data } = await access.supabase.rpc("push_public_key");
+  return data ?? null;
+}

@@ -216,3 +216,32 @@ export async function removeProgramme(activityId: string): Promise<ActionResult>
     return { error };
   });
 }
+
+const phoneSchema = z.object({ endpoint: z.url().max(1000), keys: z.object({ p256dh: z.string().max(100), auth: z.string().max(40) }) });
+/** This phone will ring for its owner's calls. */
+export async function subscribePhone(subscription: string, locale: string): Promise<{ ok: boolean }> {
+  const context = await staffContext();
+  if (!context.ok) return { ok: false };
+  let parsed;
+  try {
+    parsed = phoneSchema.safeParse(JSON.parse(subscription));
+  } catch {
+    return { ok: false };
+  }
+  if (!parsed.success) return { ok: false };
+  const { error } = await context.supabase.rpc("push_subscribe", { p_organization_id: context.organizationId, p: { endpoint: parsed.data.endpoint, ...parsed.data.keys, locale } });
+  if (error) console.error("[phone]", error.code, error.message);
+  return { ok: !error };
+}
+export async function unsubscribePhone(endpoint: string): Promise<{ ok: boolean }> {
+  const context = await staffContext();
+  if (!context.ok) return { ok: false };
+  const { error } = await context.supabase.rpc("push_unsubscribe", { p_endpoint: String(endpoint) });
+  return { ok: !error };
+}
+export async function testPhone(endpoint: string): Promise<{ ok: boolean }> {
+  const context = await staffContext();
+  if (!context.ok) return { ok: false };
+  const { data, error } = await context.supabase.rpc("push_test", { p_endpoint: String(endpoint) });
+  return { ok: !error && data === true };
+}

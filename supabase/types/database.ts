@@ -14604,6 +14604,10 @@ export type Database = {
       }
       public_member_form: { Args: { p_organization_slug: string }; Returns: Json }
       request_password_mail: { Args: { p_organization_slug: string; p_email: string }; Returns: string }
+      push_public_key: { Args: Record<PropertyKey, never>; Returns: string | null }
+      push_subscribe: { Args: { p_organization_id: string; p: Json }; Returns: string }
+      push_unsubscribe: { Args: { p_endpoint: string }; Returns: undefined }
+      push_test: { Args: { p_endpoint: string }; Returns: boolean }
       group_people_under_needs: { Args: { p_organization_id: string; p_names: string[]; p_people: string[]; p_branch_id?: string }; Returns: number }
       save_pastoral_note: { Args: { p_id: string | null; p: Json; p_settled?: string[] }; Returns: string }
       request_account: { Args: { p_organization_slug: string; p: Json }; Returns: string }

@@ -213,3 +213,55 @@ select tests.sees_nothing('QE10 [-] another church sees nothing', $q$ select 1 f
 select tests.login('delegate');
 select tests.affects('QE11 [+] the pastor removes a line', $q$ delete from public.pastor_call_reminders where name = 'Maman Test' $q$, 1);
 rollback;
+
+\echo
+\echo == QF. The phone rings
+begin;
+select tests.planning_setup();
+create schema if not exists vault;
+create table if not exists vault.decrypted_secrets (name text, decrypted_secret text);
+grant usage on schema vault to public; grant select on vault.decrypted_secrets to public;
+insert into vault.decrypted_secrets values ('push_hook_token', 'hook'), ('push_private_key', 'private');
+update app.push_config set public_key = 'public', url = null;
+-- Nine in the morning in this church, whatever the hour of the test.
+update public.organizations o set timezone = (select z.name from pg_timezone_names z where z.name ~ '^Etc/GMT[+-][0-9]+$' and extract(hour from now() at time zone z.name) = 9 limit 1) where o.id = tests.org('org1');
+create function tests.phone(p_id text) returns jsonb language sql immutable as $$ select jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/' || p_id, 'p256dh', repeat('A', 87), 'auth', repeat('B', 22), 'locale', 'fr') $$;
+create function tests.work() returns jsonb language sql volatile security definer set search_path = '' as $$ select public.push_work('hook') -> 'items' $$;
+create function tests.call_text(p_name text, p_minutes integer) returns void language sql volatile as $$
+  insert into public.pastor_call_reminders (organization_id, name, reason, call_on, call_at)
+  select o.id, p_name, 'Raison secrète', x::date, x::time from public.organizations o cross join lateral (select (now() at time zone o.timezone) + make_interval(mins => p_minutes) as x) y where o.id = tests.org('org1') $$;
+grant usage on schema tests to service_role; grant execute on all functions in schema tests to authenticated;
+select tests.login('delegate');
+select tests.rejects('QF01 [-] an address that is not a phone service', $q$ select public.push_subscribe(tests.org('org1'), tests.phone('a') || '{"endpoint": "https://example.test/x"}') $q$, '23514');
+select tests.affects('QF02 [+] the pastor turns his phone on', $q$ select public.push_subscribe(tests.org('org1'), tests.phone('a')) $q$, 1);
+select tests.rejects('QF03 [-] not for another church', $q$ select public.push_subscribe(tests.org('org2'), tests.phone('b')) $q$);
+select tests.row_count('QF04 [+] nothing to say yet', $q$ select 1 where jsonb_array_length(tests.work()) = 0 $q$, 1);
+select tests.call_text('Maman Test', -5);
+select tests.call_text('Papa Plus Tard', 30);
+create temp table w as select tests.work() as v;
+select tests.row_count('QF05 [+] the call of five minutes ago rings, with the name and without the reason', $q$ select 1 from w where jsonb_array_length(v) = 1 and v -> 0 -> 'message' ->> 'title' = 'Appeler Maman Test' and v::text !~ 'secrète' $q$, 1);
+select tests.row_count('QF06 [+] … once', $q$ select 1 where jsonb_array_length(tests.work()) = 0 $q$, 1);
+select tests.affects('QF07 [+] put back to another time', $q$ update public.pastor_call_reminders set call_at = call_at + interval '1 minute' where name = 'Maman Test' $q$, 1);
+select tests.row_count('QF08 [+] … it rings again', $q$ select 1 where jsonb_array_length(tests.work()) = 1 $q$, 1);
+select tests.affects('QF09 [+] yesterday''s call without an hour', $q$ insert into public.pastor_call_reminders (organization_id, name, call_on) select id, 'Oubliée', (now() at time zone timezone)::date - 1 from public.organizations where id = tests.org('org1') $q$, 1);
+reset role;
+alter table public.pastor_call_reminders disable trigger zz_stamp;
+update public.pastor_call_reminders set created_at = now() - interval '1 day' where name = 'Oubliée';
+alter table public.pastor_call_reminders enable trigger zz_stamp;
+select tests.login('delegate');
+drop table w; create temp table w as select tests.work() as v;
+select tests.row_count('QF10 [+] the morning summary counts, without a name', $q$ select 1 from w where jsonb_array_length(v) = 1 and v -> 0 -> 'message' ->> 'title' = '1 personne à rappeler' and v::text !~ 'Oubliée' $q$, 1);
+select tests.row_count('QF11 [+] … once a morning', $q$ select 1 where jsonb_array_length(tests.work()) = 0 $q$, 1);
+select tests.row_count('QF12 [+] a test asked for', $q$ select 1 where public.push_test('https://fcm.googleapis.com/fcm/send/a') $q$, 1);
+select tests.row_count('QF13 [+] … leaves', $q$ select 1 where jsonb_array_length(tests.work()) = 1 $q$, 1);
+select tests.rejects('QF14 [-] the pastor cannot act as the sending function', $q$ select public.push_work('hook') $q$);
+select tests.rejects('QF15 [-] nor read the keys of a phone', $q$ select p256dh from public.push_devices $q$);
+select tests.login('b2_admin');
+select tests.sees_nothing('QF16 [-] nobody sees a colleague''s phone', $q$ select 1 from public.push_devices $q$);
+select tests.row_count('QF17 [-] … nor tests it', $q$ select 1 where not public.push_test('https://fcm.googleapis.com/fcm/send/a') $q$, 1);
+select tests.affects('QF18 [+] the same phone, now used by somebody else, stops ringing for the first', $q$ select public.push_subscribe(tests.org('org1'), tests.phone('a')) $q$, 1);
+select tests.login('delegate');
+select tests.sees_nothing('QF19 [+] …', $q$ select 1 from public.push_devices $q$);
+reset role;
+select tests.rejects('QF20 [-] a wrong password between the database and the function', $q$ select public.push_work('other') $q$);
+rollback;

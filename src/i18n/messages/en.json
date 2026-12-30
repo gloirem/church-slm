@@ -3941,7 +3941,34 @@
       "removeConfirm": "Delete the reminder for {name}?",
       "doneList": "{count, plural, one {# call made this month} other {# calls made this month}}",
       "calledOn": "Done on {date}",
-      "again": "Call again"
+      "again": "Call again",
+      "check": "Check the name, the day and the time, then touch “Add to my list”.",
+      "voice": {
+        "speak": "Speak",
+        "listening": "Listening… touch to stop",
+        "example": "For example: “Call back Mary tomorrow at 3 pm for prayer.”",
+        "writeLabel": "Your sentence",
+        "fill": "Fill in",
+        "denied": "The microphone is blocked. Allow it in the phone’s settings, or fill in by hand.",
+        "nothing": "I heard nothing. Try again, or fill in by hand.",
+        "heard": "I heard:"
+      },
+      "notify": {
+        "title": "Make this phone ring",
+        "body": "Your phone rings at the time of each call. For calls without a time, it reminds you at 8 am and 5 pm.",
+        "on": "This phone will ring",
+        "onBody": "It rings at the time of each call, and at 8 am and 5 pm for those without a time. The person’s name is shown, never the reason.",
+        "enable": "Turn on notifications",
+        "disable": "Stop on this phone",
+        "test": "Send a test",
+        "tested": "A test is on its way. It arrives within a minute.",
+        "denied": "Notifications are blocked on this phone. Allow them for this app in the settings, then come back here.",
+        "install": "On iPhone, first add the app to the Home Screen, then open it from its icon to turn on notifications.",
+        "unsupported": "This browser does not receive notifications. Open the app with Chrome on your phone.",
+        "failed": "It could not be turned on. Check your connection and try again.",
+        "wait": "One moment…"
+      },
+      "manual": "Fill in by hand"
     },
     "programme": {
       "newTitle": "Add to the programme",
@@ -12016,7 +12043,7 @@
         "title": "Pastor’s agenda",
         "purpose": "Your memory aid for calling people back, the year’s programme, your appointments and the preaching.",
         "steps": [
-          "To call back: write the name and the day. “Call”, then “Done”.",
+          "To call back: touch “Speak” and say who and when, or type the name. “Call”, then “Done”.",
           "Year programme: add a seminar with its dates, theme and speaker.",
           "My agenda: your appointments, to share with the person you choose.",
           "Preaching: who preaches, invitations and your drafts."

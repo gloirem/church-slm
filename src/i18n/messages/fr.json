@@ -3941,7 +3941,34 @@
       "removeConfirm": "Supprimer le rappel de {name} ?",
       "doneList": "{count, plural, one {# appel fait ce mois-ci} other {# appels faits ce mois-ci}}",
       "calledOn": "Fait le {date}",
-      "again": "Rappeler encore"
+      "again": "Rappeler encore",
+      "check": "Vérifiez le nom, le jour et l’heure, puis touchez « Ajouter à ma liste ».",
+      "voice": {
+        "speak": "Parler",
+        "listening": "J’écoute… touchez pour arrêter",
+        "example": "Dites par exemple : « Rappeler Maman Marie demain à 15 heures pour la prière. »",
+        "writeLabel": "Votre phrase",
+        "fill": "Remplir",
+        "denied": "Le micro est bloqué. Autorisez-le dans les réglages du téléphone, ou remplissez à la main.",
+        "nothing": "Je n’ai rien entendu. Réessayez, ou remplissez à la main.",
+        "heard": "J’ai entendu :"
+      },
+      "notify": {
+        "title": "Faire sonner ce téléphone",
+        "body": "Votre téléphone sonne à l’heure de chaque appel. Pour les appels sans heure, il vous le rappelle à 8 h et à 17 h.",
+        "on": "Ce téléphone sonnera",
+        "onBody": "Il sonne à l’heure de chaque appel, puis à 8 h et à 17 h pour ceux qui n’ont pas d’heure. Le nom de la personne s’affiche, jamais la raison.",
+        "enable": "Activer les notifications",
+        "disable": "Arrêter sur ce téléphone",
+        "test": "Envoyer un essai",
+        "tested": "Un essai est parti. Il arrive en moins d’une minute.",
+        "denied": "Les notifications sont bloquées sur ce téléphone. Autorisez-les pour cette application dans les réglages, puis revenez ici.",
+        "install": "Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil, puis ouvrez-la depuis son icône pour activer les notifications.",
+        "unsupported": "Ce navigateur ne reçoit pas de notifications. Ouvrez l’application avec Chrome sur votre téléphone.",
+        "failed": "L’activation n’a pas abouti. Vérifiez votre connexion et réessayez.",
+        "wait": "Un instant…"
+      },
+      "manual": "Remplir à la main"
     },
     "programme": {
       "newTitle": "Ajouter au programme",
@@ -12016,7 +12043,7 @@
         "title": "Agenda pastoral",
         "purpose": "Votre aide-mémoire pour rappeler les gens, le programme de l’année, vos rendez-vous et les prédications.",
         "steps": [
-          "À rappeler : écrivez le nom et le jour. « Appeler », puis « C’est fait ».",
+          "À rappeler : touchez « Parler » et dites qui rappeler et quand, ou écrivez le nom. « Appeler », puis « C’est fait ».",
           "Programme de l’année : ajoutez un séminaire avec ses dates, son thème et son orateur.",
           "Mon agenda : vos rendez-vous, à partager avec la personne de votre choix.",
           "Prédications : qui prêche, les invitations et vos brouillons."

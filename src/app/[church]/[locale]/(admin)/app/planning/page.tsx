@@ -32,7 +32,7 @@ import { ChurchDays, ProgrammePanel } from "@/modules/planning/programme-panel";
 import { INVITATION_STATUSES, OPEN_INVITATION, PLANNING_TABS, SLOT_STATUSES, statusesFor, type PlanningTab } from "@/modules/planning/model";
 import { CalendarPanel } from "@/modules/planning/calendar-panel";
 import { SharePanel } from "@/modules/planning/share-panel";
-import { loadCalendars, loadCalls, loadContacts, loadPlanning, loadSermonDrafts } from "@/modules/planning/queries";
+import { loadCalendars, loadCalls, loadContacts, loadPlanning, loadPublicKey, loadSermonDrafts } from "@/modules/planning/queries";
 import { todayIn } from "@/modules/reading/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
 
@@ -65,12 +65,13 @@ export default async function PlanningPage({ searchParams }: Props) {
   if (tabs.length === 0) return <NoAccess />;
   const asked = Array.isArray(query.v) ? query.v[0] : query.v;
   const tab = tabs.find((key) => key === asked) ?? tabs[0];
-  const [planning, drafts, people, contacts, activities] = await Promise.all([
+  const [planning, drafts, people, contacts, activities, publicKey] = await Promise.all([
     canView && (tab === "preaching" || tab === "programme") ? loadPlanning(access, today) : null,
     canDraft && tab === "preaching" ? loadSermonDrafts(access) : [],
     canManage && tab === "preaching" ? loadPeople(access) : [],
     tab === "calls" ? loadContacts(access) : [],
     seesCalendar(access) && (tab === "programme" || tab === "agenda") ? loadActivities(access) : [],
+    tab === "calls" ? loadPublicKey(access) : null,
   ]);
   const thisYear = Number(today.slice(0, 4));
   const years = [...new Set([thisYear, thisYear + 1, ...activities.map(yearOf)])].sort();
@@ -99,7 +100,7 @@ export default async function PlanningPage({ searchParams }: Props) {
         ))}
       </nav>
 
-      {tab === "calls" && <CallsPanel calls={calls} contacts={contacts} today={today} locale={locale} timeZone={church.timeZone} canNote={access.can("care.appointments.manage") || access.can("care.interviews.all")} formLabels={formLabels} />}
+      {tab === "calls" && <CallsPanel calls={calls} contacts={contacts} publicKey={publicKey} today={today} locale={locale} timeZone={church.timeZone} canNote={access.can("care.appointments.manage") || access.can("care.interviews.all")} formLabels={formLabels} />}
 
       {tab === "programme" && seesCalendar(access) && <ProgrammePanel activities={ofYear} speakers={speakers} year={year} years={years} today={today} branches={editsCalendar(access) ? editBranches : []} locale={locale} formLabels={formLabels} />}
 
