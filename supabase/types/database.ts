@@ -14544,6 +14544,7 @@ export type Database = {
         Returns: Json
       }
       public_member_form: { Args: { p_organization_slug: string }; Returns: Json }
+      request_password_mail: { Args: { p_organization_slug: string; p_email: string }; Returns: string }
       request_account: { Args: { p_organization_slug: string; p: Json }; Returns: string }
       account_requests_waiting: { Args: { p_organization_id: string }; Returns: Json }
       mark_account_request: { Args: { p_id: string; p_close: boolean }; Returns: undefined }

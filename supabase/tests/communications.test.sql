@@ -292,7 +292,8 @@ select tests.rejects('CH02 [-] the link must be the invitation''s own', $q$
 select tests.affects('CH03 [+] the inviter has the platform e-mail the link', $q$
   select public.comm_email_invitation('staff', 'TokenDeTestPourInvitation_123', 'https://eglise.test/fr/invitation/TokenDeTestPourInvitation_123') $q$, 1);
 select tests.row_count('CH04 [+] … to the invited address, with the link in the text', $q$
-  select 1 from public.comm_deliveries where kind = 'invitation' and to_email = 'nouveau@example.test' and body like '%/invitation/TokenDeTestPourInvitation_123%' $q$, 1);
+  select 1 where tests.cval($s$select count(*) from public.comm_deliveries where kind = 'invitation' and to_email = 'nouveau@example.test' and body like '%/invitation/TokenDeTestPourInvitation_123%'$s$)::int = 1 $q$, 1);
+select tests.row_count('CH04b [-] nobody reads a secret link in the queue', $q$ select 1 from public.comm_deliveries where kind = 'invitation' $q$, 0);
 select tests.login('b1_admin');
 select tests.rejects('CH05 [-] someone else holding the token cannot send it', $q$
   select public.comm_email_invitation('staff', 'TokenDeTestPourInvitation_123', 'https://eglise.test/fr/invitation/TokenDeTestPourInvitation_123') $q$);
@@ -301,10 +302,10 @@ select tests.rejects('CH06 [-] an unknown token sends nothing', $q$
 select tests.login('org1_admin');
 select tests.cexec('select app.comm_dispatch()');
 insert into net._http_response (id, status_code, content)
-  select d.request_id, 200, '{"id":"inv-1"}' from public.comm_deliveries d where d.kind = 'invitation' and d.status = 'sending';
+  select tests.cval($s$select d.request_id from public.comm_deliveries d where d.kind = 'invitation' and d.status = 'sending'$s$)::bigint, 200, '{"id":"inv-1"}';
 select tests.cexec('select app.comm_collect()');
 select tests.row_count('CH07 [+] once sent, the address and the link are wiped from the outbox', $q$
-  select 1 from public.comm_deliveries where kind = 'invitation' and status = 'sent' and to_email is null and body is null $q$, 1);
+  select 1 where tests.cval($s$select count(*) from public.comm_deliveries where kind = 'invitation' and status = 'sent' and to_email is null and body is null and link is null$s$)::int = 1 $q$, 1);
 commit;
 
 \echo

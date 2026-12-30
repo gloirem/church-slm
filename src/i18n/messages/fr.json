@@ -357,7 +357,7 @@
       "closedIntro": "Si vous avez déjà un compte, connectez-vous ci-dessous."
     },
     "notices": {
-      "sent": "Si un compte existe pour cette adresse, un e-mail vient de partir. Ouvrez-le sur cet appareil et suivez le lien. Pensez à regarder dans les indésirables.",
+      "sent": "Si cette adresse est connue de l’église, un e-mail part dans quelques minutes. Ouvrez-le et suivez le lien. Pensez à regarder dans les indésirables.",
       "checkEmail": "Votre compte est créé. Un e-mail de confirmation vient de partir : ouvrez-le et suivez le lien pour entrer dans votre espace."
     },
     "profiles": {
@@ -386,7 +386,7 @@
     },
     "account": {
       "title": "Créer mon compte",
-      "intro": "Donnez votre nom et votre numéro. {church} vous envoie votre lien personnel par WhatsApp : vous y choisissez votre mot de passe.",
+      "intro": "Donnez votre nom et votre numéro. {church} vous envoie votre lien personnel : vous y choisissez votre mot de passe.",
       "firstName": "Prénom",
       "lastName": "Nom",
       "phone": "Numéro de téléphone (WhatsApp)",
@@ -394,7 +394,7 @@
       "submit": "Demander mon lien",
       "submitting": "Envoi…",
       "doneTitle": "Votre demande est arrivée",
-      "done": "L’église vous enverra votre lien par WhatsApp, au numéro inscrit sur votre fiche. Ouvrez-le, choisissez votre mot de passe, et vous entrez.",
+      "done": "Votre lien arrive par e-mail dans quelques minutes si l’église connaît votre adresse (regardez aussi dans les indésirables). Sinon, l’église vous l’envoie par WhatsApp, au numéro inscrit sur votre fiche.",
       "forgotten": "Mot de passe oublié ? Utilisez ce même formulaire : l’église vous envoie un lien pour en choisir un nouveau.",
       "notMember": "Pas encore membre de l’église ? Remplir la fiche",
       "errors": {
@@ -2066,7 +2066,7 @@
     },
     "accounts": {
       "title": "Demandes de compte",
-      "body": "Ces personnes veulent entrer dans l’application, ou ont oublié leur mot de passe. Créez leur lien, puis envoyez-le par WhatsApp.",
+      "body": "Ces personnes veulent entrer dans l’application, ou ont oublié leur mot de passe. Celles dont l’église connaît l’adresse e-mail reçoivent leur lien toutes seules. Pour les autres, créez le lien, puis envoyez-le par WhatsApp.",
       "none": "Aucune demande de compte n’attend.",
       "asked": "Demandé le {date}",
       "found": "Fiche trouvée, pas encore de compte",
@@ -2087,7 +2087,8 @@
       "message": "Bonjour, voici votre lien personnel pour ouvrir votre compte. Ne le partagez pas :",
       "messagePassword": "Bonjour, voici votre lien personnel pour choisir un nouveau mot de passe. Ne le partagez pas :",
       "close": "Retirer de la liste",
-      "closeConfirm": "Retirer cette demande ? La personne pourra en envoyer une autre."
+      "closeConfirm": "Retirer cette demande ? La personne pourra en envoyer une autre.",
+      "sentByEmail": "Lien envoyé par e-mail le {date}. La personne ne l’a pas encore utilisé."
     }
   },
   "visitors": {
@@ -8607,19 +8608,19 @@
       "readOnly": "Seul un responsable de la communication modifie les réglages.",
       "senderName": "Nom de l’expéditeur",
       "fromEmail": "Adresse d’envoi",
-      "fromHelp": "Sur un domaine vérifié chez Resend, par exemple communication@slmitl.com.",
+      "fromHelp": "Sur le domaine vérifié chez Resend, par exemple noreply@saltnlightm.com.",
       "replyTo": "Adresse de réponse (facultatif)",
       "siteUrl": "Adresse publique du site",
-      "siteHelp": "Pour les liens dans les e-mails, par exemple https://slmitl.com.",
+      "siteHelp": "Pour les liens dans les e-mails, par exemple https://app.saltnlightm.com.",
       "cap": "Limite d’e-mails par jour",
       "capHelp": "La formule gratuite de Resend permet 100 e-mails par jour.",
       "emailEnabled": "Envoyer les e-mails",
       "providerTitle": "Brancher le fournisseur d’e-mail (Resend)",
       "providerBody": "À faire une seule fois par le responsable du compte. Personne d’autre ne voit la clé.",
       "step1": "Créez un compte sur resend.com (formule gratuite : 3 000 e-mails par mois, 100 par jour).",
-      "step2": "Ajoutez votre domaine (par exemple slmitl.com) et copiez chez votre hébergeur de domaine les enregistrements DNS que Resend affiche, jusqu’à ce qu’il soit « vérifié ».",
+      "step2": "Ajoutez votre domaine (par exemple saltnlightm.com) et copiez chez votre hébergeur de domaine les enregistrements DNS que Resend affiche, jusqu’à ce qu’il soit « vérifié ».",
       "step3": "Créez une clé d’API « envoi seulement » dans Resend.",
-      "step4": "Dans Supabase, ouvrez l’éditeur SQL du projet et exécutez la ligne ci-dessous en remplaçant re_… par votre clé. La clé reste chiffrée dans le coffre de Supabase.",
+      "step4": "Dans Supabase, ouvrez le coffre (Integrations → Vault), ajoutez un secret nommé resend_api_key et collez-y la clé. Elle reste chiffrée. La ligne ci-dessous fait la même chose dans l’éditeur SQL.",
       "later": "Ensuite, remplissez ces réglages et cochez « Envoyer les e-mails ». Les e-mails partent par lots, chaque minute."
     },
     "message": {

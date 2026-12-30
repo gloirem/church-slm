@@ -17,6 +17,7 @@ interface Row {
   phone: string;
   sent_at: string;
   link_sent_at: string | null;
+  link_channel: "email" | "office" | null;
   can_invite: boolean;
   person: { id: string; member_id: string | null; number: string | null; name: string; profile_id: string | null; can_help: boolean } | null;
   others: { member_id: string | null; name: string; phone: string | null }[];
@@ -68,7 +69,7 @@ export async function AccountRequests({ access, locale, timeZone, joinLink }: { 
                       </ul>
                     </>
                   )}
-                  {row.link_sent_at && <p className="text-body-sm font-medium text-neutral-900">{t("sent", { date: formatLongDate(row.link_sent_at, locale, timeZone) })}</p>}
+                  {row.link_sent_at && <p className="text-body-sm font-medium text-neutral-900">{t(row.link_channel === "email" ? "sentByEmail" : "sent", { date: formatLongDate(row.link_sent_at, locale, timeZone) })}</p>}
                   {person && !may && <p className="text-body-sm text-neutral-600">{t("cannot")}</p>}
                 </div>
                 <div className="flex flex-wrap items-start gap-3">

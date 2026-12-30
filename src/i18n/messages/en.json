@@ -357,7 +357,7 @@
       "closedIntro": "If you already have an account, sign in below."
     },
     "notices": {
-      "sent": "If an account exists for this address, an e-mail has just been sent. Open it on this device and follow the link. Check your spam folder too.",
+      "sent": "If the church knows this address, an e-mail leaves in a few minutes. Open it and follow the link. Remember to look in the spam folder.",
       "checkEmail": "Your account is created. A confirmation e-mail has just been sent: open it and follow the link to enter your space."
     },
     "profiles": {
@@ -386,7 +386,7 @@
     },
     "account": {
       "title": "Create my account",
-      "intro": "Give your name and number. {church} sends you your personal link by WhatsApp, where you choose your password.",
+      "intro": "Give your name and number. {church} sends you your personal link, where you choose your password.",
       "firstName": "First name",
       "lastName": "Family name",
       "phone": "Phone number (WhatsApp)",
@@ -394,7 +394,7 @@
       "submit": "Ask for my link",
       "submitting": "Sending…",
       "doneTitle": "Your request has arrived",
-      "done": "The church will send your link by WhatsApp, to the number on your record. Open it, choose your password, and you are in.",
+      "done": "Your link arrives by e-mail in a few minutes if the church knows your address (look in the spam folder too). Otherwise the church sends it by WhatsApp, to the number on your record.",
       "forgotten": "Forgotten password? Use this same form: the church sends you a link to choose a new one.",
       "notMember": "Not a member of the church yet? Fill in the form",
       "errors": {
@@ -2066,7 +2066,7 @@
     },
     "accounts": {
       "title": "Account requests",
-      "body": "These people want to enter the app, or have forgotten their password. Create their link, then send it by WhatsApp.",
+      "body": "These people want to enter the app, or have forgotten their password. Those whose e-mail address the church knows receive their link by themselves. For the others, create the link, then send it by WhatsApp.",
       "none": "No account request is waiting.",
       "asked": "Asked on {date}",
       "found": "Record found, no account yet",
@@ -2087,7 +2087,8 @@
       "message": "Hello, here is your personal link to open your account. Please do not share it:",
       "messagePassword": "Hello, here is your personal link to choose a new password. Please do not share it:",
       "close": "Remove from the list",
-      "closeConfirm": "Remove this request? The person can send another one."
+      "closeConfirm": "Remove this request? The person can send another one.",
+      "sentByEmail": "Link sent by e-mail on {date}. The person has not used it yet."
     }
   },
   "visitors": {
@@ -8607,19 +8608,19 @@
       "readOnly": "Only a communications manager changes the settings.",
       "senderName": "Sender name",
       "fromEmail": "Sending address",
-      "fromHelp": "On a domain verified at Resend, for example communication@slmitl.com.",
+      "fromHelp": "On the domain verified at Resend, for example noreply@saltnlightm.com.",
       "replyTo": "Reply-to address (optional)",
       "siteUrl": "Public address of the site",
-      "siteHelp": "For links in e-mails, for example https://slmitl.com.",
+      "siteHelp": "For the links in e-mails, for example https://app.saltnlightm.com.",
       "cap": "E-mails per day limit",
       "capHelp": "Resend's free plan allows 100 e-mails a day.",
       "emailEnabled": "Send e-mails",
       "providerTitle": "Connect the e-mail provider (Resend)",
       "providerBody": "Done once, by the account owner. Nobody else sees the key.",
       "step1": "Create an account at resend.com (free plan: 3,000 e-mails a month, 100 a day).",
-      "step2": "Add your domain (for example slmitl.com) and copy the DNS records Resend shows to your domain host until it shows “verified”.",
+      "step2": "Add your domain (for example saltnlightm.com) and copy the DNS records Resend shows to your domain host until it shows “verified”.",
       "step3": "Create a “sending access” API key in Resend.",
-      "step4": "In Supabase, open the project's SQL editor and run the line below, replacing re_… with your key. The key stays encrypted in Supabase's vault.",
+      "step4": "In Supabase, open the vault (Integrations → Vault), add a secret named resend_api_key and paste the key. It stays encrypted. The line below does the same in the SQL editor.",
       "later": "Then fill in these settings and tick “Send e-mails”. E-mails go out in batches, every minute."
     },
     "message": {

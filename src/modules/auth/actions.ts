@@ -111,6 +111,13 @@ export async function requestPasswordReset(locale: string, values: unknown): Pro
   if (!parsed.success) return { error: "invalid" };
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { error: "notConfigured" };
+  // The church's own sender, when it is set up: the link goes to the account's address, whatever was typed.
+  const request = await requestChurch();
+  if (request) {
+    const { data, error } = await supabase.rpc("request_password_mail", { p_organization_slug: request.church.slug, p_email: parsed.data.email });
+    if (error?.code === "54000") return { error: "tooMany" };
+    if (data === "sent") return { notice: "sent" };
+  }
   const redirectTo = await confirmUrl(locale, "/reset-password");
   if (!redirectTo) return { error: "failed" };
 
