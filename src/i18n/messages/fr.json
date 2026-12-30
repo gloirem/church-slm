@@ -3838,10 +3838,10 @@
       "preachOn": "À prêcher le",
       "language": "Langue",
       "body": "Prédication",
-      "bodyHelper": "Écrivez librement. Les références bibliques sont à vérifier dans votre Bible : la plateforme n’insère pas encore le texte biblique.",
+      "bodyHelper": "Écrivez librement. Pour ajouter un passage, ouvrez « Bible et encyclopédies » plus haut et touchez les versets.",
       "assistant": {
         "title": "Assistant de préparation : pas encore actif",
-        "body": "L’assistant (plans, références, illustrations, traduction) sera ajouté quand le fournisseur, le budget mensuel et les textes bibliques libres de droits auront été décidés. L’éditeur fonctionne entièrement sans lui."
+        "body": "L’assistant (plans, illustrations, traduction) sera ajouté quand le fournisseur et le budget mensuel auront été décidés. L’éditeur fonctionne entièrement sans lui."
       },
       "versions": {
         "title": "Versions précédentes ({count})",
@@ -4008,6 +4008,45 @@
       "removeConfirm": "Supprimer « {name} » du programme ?",
       "soon": "Au programme de l’église ces jours-ci",
       "from": "Début"
+    },
+    "study": {
+      "title": "Bible et encyclopédies",
+      "body": "14 bibles françaises, 19 bibles anglaises et 7 dictionnaires, tous libres de droits. Comparez deux versions, cherchez un mot, ouvrez un article.",
+      "labels": {
+        "open": "Ouvrir la Bible et les encyclopédies",
+        "close": "Fermer",
+        "bible": "Bible",
+        "dictionaries": "Encyclopédies",
+        "look": "Un passage ou un mot",
+        "lookHelp": "Jean 3 16, ou pardon",
+        "go": "Chercher",
+        "version": "Version",
+        "compare": "Comparer avec",
+        "alone": "Aucune autre version",
+        "french": "Français",
+        "english": "Anglais",
+        "previous": "Chapitre précédent",
+        "next": "Chapitre suivant",
+        "insert": "Mettre dans mon texte",
+        "copy": "Copier",
+        "inserted": "Ajouté à votre prédication. Pensez à enregistrer.",
+        "copied": "Copié.",
+        "hint": "Touchez un ou plusieurs versets pour les prendre.",
+        "absent": "{version} : ce passage ({place}) n’existe pas dans cette version.",
+        "searching": "Recherche en cours…",
+        "found": "{count} versets avec « {words} »",
+        "none": "Aucun verset avec « {words} ». Essayez un seul mot.",
+        "more": "Voir plus",
+        "article": "Un mot, un nom ou un lieu",
+        "articleHelp": "Écrivez en français pour le dictionnaire Bost, en anglais pour les autres.",
+        "noArticle": "Aucun article pour « {words} ». Essayez au singulier, ou en anglais.",
+        "back": "Retour",
+        "offline": "La bibliothèque a besoin d’internet. Vérifiez la connexion, puis réessayez.",
+        "retry": "Réessayer",
+        "psalms": "Les numéros des psaumes et des versets changent un peu d’une version à l’autre.",
+        "source": "Textes du domaine public : eBible.org, CrossWire et Internet Archive.",
+        "loading": "Ouverture…"
+      }
     }
   },
   "finance": {
@@ -12046,7 +12085,7 @@
           "À rappeler : touchez « Parler » et dites qui rappeler et quand, ou écrivez le nom. « Appeler », puis « C’est fait ».",
           "Programme de l’année : ajoutez un séminaire avec ses dates, son thème et son orateur.",
           "Mon agenda : vos rendez-vous, à partager avec la personne de votre choix.",
-          "Prédications : qui prêche, les invitations et vos brouillons."
+          "Prédications : qui prêche, les invitations, vos brouillons, et la Bible avec ses encyclopédies."
         ]
       },
       "planningItem": {
@@ -12054,6 +12093,7 @@
         "purpose": "Le détail de ce plan ou de ce brouillon.",
         "steps": [
           "Modifiez le texte.",
+          "Pour citer la Bible, ouvrez « Bible et encyclopédies », touchez les versets, puis « Mettre dans mon texte ».",
           "Cliquez sur « Enregistrer »."
         ]
       },

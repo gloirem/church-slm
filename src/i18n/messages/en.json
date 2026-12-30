@@ -3838,10 +3838,10 @@
       "preachOn": "To preach on",
       "language": "Language",
       "body": "Sermon",
-      "bodyHelper": "Write freely. Check Bible references in your own Bible: the platform does not insert Bible text yet.",
+      "bodyHelper": "Write freely. To add a passage, open “Bible and encyclopedias” above and touch the verses.",
       "assistant": {
         "title": "Preparation assistant: not active yet",
-        "body": "The assistant (outlines, references, illustrations, translation) will be added once the provider, the monthly budget and the public-domain Bible texts are decided. The editor works fully without it."
+        "body": "The assistant (outlines, illustrations, translation) will be added once the provider and the monthly budget are decided. The editor works fully without it."
       },
       "versions": {
         "title": "Earlier versions ({count})",
@@ -4008,6 +4008,45 @@
       "removeConfirm": "Delete “{name}” from the programme?",
       "soon": "On the church’s programme these days",
       "from": "Start"
+    },
+    "study": {
+      "title": "Bible and encyclopedias",
+      "body": "14 French Bibles, 19 English Bibles and 7 dictionaries, all free of copyright. Compare two versions, look for a word, open an article.",
+      "labels": {
+        "open": "Open the Bible and encyclopedias",
+        "close": "Close",
+        "bible": "Bible",
+        "dictionaries": "Encyclopedias",
+        "look": "A passage or a word",
+        "lookHelp": "John 3 16, or forgive",
+        "go": "Search",
+        "version": "Version",
+        "compare": "Compare with",
+        "alone": "No other version",
+        "french": "French",
+        "english": "English",
+        "previous": "Previous chapter",
+        "next": "Next chapter",
+        "insert": "Put in my text",
+        "copy": "Copy",
+        "inserted": "Added to your sermon. Remember to save.",
+        "copied": "Copied.",
+        "hint": "Touch one or more verses to take them.",
+        "absent": "{version}: this passage ({place}) does not exist in this version.",
+        "searching": "Searching…",
+        "found": "{count} verses with “{words}”",
+        "none": "No verse with “{words}”. Try a single word.",
+        "more": "See more",
+        "article": "A word, a name or a place",
+        "articleHelp": "Write in French for the Bost dictionary, in English for the others.",
+        "noArticle": "No article for “{words}”. Try the singular, or the other language.",
+        "back": "Back",
+        "offline": "The library needs the internet. Check the connection, then try again.",
+        "retry": "Try again",
+        "psalms": "Psalm and verse numbers differ a little from one version to another.",
+        "source": "Public domain texts: eBible.org, CrossWire and the Internet Archive.",
+        "loading": "Opening…"
+      }
     }
   },
   "finance": {
@@ -12046,7 +12085,7 @@
           "To call back: touch “Speak” and say who and when, or type the name. “Call”, then “Done”.",
           "Year programme: add a seminar with its dates, theme and speaker.",
           "My agenda: your appointments, to share with the person you choose.",
-          "Preaching: who preaches, invitations and your drafts."
+          "Sermons: who preaches, invitations, your drafts, and the Bible with its encyclopedias."
         ]
       },
       "planningItem": {
@@ -12054,6 +12093,7 @@
         "purpose": "The detail of this plan or draft.",
         "steps": [
           "Edit the text.",
+          "To quote the Bible, open “Bible and encyclopedias”, touch the verses, then “Put in my text”.",
           "Click “Save”."
         ]
       },

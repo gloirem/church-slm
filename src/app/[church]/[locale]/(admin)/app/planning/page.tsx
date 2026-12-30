@@ -33,6 +33,7 @@ import { INVITATION_STATUSES, OPEN_INVITATION, PLANNING_TABS, SLOT_STATUSES, sta
 import { CalendarPanel } from "@/modules/planning/calendar-panel";
 import { SharePanel } from "@/modules/planning/share-panel";
 import { loadCalendars, loadCalls, loadContacts, loadPlanning, loadPublicKey, loadSermonDrafts } from "@/modules/planning/queries";
+import { StudySection } from "@/modules/study/section";
 import { todayIn } from "@/modules/reading/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
 
@@ -108,6 +109,8 @@ export default async function PlanningPage({ searchParams }: Props) {
       {tab === "agenda" && agenda.calendars.map((calendar) => <CalendarPanel key={calendar.ownerId} calendar={calendar} locale={locale} timeZone={church.timeZone} today={today} formLabels={formLabels} />)}
 
       {tab === "agenda" && ownCalendar && <SharePanel entries={ownCalendar.entries} shares={agenda.shares} accounts={agenda.accounts} me={access.userId ?? null} church={church} locale={locale} today={today} formLabels={formLabels} />}
+
+      {canDraft && tab === "preaching" && <StudySection />}
 
       {planning && tab === "preaching" && (
         <Panel title={t("schedule.title")} description={t("schedule.body")}>

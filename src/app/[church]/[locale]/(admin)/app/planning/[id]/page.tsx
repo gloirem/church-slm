@@ -15,6 +15,7 @@ import { getMembersAccess } from "@/modules/members/access";
 import { archiveSermonDraft, saveSermonDraft } from "@/modules/planning/actions";
 import { speakingMinutes } from "@/modules/planning/model";
 import { loadSermonDraft } from "@/modules/planning/queries";
+import { StudySection } from "@/modules/study/section";
 
 type Props = PageProps<"/[church]/[locale]/app/planning/[id]">;
 
@@ -47,6 +48,8 @@ export default async function SermonDraftPage({ params }: Props) {
           </Link>
         }
       />
+      <StudySection insertInto="body" />
+
       <Panel title={t("text")} description={t("textBody")}>
         <ActionForm action={saveSermonDraft.bind(null, draft.id)} labels={formLabels} submitLabel={t("save")} connected>
           <Input id="title" name="title" label={p("drafts.titleLabel")} defaultValue={draft.title} maxLength={200} required />
