@@ -152,8 +152,12 @@ export const placesOf = (who: { person_id: string | null; external_name: string 
 const byUse = (needs: Need[]) => [...needs].sort((a, b) => b.people.length - a.people.length).map((need) => need.name);
 
 /** A new note on a person, or the correction of one. `need`: already filled in, from the page of a group. */
-export function NoteForm({ who, branchId = "", interviewId, note, need = "", needs, today, formLabels, id = "new" }: { who?: { person_id: string | null; external_name: string | null }; branchId?: string; interviewId?: string; note?: CommentRow; need?: string; needs: Need[]; today: string; formLabels: ActionFormLabels; id?: string }) {
+export function NoteForm({ who, branchId = "", interviewId, note, need = "", needs, today, formLabels, id = "new", compact = false }: { compact?: boolean; who?: { person_id: string | null; external_name: string | null }; branchId?: string; interviewId?: string; note?: CommentRow; need?: string; needs: Need[]; today: string; formLabels: ActionFormLabels; id?: string }) {
   const current = placesOf(note ?? who ?? { person_id: null, external_name: null }, needs).filter(({ row }) => row.status === "open");
+  const others = (
+    <NeedsField id={`na_${note?.id ?? id}`} label="Aussi dans d’autres groupes (facultatif)" needs={byUse(needs).filter((name) => !current.some((place) => place.need.name === name))} helper={current.length > 0 ? `Déjà dans : ${current.map((place) => place.need.name).join(", ")}.` : compact ? undefined : "Une personne peut être dans plusieurs groupes à la fois."} />
+  );
+  const date = <Input id={`nd_${note?.id ?? id}`} name="comment_on" type="date" label="Date" defaultValue={note?.comment_on ?? today} required />;
   return (
     <ActionForm action={note ? updateComment.bind(null, note.id) : addComment} labels={formLabels} submitLabel={note ? "Enregistrer la correction" : "Enregistrer la note"} connected resetOnSuccess={!note} warnOnLeave={!note}>
       {!note && (
@@ -165,22 +169,28 @@ export function NoteForm({ who, branchId = "", interviewId, note, need = "", nee
           <input type="hidden" name="known" value={JSON.stringify(needs.map((row) => ({ key: row.name_key, text: row.name })))} />
         </>
       )}
-      <Textarea id={`nb_${note?.id ?? id}`} name="body" rows={note ? 5 : 6} label="Note" placeholder="Ce que la personne partage, ce que vous conseillez, la suite à donner…" helper={note ? "Le texte d’avant reste visible sous « Texte d’avant »." : undefined} defaultValue={note?.body ?? ""} maxLength={4000} required />
-      <NeedField id={`nl_${note?.id ?? id}`} name="label" label="Besoin" needs={byUse(needs)} defaultValue={note?.label ?? need} helper="La personne rejoint d’elle-même le groupe de ce besoin." />
-      <NeedsField id={`na_${note?.id ?? id}`} label="Aussi dans d’autres groupes (facultatif)" needs={byUse(needs).filter((name) => !current.some((place) => place.need.name === name))} helper={current.length > 0 ? `Déjà dans : ${current.map((place) => place.need.name).join(", ")}.` : "Une personne peut être dans plusieurs groupes à la fois."} />
+      <Textarea id={`nb_${note?.id ?? id}`} name="body" rows={note ? 5 : compact ? 4 : 6} label="Note" placeholder="Ce que la personne partage, ce que vous conseillez, la suite à donner…" helper={note ? "Le texte d’avant reste visible sous « Texte d’avant »." : undefined} defaultValue={note?.body ?? ""} maxLength={4000} required />
+      <NeedField id={`nl_${note?.id ?? id}`} name="label" label="Besoin" needs={byUse(needs)} defaultValue={note?.label ?? need} helper={compact ? undefined : "La personne rejoint d’elle-même le groupe de ce besoin."} />
       {current.length > 0 && (
         <fieldset className="flex flex-col gap-1.5 rounded-xl border border-neutral-200 p-3">
           <legend className="px-1 text-body-sm font-semibold text-neutral-900">Un besoin est-il réglé ?</legend>
-          {current.map(({ need: known, row }) => (
-            <label key={row.id} className="flex min-h-11 items-center gap-2.5 text-body-sm text-neutral-900">
-              <input type="checkbox" name="settled" value={row.id} className="size-5 shrink-0" />
-              <span>« {known.name} » est réglé</span>
-            </label>
-          ))}
-          <p className="text-body-sm text-neutral-600">Cochez seulement ce qui est réglé. Sans coche, la personne reste dans le groupe.</p>
+          <div className={compact ? "flex flex-wrap gap-x-4" : "flex flex-col gap-1.5"}>
+            {current.map(({ need: known, row }) => (
+              <label key={row.id} className="flex min-h-11 items-center gap-2.5 text-body-sm text-neutral-900">
+                <input type="checkbox" name="settled" value={row.id} className="size-5 shrink-0" />
+                <span>« {known.name} » est réglé</span>
+              </label>
+            ))}
+          </div>
+          {!compact && <p className="text-body-sm text-neutral-600">Cochez seulement ce qui est réglé. Sans coche, la personne reste dans le groupe.</p>}
         </fieldset>
       )}
-      <Input id={`nd_${note?.id ?? id}`} name="comment_on" type="date" label="Date" defaultValue={note?.comment_on ?? today} required />
+      {compact ? (
+        <details>
+          <summary className="flex min-h-11 w-max cursor-pointer items-center text-body-sm font-semibold text-link">+ Autre groupe, autre date</summary>
+          <div className="mt-2 flex flex-col gap-4">{others}{date}</div>
+        </details>
+      ) : <>{others}{date}</>}
     </ActionForm>
   );
 }
@@ -252,6 +262,56 @@ export function NoteList({ notes, needs, accounts, interviewId, today, timeZone,
   );
 }
 
+type Who = { person_id: string | null; external_name: string | null };
+
+/** The groups of one person: settled, left, joined. */
+export function GroupsBody({ who, needs, branchId, formLabels, newTab = false }: { who: Who; needs: Need[]; branchId: string; formLabels: ActionFormLabels; newTab?: boolean }) {
+  const places = placesOf(who, needs);
+  return (
+    <>
+        {places.length === 0 ? (
+          <p className="text-body-sm text-neutral-600">Cette personne n’est dans aucun groupe pour l’instant.</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-neutral-200">
+            {places.map(({ need, row }) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0">
+                <span className="min-w-0">
+                  <Link href={`${CARE}/needs?n=${need.id}`} target={newTab ? "_blank" : undefined} className="text-body font-semibold text-neutral-900 hover:underline">{need.name}</Link>
+                  <span className="block text-caption text-neutral-600">{row.status === "resolved" ? `Réglé le ${fdate(row.resolved_on)}` : `${need.people.filter((entry) => entry.status === "open").length} personne(s) suivie(s)`}</span>
+                </span>
+                <span className="flex flex-wrap gap-1">
+                  <NeedState row={row} formLabels={formLabels} />
+                  <ActionForm action={leaveNeed.bind(null, row.id)} labels={formLabels} submitLabel={`Retirer du groupe ${need.name}`} icon="close" iconOnly variant="ghost" confirm={`Retirer cette personne du groupe « ${need.name} » ? Ses notes restent.`} connected quiet />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <JoinNeeds who={who} branchId={branchId} needs={needs} formLabels={formLabels} id="person" />
+    </>
+  );
+}
+
+/** Who follows this person up, and the form to ask someone. */
+export function EntrustBody({ who, needs, accounts, assignments, today, me, canEditAll, formLabels, link }: { who: Who; needs: Need[]; accounts: Account[]; assignments: Assignment[]; today: string; me: string | null; canEditAll: boolean; formLabels: ActionFormLabels; link: string }) {
+  const places = placesOf(who, needs);
+  return (
+    <>
+        {assignments.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {assignments.map((row) => <AssignmentCard key={row.id} row={row} today={today} formLabels={formLabels} link={link} canWithdraw={canEditAll || row.assigned_by === me} needName={needs.find((need) => need.id === row.need_id)?.name} showPerson={false} />)}
+          </ul>
+        )}
+        <details open={assignments.length === 0}>
+          <summary className="flex min-h-11 cursor-pointer items-center text-body-sm font-semibold text-link">+ Confier à quelqu’un</summary>
+          <div className="mt-2">
+            <EntrustForm people={[personValue(who)]} needs={places.map((place) => place.need)} accounts={accounts} me={me} today={today} formLabels={formLabels} idPrefix="one" />
+          </div>
+        </details>
+    </>
+  );
+}
+
 /** What a pastor writes and decides about one person: notes, needs, and who follows up. On the sheet and on the person's page. */
 export function PersonFollowup({ who, comments, needs, accounts, assignments, branchId, interviewId, today, me, canEditAll, formLabels, link, timeZone }: {
   who: { person_id: string | null; external_name: string | null }; comments: CommentRow[]; needs: Need[]; accounts: Account[]; assignments: Assignment[];
@@ -272,39 +332,11 @@ export function PersonFollowup({ who, comments, needs, accounts, assignments, br
       </Section>
 
       <Section id="needs-title" title="Groupes" count={places.length}>
-        {places.length === 0 ? (
-          <p className="text-body-sm text-neutral-600">Cette personne n’est dans aucun groupe pour l’instant.</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-neutral-200">
-            {places.map(({ need, row }) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0">
-                <span className="min-w-0">
-                  <Link href={`${CARE}/needs?n=${need.id}`} target={interviewId ? "_blank" : undefined} className="text-body font-semibold text-neutral-900 hover:underline">{need.name}</Link>
-                  <span className="block text-caption text-neutral-600">{row.status === "resolved" ? `Réglé le ${fdate(row.resolved_on)}` : `${need.people.filter((entry) => entry.status === "open").length} personne(s) suivie(s)`}</span>
-                </span>
-                <span className="flex flex-wrap gap-1">
-                  <NeedState row={row} formLabels={formLabels} />
-                  <ActionForm action={leaveNeed.bind(null, row.id)} labels={formLabels} submitLabel={`Retirer du groupe ${need.name}`} icon="close" iconOnly variant="ghost" confirm={`Retirer cette personne du groupe « ${need.name} » ? Ses notes restent.`} connected quiet />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <JoinNeeds who={who} branchId={branchId} needs={needs} formLabels={formLabels} id="person" />
+        <GroupsBody who={who} needs={needs} branchId={branchId} formLabels={formLabels} newTab={Boolean(interviewId)} />
       </Section>
 
       <Section id="entrust-title" title="Confier le suivi" count={assignments.length}>
-        {assignments.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {assignments.map((row) => <AssignmentCard key={row.id} row={row} today={today} formLabels={formLabels} link={link} canWithdraw={canEditAll || row.assigned_by === me} needName={needs.find((need) => need.id === row.need_id)?.name} showPerson={false} />)}
-          </ul>
-        )}
-        <details open={assignments.length === 0}>
-          <summary className="flex min-h-11 cursor-pointer items-center text-body-sm font-semibold text-link">+ Confier à quelqu’un</summary>
-          <div className="mt-2">
-            <EntrustForm people={[personValue(who)]} needs={places.map((place) => place.need)} accounts={accounts} me={me} today={today} formLabels={formLabels} idPrefix="one" />
-          </div>
-        </details>
+        <EntrustBody who={who} needs={needs} accounts={accounts} assignments={assignments} today={today} me={me} canEditAll={canEditAll} formLabels={formLabels} link={link} />
       </Section>
     </>
   );

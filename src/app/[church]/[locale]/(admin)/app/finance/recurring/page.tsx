@@ -136,7 +136,7 @@ export default async function FinanceRecurringPage({ searchParams }: { searchPar
               const day = plusDays(`${month}-01`, i);
               const own = events.filter((event) => event.date === day);
               return (
-                <Link key={day} href={`/app/finance/recurring?month=${month}${chosen === day ? "" : `&day=${day}`}`} aria-current={chosen === day ? "date" : undefined} aria-label={t("recurring.dayLabel", { day: formatLongDate(day, locale, "UTC"), count: own.length })} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-md border text-body-sm tabular-nums ${chosen === day ? "border-brand bg-brand text-on-brand" : day === today ? "border-warning-ink bg-neutral-0 font-semibold" : "border-neutral-200 bg-neutral-0"}`}>
+                <Link key={day} href={`/app/finance/recurring?month=${month}${chosen === day ? "" : `&day=${day}`}`} aria-current={chosen === day ? "date" : undefined} aria-label={t("recurring.dayLabel", { day: formatLongDate(day, locale, "UTC"), count: own.length })} className={`chosen flex min-h-12 flex-col items-center justify-center gap-1 rounded-md border text-body-sm tabular-nums ${chosen === day ? "border-brand bg-brand text-on-brand" : day === today ? "border-warning-ink bg-neutral-0 font-semibold" : "border-neutral-200 bg-neutral-0"}`}>
                   {i + 1}
                   <span className="flex h-1.5 gap-0.5">
                     {own.slice(0, 4).map((event, index) => (

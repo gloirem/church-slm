@@ -212,7 +212,7 @@ export function ReportForm({ department, services, day, today, categories, opera
           <legend className="contents">{label}</legend>
           <div className="flex gap-2">
             {(["true", "false"] as const).map((option) => (
-              <button key={option} type="button" aria-pressed={value === option} onClick={() => set(field.k, value === option ? "" : option)} className="min-h-12 min-w-20 rounded-xl border border-neutral-300 px-4 font-semibold aria-pressed:border-transparent aria-pressed:bg-brand aria-pressed:text-white">
+              <button key={option} type="button" aria-pressed={value === option} onClick={() => set(field.k, value === option ? "" : option)} className="chosen min-h-12 min-w-20 rounded-xl border border-neutral-300 px-4 font-semibold aria-pressed:border-transparent aria-pressed:bg-brand aria-pressed:text-white">
                 {option === "true" ? labels.yes : labels.no}
               </button>
             ))}

@@ -7,35 +7,26 @@ import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
-import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { addDays, defaultYear, yearOf } from "@/modules/activities/model";
 import { editsCalendar, loadActivities, loadActivityParts, seesCalendar } from "@/modules/activities/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
-import { oneOf } from "@/modules/operations/model";
 import { loadPeople } from "@/modules/operations/queries";
 import {
-  addGuestSpeaker,
-  addPreachingSlot,
-  createSermonDraft,
   createYearPlan,
-  recordInvitation,
   saveYearPlanMonth,
-  setInvitationStatus,
-  setPreachingStatus,
   updateYearPlan,
 } from "@/modules/planning/actions";
 import { CallsPanel } from "@/modules/planning/calls-panel";
 import { ChurchDays, ProgrammePanel } from "@/modules/planning/programme-panel";
-import { INVITATION_STATUSES, OPEN_INVITATION, PLANNING_TABS, SLOT_STATUSES, statusesFor, type PlanningTab } from "@/modules/planning/model";
+import { PLANNING_TABS, type PlanningTab } from "@/modules/planning/model";
 import { CalendarPanel } from "@/modules/planning/calendar-panel";
 import { SharePanel } from "@/modules/planning/share-panel";
 import { loadCalendars, loadCalls, loadContacts, loadPlanning, loadPublicKey, loadSermonDrafts } from "@/modules/planning/queries";
-import { StudySection } from "@/modules/study/section";
+import { PreachingPanel } from "@/modules/planning/preaching-panel";
 import { todayIn } from "@/modules/reading/model";
-import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 type Props = PageProps<"/[church]/[locale]/app/planning">;
 
@@ -110,103 +101,6 @@ export default async function PlanningPage({ searchParams }: Props) {
 
       {tab === "agenda" && ownCalendar && <SharePanel entries={ownCalendar.entries} shares={agenda.shares} accounts={agenda.accounts} me={access.userId ?? null} church={church} locale={locale} today={today} formLabels={formLabels} />}
 
-      {canDraft && tab === "preaching" && <StudySection />}
-
-      {planning && tab === "preaching" && (
-        <Panel title={t("schedule.title")} description={t("schedule.body")}>
-          {planning.slots.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("schedule.none")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {planning.slots.map((slot) => {
-                const status = oneOf(SLOT_STATUSES, slot.status, "planned");
-                const mine = manageBranches.some((branch) => branch.id === slot.branch_id);
-                return (
-                  <li key={slot.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-                    <div className="flex min-w-0 flex-col gap-1 sm:flex-1">
-                      <p className="text-body font-medium text-neutral-900">
-                        {formatLongDate(slot.service_date, locale, "UTC")} · {slot.preacher ?? t("schedule.open")}
-                        {slot.guest && ` (${t("schedule.guest")})`}
-                      </p>
-                      <p className="text-body-sm text-neutral-600">{[slot.service_label, branchName.get(slot.branch_id), slot.title, slot.passage, slot.series].filter(Boolean).join(" · ")}</p>
-                    </div>
-                    <Badge tone={status === "confirmed" || status === "done" ? "success" : status === "cancelled" ? "neutral" : "info"}>{t(`slotStatus.${status}`)}</Badge>
-                    {mine && (
-                      <ActionForm action={setPreachingStatus.bind(null, slot.id)} labels={formLabels} submitLabel={t("save")} variant="ghost" connected quiet>
-                        <Select id={`ss_${slot.id}`} name="status" label={t("status")} defaultValue={status}>
-                          {SLOT_STATUSES.map((value) => (
-                            <option key={value} value={value}>{t(`slotStatus.${value}`)}</option>
-                          ))}
-                        </Select>
-                      </ActionForm>
-                    )}
-                    <DeleteRecord kind="preaching" id={slot.id} allowed={mine} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {manageBranches.length > 0 && (
-            <>
-              <details className="rounded-md border border-neutral-200 p-4">
-                <summary className="cursor-pointer text-body font-semibold text-neutral-900">{t("schedule.add")}</summary>
-                <div className="mt-4">
-                  <ActionForm action={addPreachingSlot} labels={formLabels} submitLabel={t("schedule.addSubmit")} connected resetOnSuccess>
-                    <div className="grid gap-4 md:grid-cols-3">
-                      <Input id="service_date" name="service_date" type="date" label={t("date")} required />
-                      <Input id="service_label" name="service_label" label={t("schedule.service")} defaultValue={t("schedule.serviceDefault")} maxLength={120} required />
-                      <Select id="slot_branch" name="branch_id" label={t("branch")} defaultValue={manageBranches[0].id}>
-                        {manageBranches.map((branch) => (
-                          <option key={branch.id} value={branch.id}>{branch.name}</option>
-                        ))}
-                      </Select>
-                    </div>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <Select id="preacher_person_id" name="preacher_person_id" label={t("schedule.preacher")} optionalLabel={t("optional")} defaultValue="">
-                        <option value="">—</option>
-                        {people.map((person) => (
-                          <option key={person.id} value={person.id}>{person.name}</option>
-                        ))}
-                      </Select>
-                      <Select id="guest_speaker_id" name="guest_speaker_id" label={t("schedule.orGuest")} optionalLabel={t("optional")} defaultValue="">
-                        <option value="">—</option>
-                        {planning.guests.map((guest) => (
-                          <option key={guest.id} value={guest.id}>{guest.name}</option>
-                        ))}
-                      </Select>
-                      <Input id="passage" name="passage" label={t("passage")} optionalLabel={t("optional")} maxLength={200} />
-                      <Input id="series" name="series" label={t("series")} optionalLabel={t("optional")} maxLength={200} />
-                    </div>
-                    <Input id="slot_title" name="title" label={t("schedule.sermonTitle")} optionalLabel={t("optional")} maxLength={200} />
-                  </ActionForm>
-                </div>
-              </details>
-              <details className="rounded-md border border-neutral-200 p-4">
-                <summary className="cursor-pointer text-body font-semibold text-neutral-900">{t("guests.add", { count: planning.guests.length })}</summary>
-                <div className="mt-4">
-                  <ActionForm action={addGuestSpeaker} labels={formLabels} submitLabel={t("guests.addSubmit")} connected resetOnSuccess>
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <Input id="guest_name" name="name" label={t("guests.name")} maxLength={160} required />
-                      <Input id="guest_church" name="church" label={t("guests.church")} optionalLabel={t("optional")} maxLength={200} />
-                      <Input id="guest_phone" name="phone" type="tel" label={t("guests.phone")} optionalLabel={t("optional")} maxLength={40} />
-                      <Input id="guest_email" name="email" type="email" label={t("guests.email")} optionalLabel={t("optional")} maxLength={200} />
-                    </div>
-                  </ActionForm>
-                  <ul className="mt-4 flex flex-col divide-y divide-neutral-200">
-                    {planning.guests.map((guest) => (
-                      <li key={guest.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-body-sm text-neutral-900">
-                        {guest.name}
-                        <DeleteRecord kind="guest" id={guest.id} allowed={true} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            </>
-          )}
-        </Panel>
-      )}
-
       {planning && tab === "programme" && (orgManager || planning.plans.length > 0) && (
         <details className="rounded-[24px] border border-neutral-200 bg-neutral-0 p-4 md:p-6">
           <summary className="flex min-h-11 cursor-pointer items-center text-body font-semibold text-neutral-900">{t("year.folded")}</summary>
@@ -278,98 +172,8 @@ export default async function PlanningPage({ searchParams }: Props) {
         </details>
       )}
 
-      {planning && tab === "preaching" && (orgManager || planning.invitations.length > 0) && (
-        <Panel title={t("invitations.title")} description={t("invitations.body")}>
-          {planning.invitations.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("invitations.none")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {planning.invitations.map((row) => (
-                <li key={row.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-                  <p className="text-body font-semibold text-neutral-900">{row.counterpart}</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={row.direction === "incoming" ? "info" : "neutral"}>{t(`invitations.${row.direction === "incoming" ? "incoming" : "outgoing"}`)}</Badge>
-                    <Badge tone={OPEN_INVITATION(row.status) ? "warning" : "neutral"}>{t(`invitationStatus.${oneOf(INVITATION_STATUSES, row.status, "received")}`)}</Badge>
-                  </div>
-                  <p className="text-body-sm text-neutral-600">
-                    {[formatLongDate(row.event_date, locale, "UTC") + (row.end_date && row.end_date !== row.event_date ? ` → ${formatLongDate(row.end_date, locale, "UTC")}` : ""), row.place, row.theme, row.pastor_profile_id ? t("invitations.for", { name: agenda.staff.find((person) => person.id === row.pastor_profile_id)?.name ?? "—" }) : null].filter(Boolean).join(" · ")}
-                  </p>
-                  {row.note && <p className="whitespace-pre-line text-body-sm text-neutral-900">{row.note}</p>}
-                  {row.clashes.length > 0 && (
-                    <Notice tone="pending" title={t("invitations.clashTitle")}>
-                      {row.clashes.map((clash) => `${formatLongDate(clash.service_date, locale, "UTC")} (${clash.service_label})`).join(" · ")}
-                    </Notice>
-                  )}
-                  <ActionForm action={setInvitationStatus.bind(null, row.id)} labels={formLabels} submitLabel={t("save")} variant="secondary" connected quiet>
-                    <input type="hidden" name="direction" value={row.direction} />
-                    <Select id={`is_${row.id}`} name="status" label={t("status")} defaultValue={row.status}>
-                      {statusesFor(row.direction).map((value) => (
-                        <option key={value} value={value}>{t(`invitationStatus.${oneOf(INVITATION_STATUSES, value, "received")}`)}</option>
-                      ))}
-                    </Select>
-                  </ActionForm>
-                </li>
-              ))}
-            </ul>
-          )}
-          {orgManager && (
-            <details className="rounded-md border border-neutral-200 p-4">
-              <summary className="cursor-pointer text-body font-semibold text-neutral-900">{t("invitations.add")}</summary>
-              <div className="mt-4">
-                <ActionForm action={recordInvitation} labels={formLabels} submitLabel={t("invitations.addSubmit")} connected resetOnSuccess>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <Select id="direction" name="direction" label={t("invitations.direction")} defaultValue="incoming">
-                      <option value="incoming">{t("invitations.incomingLong")}</option>
-                      <option value="outgoing">{t("invitations.outgoingLong")}</option>
-                    </Select>
-                    <Input id="counterpart" name="counterpart" label={t("invitations.counterpart")} helper={t("invitations.counterpartHelper")} maxLength={200} required />
-                    <Input id="event_date" name="event_date" type="date" label={t("date")} required />
-                    <Input id="end_date" name="end_date" type="date" label={t("invitations.until")} optionalLabel={t("optional")} />
-                    <Input id="inv_place" name="place" label={t("place")} optionalLabel={t("optional")} maxLength={200} />
-                    <Select id="pastor_profile_id" name="pastor_profile_id" label={t("invitations.pastor")} helper={t("invitations.pastorHelper")} optionalLabel={t("optional")} defaultValue="">
-                      <option value="">—</option>
-                      {agenda.staff.map((person) => (
-                        <option key={person.id} value={person.id}>{person.name}</option>
-                      ))}
-                    </Select>
-                  </div>
-                  <Input id="inv_theme" name="theme" label={t("invitations.theme")} optionalLabel={t("optional")} maxLength={300} />
-                  <Textarea id="inv_note" name="note" rows={2} label={t("invitations.note")} optionalLabel={t("optional")} maxLength={1000} />
-                </ActionForm>
-              </div>
-            </details>
-          )}
-          <p className="text-body-sm text-neutral-600">{t("invitations.sentNote")}</p>
-        </Panel>
-      )}
-
-      {canDraft && tab === "preaching" && (
-        <Panel title={t("drafts.title")} description={t("drafts.body")}>
-          {drafts.length === 0 ? (
-            <p className="text-body-sm text-neutral-600">{t("drafts.none")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-neutral-200">
-              {drafts.map((draft) => (
-                <li key={draft.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <Link href={`/app/planning/${draft.id}`} className="text-body font-semibold text-link underline underline-offset-4">{draft.title}</Link>
-                    <p className="text-body-sm text-neutral-600">
-                      {[draft.passage, draft.preach_on ? t("drafts.preachOn", { date: formatLongDate(draft.preach_on, locale, "UTC") }) : null, t("drafts.savedOn", { date: formatLongDate(draft.updated_at.slice(0, 10), locale, "UTC") })].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                  <Badge tone={draft.status === "final" ? "success" : "info"}>{t(draft.status === "final" ? "drafts.final" : "drafts.draft")}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-          <ActionForm action={createSermonDraft} labels={formLabels} submitLabel={t("drafts.create")} connected redirectTo="/app/planning/{id}">
-            <Input id="draft_title" name="title" label={t("drafts.titleLabel")} maxLength={200} required />
-            <div className="grid gap-4 md:grid-cols-2">
-              <Input id="draft_passage" name="passage" label={t("passage")} optionalLabel={t("optional")} maxLength={300} />
-              <Input id="draft_theme" name="theme" label={t("drafts.theme")} optionalLabel={t("optional")} maxLength={300} />
-            </div>
-          </ActionForm>
-        </Panel>
+      {tab === "preaching" && (
+        <PreachingPanel part={Array.isArray(query.p) ? query.p[0] : query.p} planning={planning} drafts={drafts} canDraft={canDraft} orgManager={orgManager} manageBranches={manageBranches} branchName={branchName} people={people} staff={agenda.staff} today={today} locale={locale} formLabels={formLabels} />
       )}
     </>
   );

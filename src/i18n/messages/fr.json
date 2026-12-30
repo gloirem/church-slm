@@ -420,7 +420,7 @@
       "visitors": "Visiteurs",
       "attendance": "Cultes & présences",
       "reading": "Lecture biblique",
-      "care": "Suivi pastoral",
+      "care": "Parcours d’intégration",
       "ministries": "Ministères",
       "finance": "Finances",
       "assets": "Patrimoine",
@@ -3339,7 +3339,7 @@
     }
   },
   "care": {
-    "title": "Accompagnement pastoral",
+    "title": "Parcours d’intégration",
     "description": "Demandes de prière, dossiers confidentiels et rendez-vous d’écoute.",
     "preview": "Aperçu — non connecté : cet écran s’affichera dès que la base de données sera reliée.",
     "failed": "Les données n’ont pas pu être lues.",
@@ -3739,17 +3739,20 @@
     },
     "schedule": {
       "title": "Calendrier des prédications",
-      "body": "Qui prêche à quel culte, dans les semaines à venir.",
-      "none": "Aucune prédication programmée. Cliquez sur « Programmer une prédication ».",
+      "body": "Une date et un nom suffisent.",
       "open": "prédicateur à désigner",
       "guest": "invité",
-      "add": "Programmer une prédication",
-      "addSubmit": "Programmer",
+      "addSubmit": "Ajouter",
       "service": "Culte",
       "serviceDefault": "Culte du dimanche",
-      "preacher": "Prédicateur de l’église",
-      "orGuest": "ou prédicateur invité",
-      "sermonTitle": "Titre de la prédication"
+      "sermonTitle": "Titre de la prédication",
+      "when": "Quand ?",
+      "otherDay": "Un autre jour",
+      "who": "Qui prêche ?",
+      "whoExample": "Écrivez un nom",
+      "fresh": "Nouveau nom : il sera ajouté aux prédicateurs invités.",
+      "pick": "Choisir une personne",
+      "more": "Ajouter le titre, le passage…"
     },
     "slotStatus": {
       "planned": "Prévu",
@@ -3758,7 +3761,7 @@
       "cancelled": "Annulé"
     },
     "guests": {
-      "add": "Prédicateurs invités ({count}) : en ajouter un",
+      "add": "Coordonnées des prédicateurs invités ({count})",
       "addSubmit": "Ajouter au répertoire",
       "name": "Nom",
       "church": "Église ou ministère",
@@ -3782,25 +3785,23 @@
     },
     "invitations": {
       "title": "Invitations à prêcher",
-      "body": "Les invitations reçues par les pasteurs de l’église et celles adressées à des prédicateurs invités.",
-      "none": "Aucune invitation enregistrée.",
+      "body": "L’application garde la trace. Elle n’envoie pas l’invitation.",
       "incoming": "Reçue",
       "outgoing": "Envoyée par l’église",
-      "incomingLong": "Reçue : un pasteur de l’église est invité ailleurs",
-      "outgoingLong": "À envoyer : l’église invite un prédicateur",
+      "incomingLong": "Nous sommes invités",
+      "outgoingLong": "Nous invitons quelqu’un",
       "for": "pour {name}",
       "clashTitle": "Ce pasteur est déjà au calendrier des prédications",
-      "add": "Enregistrer une invitation",
-      "addSubmit": "Enregistrer l’invitation",
+      "addSubmit": "Ajouter",
       "direction": "Sens",
-      "counterpart": "Église, ministère ou prédicateur",
-      "counterpartHelper": "Qui invite, ou qui est invité.",
       "until": "Jusqu’au",
-      "pastor": "Pasteur invité",
-      "pastorHelper": "Pour une invitation reçue. Quand il l’accepte, ces dates sont bloquées dans son agenda.",
+      "pastor": "Quel pasteur ?",
       "theme": "Thème ou occasion",
       "note": "Note",
-      "sentNote": "« Envoyée » signifie qu’une personne déclare l’avoir envoyée : la plateforme n’envoie aucune invitation elle-même pour l’instant."
+      "byWhom": "Qui invite ?",
+      "whom": "Qui invitez-vous ?",
+      "more": "Ajouter le lieu, le thème…",
+      "otherState": "Autre état"
     },
     "invitationStatus": {
       "received": "Reçue",
@@ -3817,16 +3818,17 @@
       "cancelled": "Annulée"
     },
     "drafts": {
-      "title": "Mes brouillons de prédication",
-      "body": "Lus par vous seul. Ni la direction ni l’administration n’y ont accès.",
-      "none": "Aucun brouillon. Cliquez sur « Commencer un brouillon » pour préparer un message.",
+      "title": "Préparer une prédication",
+      "body": "Vos textes sont lus par vous seul.",
       "draft": "Brouillon",
       "final": "Définitif",
       "preachOn": "à prêcher le {date}",
       "savedOn": "enregistré le {date}",
-      "create": "Commencer un brouillon",
+      "create": "Commencer à écrire",
       "titleLabel": "Titre",
-      "theme": "Thème"
+      "theme": "Thème",
+      "start": "Sur quoi allez-vous prêcher ?",
+      "startExample": "Ex. : La nouvelle naissance"
     },
     "editor": {
       "tabTitle": "Brouillon de prédication",
@@ -4047,6 +4049,24 @@
         "source": "Textes du domaine public : eBible.org, CrossWire et Internet Archive.",
         "loading": "Ouverture…"
       }
+    },
+    "parts": {
+      "prepare": "Préparer",
+      "who": "Qui prêche",
+      "invitations": "Invitations",
+      "bible": "Bible et encyclopédies"
+    },
+    "slotSteps": {
+      "planned": "Remettre au programme",
+      "confirmed": "Confirmer",
+      "done": "C’est fait",
+      "cancelled": "Annuler"
+    },
+    "invitationSteps": {
+      "sent": "Je l’ai envoyée",
+      "accepted": "Acceptée",
+      "declined": "Déclinée",
+      "completed": "C’est fait"
     }
   },
   "finance": {
@@ -12004,7 +12024,7 @@
         ]
       },
       "care": {
-        "title": "Suivi pastoral",
+        "title": "Parcours d’intégration",
         "purpose": "Les demandes de prière, les dossiers confidentiels et l’accompagnement.",
         "steps": [
           "Traitez les demandes de prière reçues.",
@@ -12085,7 +12105,7 @@
           "À rappeler : touchez « Parler » et dites qui rappeler et quand, ou écrivez le nom. « Appeler », puis « C’est fait ».",
           "Programme de l’année : ajoutez un séminaire avec ses dates, son thème et son orateur.",
           "Mon agenda : vos rendez-vous, à partager avec la personne de votre choix.",
-          "Prédications : qui prêche, les invitations, vos brouillons, et la Bible avec ses encyclopédies."
+          "Prédications : donnez un titre et commencez à écrire, ou choisissez un dimanche et un nom."
         ]
       },
       "planningItem": {

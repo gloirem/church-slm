@@ -6,6 +6,7 @@ import { getRequestChurch } from "@/lib/tenant/request";
 import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
+import { fold } from "@/modules/interviews/people";
 import { zonedInstant } from "@/modules/operations/model";
 import { isCategory } from "@/modules/activities/model";
 import { ENTRY_KINDS, INVITATION_STATUSES, SLOT_STATUSES, speakerNames, statusesFor } from "./model";
@@ -93,10 +94,22 @@ export async function saveYearPlanMonth(planId: string, formData: FormData): Pro
     context.supabase.from("ministry_year_plan_items").upsert({ organization_id: context.organizationId, plan_id: planId, ...values }, { onConflict: "plan_id,month" }).select("id").maybeSingle());
 }
 
-const slotSchema = z.object({ branch_id: uuid, service_date: date, service_label: required(120), preacher_person_id: optionalUuid, guest_speaker_id: optionalUuid, passage: text(200), series: text(200), title: text(200) });
+const slotSchema = z.object({ branch_id: uuid, service_date: date, service_label: required(120), preacher_person_id: optionalUuid, guest_speaker_id: optionalUuid, preacher_name: text(160), passage: text(200), series: text(200), title: text(200) });
 export async function addPreachingSlot(formData: FormData): Promise<ActionResult> {
-  return write(slotSchema, formData, async (context, values) => {
+  return write(slotSchema, formData, async (context, { preacher_name, ...values }) => {
     if (values.preacher_person_id && values.guest_speaker_id) return { error: { code: "23514" } };
+    // A name nobody knows yet joins the guest preachers by itself; the same name is never written twice.
+    if (preacher_name && !values.preacher_person_id && !values.guest_speaker_id) {
+      const { data: guests, error: unread } = await context.supabase.from("guest_speakers").select("id, name").eq("organization_id", context.organizationId).is("archived_at", null);
+      if (unread) return { error: unread };
+      const known = (guests ?? []).find((guest) => fold(guest.name) === fold(preacher_name));
+      if (known) values.guest_speaker_id = known.id;
+      else {
+        const { data: added, error } = await context.supabase.from("guest_speakers").insert({ organization_id: context.organizationId, name: preacher_name }).select("id").maybeSingle();
+        if (error || !added) return { error, data: null };
+        values.guest_speaker_id = added.id;
+      }
+    }
     return context.supabase.from("preaching_schedule").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle();
   });
 }

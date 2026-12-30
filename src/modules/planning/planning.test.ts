@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isAdminRoute } from "@/modules/admin/sections";
-import { agendaText, groupByDay, speakingMinutes, statusesFor, callFile, sortCalls, speakerNames } from "./model";
+import { agendaText, groupByDay, speakingMinutes, statusesFor, callFile, sortCalls, speakerNames, nextInvitationSteps, nextSlotSteps, sundaysFrom } from "./model";
+import { addDays } from "@/modules/activities/model";
 
 describe("planning helpers", () => {
   it("groups an agenda by the church's own day", () => {
@@ -65,5 +66,21 @@ describe("people to call back", () => {
   });
   it("reads several speakers from one box", () => {
     expect(speakerNames("Pasteur A, Pasteur B\n Pasteur A ;")).toEqual(["Pasteur A", "Pasteur B"]);
+  });
+});
+
+describe("the preaching, simply", () => {
+  it("offers the coming Sundays, today included", () => {
+    expect(sundaysFrom("2026-12-30", 3, addDays)).toEqual(["2027-01-03", "2027-01-10", "2027-01-17"]);
+    expect(sundaysFrom("2027-01-03", 1, addDays)).toEqual(["2027-01-03"]);
+  });
+  it("offers only the next useful step", () => {
+    expect(nextSlotSteps("planned", false)).toEqual(["confirmed", "cancelled"]);
+    expect(nextSlotSteps("confirmed", false)).toEqual(["cancelled"]);
+    expect(nextSlotSteps("confirmed", true)).toEqual(["done", "cancelled"]);
+    expect(nextSlotSteps("cancelled", false)).toEqual(["planned"]);
+    for (const direction of ["incoming", "outgoing"]) for (const status of statusesFor(direction)) for (const step of nextInvitationSteps(direction, status)) expect(statusesFor(direction)).toContain(step);
+    expect(nextInvitationSteps("outgoing", "draft")).toEqual(["sent"]);
+    expect(nextInvitationSteps("incoming", "declined")).toEqual([]);
   });
 });

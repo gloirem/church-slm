@@ -51,7 +51,7 @@ export function MarkdownField({
     });
   }
 
-  const tab = "flex min-h-9 items-center rounded-sm px-3 text-body-sm font-semibold aria-pressed:bg-neutral-0 aria-pressed:text-neutral-900 aria-pressed:shadow-elev-1";
+  const tab = "chosen flex min-h-9 items-center rounded-sm px-3 text-body-sm font-semibold aria-pressed:bg-neutral-0 aria-pressed:text-neutral-900 aria-pressed:shadow-elev-1";
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-end justify-between gap-2">

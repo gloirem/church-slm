@@ -234,7 +234,7 @@ export function RegistersView({ extra, can, people, month, today, formLabels, t,
             const toReview = due.filter((row) => row.register === key).length;
             return (
               <li key={key}>
-                <Link href={link("registers", { reg: selected === key ? "" : key, month })} aria-current={selected === key ? "true" : undefined} className={cn("flex h-full items-center justify-between gap-3 rounded-xl border p-4 hover:bg-neutral-50", selected === key ? "border-brand border-[1.5px]" : "border-neutral-200")}>
+                <Link href={link("registers", { reg: selected === key ? "" : key, month })} aria-current={selected === key ? "true" : undefined} className={cn("chosen flex h-full items-center justify-between gap-3 rounded-xl border p-4 hover:bg-neutral-50", selected === key ? "border-brand border-[1.5px]" : "border-neutral-200")}>
                   <span><b className="block text-body text-neutral-900">{t(`registers.names.${key}`)}</b>{toReview > 0 && <span className="text-caption text-danger-ink">{toReview} à réévaluer</span>}</span>
                   <span className="text-h3 font-bold text-neutral-900 tabular-nums">{count}</span>
                 </Link>

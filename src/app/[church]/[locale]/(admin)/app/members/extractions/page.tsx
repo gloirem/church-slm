@@ -137,7 +137,7 @@ export default async function ExtractionsPage({ searchParams }: Props) {
           <Panel title={t("quick")} description={t("quickBody")} className="print:hidden">
             <nav aria-label={t("quick")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
               {FACETS.map((key) => (
-                <Link key={key} href={extractionHref(query, `&by=${key}`)} scroll={false} aria-current={key === tab ? "page" : undefined} className={`shrink-0 rounded-lg px-3 py-2 text-body-sm font-semibold ${key === tab ? "bg-brand-soft text-brand" : "text-neutral-700 hover:bg-neutral-100"}`}>
+                <Link key={key} href={extractionHref(query, `&by=${key}`)} scroll={false} aria-current={key === tab ? "page" : undefined} className={`shrink-0 rounded-full px-4 py-2 text-body-sm font-semibold ${key === tab ? "text-white" : "text-neutral-700 hover:bg-neutral-100"}`}>
                   {t(`criteria.${key}`)}
                 </Link>
               ))}

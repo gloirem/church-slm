@@ -156,10 +156,10 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
                 </div>
               )}
             </div>
-            <div role="group" aria-label={t("categoryLabel")} className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">
-              <Link href={link({ cat: null })} aria-current={category === null ? "true" : undefined} className={`inline-flex min-h-9 items-center ${category === null ? "font-semibold text-neutral-900 underline underline-offset-4" : "text-neutral-700"}`}>{t("allCategories")}</Link>
+            <div role="group" aria-label={t("categoryLabel")} className="flex flex-wrap gap-1 text-body-sm">
+              <Link href={link({ cat: null })} aria-current={category === null ? "true" : undefined} className={`inline-flex min-h-9 items-center rounded-full px-3 ${category === null ? "font-semibold" : "text-neutral-700 hover:bg-neutral-100"}`}>{t("allCategories")}</Link>
               {CATEGORY_KEYS.filter((key) => key === category || inYear.some((activity) => activity.category === key)).map((key) => (
-                <Link key={key} href={link({ cat: key === category ? null : key })} aria-current={key === category ? "true" : undefined} className={`inline-flex min-h-9 items-center gap-1.5 ${key === category ? "font-semibold text-neutral-900 underline underline-offset-4" : "text-neutral-700"}`}>
+                <Link key={key} href={link({ cat: key === category ? null : key })} aria-current={key === category ? "true" : undefined} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 ${key === category ? "font-semibold" : "text-neutral-700 hover:bg-neutral-100"}`}>
                   <Dot category={key} />
                   {t(`categories.${key}`)}
                 </Link>

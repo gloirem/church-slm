@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { bookName, BOOKS_FR, type BibleVersion, type Catalogue, chapterIn, chapterName, CHAPTERS, citation, findArticles, fold, type IndexRow, pairVerses, parsePlace, pieces, type Place, readChapter, rowOf, searchBook, shiftOf, type Verse } from "./model";
@@ -20,7 +20,7 @@ const FIELD = "block min-h-11 w-full min-w-0 rounded-md border border-neutral-50
 const say = (text: string, values: Record<string, string | number>) => Object.entries(values).reduce((out, [name, value]) => out.replace(`{${name}}`, String(value)), text);
 
 /** The free Bibles and dictionaries, read from the church's public library, opened only when the pastor asks for them. */
-export function StudyPanel({ library, labels: l, insertInto, locale }: { library: string; labels: StudyLabels; insertInto?: string; locale: string }) {
+export function StudyPanel({ library, labels: l, insertInto, opened, locale }: { opened: boolean; library: string; labels: StudyLabels; insertInto?: string; locale: string }) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [shown, setShown] = useState(false);
   const [part, setPart] = useState<"bible" | "dictionaries">("bible");
@@ -117,6 +117,14 @@ export function StudyPanel({ library, labels: l, insertInto, locale }: { library
       show(list, passage ? { ...passage, own: true } : place, a, b);
     });
   }
+
+  // On its own tab the library opens by itself.
+  const start = useRef(open);
+  useEffect(() => {
+    if (!opened) return;
+    const soon = requestAnimationFrame(() => start.current());
+    return () => cancelAnimationFrame(soon);
+  }, [opened]);
 
   function choose(a: string, b: string) {
     if (!catalogue) return;
@@ -236,7 +244,7 @@ export function StudyPanel({ library, labels: l, insertInto, locale }: { library
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {(["bible", "dictionaries"] as const).map((key) => <button key={key} type="button" aria-pressed={part === key} onClick={() => setPart(key)} className={cn("min-h-11 rounded-full border-[1.5px] px-4 text-body-sm font-bold", part === key ? "border-transparent text-white" : "border-neutral-300 bg-neutral-0 text-neutral-800")} style={part === key ? { background: "var(--button-fill)" } : undefined}>{l[key]}</button>)}
-        <button type="button" onClick={() => setShown(false)} className={buttonClasses("ghost", "ml-auto")}>{l.close}</button>
+        {!opened && <button type="button" onClick={() => setShown(false)} className={buttonClasses("ghost", "ml-auto")}>{l.close}</button>}
       </div>
 
       {part === "bible" ? (

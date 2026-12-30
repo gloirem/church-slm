@@ -3,19 +3,19 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
 import { getFormLabels, NoAccess } from "@/modules/cms/ui";
 import { loadAccounts, loadAssignments, loadNeeds } from "@/modules/interviews/followup-queries";
-import { PersonFollowup } from "@/modules/interviews/followup-views";
+import { EntrustBody, GroupsBody, NoteForm, NoteList, placesOf } from "@/modules/interviews/followup-views";
 import { requestOrigin } from "@/modules/website/site-files";
 import { headers } from "next/headers";
 import { localizePath } from "@/lib/routing";
 import { fdate } from "@/modules/interviews/model";
 import { fold, groupPeople } from "@/modules/interviews/people";
+import { PersonDesk } from "@/modules/interviews/person-desk";
 import { interviewName, loadComments, loadInterviews, loadPersonFile, type PersonFile } from "@/modules/interviews/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { isWorkSituation } from "@/modules/members/model";
@@ -52,11 +52,11 @@ function fileGroups(file: PersonFile, branchName: string, today: string, situati
       ["Date de naissance", p.date_of_birth ? `${fdate(p.date_of_birth)}${years !== null ? ` · ${years} ans` : ""}` : null],
       ["Pays", x.pays], ["Province", x.province], ["Ville", x.ville],
     ]],
-    ["Contacts", [
+    ["Contacts et adresse", [
       ["Téléphone", p.phone ? <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a> : null],
       ["Email", p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : null],
+      ["Adresse", p.address], ["Quartier", x.quartier],
     ]],
-    ["Adresse", [["Adresse", p.address], ["Quartier", x.quartier]]],
     ["Famille", [
       ["Situation matrimoniale", x.etat_civil], ["Type de mariage", x.type_mariage], ["Téléphone du conjoint", x.tel_conjoint],
       ["Date de mariage", p.married_on ? fdate(p.married_on) : null], ["Famille", file.household],
@@ -68,7 +68,7 @@ function fileGroups(file: PersonFile, branchName: string, today: string, situati
       ["Baptême", x.forme_bapteme], ["Date de baptême", file.baptism ? fdate(file.baptism.baptized_on) : null],
       ["Affermissement SLM", x.affermissement], ["Église de provenance", x.eglise_provenance], ["Fonction exercée", x.fonction],
       ["Départements et fonctions", file.ministries.length ? (
-        <span className="flex flex-col gap-1">
+        <span className="flex flex-wrap gap-x-3 gap-y-1">
           {file.ministries.map((row) => (
             <span key={row.name}>
               <Badge tone="brand">{row.name}</Badge> <span className="text-neutral-600">{row.skills || ROLE_75[row.role] || ""}</span>
@@ -109,14 +109,14 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
 
   const [locale, accounts, needs, host] = await Promise.all([getCurrentLocale(), loadAccounts(access), loadNeeds(access), headers()]);
   const assignments = await loadAssignments(access, accounts, person.key);
+  const who = { person_id: memberId || null, external_name: memberId ? null : externalName };
+  const groups = file ? fileGroups(file, branchName, today, (await getWorkLabels()).situations).filter(([, cells]) => cells.length) : [];
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-col gap-1">
-          <Link href="/app/care/appointments" className="text-body-sm font-semibold text-link underline underline-offset-4">← Toutes les personnes</Link>
-          <span className="text-caption font-bold tracking-wider text-neutral-500 uppercase">Entretiens</span>
-          <h1 className="text-h1 font-bold text-neutral-900">{name}</h1>
+          <h1 className="text-h2 font-bold text-neutral-900">{name}</h1>
           <p className="flex flex-wrap items-center gap-2 text-body-sm text-neutral-700">
             {file ? (
               <>
@@ -130,7 +130,7 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href="#note" className={buttonClasses("primary")}>📝 Écrire une note</a>
+          <Link href="/app/care/appointments" className={buttonClasses("ghost")}>← Toutes les personnes</Link>
           <Link href={newHref} className={buttonClasses("secondary")}>+ Nouvel entretien</Link>
           {memberRecord && access.can("persons.edit") && (
             <Link href={`/app/members/${memberRecord}/edit`} className={buttonClasses("secondary")}>Modifier la fiche membre</Link>
@@ -138,85 +138,72 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
         </div>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Card className="flex flex-col p-4 md:p-6">
-          <h2 className="text-h3 font-bold text-neutral-900">Fiche de la personne</h2>
-          {file ? (
-            fileGroups(file, branchName, today, (await getWorkLabels()).situations)
-              .filter(([, cells]) => cells.length)
-              .map(([title, cells]) => (
-                <div key={title} className="border-t border-neutral-200 py-3.5 first-of-type:mt-3">
-                  <h3 className="mb-2 text-caption font-bold tracking-wider text-neutral-500 uppercase">{title}</h3>
-                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+      <PersonDesk
+        file={
+          <>
+            {file ? (
+              groups.map(([title, cells]) => (
+                <div key={title} className="border-t border-neutral-200 pt-1.5">
+                  <h3 className="mb-0.5 text-caption font-bold tracking-wider text-neutral-500 uppercase">{title}</h3>
+                  <dl className="grid grid-cols-[repeat(auto-fill,minmax(7.75rem,1fr))] gap-x-3 gap-y-1">
                     {cells.map(([label, value]) => (
-                      <div key={label} className={label === "Départements et fonctions" || label === "Notes" ? "sm:col-span-2" : undefined}>
-                        <dt className="text-caption text-neutral-500">{label}</dt>
-                        <dd className="text-body-sm whitespace-pre-wrap text-neutral-900">{value}</dd>
+                      <div key={label} className={label === "Départements et fonctions" || label === "Notes" ? "col-span-full" : ["Adresse", "Email", "Type de mariage"].includes(label) ? "col-span-2" : undefined}>
+                        <dt className="text-caption leading-tight text-neutral-500">{label}</dt>
+                        <dd className="text-body-sm leading-snug break-words whitespace-pre-wrap text-neutral-900">{value}</dd>
                       </div>
                     ))}
                   </dl>
                 </div>
               ))
-          ) : (
-            <div className="mt-3 flex flex-col gap-3">
-              <dl>
-                <dt className="text-caption text-neutral-500">Nom</dt>
-                <dd className="text-body-sm text-neutral-900">{name}</dd>
-              </dl>
-              <p className="text-body-sm text-neutral-600">Cette personne n’a pas encore de fiche membre. Les informations détaillées apparaîtront ici dès qu’elle sera enregistrée comme membre.</p>
-            </div>
-          )}
-        </Card>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <PersonFollowup
-            who={{ person_id: memberId || null, external_name: memberId ? null : externalName }}
-            comments={person.comments}
-            needs={needs}
-            accounts={accounts}
-            assignments={assignments}
-            branchId={branchId}
-            today={today}
-            me={access.userId ?? null}
-            canEditAll={canEditAll}
-            timeZone={church.timeZone}
-            formLabels={formLabels}
-            link={`${requestOrigin(church, host.get("host"))}${localizePath(locale, "/me/entrusted")}`}
-          />
-
-          <Card className="flex flex-col gap-3 p-4 md:p-6">
-            <h2 className="text-h3 font-bold text-neutral-900">
-              Historique des entretiens <span className="text-neutral-500">{person.interviews.length}</span>
-            </h2>
-            {person.interviews.length === 0 ? (
-              <p className="py-4 text-center text-body-sm text-neutral-600">Aucun entretien enregistré pour l’instant.</p>
             ) : (
-              <table className="w-full text-left text-body-sm">
-                <thead>
-                  <tr className="border-b border-neutral-300 text-neutral-600">
-                    <th scope="col" className="py-2 pr-3 font-medium">Date</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">Pasteur / conseiller</th>
-                    <th scope="col" className="py-2 font-medium">Fiche</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {person.interviews.map((row) => (
-                    <tr key={row.id} className="border-b border-neutral-200">
-                      <td className="py-2 pr-3 whitespace-nowrap">{fdate(row.interview_on)}{row.interview_time ? ` · ${row.interview_time.slice(0, 5)}` : ""}</td>
-                      <td className="py-2 pr-3">{row.counselor_name ?? ""}</td>
-                      <td className="py-2">
-                        <Link href={`/app/care/appointments/${row.id}`} target="_blank" className={buttonClasses(Object.keys((row.sheet as object) ?? {}).length ? "primary" : "ghost")}>
-                          📄 {Object.keys((row.sheet as object) ?? {}).length ? "Fiche" : "Ouvrir"}
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <p className="text-body-sm text-neutral-600">{name} n’a pas encore de fiche membre. Les informations détaillées apparaîtront ici dès l’enregistrement comme membre.</p>
             )}
-          </Card>
-        </div>
-      </div>
+          </>
+        }
+        write={
+          <>
+            <h2 className="text-body font-bold text-neutral-900">Écrire une note <span className="block text-caption font-normal text-neutral-600">Lue par les pasteurs de l’église seulement.</span></h2>
+            <NoteForm compact who={who} branchId={branchId} needs={needs} today={today} formLabels={formLabels} />
+          </>
+        }
+        parts={[
+          {
+            key: "notes", label: "Notes", count: person.comments.length,
+            body: person.comments.length === 0 ? <p className="text-body-sm text-neutral-600">Aucune note pour l’instant.</p> : <NoteList notes={person.comments} needs={needs} accounts={accounts} today={today} timeZone={church.timeZone} me={access.userId ?? null} canEditAll={canEditAll} formLabels={formLabels} />,
+          },
+          { key: "groups", label: "Groupes", count: placesOf(who, needs).length, body: <GroupsBody who={who} needs={needs} branchId={branchId} formLabels={formLabels} /> },
+          { key: "entrust", label: "Confier", count: assignments.length, body: <EntrustBody who={who} needs={needs} accounts={accounts} assignments={assignments} today={today} me={access.userId ?? null} canEditAll={canEditAll} formLabels={formLabels} link={`${requestOrigin(church, host.get("host"))}${localizePath(locale, "/me/entrusted")}`} /> },
+          {
+            key: "interviews", label: "Entretiens", count: person.interviews.length,
+            body: person.interviews.length === 0 ? (
+              <p className="text-body-sm text-neutral-600">Aucun entretien enregistré pour l’instant.</p>
+            ) : (
+            <table className="w-full text-left text-body-sm">
+              <thead>
+                <tr className="border-b border-neutral-300 text-neutral-600">
+                  <th scope="col" className="py-2 pr-3 font-medium">Date</th>
+                  <th scope="col" className="py-2 pr-3 font-medium">Pasteur / conseiller</th>
+                  <th scope="col" className="py-2 font-medium">Fiche</th>
+                </tr>
+              </thead>
+              <tbody>
+                {person.interviews.map((row) => (
+                  <tr key={row.id} className="border-b border-neutral-200">
+                    <td className="py-2 pr-3 whitespace-nowrap">{fdate(row.interview_on)}{row.interview_time ? ` · ${row.interview_time.slice(0, 5)}` : ""}</td>
+                    <td className="py-2 pr-3">{row.counselor_name ?? ""}</td>
+                    <td className="py-2">
+                      <Link href={`/app/care/appointments/${row.id}`} target="_blank" className={buttonClasses(Object.keys((row.sheet as object) ?? {}).length ? "primary" : "ghost")}>
+                        📄 {Object.keys((row.sheet as object) ?? {}).length ? "Fiche" : "Ouvrir"}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

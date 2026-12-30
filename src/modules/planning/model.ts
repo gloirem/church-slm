@@ -56,6 +56,28 @@ export function agendaText(rows: AgendaLine[], options: { title: string; busy: s
 export const PLANNING_TABS = ["calls", "programme", "agenda", "preaching"] as const;
 export type PlanningTab = (typeof PLANNING_TABS)[number];
 
+/** The parts of the preaching tab, one at a time too. */
+export const PREACHING_PARTS = ["prepare", "who", "invitations", "bible"] as const;
+export type PreachingPart = (typeof PREACHING_PARTS)[number];
+
+/** The next Sundays, today included. */
+export function sundaysFrom(today: string, count: number, add: (day: string, days: number) => string): string[] {
+  const first = add(today, (7 - new Date(`${today}T00:00:00Z`).getUTCDay()) % 7);
+  return Array.from({ length: count }, (_, index) => add(first, index * 7));
+}
+
+/** What can usefully be pressed next, instead of a list of every state. */
+export function nextSlotSteps(status: (typeof SLOT_STATUSES)[number], passed: boolean): (typeof SLOT_STATUSES)[number][] {
+  if (status === "done") return [];
+  if (status === "cancelled") return ["planned"];
+  return [passed ? "done" : status === "planned" ? "confirmed" : null, "cancelled"].filter((step): step is "done" | "confirmed" | "cancelled" => step !== null);
+}
+export function nextInvitationSteps(direction: string, status: string): ("sent" | "accepted" | "declined" | "completed")[] {
+  if (!OPEN_INVITATION(status)) return [];
+  if (["accepted", "confirmed"].includes(status)) return ["completed"];
+  return direction === "outgoing" && ["draft", "approved"].includes(status) ? ["sent"] : ["accepted", "declined"];
+}
+
 export interface CallReminder { id: string; person_id: string | null; name: string; phone: string | null; reason: string | null; call_on: string; call_at: string | null; done_at: string | null }
 
 const byWhen = (a: CallReminder, b: CallReminder) => a.call_on.localeCompare(b.call_on) || (a.call_at ?? "99").localeCompare(b.call_at ?? "99") || a.name.localeCompare(b.name);
