@@ -58,7 +58,7 @@ export default async function DashboardPage() {
     access.supabase.rpc("home_dashboard", { p_organization_id: access.organizationId }),
     access.can("persons.view") ? loadCelebrations(access, 7) : Promise.resolve(null),
     loadMyWorkspace(church.slug),
-    loadHomeHelp(access),
+    loadHomeHelp(access, todayIn(church.timeZone)),
   ]);
   const home = raw as unknown as Home | null;
   const number = (value: number | null | undefined) => (value === null || value === undefined ? null : formatNumber(Number(value), locale));

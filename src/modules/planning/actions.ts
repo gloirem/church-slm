@@ -7,7 +7,8 @@ import type { ActionResult } from "@/modules/cms/actions";
 import { fieldErrors, UUID_SCHEMA } from "@/modules/cms/schemas";
 import { fail, failure, readForm, staffContext } from "@/modules/members/context";
 import { zonedInstant } from "@/modules/operations/model";
-import { ENTRY_KINDS, INVITATION_STATUSES, SLOT_STATUSES, statusesFor } from "./model";
+import { isCategory } from "@/modules/activities/model";
+import { ENTRY_KINDS, INVITATION_STATUSES, SLOT_STATUSES, speakerNames, statusesFor } from "./model";
 
 const validId = (id: string) => UUID_SCHEMA.safeParse(id).success;
 const uuid = z.string().refine(validId, "optionInvalid");
@@ -149,4 +150,69 @@ export async function saveSermonDraft(draftId: string, formData: FormData): Prom
 export async function archiveSermonDraft(draftId: string): Promise<ActionResult> {
   if (!validId(draftId)) return fail("invalid");
   return write(null, null, (context) => context.supabase.from("sermon_drafts").update({ archived_at: new Date().toISOString() }).eq("id", draftId).select("id").maybeSingle());
+}
+
+const callSchema = z.object({ person_id: optionalUuid, name: required(160), phone: text(40), reason: text(300), call_on: date, call_at: z.string().default("").pipe(z.string().regex(/^(\d{2}:\d{2})?$/, "timeInvalid")).transform((value) => value || null) });
+/** Someone to call back: a new line, or a correction. */
+export async function saveCall(callId: string | null, formData: FormData): Promise<ActionResult> {
+  if (callId !== null && !validId(callId)) return fail("invalid");
+  return write(callSchema, formData, (context, values) =>
+    callId
+      ? context.supabase.from("pastor_call_reminders").update(values).eq("id", callId).select("id").maybeSingle()
+      : context.supabase.from("pastor_call_reminders").insert({ organization_id: context.organizationId, ...values }).select("id").maybeSingle());
+}
+export async function markCalled(callId: string, called: boolean): Promise<ActionResult> {
+  if (!validId(callId)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("pastor_call_reminders").update({ done_at: called ? new Date().toISOString() : null }).eq("id", callId).select("id").maybeSingle());
+}
+export async function postponeCall(callId: string, day: string): Promise<ActionResult> {
+  if (!validId(callId) || !date.safeParse(day).success) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("pastor_call_reminders").update({ call_on: day }).eq("id", callId).select("id").maybeSingle());
+}
+export async function removeCall(callId: string): Promise<ActionResult> {
+  if (!validId(callId)) return fail("invalid");
+  return write(null, null, (context) => context.supabase.from("pastor_call_reminders").delete().eq("id", callId).select("id").maybeSingle());
+}
+
+const programmeSchema = z
+  .object({ title: z.string().trim().min(2, "required").max(160, "tooLong"), category: z.string().refine(isCategory, "optionInvalid"), starts_on: date, ends_on: optionalDate, theme: text(200), speakers: z.string().max(4000, "tooLong").default(""), place: text(200), description: text(2000), branch_id: optionalUuid })
+  .refine((values) => !values.ends_on || values.ends_on >= values.starts_on, { path: ["ends_on"], message: "endBeforeStart" });
+/**
+ * A seminar, a retreat… in a few words. It is the same record as in Activités:
+ * what is filled in there (budget, actions, speakers' days) stays as it is.
+ */
+export async function saveProgramme(activityId: string | null, formData: FormData): Promise<ActionResult> {
+  if (activityId !== null && !validId(activityId)) return fail("invalid");
+  return write(programmeSchema, formData, async (context, values) => {
+    const { speakers, branch_id, ...sheet } = values;
+    const end = sheet.ends_on ?? sheet.starts_on;
+    let kept: Record<string, unknown> = {};
+    let before: { name: string; from_on: string | null; to_on: string | null; topic: string | null; contact: string | null }[] = [];
+    let moved = false;
+    if (activityId) {
+      const [{ data: row, error }, known] = await Promise.all([
+        context.supabase.from("church_activities").select("starts_on, dates_to_confirm, status, goal, audience, lead, expected, notes").eq("id", activityId).maybeSingle(),
+        context.supabase.from("activity_speakers").select("name, from_on, to_on, topic, contact").eq("activity_id", activityId),
+      ]);
+      if (error ?? known.error) return { error: error ?? known.error };
+      if (!row) return { error: { code: "42501" } };
+      const { starts_on, ...rest } = row;
+      kept = rest;
+      moved = starts_on !== sheet.starts_on;
+      before = known.data ?? [];
+    }
+    const list = speakerNames(speakers).flatMap((name) => {
+      const same = before.filter((speaker) => speaker.name === name);
+      // Days left outside the new dates are forgotten; the name stays. When the first day moves, the database moves them.
+      return same.length ? same.map((speaker) => (!moved && speaker.from_on && (speaker.from_on < sheet.starts_on || (speaker.to_on ?? speaker.from_on) > end) ? { ...speaker, from_on: null, to_on: null } : speaker)) : [{ name }];
+    });
+    return context.supabase.rpc("act_save", { p_activity: activityId, p_branch: activityId ? null : branch_id, p: { ...kept, ...sheet, ends_on: end, speakers: list } as never });
+  });
+}
+export async function removeProgramme(activityId: string): Promise<ActionResult> {
+  if (!validId(activityId)) return fail("invalid");
+  return write(null, null, async (context) => {
+    const { error } = await context.supabase.rpc("act_remove", { p_activity: activityId });
+    return { error };
+  });
 }

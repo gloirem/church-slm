@@ -51,3 +51,42 @@ export function agendaText(rows: AgendaLine[], options: { title: string; busy: s
   });
   return [options.title, ...(lines.length ? lines : [options.none])].join("\n\n");
 }
+
+/** The parts of the pastor's planning, one at a time on the page. */
+export const PLANNING_TABS = ["calls", "programme", "agenda", "preaching"] as const;
+export type PlanningTab = (typeof PLANNING_TABS)[number];
+
+export interface CallReminder { id: string; person_id: string | null; name: string; phone: string | null; reason: string | null; call_on: string; call_at: string | null; done_at: string | null }
+
+const byWhen = (a: CallReminder, b: CallReminder) => a.call_on.localeCompare(b.call_on) || (a.call_at ?? "99").localeCompare(b.call_at ?? "99") || a.name.localeCompare(b.name);
+
+/** People to call back: the forgotten ones, today's, those to come, and the last calls made. */
+export function sortCalls(rows: CallReminder[], today: string) {
+  const waiting = rows.filter((row) => !row.done_at).sort(byWhen);
+  return {
+    late: waiting.filter((row) => row.call_on < today),
+    today: waiting.filter((row) => row.call_on === today),
+    later: waiting.filter((row) => row.call_on > today),
+    done: rows.filter((row) => row.done_at).sort((a, b) => b.done_at!.localeCompare(a.done_at!)),
+  };
+}
+
+const escapeText = (text: string) => text.replace(/[\\;,]/g, (sign) => `\\${sign}`).replace(/\r?\n/g, "\\n");
+
+/** A reminder for the phone's own calendar, which rings at the hour (nine o'clock when none is given). */
+export function callFile(row: CallReminder, title: string, now: Date = new Date()): string {
+  const day = row.call_on.replaceAll("-", "");
+  const [hour, minute] = (row.call_at ?? "09:00").split(":").map(Number);
+  const end = Math.min(hour * 60 + minute + 15, 23 * 60 + 59);
+  const clock = (total: number) => `${String(Math.floor(total / 60)).padStart(2, "0")}${String(total % 60).padStart(2, "0")}00`;
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EYANO TECH//Church OS//FR", "BEGIN:VEVENT",
+    `UID:${row.id}@church-os`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
+    `DTSTART:${day}T${clock(hour * 60 + minute)}`, `DTEND:${day}T${clock(end)}`, `SUMMARY:${escapeText(title)}`,
+    ...(row.phone ? [`DESCRIPTION:${escapeText(row.phone)}`] : []),
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${escapeText(title)}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+}
+
+/** "Pasteur A, Pasteur B" or one name a line: the speakers of a programme. */
+export const speakerNames = (text: string) => [...new Set(text.split(/[,;\n]/).map((name) => name.trim().slice(0, 160)).filter(Boolean))].slice(0, 40);

@@ -575,7 +575,8 @@
       "tasks": "Mes tâches à faire",
       "applications": "Demandes d’adhésion à traiter",
       "celebrations": "Célébrations cette semaine",
-      "entrusted": "Personnes que le pasteur vous a confiées"
+      "entrusted": "Personnes que le pasteur vous a confiées",
+      "calls": "Personnes à rappeler"
     },
     "firstSteps": {
       "title": "Premiers pas",
@@ -3688,8 +3689,8 @@
     }
   },
   "planning": {
-    "title": "Planification pastorale",
-    "description": "L’agenda du pasteur, le plan de l’année, le calendrier des prédications, les invitations et les brouillons de prédication.",
+    "title": "Agenda pastoral",
+    "description": "Les personnes à rappeler, le programme de l’année, vos rendez-vous et les prédications.",
     "preview": "Aperçu — non connecté : cet écran s’affichera dès que la base de données sera reliée.",
     "optional": "(facultatif)",
     "save": "Enregistrer",
@@ -3776,7 +3777,8 @@
       "objectives": "Objectifs",
       "create": "Nouveau plan annuel",
       "createSubmit": "Créer le plan",
-      "year": "Année"
+      "year": "Année",
+      "folded": "Thème de l’année et accent de chaque mois (facultatif)"
     },
     "invitations": {
       "title": "Invitations à prêcher",
@@ -3891,6 +3893,94 @@
       "none": "Aucun agenda partagé",
       "noneBody": "Quand un pasteur partage son agenda avec vous, il apparaît ici.",
       "preview": "Aperçu : les agendas s’ouvriront dès que l’application sera reliée."
+    },
+    "tabs": {
+      "calls": "À rappeler",
+      "programme": "Programme de l’année",
+      "agenda": "Mon agenda",
+      "preaching": "Prédications"
+    },
+    "calls": {
+      "title": "Mes rappels",
+      "newTitle": "Qui devez-vous rappeler ?",
+      "private": "Vous seul voyez cette liste. Le nom suffit.",
+      "name": "Nom",
+      "namePlaceholder": "Tapez un nom",
+      "phone": "Téléphone",
+      "reason": "Pour quoi ?",
+      "reasonPlaceholder": "Prière, conseil…",
+      "reasons": {
+        "prayer": "Prière",
+        "advice": "Conseil",
+        "visit": "Visite",
+        "news": "Prendre des nouvelles"
+      },
+      "when": "Rappeler le",
+      "todayShort": "Aujourd’hui",
+      "tomorrow": "Demain",
+      "time": "Heure",
+      "optional": "(facultatif)",
+      "add": "Ajouter à ma liste",
+      "save": "Enregistrer",
+      "pick": "Personnes de l’église",
+      "none": "Personne à rappeler. Ajoutez un nom quand quelqu’un vous appelle et que vous ne pouvez pas répondre tout de suite.",
+      "late": "En retard",
+      "today": "Aujourd’hui",
+      "later": "Plus tard",
+      "lateBy": "{count, plural, one {# jour de retard} other {# jours de retard}}",
+      "at": "à {time}",
+      "noDetail": "Aujourd’hui",
+      "call": "Appeler",
+      "done": "C’est fait",
+      "postpone": "Reporter à demain",
+      "more": "Modifier et autres actions",
+      "ring": "Faire sonner mon téléphone",
+      "ringTitle": "Appeler {name}",
+      "note": "Écrire une note du pasteur",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer le rappel de {name} ?",
+      "doneList": "{count, plural, one {# appel fait ce mois-ci} other {# appels faits ce mois-ci}}",
+      "calledOn": "Fait le {date}",
+      "again": "Rappeler encore"
+    },
+    "programme": {
+      "newTitle": "Ajouter au programme",
+      "newBody": "Un séminaire, une retraite, une fête : le nom et la date suffisent.",
+      "title": "Programme {year}",
+      "body": "Le même programme que dans Activités : ce que vous écrivez ici s’y retrouve.",
+      "years": "Années",
+      "name": "Nom",
+      "namePlaceholder": "Séminaire des couples",
+      "kind": "Type",
+      "to": "Fin",
+      "toHelper": "Vide : un seul jour.",
+      "theme": "Thème",
+      "speakers": "Orateur(s)",
+      "speakersHelper": "Plusieurs orateurs : séparez-les par une virgule.",
+      "place": "Lieu",
+      "branch": "Église locale",
+      "more": "Autres détails",
+      "optional": "(facultatif)",
+      "add": "Ajouter au programme",
+      "save": "Enregistrer",
+      "none": "Rien de prévu cette année. Ajoutez une première date ci-dessus.",
+      "noneRead": "Rien de prévu cette année.",
+      "themeLine": "Thème : {theme}",
+      "speakersLine": "Orateur(s) : {names}",
+      "states": {
+        "ongoing": "En cours",
+        "ended": "Terminé",
+        "done": "Clôturé",
+        "cancelled": "Annulé"
+      },
+      "datesToConfirm": "Dates à confirmer",
+      "proposed": "À valider",
+      "edit": "Modifier",
+      "full": "Budget, équipe et préparatifs",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer « {name} » du programme ?",
+      "soon": "Au programme de l’église ces jours-ci",
+      "from": "Début"
     }
   },
   "finance": {
@@ -11924,12 +12014,12 @@
       },
       "planning": {
         "title": "Agenda pastoral",
-        "purpose": "L’agenda du pasteur, le plan de l’année et le calendrier des prédications.",
+        "purpose": "Votre aide-mémoire pour rappeler les gens, le programme de l’année, vos rendez-vous et les prédications.",
         "steps": [
-          "« Ajouter un rendez-vous » à votre agenda.",
-          "« Partager » votre agenda avec la personne de votre choix, et choisir ce qu’elle voit.",
-          "« Programmer une prédication » pour un dimanche.",
-          "« Commencer un brouillon » pour préparer un message."
+          "À rappeler : écrivez le nom et le jour. « Appeler », puis « C’est fait ».",
+          "Programme de l’année : ajoutez un séminaire avec ses dates, son thème et son orateur.",
+          "Mon agenda : vos rendez-vous, à partager avec la personne de votre choix.",
+          "Prédications : qui prêche, les invitations et vos brouillons."
         ]
       },
       "planningItem": {

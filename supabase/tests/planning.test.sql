@@ -189,3 +189,27 @@ select tests.row_count('QD13 [-] … and the general audit log holds no sermon t
 select tests.login('org2_admin');
 select tests.sees_nothing('QD14 [-] another church sees nothing', $q$ select 1 from public.sermon_drafts $q$);
 rollback;
+
+\echo
+\echo == QE. People to call back
+begin;
+select tests.planning_setup();
+select tests.login('b1_admin');
+select tests.rejects('QE01 [-] a branch administrator keeps no such list', $q$ insert into public.pastor_call_reminders (organization_id, name, call_on) values (tests.org('org1'), 'x', current_date) $q$);
+select tests.login('delegate');
+select tests.affects('QE02 [+] a pastor notes two people, one of them a member', $q$ insert into public.pastor_call_reminders (organization_id, person_id, name, phone, reason, call_on, call_at) values
+  (tests.org('org1'), tests.person('Alpha'), 'Alpha Test', '0990000000', 'Prière', current_date, '15:00'), (tests.org('org1'), null, 'Maman Test', null, null, current_date + 1, null) $q$, 2);
+select tests.rejects('QE03 [-] not in a colleague''s list', $q$ insert into public.pastor_call_reminders (organization_id, owner_profile_id, name, call_on) values (tests.org('org1'), tests.uid('b2_admin'), 'x', current_date) $q$);
+select tests.rejects('QE04 [-] … nor handed over to one', $q$ update public.pastor_call_reminders set owner_profile_id = tests.uid('b2_admin') $q$);
+select tests.affects('QE05 [+] called', $q$ update public.pastor_call_reminders set done_at = now() where name = 'Alpha Test' $q$, 1);
+select tests.login('b2_admin');
+select tests.sees_nothing('QE06 [-] the senior pastor does not read a colleague''s list', $q$ select 1 from public.pastor_call_reminders $q$);
+select tests.affects('QE07 [-] … and removes nothing from it', $q$ delete from public.pastor_call_reminders $q$, 0);
+select tests.login('org1_admin');
+select tests.sees_nothing('QE08 [-] nor the organisation administrator', $q$ select 1 from public.pastor_call_reminders $q$);
+select tests.row_count('QE09 [-] … and the audit log says nothing of it', $q$ select 1 where not exists (select 1 from public.audit_logs where table_name = 'pastor_call_reminders') $q$, 1);
+select tests.login('org2_admin');
+select tests.sees_nothing('QE10 [-] another church sees nothing', $q$ select 1 from public.pastor_call_reminders $q$);
+select tests.login('delegate');
+select tests.affects('QE11 [+] the pastor removes a line', $q$ delete from public.pastor_call_reminders where name = 'Maman Test' $q$, 1);
+rollback;

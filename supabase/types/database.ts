@@ -12594,6 +12594,57 @@ export type Database = {
         }
         Relationships: []
       }
+      pastor_call_reminders: {
+        Row: {
+          call_at: string | null
+          call_on: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          id: string
+          name: string
+          organization_id: string
+          owner_profile_id: string
+          person_id: string | null
+          phone: string | null
+          reason: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          call_at?: string | null
+          call_on: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          owner_profile_id?: string
+          person_id?: string | null
+          phone?: string | null
+          reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          call_at?: string | null
+          call_on?: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          owner_profile_id?: string
+          person_id?: string | null
+          phone?: string | null
+          reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       pastor_calendar_entries: {
         Row: {
           created_at: string

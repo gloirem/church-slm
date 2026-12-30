@@ -575,7 +575,8 @@
       "tasks": "My tasks to do",
       "applications": "Membership requests to handle",
       "celebrations": "Celebrations this week",
-      "entrusted": "People the pastor entrusted to you"
+      "entrusted": "People the pastor entrusted to you",
+      "calls": "People to call back"
     },
     "firstSteps": {
       "title": "First steps",
@@ -3688,8 +3689,8 @@
     }
   },
   "planning": {
-    "title": "Pastoral planning",
-    "description": "The pastor’s agenda, the year plan, the preaching schedule, invitations and sermon drafts.",
+    "title": "Pastor’s agenda",
+    "description": "People to call back, the year’s programme, your appointments and the preaching.",
     "preview": "Preview — not connected: this screen will appear once the database is connected.",
     "optional": "(optional)",
     "save": "Save",
@@ -3776,7 +3777,8 @@
       "objectives": "Objectives",
       "create": "New year plan",
       "createSubmit": "Create the plan",
-      "year": "Year"
+      "year": "Year",
+      "folded": "Theme of the year and focus of each month (optional)"
     },
     "invitations": {
       "title": "Preaching invitations",
@@ -3891,6 +3893,94 @@
       "none": "No shared agenda",
       "noneBody": "When a pastor shares an agenda with you, it appears here.",
       "preview": "Preview: agendas will open once the app is connected."
+    },
+    "tabs": {
+      "calls": "To call back",
+      "programme": "Year programme",
+      "agenda": "My agenda",
+      "preaching": "Preaching"
+    },
+    "calls": {
+      "title": "My reminders",
+      "newTitle": "Who do you need to call back?",
+      "private": "Only you see this list. A name is enough.",
+      "name": "Name",
+      "namePlaceholder": "Type a name",
+      "phone": "Phone",
+      "reason": "What for?",
+      "reasonPlaceholder": "Prayer, advice…",
+      "reasons": {
+        "prayer": "Prayer",
+        "advice": "Advice",
+        "visit": "Visit",
+        "news": "See how they are"
+      },
+      "when": "Call back on",
+      "todayShort": "Today",
+      "tomorrow": "Tomorrow",
+      "time": "Time",
+      "optional": "(optional)",
+      "add": "Add to my list",
+      "save": "Save",
+      "pick": "People of the church",
+      "none": "Nobody to call back. Add a name when someone calls and you can’t answer right away.",
+      "late": "Late",
+      "today": "Today",
+      "later": "Later",
+      "lateBy": "{count, plural, one {# day late} other {# days late}}",
+      "at": "at {time}",
+      "noDetail": "Today",
+      "call": "Call",
+      "done": "Done",
+      "postpone": "Move to tomorrow",
+      "more": "Edit and more",
+      "ring": "Ring on my phone",
+      "ringTitle": "Call {name}",
+      "note": "Write a pastor’s note",
+      "remove": "Delete",
+      "removeConfirm": "Delete the reminder for {name}?",
+      "doneList": "{count, plural, one {# call made this month} other {# calls made this month}}",
+      "calledOn": "Done on {date}",
+      "again": "Call again"
+    },
+    "programme": {
+      "newTitle": "Add to the programme",
+      "newBody": "A seminar, a retreat, a feast: a name and a date are enough.",
+      "title": "Programme {year}",
+      "body": "The same programme as in Activities: what you write here appears there.",
+      "years": "Years",
+      "name": "Name",
+      "namePlaceholder": "Couples’ seminar",
+      "kind": "Type",
+      "to": "End",
+      "toHelper": "Empty: one day only.",
+      "theme": "Theme",
+      "speakers": "Speaker(s)",
+      "speakersHelper": "Several speakers: separate them with a comma.",
+      "place": "Place",
+      "branch": "Local church",
+      "more": "Other details",
+      "optional": "(optional)",
+      "add": "Add to the programme",
+      "save": "Save",
+      "none": "Nothing planned this year. Add a first date above.",
+      "noneRead": "Nothing planned this year.",
+      "themeLine": "Theme: {theme}",
+      "speakersLine": "Speaker(s): {names}",
+      "states": {
+        "ongoing": "Under way",
+        "ended": "Over",
+        "done": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "datesToConfirm": "Dates to confirm",
+      "proposed": "To approve",
+      "edit": "Edit",
+      "full": "Budget, team and preparation",
+      "remove": "Delete",
+      "removeConfirm": "Delete “{name}” from the programme?",
+      "soon": "On the church’s programme these days",
+      "from": "Start"
     }
   },
   "finance": {
@@ -11923,13 +12013,13 @@
         "tip": "The sheet stays with the pastor who receives and the senior pastor. Notes are read by all the pastors of the church."
       },
       "planning": {
-        "title": "Pastoral planning",
-        "purpose": "The pastor’s diary, the year plan and the preaching schedule.",
+        "title": "Pastor’s agenda",
+        "purpose": "Your memory aid for calling people back, the year’s programme, your appointments and the preaching.",
         "steps": [
-          "“Add an entry” to your diary.",
-          "“Share” your agenda with the person you choose, and decide what they see.",
-          "“Schedule a sermon” for a Sunday.",
-          "“Start a draft” to prepare a message."
+          "To call back: write the name and the day. “Call”, then “Done”.",
+          "Year programme: add a seminar with its dates, theme and speaker.",
+          "My agenda: your appointments, to share with the person you choose.",
+          "Preaching: who preaches, invitations and your drafts."
         ]
       },
       "planningItem": {

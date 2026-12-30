@@ -13,21 +13,23 @@ interface TodoData {
 }
 
 /** Personal to-do and first-steps facts, plus what waits in the divisions this person follows. */
-export async function loadHomeHelp(access: MembersAccess) {
+export async function loadHomeHelp(access: MembersAccess, churchToday: string) {
   if (!access.supabase || !access.organizationId) return null;
   const today = new Date().toISOString().slice(0, 10);
   const from = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-  const [todo, board, entrusted] = await Promise.all([
+  const [todo, board, entrusted, calls] = await Promise.all([
     access.supabase.rpc("my_todo", { p_organization_id: access.organizationId }),
     access.supabase.rpc("gov_dashboard", { p_organization_id: access.organizationId, p_branch_id: null, p_from: from, p_to: today }),
     access.supabase.rpc("my_entrusted", { p_organization_id: access.organizationId }),
+    // The pastor's own list; empty for everybody else.
+    access.can("planning.calendar") ? access.supabase.from("pastor_call_reminders").select("id", { count: "exact", head: true }).eq("organization_id", access.organizationId).is("done_at", null).lte("call_on", churchToday) : null,
   ]);
   if (todo.error || !todo.data) return null;
   const attention = Array.isArray((board.data as { attention?: unknown } | null)?.attention)
     ? ((board.data as { attention: { key: string; count: number | string; href: string }[] }).attention)
     : [];
   const waiting = (Array.isArray(entrusted.data) ? (entrusted.data as { status: string }[]) : []).filter((row) => row.status === "open").length;
-  return { todo: todo.data as unknown as TodoData, attention, entrusted: waiting };
+  return { todo: todo.data as unknown as TodoData, attention, entrusted: waiting, calls: calls?.count ?? 0 };
 }
 
 type FirstStep = { key: string; fact: string; href: string };
@@ -51,7 +53,7 @@ export function firstStepsFor(held: ReadonlySet<string>, leadsDepartment: boolea
       list: "pastor",
       steps: [
         { key: "interview", fact: "interview", href: "/app/care/appointments/new" },
-        { key: "preaching", fact: "preaching", href: "/app/planning" },
+        { key: "preaching", fact: "preaching", href: "/app/planning?v=preaching" },
         { key: "readingPlan", fact: "reading_plan", href: "/app/reading" },
         { key: "service", fact: "service", href: "/app/attendance" },
       ],
@@ -93,6 +95,7 @@ export function firstStepsFor(held: ReadonlySet<string>, leadsDepartment: boolea
 export async function TodoCard({ data, celebrations }: { data: NonNullable<Awaited<ReturnType<typeof loadHomeHelp>>>; celebrations: number }) {
   const [t, g] = await Promise.all([getTranslations("dashboard.todo"), getTranslations("governance.attention")]);
   const rows: { key: string; label: string; count: string; href: string }[] = [];
+  if (data.calls > 0) rows.push({ key: "calls", label: t("calls"), count: String(data.calls), href: "/app/planning?v=calls" });
   if (data.todo.interviews_due > 0) rows.push({ key: "interviews", label: t("interviews"), count: String(data.todo.interviews_due), href: "/app/care/appointments" });
   if (data.entrusted > 0) rows.push({ key: "entrusted", label: t("entrusted"), count: String(data.entrusted), href: "/me/entrusted" });
   if (data.todo.my_tasks > 0) rows.push({ key: "tasks", label: t("tasks"), count: String(data.todo.my_tasks), href: "/me" });

@@ -75,3 +75,26 @@ export async function loadSermonDraft(access: MembersAccess, draftId: string) {
   ]);
   return draft ? { ...draft, versions: versions ?? [] } : null;
 }
+
+/** The pastor's own list of people to call back; the calls made are kept a month on the page. */
+export async function loadCalls(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const { data, error } = await access.supabase
+    .from("pastor_call_reminders")
+    .select("id, person_id, name, phone, reason, call_on, call_at, done_at")
+    .eq("organization_id", access.organizationId)
+    .or(`done_at.is.null,done_at.gte.${since}`)
+    .order("call_on")
+    .limit(500);
+  // An empty list would say "nobody to call": better the error page.
+  if (error) throw new Error(`calls: ${error.code}`);
+  return data ?? [];
+}
+
+/** Names proposed while the pastor types, with the number to call. */
+export async function loadContacts(access: MembersAccess) {
+  if (!access.supabase || !access.organizationId) return [];
+  const { data } = await access.supabase.from("persons").select("id, first_name, last_name, other_names, phone").eq("organization_id", access.organizationId).is("archived_at", null).order("last_name").order("first_name").limit(1000);
+  return (data ?? []).map((row) => ({ id: row.id, name: displayName({ firstName: row.first_name, lastName: row.last_name, otherNames: row.other_names }), phone: row.phone ?? "" }));
+}

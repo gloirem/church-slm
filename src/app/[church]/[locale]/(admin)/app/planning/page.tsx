@@ -3,11 +3,14 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { cn } from "@/components/ui/cn";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { addDays, defaultYear, yearOf } from "@/modules/activities/model";
+import { editsCalendar, loadActivities, loadActivityParts, seesCalendar } from "@/modules/activities/queries";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
@@ -24,12 +27,16 @@ import {
   setPreachingStatus,
   updateYearPlan,
 } from "@/modules/planning/actions";
-import { INVITATION_STATUSES, OPEN_INVITATION, SLOT_STATUSES, statusesFor } from "@/modules/planning/model";
+import { CallsPanel } from "@/modules/planning/calls-panel";
+import { ChurchDays, ProgrammePanel } from "@/modules/planning/programme-panel";
+import { INVITATION_STATUSES, OPEN_INVITATION, PLANNING_TABS, SLOT_STATUSES, statusesFor, type PlanningTab } from "@/modules/planning/model";
 import { CalendarPanel } from "@/modules/planning/calendar-panel";
 import { SharePanel } from "@/modules/planning/share-panel";
-import { loadCalendars, loadPlanning, loadSermonDrafts } from "@/modules/planning/queries";
+import { loadCalendars, loadCalls, loadContacts, loadPlanning, loadSermonDrafts } from "@/modules/planning/queries";
 import { todayIn } from "@/modules/reading/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
+
+type Props = PageProps<"/[church]/[locale]/app/planning">;
 
 export const instant = false;
 
@@ -38,9 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-/** Pastoral planning: the pastor's agenda, the year, who preaches when, invitations, sermon drafts. */
-export default async function PlanningPage() {
-  const [church, locale, t, formLabels] = await Promise.all([getCurrentChurch(), getCurrentLocale(), getTranslations("planning"), getFormLabels()]);
+/** Pastoral planning, one part at a time: who to call back, the year, the agenda, the preaching. */
+export default async function PlanningPage({ searchParams }: Props) {
+  const [query, church, locale, t, formLabels] = await Promise.all([searchParams, getCurrentChurch(), getCurrentLocale(), getTranslations("planning"), getFormLabels()]);
   const access = await getMembersAccess(church.slug);
   if (!access.connected) return access.can("planning.view") || access.can("planning.calendar") ? <Notice tone="info">{t("preview")}</Notice> : <NoAccess />;
   await connection();
@@ -50,13 +57,29 @@ export default async function PlanningPage() {
   const canView = access.can("planning.view");
   const canManage = access.can("planning.manage");
   const canDraft = access.can("sermons.draft");
-  const [agenda, planning, drafts, people] = await Promise.all([
-    loadCalendars(access, from, to),
-    canView ? loadPlanning(access, today) : null,
-    canDraft ? loadSermonDrafts(access) : [],
-    canManage ? loadPeople(access) : [],
+  const keepsAgenda = access.can("planning.calendar");
+  const seesYear = canView || seesCalendar(access);
+  const [agenda, calls] = await Promise.all([loadCalendars(access, from, to), keepsAgenda ? loadCalls(access) : []]);
+  const open: Record<PlanningTab, boolean> = { calls: keepsAgenda, programme: seesYear, agenda: agenda.calendars.length > 0, preaching: canView || canDraft };
+  const tabs = PLANNING_TABS.filter((key) => open[key]);
+  if (tabs.length === 0) return <NoAccess />;
+  const asked = Array.isArray(query.v) ? query.v[0] : query.v;
+  const tab = tabs.find((key) => key === asked) ?? tabs[0];
+  const [planning, drafts, people, contacts, activities] = await Promise.all([
+    canView && (tab === "preaching" || tab === "programme") ? loadPlanning(access, today) : null,
+    canDraft && tab === "preaching" ? loadSermonDrafts(access) : [],
+    canManage && tab === "preaching" ? loadPeople(access) : [],
+    tab === "calls" ? loadContacts(access) : [],
+    seesCalendar(access) && (tab === "programme" || tab === "agenda") ? loadActivities(access) : [],
   ]);
-  if (agenda.calendars.length === 0 && !canView && !canDraft) return <NoAccess />;
+  const thisYear = Number(today.slice(0, 4));
+  const years = [...new Set([thisYear, thisYear + 1, ...activities.map(yearOf)])].sort();
+  const askedYear = Number(Array.isArray(query.y) ? query.y[0] : query.y);
+  const year = years.includes(askedYear) ? askedYear : defaultYear(today, activities.map(yearOf));
+  const ofYear = activities.filter((row) => yearOf(row) === year);
+  const { speakers } = await loadActivityParts(access, tab === "programme" ? ofYear.map((row) => row.id) : []);
+  const editBranches = access.branches.filter((branch) => ["events.manage", "events.approve"].some((code) => access.branchesFor(code as "events.manage").some((row) => row.id === branch.id)));
+  const waiting = calls.filter((row) => !row.done_at && row.call_on <= today).length;
   const manageBranches = access.branchesFor("planning.manage");
   const orgManager = manageBranches.length === access.branches.length && canManage;
   const branchName = new Map(access.branches.map((branch) => [branch.id, branch.name]));
@@ -67,11 +90,25 @@ export default async function PlanningPage() {
     <>
       <PageHeader title={t("title")} description={t("description")} />
 
-      {agenda.calendars.map((calendar) => <CalendarPanel key={calendar.ownerId} calendar={calendar} locale={locale} timeZone={church.timeZone} today={today} formLabels={formLabels} />)}
+      <nav aria-label={t("title")} className="flex flex-wrap gap-2 print:hidden">
+        {tabs.map((key) => (
+          <Link key={key} href={`/app/planning?v=${key}`} aria-current={key === tab ? "page" : undefined} className={cn("flex min-h-11 items-center gap-2 rounded-full border-[1.5px] px-4 text-body-sm font-bold", key === tab ? "border-transparent text-white" : "border-neutral-300 bg-neutral-0 text-neutral-800 hover:bg-neutral-50")} style={key === tab ? { background: "var(--button-fill)" } : undefined}>
+            {t(`tabs.${key}`)}
+            {key === "calls" && waiting > 0 && <span className="rounded-full bg-danger px-2 text-caption text-white">{waiting}</span>}
+          </Link>
+        ))}
+      </nav>
 
-      {ownCalendar && <SharePanel entries={ownCalendar.entries} shares={agenda.shares} accounts={agenda.accounts} me={access.userId ?? null} church={church} locale={locale} today={today} formLabels={formLabels} />}
+      {tab === "calls" && <CallsPanel calls={calls} contacts={contacts} today={today} locale={locale} timeZone={church.timeZone} canNote={access.can("care.appointments.manage") || access.can("care.interviews.all")} formLabels={formLabels} />}
 
-      {planning && (
+      {tab === "programme" && seesCalendar(access) && <ProgrammePanel activities={ofYear} speakers={speakers} year={year} years={years} today={today} branches={editsCalendar(access) ? editBranches : []} locale={locale} formLabels={formLabels} />}
+
+      {tab === "agenda" && <ChurchDays activities={activities.filter((row) => row.status !== "cancelled" && row.starts_on <= addDays(today, 20) && row.ends_on >= today)} locale={locale} />}
+      {tab === "agenda" && agenda.calendars.map((calendar) => <CalendarPanel key={calendar.ownerId} calendar={calendar} locale={locale} timeZone={church.timeZone} today={today} formLabels={formLabels} />)}
+
+      {tab === "agenda" && ownCalendar && <SharePanel entries={ownCalendar.entries} shares={agenda.shares} accounts={agenda.accounts} me={access.userId ?? null} church={church} locale={locale} today={today} formLabels={formLabels} />}
+
+      {planning && tab === "preaching" && (
         <Panel title={t("schedule.title")} description={t("schedule.body")}>
           {planning.slots.length === 0 ? (
             <p className="text-body-sm text-neutral-600">{t("schedule.none")}</p>
@@ -166,8 +203,11 @@ export default async function PlanningPage() {
         </Panel>
       )}
 
-      {planning &&
-        planning.plans.map((plan) => (
+      {planning && tab === "programme" && (orgManager || planning.plans.length > 0) && (
+        <details className="rounded-[24px] border border-neutral-200 bg-neutral-0 p-4 md:p-6">
+          <summary className="flex min-h-11 cursor-pointer items-center text-body font-semibold text-neutral-900">{t("year.folded")}</summary>
+          <div className="mt-4 flex flex-col gap-6">
+          {planning.plans.map((plan) => (
           <Panel key={plan.id} title={t("year.title", { year: plan.year, theme: plan.theme })} description={plan.objectives ?? undefined}>
             <div>
               <Badge tone={plan.status === "approved" ? "success" : "info"}>{t(plan.status === "approved" ? "year.approved" : "year.draft")}</Badge>
@@ -216,8 +256,8 @@ export default async function PlanningPage() {
               </div>
             )}
           </Panel>
-        ))}
-      {planning && orgManager && (
+          ))}
+          {orgManager && (
         <Panel title={t("year.create")}>
           <ActionForm action={createYearPlan} labels={formLabels} submitLabel={t("year.createSubmit")} connected resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-4">
@@ -230,8 +270,11 @@ export default async function PlanningPage() {
           </ActionForm>
         </Panel>
       )}
+          </div>
+        </details>
+      )}
 
-      {planning && (orgManager || planning.invitations.length > 0) && (
+      {planning && tab === "preaching" && (orgManager || planning.invitations.length > 0) && (
         <Panel title={t("invitations.title")} description={t("invitations.body")}>
           {planning.invitations.length === 0 ? (
             <p className="text-body-sm text-neutral-600">{t("invitations.none")}</p>
@@ -296,7 +339,7 @@ export default async function PlanningPage() {
         </Panel>
       )}
 
-      {canDraft && (
+      {canDraft && tab === "preaching" && (
         <Panel title={t("drafts.title")} description={t("drafts.body")}>
           {drafts.length === 0 ? (
             <p className="text-body-sm text-neutral-600">{t("drafts.none")}</p>

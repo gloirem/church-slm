@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isAdminRoute } from "@/modules/admin/sections";
-import { agendaText, groupByDay, speakingMinutes, statusesFor } from "./model";
+import { agendaText, groupByDay, speakingMinutes, statusesFor, callFile, sortCalls, speakerNames } from "./model";
 
 describe("planning helpers", () => {
   it("groups an agenda by the church's own day", () => {
@@ -47,5 +47,23 @@ describe("the agenda as a message", () => {
   it("says only busy when asked, and says so when nothing is planned", () => {
     expect(agendaText(rows, { ...base, busyOnly: true })).not.toContain("Conseil");
     expect(agendaText([], { ...base, busyOnly: false })).toBe("Agenda\n\nRien");
+  });
+});
+
+describe("people to call back", () => {
+  const row = { id: "1", person_id: null, name: "Maman Test", phone: "0990 000 000", reason: null, call_on: "2027-01-05", call_at: "15:30:00", done_at: null };
+  it("puts the forgotten first and keeps the calls made apart", () => {
+    const sorted = sortCalls([{ ...row, id: "a", call_on: "2027-01-06" }, row, { ...row, id: "b", call_on: "2027-01-04" }, { ...row, id: "c", done_at: "2027-01-03T10:00:00Z" }], "2027-01-05");
+    expect([sorted.late, sorted.today, sorted.later, sorted.done].map((list) => list.map((entry) => entry.id))).toEqual([["b"], ["1"], ["a"], ["c"]]);
+  });
+  it("writes a reminder that rings on the phone", () => {
+    const file = callFile(row, "Appeler Maman Test, prière");
+    expect(file).toContain("DTSTART:20270105T153000");
+    expect(file).toContain("SUMMARY:Appeler Maman Test\\, prière");
+    expect(file).toContain("BEGIN:VALARM");
+    expect(callFile({ ...row, call_at: null }, "x")).toContain("DTSTART:20270105T090000");
+  });
+  it("reads several speakers from one box", () => {
+    expect(speakerNames("Pasteur A, Pasteur B\n Pasteur A ;")).toEqual(["Pasteur A", "Pasteur B"]);
   });
 });
