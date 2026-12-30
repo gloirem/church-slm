@@ -5,7 +5,7 @@ import { personKey } from "./people";
 
 interface PersonBits { first_name: string; last_name: string; other_names: string | null; phone: string | null }
 
-export interface NeedPerson { id: string; need_id: string; person_id: string | null; external_name: string | null; status: string; resolved_on: string | null; person: PersonBits | null }
+export interface NeedPerson { id: string; branch_id: string; need_id: string; person_id: string | null; external_name: string | null; status: string; resolved_on: string | null; person: PersonBits | null }
 export interface Need { id: string; name: string; name_key: string; created_by: string | null; people: NeedPerson[] }
 export interface Account { id: string; name: string; phone: string | null; staff: boolean }
 export interface News { id: string; assignment_id: string; author_profile_id: string; author_name: string; body: string; created_at: string }
@@ -22,7 +22,7 @@ export async function loadNeeds(access: MembersAccess): Promise<Need[]> {
   if (!access.supabase || !access.organizationId) return [];
   const [needs, people] = await Promise.all([
     access.supabase.from("pastoral_needs").select("id, name, name_key, created_by").eq("organization_id", access.organizationId).order("name"),
-    access.supabase.from("pastoral_need_people").select(`id, need_id, person_id, external_name, status, resolved_on, ${PERSON}`).eq("organization_id", access.organizationId).order("created_at").limit(2000),
+    access.supabase.from("pastoral_need_people").select(`id, branch_id, need_id, person_id, external_name, status, resolved_on, ${PERSON}`).eq("organization_id", access.organizationId).order("created_at").limit(2000),
   ]);
   if (needs.error || people.error) console.error("[needs]", needs.error?.message ?? people.error?.message);
   const rows = (people.data ?? []) as unknown as NeedPerson[];

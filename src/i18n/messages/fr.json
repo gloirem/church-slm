@@ -12585,7 +12585,7 @@
           "Une note avec un besoin range la personne dans son groupe toute seule.",
           "Pour en ajouter plusieurs d’un coup, choisissez le besoin et cochez les noms.",
           "Ouvrez un groupe pour le confier en entier à quelqu’un.",
-          "« Marquer résolu » quand la situation est réglée."
+          "Quand un besoin est réglé et qu’un autre commence, écrivez une nouvelle note et cochez l’ancien besoin : la personne change de groupe, ses notes restent."
         ]
       },
       "interviewEntrusted": {

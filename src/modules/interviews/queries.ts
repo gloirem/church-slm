@@ -57,19 +57,28 @@ export interface CommentRow {
   author_profile_id: string | null;
   created_at: string;
   person: { first_name: string; last_name: string; other_names: string | null; phone: string | null } | null;
+  /** What the note said before each correction. */
+  versions: { id: string; label: string; body: string; replaced_at: string }[];
 }
 
-/** The pastors' comments this reader may see (pastors of the church, senior pastor). */
+/** The pastors' comments this reader may see (pastors of the church, senior pastor), the last written first. */
 export async function loadComments(access: MembersAccess): Promise<CommentRow[]> {
   if (!access.supabase || !access.organizationId) return [];
-  const { data, error } = await access.supabase
-    .from("pastoral_comments")
-    .select("id, branch_id, person_id, external_name, comment_on, label, body, interview_id, author_name, author_profile_id, created_at, person:persons(first_name, last_name, other_names, phone)")
-    .eq("organization_id", access.organizationId)
-    .order("comment_on", { ascending: false })
-    .limit(2000);
-  if (error) console.error("[interview comments]", error.code, error.message);
-  return (data ?? []) as unknown as CommentRow[];
+  const [notes, versions] = await Promise.all([
+    access.supabase
+      .from("pastoral_comments")
+      .select("id, branch_id, person_id, external_name, comment_on, label, body, interview_id, author_name, author_profile_id, created_at, person:persons(first_name, last_name, other_names, phone)")
+      .eq("organization_id", access.organizationId)
+      .order("comment_on", { ascending: false })
+      // Two notes of the same day: the last one written comes first.
+      .order("created_at", { ascending: false })
+      .limit(2000),
+    access.supabase.from("pastoral_comment_versions").select("id, comment_id, label, body, replaced_at").eq("organization_id", access.organizationId).order("replaced_at", { ascending: false }).limit(2000),
+  ]);
+  // An empty list would read as "no note": better the error page than a wrong answer about somebody.
+  if (notes.error) throw new Error(`pastoral notes: ${notes.error.code}`);
+  if (versions.error) console.error("[note versions]", versions.error.code, versions.error.message);
+  return ((notes.data ?? []) as unknown as Omit<CommentRow, "versions">[]).map((note) => ({ ...note, versions: (versions.data ?? []).filter((version) => version.comment_id === note.id) }));
 }
 
 /** The pastors the form offers, as in 7.5. */

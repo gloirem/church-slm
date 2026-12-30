@@ -13,10 +13,11 @@ import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { groupPeople as addToNeed, leaveNeed, removeNeed, renameNeed } from "@/modules/interviews/followup-actions";
 import { NeedField, PeoplePicker, type PickOption } from "@/modules/interviews/followup-client";
 import { isLate, personValue } from "@/modules/interviews/followup-model";
-import { loadAccounts, loadAssignments, loadNeeds, type Need } from "@/modules/interviews/followup-queries";
-import { AssignmentCard, CARE, CareTabs, EntrustForm, NeedState, personPage } from "@/modules/interviews/followup-views";
+import { loadAccounts, loadAssignments, loadNeeds, type Need, type NeedPerson } from "@/modules/interviews/followup-queries";
+import { AssignmentCard, CARE, CareTabs, EntrustForm, NeedState, NoteForm, NoteList, personPage, placesOf } from "@/modules/interviews/followup-views";
 import { fdate } from "@/modules/interviews/model";
 import { groupPeople, personKey } from "@/modules/interviews/people";
+import { AutoRefresh } from "@/modules/interviews/auto-refresh";
 import { interviewName, loadComments, loadInterviews } from "@/modules/interviews/queries";
 import { getMembersAccess } from "@/modules/members/access";
 import { todayIn } from "@/modules/members/celebrations";
@@ -60,40 +61,66 @@ export default async function NeedsPage({ searchParams }: Props) {
     const inside = new Set(selected.people.map((row) => personKey(row)));
     const entrusted = assignments.filter((row) => row.need_id === selected.id);
     const free = options.filter((option) => !inside.has(option.value.startsWith("m:") ? option.value : personKey({ person_id: null, external_name: option.value.slice(2) })));
-    const lastNote = (key: string) => comments.find((note) => personKey(note) === key);
+    const notesOf = (key: string) => comments.filter((note) => personKey(note) === key);
+    const settled = selected.people.filter((row) => row.status !== "open");
+    const byName = (a: NeedPerson, b: NeedPerson) => interviewName(a).localeCompare(interviewName(b));
+    const card = (row: NeedPerson) => {
+                    const notes = notesOf(personKey(row));
+                    const carer = assignments.find((entry) => entry.status === "open" && personKey(entry) === personKey(row));
+                    return (
+                      <li key={row.id} className="flex flex-col gap-2 py-4 first:pt-0">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <Link href={personPage(row)} className="text-body font-semibold text-neutral-900 hover:underline">{interviewName(row)}</Link>
+                          <p className="flex flex-wrap items-center gap-1.5 text-body-sm text-neutral-700">
+                            {row.status === "resolved" && <Badge tone="success">Réglé le {fdate(row.resolved_on)}</Badge>}
+                            {carer && <Badge tone={isLate(carer, today) ? "danger" : "info"}>Confié à {carer.assignee}</Badge>}
+                            {placesOf(row, needs).filter((place) => place.need.id !== selected.id && place.row.status === "open").map((place) => <Link key={place.need.id} href={`${CARE}/needs?n=${place.need.id}`} className="text-body-sm font-medium text-link underline">Suivi aussi pour : {place.need.name}</Link>)}
+                            {row.person?.phone && <a href={`tel:${row.person.phone.replace(/[^\d+]/g, "")}`} className="flex min-h-9 items-center text-link">{row.person.phone}</a>}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap gap-1">
+                          <NeedState row={row} formLabels={formLabels} />
+                          <ActionForm action={leaveNeed.bind(null, row.id)} labels={formLabels} submitLabel={`Retirer ${interviewName(row)} du groupe`} icon="close" iconOnly variant="ghost" confirm={`Retirer ${interviewName(row)} du groupe « ${selected.name} » ? Ses notes restent.`} connected quiet />
+                        </div>
+                        </div>
+                        {notes.length > 0 ? (
+                          <div className="rounded-xl bg-neutral-50 px-4">
+                            <NoteList notes={notes} needs={needs} accounts={accounts} today={today} timeZone={church.timeZone} me={me} canEditAll={seesAll} formLabels={formLabels} open={3} />
+                          </div>
+                        ) : (
+                          <p className="text-body-sm text-neutral-600">Aucune note pour l’instant.</p>
+                        )}
+                        <details>
+                          <summary className="flex min-h-11 w-max cursor-pointer items-center text-body-sm font-semibold text-link">+ Ajouter une note</summary>
+                          <div className="mt-2">
+                            <NoteForm who={row} branchId={row.branch_id} need={selected.name} needs={needs} today={today} formLabels={formLabels} id={row.id} />
+                          </div>
+                        </details>
+                      </li>
+                    );
+                  };
     return (
       <>
+        <AutoRefresh seconds={60} />
         <Link href={`${CARE}/needs`} className="flex min-h-11 w-max items-center text-body-sm font-semibold text-link underline underline-offset-4">← Tous les groupes</Link>
-        <PageHeader title={selected.name} description={`${plural(current.length, "personne suivie", "personnes suivies")}${selected.people.length > current.length ? `, ${plural(selected.people.length - current.length, "situation résolue", "situations résolues")}` : ""}. Visible par les pasteurs seulement.`} />
+        <PageHeader title={selected.name} description={`${plural(current.length, "personne suivie", "personnes suivies")}${selected.people.length > current.length ? `, ${plural(selected.people.length - current.length, "situation réglée", "situations réglées")}` : ""}. Visible par les pasteurs seulement.`} />
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] [&>*]:min-w-0">
           <div className="flex flex-col gap-6">
             <Panel title="Personnes du groupe">
               {selected.people.length === 0 ? (
                 <p className="text-body-sm text-neutral-600">Personne dans ce groupe. Ajoutez quelqu’un ci-dessous.</p>
               ) : (
-                <ul className="flex flex-col divide-y divide-neutral-200">
-                  {[...selected.people].sort((a, b) => a.status.localeCompare(b.status) || interviewName(a).localeCompare(interviewName(b))).map((row) => {
-                    const note = lastNote(personKey(row));
-                    const carer = assignments.find((entry) => entry.status === "open" && personKey(entry) === personKey(row));
-                    return (
-                      <li key={row.id} className="flex flex-col gap-2 py-3 first:pt-0 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
-                          <Link href={personPage(row)} className="text-body font-semibold text-neutral-900 hover:underline">{interviewName(row)}</Link>
-                          <p className="flex flex-wrap items-center gap-1.5 text-body-sm text-neutral-700">
-                            {row.status === "resolved" && <Badge tone="success">Résolu le {fdate(row.resolved_on)}</Badge>}
-                            {carer && <Badge tone={isLate(carer, today) ? "danger" : "info"}>Confié à {carer.assignee}</Badge>}
-                            {row.person?.phone && <a href={`tel:${row.person.phone.replace(/[^\d+]/g, "")}`} className="flex min-h-9 items-center text-link">{row.person.phone}</a>}
-                          </p>
-                          {note && <p className="line-clamp-2 text-body-sm text-neutral-600">{fdate(note.comment_on)} : {note.body}</p>}
-                        </div>
-                        <div className="flex shrink-0 flex-wrap gap-1">
-                          <NeedState row={row} formLabels={formLabels} />
-                          <ActionForm action={leaveNeed.bind(null, row.id)} labels={formLabels} submitLabel={`Retirer ${interviewName(row)} du groupe`} icon="close" iconOnly variant="ghost" confirm={`Retirer ${interviewName(row)} du groupe « ${selected.name} » ? Ses notes restent.`} connected quiet />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <>
+                  {current.length === 0 && <p className="text-body-sm text-neutral-600">Personne à suivre en ce moment.</p>}
+                  <ul className="flex flex-col divide-y divide-neutral-200">{current.sort(byName).map(card)}</ul>
+                  {settled.length > 0 && (
+                    <details className="border-t border-neutral-200 pt-2" open={current.length === 0}>
+                      <summary className="flex min-h-11 cursor-pointer items-center text-body-sm font-semibold text-link">{plural(settled.length, "situation réglée", "situations réglées")}</summary>
+                      <ul className="flex flex-col divide-y divide-neutral-200">{settled.sort(byName).map(card)}</ul>
+                    </details>
+                  )}
+                </>
               )}
             </Panel>
             {entrusted.length > 0 && (
@@ -155,7 +182,7 @@ export default async function NeedsPage({ searchParams }: Props) {
                   <span className="line-clamp-2 text-body-sm text-neutral-700">{people.length ? people.slice(0, 4).map((row) => interviewName(row)).join(", ") + (people.length > 4 ? "…" : "") : "Personne à suivre en ce moment."}</span>
                   <span className="mt-auto flex flex-wrap gap-1.5 pt-1">
                     {people.length > 0 && (alone > 0 ? <Badge tone="warning">{plural(alone, "à confier", "à confier")}</Badge> : <Badge tone="info">Toutes confiées</Badge>)}
-                    {need.people.length > people.length && <Badge tone="success">{plural(need.people.length - people.length, "résolue", "résolues")}</Badge>}
+                    {need.people.length > people.length && <Badge tone="success">{plural(need.people.length - people.length, "réglée", "réglées")}</Badge>}
                   </span>
                 </Link>
               </li>

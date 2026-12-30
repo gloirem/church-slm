@@ -13343,6 +13343,14 @@ export type Database = {
           { foreignKeyName: "pastoral_comments_organization_id_person_id_fkey"; columns: ["organization_id", "person_id"]; isOneToOne: false; referencedRelation: "persons"; referencedColumns: ["organization_id", "id"] }
         ]
       }
+      pastoral_comment_versions: {
+        Row: { id: string; organization_id: string; comment_id: string; comment_on: string; label: string; body: string; replaced_at: string }
+        Insert: { id?: string; organization_id: string; comment_id: string; comment_on: string; label: string; body: string; replaced_at?: string }
+        Update: { id?: string; organization_id?: string; comment_id?: string; comment_on?: string; label?: string; body?: string; replaced_at?: string }
+        Relationships: [
+          { foreignKeyName: "pastoral_comment_versions_comment_id_fkey"; columns: ["comment_id"]; isOneToOne: false; referencedRelation: "pastoral_comments"; referencedColumns: ["id"] }
+        ]
+      }
       pastoral_needs: {
         Row: { id: string; organization_id: string; name: string; name_key: string; created_at: string; updated_at: string; created_by: string | null; updated_by: string | null }
         Insert: { id?: string; organization_id: string; name: string; name_key: string; created_at?: string; updated_at?: string; created_by?: string | null; updated_by?: string | null }
@@ -14545,6 +14553,7 @@ export type Database = {
       }
       public_member_form: { Args: { p_organization_slug: string }; Returns: Json }
       request_password_mail: { Args: { p_organization_slug: string; p_email: string }; Returns: string }
+      save_pastoral_note: { Args: { p_id: string | null; p: Json; p_settled?: string[] }; Returns: string }
       request_account: { Args: { p_organization_slug: string; p: Json }; Returns: string }
       account_requests_waiting: { Args: { p_organization_id: string }; Returns: Json }
       mark_account_request: { Args: { p_id: string; p_close: boolean }; Returns: undefined }

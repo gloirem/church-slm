@@ -132,7 +132,7 @@ export function AssignmentCard({ row, today, formLabels, link, canWithdraw, need
 /** Someone's place in a need: followed, or resolved. */
 export function NeedState({ row, formLabels }: { row: NeedPerson; formLabels: ActionFormLabels }) {
   return row.status === "open" ? (
-    <ActionForm action={setNeedStatus.bind(null, row.id, "resolved")} labels={formLabels} submitLabel="Marquer résolu" variant="ghost" connected quiet />
+    <ActionForm action={setNeedStatus.bind(null, row.id, "resolved")} labels={formLabels} submitLabel="Besoin réglé" variant="secondary" connected quiet />
   ) : (
     <ActionForm action={setNeedStatus.bind(null, row.id, "open")} labels={formLabels} submitLabel="Reprendre le suivi" variant="ghost" connected quiet />
   );
@@ -145,57 +145,112 @@ const Section = ({ id, title, count, children }: { id: string; title: string; co
   </section>
 );
 
-/** What a pastor writes and decides about one person: notes, needs, and who follows up. On the sheet and on the person's page. */
-export function PersonFollowup({ who, comments, needs, accounts, assignments, branchId, interviewId, today, me, canEditAll, formLabels, link }: {
-  who: { person_id: string | null; external_name: string | null }; comments: CommentRow[]; needs: Need[]; accounts: Account[]; assignments: Assignment[];
-  branchId: string; interviewId?: string; today: string; me: string | null; canEditAll: boolean; formLabels: ActionFormLabels; link: string;
-}) {
-  const names = [...needs].sort((a, b) => b.people.length - a.people.length).map((need) => need.name);
-  const known = JSON.stringify(needs.map((need) => ({ key: need.name_key, text: need.name })));
-  const places = needs.flatMap((need) => need.people.filter((row) => (who.person_id ? row.person_id === who.person_id : !row.person_id && fold(row.external_name) === fold(who.external_name))).map((row) => ({ need, row })));
-  const noteForm = (note?: CommentRow) => (
-    <ActionForm action={note ? updateComment.bind(null, note.id) : addComment} labels={formLabels} submitLabel="Enregistrer la note" connected resetOnSuccess={!note} warnOnLeave={!note}>
+/** The groups a person is in. */
+export const placesOf = (who: { person_id: string | null; external_name: string | null }, needs: Need[]) =>
+  needs.flatMap((need) => need.people.filter((row) => (who.person_id ? row.person_id === who.person_id : !row.person_id && fold(row.external_name) === fold(who.external_name))).map((row) => ({ need, row })));
+
+const byUse = (needs: Need[]) => [...needs].sort((a, b) => b.people.length - a.people.length).map((need) => need.name);
+
+/** A new note on a person, or the correction of one. `need`: already filled in, from the page of a group. */
+export function NoteForm({ who, branchId = "", interviewId, note, need = "", needs, today, formLabels, id = "new" }: { who?: { person_id: string | null; external_name: string | null }; branchId?: string; interviewId?: string; note?: CommentRow; need?: string; needs: Need[]; today: string; formLabels: ActionFormLabels; id?: string }) {
+  const current = placesOf(note ?? who ?? { person_id: null, external_name: null }, needs).filter(({ row }) => row.status === "open");
+  return (
+    <ActionForm action={note ? updateComment.bind(null, note.id) : addComment} labels={formLabels} submitLabel={note ? "Enregistrer la correction" : "Enregistrer la note"} connected resetOnSuccess={!note} warnOnLeave={!note}>
       {!note && (
         <>
-          <input type="hidden" name="person_id" value={who.person_id ?? ""} />
-          <input type="hidden" name="external_name" value={who.person_id ? "" : (who.external_name ?? "")} />
+          <input type="hidden" name="person_id" value={who?.person_id ?? ""} />
+          <input type="hidden" name="external_name" value={who?.person_id ? "" : (who?.external_name ?? "")} />
           <input type="hidden" name="branch_id" value={branchId} />
           <input type="hidden" name="interview_id" value={interviewId ?? ""} />
-          <input type="hidden" name="known" value={known} />
+          <input type="hidden" name="known" value={JSON.stringify(needs.map((row) => ({ key: row.name_key, text: row.name })))} />
         </>
       )}
-      <Textarea id={`nb_${note?.id ?? "new"}`} name="body" rows={note ? 5 : 6} label="Note" placeholder="Ce que la personne partage, ce que vous conseillez, la suite à donner…" defaultValue={note?.body ?? ""} maxLength={4000} required />
-      <NeedField id={`nl_${note?.id ?? "new"}`} name="label" label="Besoin" needs={names} defaultValue={note?.label ?? ""} helper="La personne rejoint d’elle-même le groupe de ce besoin." />
-      <Input id={`nd_${note?.id ?? "new"}`} name="comment_on" type="date" label="Date" defaultValue={note?.comment_on ?? today} required />
+      <Textarea id={`nb_${note?.id ?? id}`} name="body" rows={note ? 5 : 6} label="Note" placeholder="Ce que la personne partage, ce que vous conseillez, la suite à donner…" helper={note ? "Le texte d’avant reste visible sous « Texte d’avant »." : undefined} defaultValue={note?.body ?? ""} maxLength={4000} required />
+      <NeedField id={`nl_${note?.id ?? id}`} name="label" label="Besoin" needs={byUse(needs)} defaultValue={note?.label ?? need} helper="La personne rejoint d’elle-même le groupe de ce besoin." />
+      {current.length > 0 && (
+        <fieldset className="flex flex-col gap-1.5 rounded-xl border border-neutral-200 p-3">
+          <legend className="px-1 text-body-sm font-semibold text-neutral-900">Un besoin est-il réglé ?</legend>
+          {current.map(({ need: known, row }) => (
+            <label key={row.id} className="flex min-h-11 items-center gap-2.5 text-body-sm text-neutral-900">
+              <input type="checkbox" name="settled" value={row.id} className="size-5 shrink-0" />
+              <span>« {known.name} » est réglé</span>
+            </label>
+          ))}
+          <p className="text-body-sm text-neutral-600">La personne passe dans les situations réglées de ce groupe. Ses notes restent.</p>
+        </fieldset>
+      )}
+      <Input id={`nd_${note?.id ?? id}`} name="comment_on" type="date" label="Date" defaultValue={note?.comment_on ?? today} required />
     </ActionForm>
   );
+}
+
+/** Every note on a person, the last written first, each with its need and what it said before a correction. `open`: how many are shown before "Voir les plus anciennes". */
+export function NoteList({ notes, needs, accounts, interviewId, today, timeZone, me, canEditAll, formLabels, open = notes.length }: { notes: CommentRow[]; needs: Need[]; accounts: Account[]; interviewId?: string; today: string; timeZone: string; me: string | null; canEditAll: boolean; formLabels: ActionFormLabels; open?: number }) {
+  const time = new Intl.DateTimeFormat("fr", { timeZone, hour: "2-digit", minute: "2-digit" });
+  const when = new Intl.DateTimeFormat("fr", { timeZone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const item = (note: CommentRow) => (
+    <li key={note.id} className="flex flex-col gap-1.5 border-t border-neutral-200 py-3 first:border-t-0">
+      <div className="flex flex-wrap items-center gap-2 text-caption text-neutral-600">
+        <Badge tone="warning">{needs.find((need) => need.name_key === fold(note.label))?.name ?? note.label}</Badge>
+        {interviewId && note.interview_id === interviewId && <Badge tone="brand">Cet entretien</Badge>}
+        <span>{fdate(note.comment_on)}, écrite à {time.format(new Date(note.created_at))} par {note.author_name || accounts.find((account) => account.id === note.author_profile_id)?.name || "un pasteur"}</span>
+      </div>
+      <p className="text-body-sm whitespace-pre-wrap text-neutral-900">{note.body}</p>
+      {note.versions.length > 0 && (
+        <details>
+          <summary className="flex min-h-9 cursor-pointer items-center text-caption font-semibold text-link">Texte d’avant ({note.versions.length})</summary>
+          <ul className="mt-1 flex flex-col gap-2">
+            {note.versions.map((version) => (
+              <li key={version.id} className="border-l-2 border-neutral-300 pl-3 text-body-sm text-neutral-700">
+                <p className="whitespace-pre-wrap">{version.body}</p>
+                <p className="mt-0.5 text-caption text-neutral-600">{version.label}, corrigée le {when.format(new Date(version.replaced_at))}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {(canEditAll || note.author_profile_id === me) && (
+        <div className="flex flex-wrap items-start gap-2 [&_button]:text-caption">
+          <details className="min-w-0">
+            <summary className="flex min-h-9 cursor-pointer items-center text-caption font-semibold text-link">Corriger</summary>
+            <div className="mt-2"><NoteForm note={note} needs={needs} today={today} formLabels={formLabels} /></div>
+          </details>
+          <ActionForm action={deleteComment.bind(null, note.id)} labels={formLabels} submitLabel="Supprimer" variant="ghost" confirm="Supprimer cette note ?" connected quiet />
+        </div>
+      )}
+    </li>
+  );
+  const older = notes.slice(open);
+  return (
+    <div>
+      <ul className="flex flex-col">{notes.slice(0, open).map(item)}</ul>
+      {older.length > 0 && (
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-center text-body-sm font-semibold text-link">{older.length > 1 ? `Voir les ${older.length} notes plus anciennes` : "Voir la note plus ancienne"}</summary>
+          <ul className="flex flex-col">{older.map(item)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** What a pastor writes and decides about one person: notes, needs, and who follows up. On the sheet and on the person's page. */
+export function PersonFollowup({ who, comments, needs, accounts, assignments, branchId, interviewId, today, me, canEditAll, formLabels, link, timeZone }: {
+  who: { person_id: string | null; external_name: string | null }; comments: CommentRow[]; needs: Need[]; accounts: Account[]; assignments: Assignment[];
+  branchId: string; interviewId?: string; today: string; me: string | null; canEditAll: boolean; formLabels: ActionFormLabels; link: string; timeZone: string;
+}) {
+  const names = [...needs].sort((a, b) => b.people.length - a.people.length).map((need) => need.name);
+  const places = placesOf(who, needs);
   return (
     <>
       <Section id="notes-title" title="Notes du pasteur" count={comments.length}>
         <p className="-mt-2 text-body-sm text-neutral-600">Lues par les pasteurs de l’église seulement.</p>
-        <div id="note">{noteForm()}</div>
+        <div id="note"><NoteForm who={who} branchId={branchId} interviewId={interviewId} needs={needs} today={today} formLabels={formLabels} /></div>
         {comments.length > 0 && (
-          <ul className="flex flex-col">
-            {comments.map((note) => (
-              <li key={note.id} className="flex flex-col gap-1.5 border-t border-neutral-200 py-3">
-                <div className="flex flex-wrap items-center gap-2 text-caption text-neutral-600">
-                  <Badge tone="warning">{needs.find((need) => need.name_key === fold(note.label))?.name ?? note.label}</Badge>
-                  {interviewId && note.interview_id === interviewId && <Badge tone="brand">Cet entretien</Badge>}
-                  <span>{fdate(note.comment_on)}, {note.author_name || "Pasteur"}</span>
-                </div>
-                <p className="text-body-sm whitespace-pre-wrap text-neutral-900">{note.body}</p>
-                {(canEditAll || note.author_profile_id === me) && (
-                  <div className="flex flex-wrap items-start gap-2">
-                    <details className="min-w-0">
-                      <summary className="flex min-h-9 cursor-pointer items-center text-caption font-semibold text-link">Modifier</summary>
-                      <div className="mt-2">{noteForm(note)}</div>
-                    </details>
-                    <ActionForm action={deleteComment.bind(null, note.id)} labels={formLabels} submitLabel="Supprimer" variant="ghost" confirm="Supprimer cette note ?" connected quiet />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="text-body-sm text-neutral-600">Du plus récent au plus ancien. Pour ajouter une information, écrivez une nouvelle note : les précédentes restent.</p>
+            <NoteList notes={comments} needs={needs} accounts={accounts} interviewId={interviewId} today={today} timeZone={timeZone} me={me} canEditAll={canEditAll} formLabels={formLabels} />
+          </>
         )}
       </Section>
 
@@ -208,7 +263,7 @@ export function PersonFollowup({ who, comments, needs, accounts, assignments, br
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0">
                 <span className="min-w-0">
                   <Link href={`${CARE}/needs?n=${need.id}`} target={interviewId ? "_blank" : undefined} className="text-body font-semibold text-neutral-900 hover:underline">{need.name}</Link>
-                  <span className="block text-caption text-neutral-600">{row.status === "resolved" ? `Résolu le ${fdate(row.resolved_on)}` : `${need.people.filter((entry) => entry.status === "open").length} personne(s) suivie(s)`}</span>
+                  <span className="block text-caption text-neutral-600">{row.status === "resolved" ? `Réglé le ${fdate(row.resolved_on)}` : `${need.people.filter((entry) => entry.status === "open").length} personne(s) suivie(s)`}</span>
                 </span>
                 <span className="flex flex-wrap gap-1">
                   <NeedState row={row} formLabels={formLabels} />

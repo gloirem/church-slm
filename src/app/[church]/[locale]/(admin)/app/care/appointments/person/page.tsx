@@ -179,6 +179,7 @@ export default async function InterviewPersonPage({ searchParams }: Props) {
             today={today}
             me={access.userId ?? null}
             canEditAll={canEditAll}
+            timeZone={church.timeZone}
             formLabels={formLabels}
             link={`${requestOrigin(church, host.get("host"))}${localizePath(locale, "/me/entrusted")}`}
           />

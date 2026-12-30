@@ -86,6 +86,9 @@ const commentSchema = z.object({
   body: z.string().trim().min(1, "required").max(4000, "tooLong"),
 });
 
+/** The person's needs ticked as settled in the form of a note. */
+const settled = (formData: FormData) => formData.getAll("settled").map(String).filter((id) => UUID_SCHEMA.safeParse(id).success).slice(0, 50);
+
 /** A pastor's note on a person, with the need it is about; written during an interview, it stays tied to it. */
 export async function addComment(formData: FormData): Promise<ActionResult> {
   const parsed = commentSchema.safeParse({ comment_on: formData.get("comment_on"), label: formData.get("label"), body: formData.get("body") });
@@ -98,16 +101,21 @@ export async function addComment(formData: FormData): Promise<ActionResult> {
   const context = await staffContext();
   if (!context.ok) return context.result;
   const { data: me } = await context.supabase.from("profiles").select("display_name").eq("id", context.userId).maybeSingle();
-  const { error } = await context.supabase.from("pastoral_comments").insert({
-    organization_id: context.organizationId,
-    branch_id: branchId,
-    person_id: UUID_SCHEMA.safeParse(personId).success ? personId : null,
-    external_name: UUID_SCHEMA.safeParse(personId).success ? null : externalName,
-    comment_on: parsed.data.comment_on,
-    label: normaliseLabel(parsed.data.label, JSON.parse(String(formData.get("known") ?? "[]")) as { key: string; text: string }[]),
-    body: parsed.data.body,
-    interview_id: UUID_SCHEMA.safeParse(interviewId).success ? interviewId : null,
-    author_name: (me as { display_name?: string | null } | null)?.display_name ?? null,
+  const member = UUID_SCHEMA.safeParse(personId).success;
+  const { error } = await context.supabase.rpc("save_pastoral_note", {
+    p_id: null,
+    p: {
+      organization_id: context.organizationId,
+      branch_id: branchId,
+      person_id: member ? personId : "",
+      external_name: member ? "" : externalName,
+      comment_on: parsed.data.comment_on,
+      label: normaliseLabel(parsed.data.label, JSON.parse(String(formData.get("known") ?? "[]")) as { key: string; text: string }[]),
+      body: parsed.data.body,
+      interview_id: UUID_SCHEMA.safeParse(interviewId).success ? interviewId : "",
+      author_name: (me as { display_name?: string | null } | null)?.display_name ?? "",
+    },
+    p_settled: settled(formData),
   });
   if (error) return failure(error);
   refresh();
@@ -121,9 +129,8 @@ export async function updateComment(id: string, formData: FormData): Promise<Act
   if (!parsed.success) return fail("invalid", Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
   const context = await staffContext();
   if (!context.ok) return context.result;
-  const { data, error } = await context.supabase.from("pastoral_comments").update({ ...parsed.data, label: normaliseLabel(parsed.data.label, []) }).eq("id", id).select("id").maybeSingle();
+  const { error } = await context.supabase.rpc("save_pastoral_note", { p_id: id, p: { ...parsed.data, label: normaliseLabel(parsed.data.label, []) }, p_settled: settled(formData) });
   if (error) return failure(error);
-  if (!data) return fail("notAllowed");
   refresh();
   return { ok: true };
 }

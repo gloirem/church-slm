@@ -126,6 +126,7 @@ export default async function InterviewSheetPage({ params }: Props) {
           today={today}
           me={access.userId ?? null}
           canEditAll={access.can("care.interviews.all")}
+          timeZone={church.timeZone}
           formLabels={formLabels}
           link={`${requestOrigin(church, host.get("host"))}${localizePath(locale, "/me/entrusted")}`}
         />

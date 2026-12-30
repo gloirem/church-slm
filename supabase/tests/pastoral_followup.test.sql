@@ -116,3 +116,51 @@ select tests.login('member1');
 select tests.sees_nothing('PG13 [-] once the day has passed, nothing', $q$ select 1 from public.pastor_agenda(tests.org('org1'), tests.uid('delegate'), now(), now() + interval '7 days') $q$);
 select tests.sees_nothing('PG14 [-] … not even the name', $q$ select 1 from public.my_calendars(tests.org('org1')) $q$);
 rollback;
+
+\echo
+\echo == PV. Corrected notes keep their old text
+begin;
+select tests.care_setup();
+select tests.login('delegate');
+select tests.note('Alpha', 'Emploi', 'premier texte');
+select tests.affects('PV01 [+] the pastor corrects a note', $q$ update public.pastoral_comments set body = 'texte corrigé', label = 'Santé' where body = 'premier texte' $q$, 1);
+select tests.row_count('PV02 [+] … the old text stays', $q$ select 1 from public.pastoral_comment_versions v join public.pastoral_comments c on c.id = v.comment_id where v.body = 'premier texte' and v.label = 'Emploi' and c.body = 'texte corrigé' $q$, 1);
+select tests.affects('PV03 [+] a change of date alone keeps nothing', $q$ update public.pastoral_comments set comment_on = comment_on - 1 where body = 'texte corrigé' $q$, 1);
+select tests.row_count('PV04 [+] …', $q$ select 1 from public.pastoral_comment_versions $q$, 1);
+select tests.rejects('PV05 [-] an old text cannot be rewritten', $q$ update public.pastoral_comment_versions set body = 'x' $q$);
+select tests.rejects('PV06 [-] … nor invented', $q$ insert into public.pastoral_comment_versions (organization_id, comment_id, comment_on, label, body) select organization_id, id, comment_on, label, body from public.pastoral_comments $q$);
+select tests.login('b1_admin');
+select tests.sees_nothing('PV07 [-] an administrator reads no old text', $q$ select 1 from public.pastoral_comment_versions $q$);
+select tests.login('member1');
+select tests.sees_nothing('PV08 [-] … nor a member', $q$ select 1 from public.pastoral_comment_versions $q$);
+select tests.login('delegate');
+select tests.affects('PV09 [+] the note is deleted', $q$ delete from public.pastoral_comments where body = 'texte corrigé' $q$, 1);
+select tests.owner();
+select tests.row_count('PV10 [+] … with its old text, and no copy in the general audit log', $q$ select 1 where not exists (select 1 from public.pastoral_comment_versions) and not exists (select 1 from public.audit_logs where table_name = 'pastoral_comment_versions') $q$, 1);
+rollback;
+
+\echo
+\echo == PW. One need settled, another begins
+begin;
+select tests.care_setup();
+create function tests.state(p_person text, p_need text) returns text language sql stable security definer set search_path = '' as $$
+  select n.status from public.pastoral_need_people n where n.need_id = tests.need(p_need) and n.person_id = tests.person(p_person) $$;
+create function tests.place(p_person text, p_need text) returns uuid language sql stable security definer set search_path = '' as $$
+  select n.id from public.pastoral_need_people n where n.need_id = tests.need(p_need) and n.person_id = tests.person(p_person) $$;
+create function tests.words(p_person text, p_label text, p_body text) returns jsonb language sql stable as $$
+  select jsonb_build_object('organization_id', tests.org('org1'), 'branch_id', tests.branch('B1'), 'person_id', tests.person(p_person), 'comment_on', current_date, 'label', p_label, 'body', p_body) $$;
+grant execute on all functions in schema tests to authenticated;
+select tests.login('delegate');
+select tests.note('Alpha', 'Emploi', 'cherche un travail');
+select tests.note('Member1', 'Emploi', 'aussi');
+select tests.affects('PW01 [+] a new note, the first need being settled', $q$ select public.save_pastoral_note(null, tests.words('Alpha', 'Santé', 'a trouvé ; soucis de santé'), array[tests.place('Alpha', 'Emploi'), tests.place('Member1', 'Emploi')]) $q$, 1);
+select tests.row_count('PW02 [+] … she left the first group for the second, and nobody else moved',
+  $q$ select 1 where tests.state('Alpha', 'Emploi') = 'resolved' and tests.state('Alpha', 'Santé') = 'open' and tests.state('Member1', 'Emploi') = 'open' $q$, 1);
+select tests.affects('PW03 [+] a last note on the need that is settled', $q$ select public.save_pastoral_note(null, tests.words('Alpha', 'Santé', 'guérie'), array[tests.place('Alpha', 'Santé')]) $q$, 1);
+select tests.row_count('PW04 [+] … closes it', $q$ select 1 where tests.state('Alpha', 'Santé') = 'resolved' $q$, 1);
+select tests.affects('PW05 [+] correcting a note can move the person too', $q$ select public.save_pastoral_note((select id from public.pastoral_comments where body = 'aussi'), tests.words('Member1', 'Mariage', 'aussi'), array[tests.place('Member1', 'Emploi')]) $q$, 1);
+select tests.row_count('PW06 [+] …', $q$ select 1 where tests.state('Member1', 'Emploi') = 'resolved' and tests.state('Member1', 'Mariage') = 'open' $q$, 1);
+select tests.login('b1_admin');
+select tests.rejects('PW07 [-] an administrator writes no note', $q$ select public.save_pastoral_note(null, tests.words('Alpha', 'Santé', 'x')) $q$);
+select tests.rejects('PW08 [-] … and corrects none', $q$ select public.save_pastoral_note(gen_random_uuid(), tests.words('Alpha', 'Santé', 'x')) $q$);
+rollback;
