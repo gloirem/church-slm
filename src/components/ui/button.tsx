@@ -10,7 +10,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-brand text-white hover:bg-brand-hover active:bg-brand-hover [&:disabled:not([aria-busy])]:bg-neutral-200 [&:disabled:not([aria-busy])]:text-neutral-600",
   secondary:
-    "border border-neutral-500 bg-neutral-0 text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 [&:disabled:not([aria-busy])]:border-neutral-200 [&:disabled:not([aria-busy])]:text-neutral-600",
+    "btn-secondary border border-neutral-500 bg-neutral-0 text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 [&:disabled:not([aria-busy])]:border-neutral-200 [&:disabled:not([aria-busy])]:text-neutral-600",
   ghost: "text-link hover:bg-brand-soft active:bg-brand-soft [&:disabled:not([aria-busy])]:text-neutral-600",
   danger: "bg-danger text-white hover:bg-danger-ink active:bg-danger-ink [&:disabled:not([aria-busy])]:bg-neutral-200 [&:disabled:not([aria-busy])]:text-neutral-600",
   inverse: "bg-neutral-0 text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200",

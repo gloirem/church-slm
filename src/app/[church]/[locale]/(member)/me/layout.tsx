@@ -26,7 +26,7 @@ export const metadata = { robots: { index: false } };
  */
 async function SessionGate({ children }: { children: ReactNode }) {
   if (!(await getSessionUserId())) {
-    redirect(localizePath(await getCurrentLocale(), "/sign-in"));
+    redirect(localizePath(await getCurrentLocale(), "/membre"));
   }
   return children;
 }

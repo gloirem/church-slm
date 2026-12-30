@@ -80,6 +80,7 @@ export async function getAuthFormLabels(submit: string, submitting: string, firs
   const t = await getTranslations("auth");
   return {
     fields: { email: t("email"), password: t(firstPassword ? "password" : "newPassword"), confirm: t("confirmPassword") },
+    reveal: { show: t("showPassword"), hide: t("hidePassword") },
     passwordHelper: t("passwordHelper", { min: PASSWORD_MIN }),
     submit,
     submitting,
@@ -98,6 +99,7 @@ export async function getSignInLabels(): Promise<SignInLabels> {
   return {
     login: t("login"),
     password: t("password"),
+    reveal: { show: t("showPassword"), hide: t("hidePassword") },
     submit: t("submit"),
     submitting: t("submitting"),
     errors: {

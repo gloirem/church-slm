@@ -646,6 +646,8 @@ html:has(#mobile-menu) {
   transition: border-color 140ms ease, background 140ms ease;
 }
 .auth-dark textarea { border-radius: 20px; }
+.auth-dark .password-eye { color: rgb(255 255 255 / 0.78); }
+.auth-dark .password-eye:hover { color: #ffffff; }
 .auth-dark :is(input, select, textarea)::placeholder { color: rgb(255 255 255 / 0.6); }
 /* Boxes the browser fills in itself stay dark with white text. */
 .auth-dark input:is(:-webkit-autofill, :autofill) {
@@ -674,6 +676,8 @@ html:has(#mobile-menu) {
 .auth-dark a { color: var(--auth-link, #6ee7b7); }
 .auth-dark nav a, .auth-dark [aria-current] { color: rgb(255 255 255 / 0.85); }
 .auth-dark [aria-current] { color: var(--auth-link, #6ee7b7); }
+.auth-dark .btn-secondary { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.45); color: #ffffff; }
+.auth-dark .btn-secondary:hover { background: rgb(255 255 255 / 0.16); }
 .auth-dark .btn-ghost { color: rgb(255 255 255 / 0.85); }
 .auth-dark .btn-ghost:hover { background: rgb(255 255 255 / 0.1); }
 /* Field errors in light red; the error box keeps its own dark text on its pale background. */

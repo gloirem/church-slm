@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { PasswordInput, type RevealLabels } from "@/components/ui/password-input";
 import { useAppPath } from "@/i18n/navigation";
 import { acceptInvitation, requestPasswordReset, setPasswordByLink, signUpForInvitation, updatePassword } from "./actions";
 import { AUTH_FIELDS, AUTH_SCHEMAS, type AuthFormKind, type AuthFormResult } from "./schemas";
@@ -11,6 +12,7 @@ import { AUTH_FIELDS, AUTH_SCHEMAS, type AuthFormKind, type AuthFormResult } fro
 export interface AuthFormLabels {
   fields: Record<"email" | "password" | "confirm", string>;
   passwordHelper: string;
+  reveal: RevealLabels;
   submit: string;
   submitting: string;
   errors: Record<string, string>;
@@ -19,8 +21,8 @@ export interface AuthFormLabels {
 
 const FIELD_PROPS = {
   email: { type: "email", autoComplete: "email", inputMode: "email", autoCapitalize: "none", spellCheck: false },
-  password: { type: "password", autoComplete: "new-password" },
-  confirm: { type: "password", autoComplete: "new-password" },
+  password: { autoComplete: "new-password" },
+  confirm: { autoComplete: "new-password" },
 } as const;
 
 /**
@@ -76,17 +78,16 @@ export function AuthForm({ kind, token, labels }: { kind: AuthFormKind; token?: 
       {result && (
         <Notice tone="error">{labels.errors[result.error] ?? labels.errors.failed}</Notice>
       )}
-      {AUTH_FIELDS[kind].map((name) => (
-        <Input
-          key={name}
-          id={`${kind}-${name}`}
-          name={name}
-          label={labels.fields[name]}
-          helper={name === "password" ? labels.passwordHelper : undefined}
-          error={fieldErrors[name] ? (labels.errors[fieldErrors[name]] ?? labels.errors.invalid) : undefined}
-          {...FIELD_PROPS[name]}
-        />
-      ))}
+      {AUTH_FIELDS[kind].map((name) => {
+        const field = {
+          id: `${kind}-${name}`,
+          name,
+          label: labels.fields[name],
+          helper: name === "password" ? labels.passwordHelper : undefined,
+          error: fieldErrors[name] ? (labels.errors[fieldErrors[name]] ?? labels.errors.invalid) : undefined,
+        };
+        return name === "email" ? <Input key={name} {...field} {...FIELD_PROPS.email} /> : <PasswordInput key={name} reveal={labels.reveal} {...field} {...FIELD_PROPS[name]} />;
+      })}
       <Button type="submit" loading={pending} className="w-full">
         {pending ? labels.submitting : labels.submit}
       </Button>

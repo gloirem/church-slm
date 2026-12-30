@@ -70,6 +70,7 @@ export default async function ProfilePage() {
         {portal.state === "ready" && isModuleEnabled(church, "hr") && <Row href="/me/hr" icon="file" label={t("hr.title")} />}
         <Row href="/me/meetings" icon="users" label={t("meetings.title")} />
         <Row href="/me/data" icon="eye" label={t("data.title")} />
+        <Row href="/reset-password" icon="lock" label={t("changePassword")} />
         {portal.staff && <Row href={STAFF_HOME} icon="chart" label={t("staffLink")} />}
         {church.externalSite && (
           <li>

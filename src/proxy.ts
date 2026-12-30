@@ -4,7 +4,7 @@ import { isAdminPath, splitLocale } from "@/lib/routing";
 import { externalSiteRoute } from "@/lib/tenant/external-site";
 import { churchForHost } from "@/lib/tenant/host";
 import { isAdminRoute } from "@/modules/admin/sections";
-import { isInvitationToken, isMemberPath, safeNextPath, STUDENT_HOME } from "@/modules/portal/model";
+import { isInvitationToken, isMemberPath, MEMBER_HOME, safeNextPath, STUDENT_HOME } from "@/modules/portal/model";
 import { contentExists, contentTarget } from "@/modules/website/content-lookup";
 import { getSupabaseConfig } from "@/services/supabase/config";
 import { hasSessionCookie, refreshSession } from "@/services/supabase/session";
@@ -77,12 +77,12 @@ export async function proxy(request: NextRequest) {
   const supabase = getSupabaseConfig();
   const page = rest.replace(/\/$/, "");
   // Somebody still signed in never sees the empty sign-in form: they go on to their own space.
-  if (supabase && page === "/sign-in" && request.method === "GET" && hasSessionCookie(request)) {
+  if (supabase && (page === "/sign-in" || page === "/membre") && request.method === "GET" && hasSessionCookie(request)) {
     const session = await refreshSession(request, supabase, rewrite).catch(() => null);
     if (!session) return rewrite();
     if (!session.signedIn) return session.response;
     const home = request.nextUrl.clone();
-    home.pathname = `/${locale}${safeNextPath(request.nextUrl.searchParams.get("next")) ?? "/start"}`;
+    home.pathname = `/${locale}${safeNextPath(request.nextUrl.searchParams.get("next")) ?? (page === "/membre" ? MEMBER_HOME : "/start")}`;
     home.search = "";
     const onward = NextResponse.redirect(home);
     // A session renewed on the way must reach the browser.
@@ -96,9 +96,10 @@ export async function proxy(request: NextRequest) {
   if (signedIn) return response;
 
   const signIn = request.nextUrl.clone();
-  signIn.pathname = `/${locale}/sign-in`;
   // The student space and the teacher space are linked from the church's website: come back there after sign-in.
   const wanted = rest.startsWith(`${STUDENT_HOME}`) ? STUDENT_HOME : rest.startsWith("/me/teach") ? "/me/teach" : null;
+  // Members have their own sign-in page, without the list of posts.
+  signIn.pathname = `/${locale}/${!admin && !wanted ? "membre" : "sign-in"}`;
   signIn.search = wanted ? `?next=${wanted}` : "";
   return NextResponse.redirect(signIn);
 }

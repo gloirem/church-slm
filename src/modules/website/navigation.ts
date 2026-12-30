@@ -47,6 +47,8 @@ export const RESERVED_SLUGS = [
   "visit",
   "contact",
   "sign-in",
+  "membre",
+  "compte",
   "forgot-password",
   "reset-password",
   "invitation",

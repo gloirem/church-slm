@@ -294,7 +294,7 @@
       "emailRequired": "Enter your email address.",
       "emailInvalid": "This email address is not valid.",
       "passwordRequired": "Enter your password.",
-      "invalidCredentials": "Wrong number, e-mail or password.",
+      "invalidCredentials": "Wrong number, e-mail or password. Tap the eye to check your password. No account yet, or forgotten password? Ask for your link below.",
       "network": "Could not sign in. Check your network and try again: what you typed is kept.",
       "passwordShort": "At least {min} characters.",
       "passwordLong": "72 characters at most.",
@@ -322,7 +322,8 @@
       "intro": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
       "submit": "Send the link",
       "submitting": "Sending…",
-      "byPhone": "Do you sign in with your phone number? Ask the church office for a link to choose a new password."
+      "byPhone": "Do you sign in with your phone number? The church can send you a link by WhatsApp.",
+      "askLink": "Ask for my link by WhatsApp"
     },
     "reset": {
       "title": "New password",
@@ -374,7 +375,36 @@
       "placeholder": "Choose your profile",
       "student": "Student"
     },
-    "login": "Phone number or e-mail address"
+    "login": "Phone number or e-mail address",
+    "showPassword": "Show the password",
+    "hidePassword": "Hide the password",
+    "member": {
+      "title": "Members’ space",
+      "intro": "Enter your {church} space.",
+      "noAccount": "No account yet?",
+      "create": "Create my account"
+    },
+    "account": {
+      "title": "Create my account",
+      "intro": "Give your name and number. {church} sends you your personal link by WhatsApp, where you choose your password.",
+      "firstName": "First name",
+      "lastName": "Family name",
+      "phone": "Phone number (WhatsApp)",
+      "phoneHelper": "The one the church knows. E.g. 0977 000 000. Outside Congo, start with + and the country code, e.g. +260.",
+      "submit": "Ask for my link",
+      "submitting": "Sending…",
+      "doneTitle": "Your request has arrived",
+      "done": "The church will send your link by WhatsApp, to the number on your record. Open it, choose your password, and you are in.",
+      "forgotten": "Forgotten password? Use this same form: the church sends you a link to choose a new one.",
+      "notMember": "Not a member of the church yet? Fill in the form",
+      "errors": {
+        "name": "Write at least 2 letters, without digits.",
+        "phone": "Write a complete number, for example 0977 000 000.",
+        "invalid": "Check your name and number.",
+        "tooMany": "You have already asked several times today. Please call the church office.",
+        "network": "The request was not sent. Check your network, then try again."
+      }
+    }
   },
   "admin": {
     "visitSite": "Visit the church website",
@@ -2033,6 +2063,31 @@
       "copied": "Copied",
       "open": "Open WhatsApp",
       "noNumber": "Give a number with its country code, for example +243 97 000 00 00."
+    },
+    "accounts": {
+      "title": "Account requests",
+      "body": "These people want to enter the app, or have forgotten their password. Create their link, then send it by WhatsApp.",
+      "none": "No account request is waiting.",
+      "asked": "Asked on {date}",
+      "found": "Record found, no account yet",
+      "hasAccount": "Already has an account: link for a new password",
+      "almost": "The name or the number does not match exactly. Call the person, correct the record if needed, then come back here:",
+      "unknown": "No record with this number and name.",
+      "unknownJoin": "No record with this number and name. Call the person; if they are not a member yet, give them {link}.",
+      "sent": "Link created on {date}. The person has not used it yet.",
+      "cannot": "Only the church administrator can create this link.",
+      "make": "Create their link",
+      "makePassword": "Create a password link",
+      "again": "Create a new link",
+      "ready": "Link ready. Send it now: it works once and will not be shown again.",
+      "linkField": "Personal link",
+      "copy": "Copy the link",
+      "copied": "Link copied",
+      "whatsapp": "Send by WhatsApp",
+      "message": "Hello, here is your personal link to open your account. Please do not share it:",
+      "messagePassword": "Hello, here is your personal link to choose a new password. Please do not share it:",
+      "close": "Remove from the list",
+      "closeConfirm": "Remove this request? The person can send another one."
     }
   },
   "visitors": {
@@ -2643,7 +2698,8 @@
       },
       "coming": "Coming up",
       "seeAll": "See all"
-    }
+    },
+    "changePassword": "Change my password"
   },
   "attendance": {
     "title": "Attendance",

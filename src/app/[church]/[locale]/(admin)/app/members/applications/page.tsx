@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
+import { AccountRequests } from "@/modules/auth/account-requests";
 import { ActionForm } from "@/modules/cms/action-form";
 import { getFormLabels, NoAccess, Panel } from "@/modules/cms/ui";
 import { getMembersAccess } from "@/modules/members/access";
@@ -152,6 +153,8 @@ export default async function ApplicationsPage({ searchParams }: Props) {
           </ul>
         )}
       </Panel>
+
+      <AccountRequests access={access} locale={locale} timeZone={church.timeZone} joinLink={joinLink} />
 
       {joinLink && (
         <Panel title={t("share.title")} description={t("share.body")}>

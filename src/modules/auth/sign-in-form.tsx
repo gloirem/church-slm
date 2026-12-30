@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { PasswordInput, type RevealLabels } from "@/components/ui/password-input";
 import { useAppPath } from "@/i18n/navigation";
 import { signIn, type SignInError } from "./actions";
 import { signInSchema, type SignInFieldError, type SignInValues } from "./sign-in-schema";
@@ -13,6 +14,7 @@ import { signInSchema, type SignInFieldError, type SignInValues } from "./sign-i
 export interface SignInLabels {
   login: string;
   password: string;
+  reveal: RevealLabels;
   submit: string;
   submitting: string;
   errors: Record<SignInFieldError | SignInError, string>;
@@ -77,9 +79,9 @@ export function SignInForm({ labels, next, profiles, profilesLabel, profilesPlac
         error={fieldError(errors.login?.message)}
         {...register("login")}
       />
-      <Input
+      <PasswordInput
         id="sign-in-password"
-        type="password"
+        reveal={labels.reveal}
         label={labels.password}
         autoComplete="current-password"
         error={fieldError(errors.password?.message)}

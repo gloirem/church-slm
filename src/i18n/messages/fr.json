@@ -294,7 +294,7 @@
       "emailRequired": "Saisissez votre adresse e-mail.",
       "emailInvalid": "Cette adresse e-mail n’est pas valide.",
       "passwordRequired": "Saisissez votre mot de passe.",
-      "invalidCredentials": "Numéro, e-mail ou mot de passe incorrect.",
+      "invalidCredentials": "Numéro, e-mail ou mot de passe incorrect. Touchez l’œil pour vérifier votre mot de passe. Pas encore de compte, ou mot de passe oublié ? Demandez votre lien plus bas.",
       "network": "Connexion impossible. Vérifiez votre réseau puis réessayez : votre saisie est conservée.",
       "passwordShort": "Au moins {min} caractères.",
       "passwordLong": "72 caractères au plus.",
@@ -322,7 +322,8 @@
       "intro": "Saisissez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
       "submit": "Envoyer le lien",
       "submitting": "Envoi…",
-      "byPhone": "Vous vous connectez avec votre téléphone ? Demandez au secrétariat de l’église un lien pour choisir un nouveau mot de passe."
+      "byPhone": "Vous vous connectez avec votre téléphone ? L’église peut vous envoyer un lien par WhatsApp.",
+      "askLink": "Demander mon lien par WhatsApp"
     },
     "reset": {
       "title": "Nouveau mot de passe",
@@ -374,7 +375,36 @@
       "placeholder": "Choisissez votre profil",
       "student": "Étudiant"
     },
-    "login": "Téléphone ou adresse e-mail"
+    "login": "Téléphone ou adresse e-mail",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "member": {
+      "title": "Espace des membres",
+      "intro": "Entrez dans votre espace {church}.",
+      "noAccount": "Pas encore de compte ?",
+      "create": "Créer mon compte"
+    },
+    "account": {
+      "title": "Créer mon compte",
+      "intro": "Donnez votre nom et votre numéro. {church} vous envoie votre lien personnel par WhatsApp : vous y choisissez votre mot de passe.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Numéro de téléphone (WhatsApp)",
+      "phoneHelper": "Celui que l’église connaît. Ex. : 0977 000 000. Hors du Congo, commencez par + et l’indicatif, ex. : +260.",
+      "submit": "Demander mon lien",
+      "submitting": "Envoi…",
+      "doneTitle": "Votre demande est arrivée",
+      "done": "L’église vous enverra votre lien par WhatsApp, au numéro inscrit sur votre fiche. Ouvrez-le, choisissez votre mot de passe, et vous entrez.",
+      "forgotten": "Mot de passe oublié ? Utilisez ce même formulaire : l’église vous envoie un lien pour en choisir un nouveau.",
+      "notMember": "Pas encore membre de l’église ? Remplir la fiche",
+      "errors": {
+        "name": "Écrivez au moins 2 lettres, sans chiffre.",
+        "phone": "Écrivez un numéro complet, par exemple 0977 000 000.",
+        "invalid": "Vérifiez votre nom et votre numéro.",
+        "tooMany": "Vous avez déjà demandé plusieurs fois aujourd’hui. Appelez le secrétariat de l’église.",
+        "network": "La demande n’est pas partie. Vérifiez votre réseau, puis réessayez."
+      }
+    }
   },
   "admin": {
     "visitSite": "Voir le site de l’église",
@@ -2033,6 +2063,31 @@
       "copied": "Copié",
       "open": "Ouvrir WhatsApp",
       "noNumber": "Indiquez un numéro avec l’indicatif, par exemple +243 97 000 00 00."
+    },
+    "accounts": {
+      "title": "Demandes de compte",
+      "body": "Ces personnes veulent entrer dans l’application, ou ont oublié leur mot de passe. Créez leur lien, puis envoyez-le par WhatsApp.",
+      "none": "Aucune demande de compte n’attend.",
+      "asked": "Demandé le {date}",
+      "found": "Fiche trouvée, pas encore de compte",
+      "hasAccount": "A déjà un compte : lien pour un nouveau mot de passe",
+      "almost": "Le nom ou le numéro ne correspond pas exactement. Appelez la personne, corrigez sa fiche si besoin, puis revenez ici :",
+      "unknown": "Aucune fiche avec ce numéro et ce nom.",
+      "unknownJoin": "Aucune fiche avec ce numéro et ce nom. Appelez la personne ; si elle n’est pas encore membre, donnez-lui {link}.",
+      "sent": "Lien créé le {date}. La personne ne l’a pas encore utilisé.",
+      "cannot": "Seul l’administrateur de l’église peut créer ce lien.",
+      "make": "Créer son lien",
+      "makePassword": "Créer un lien de mot de passe",
+      "again": "Créer un nouveau lien",
+      "ready": "Lien prêt. Envoyez-le maintenant : il ne sert qu’une fois et ne sera plus affiché.",
+      "linkField": "Lien personnel",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "whatsapp": "Envoyer par WhatsApp",
+      "message": "Bonjour, voici votre lien personnel pour ouvrir votre compte. Ne le partagez pas :",
+      "messagePassword": "Bonjour, voici votre lien personnel pour choisir un nouveau mot de passe. Ne le partagez pas :",
+      "close": "Retirer de la liste",
+      "closeConfirm": "Retirer cette demande ? La personne pourra en envoyer une autre."
     }
   },
   "visitors": {
@@ -2643,7 +2698,8 @@
       },
       "coming": "À venir",
       "seeAll": "Tout voir"
-    }
+    },
+    "changePassword": "Changer mon mot de passe"
   },
   "attendance": {
     "title": "Présences",

@@ -31,6 +31,9 @@ export default async function SignInPage() {
           >
             {t("forgot.link")}
           </Link>
+          <Link href="/compte" className="flex min-h-11 items-center self-start rounded-md wide-low:self-center text-body-sm font-semibold text-link hover:underline">
+            {t("member.noAccount")} {t("member.create")}
+          </Link>
           <InstallApp labels={await getInstallLabels()} tone="dark" />
         </>
       }

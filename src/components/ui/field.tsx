@@ -48,18 +48,27 @@ function FieldShell({ id, label, helper, error, optionalLabel, children }: Field
   );
 }
 
+/** `end`: a small control drawn inside the box, on the right (the eye of a password). */
 export function Input({
   label,
   helper,
   error,
   optionalLabel,
   id,
+  end,
   ...props
-}: FieldProps & Omit<InputHTMLAttributes<HTMLInputElement>, "id">) {
+}: FieldProps & { end?: ReactNode } & Omit<InputHTMLAttributes<HTMLInputElement>, "id">) {
   const field = { id, label, helper, error, optionalLabel };
   return (
     <FieldShell {...field}>
-      <input {...props} {...controlProps(field)} />
+      {end ? (
+        <div className="relative">
+          <input {...props} {...controlProps(field)} style={{ paddingRight: "3rem" }} />
+          {end}
+        </div>
+      ) : (
+        <input {...props} {...controlProps(field)} />
+      )}
     </FieldShell>
   );
 }
