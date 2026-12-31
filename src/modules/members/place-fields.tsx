@@ -46,13 +46,14 @@ function CountryOptions({ names, usual, every, code = false }: { names: Record<s
   );
 }
 
-export function CountryField({ id, name = id, label }: { id: string; name?: string; label: string }) {
+export function CountryField({ id, name = id, label, helper }: { id: string; name?: string; label: string; helper?: string }) {
   const { country, setCountry, setProvince, names, words } = usePlace();
   return (
     <Select
       id={id}
       name={name}
       label={label}
+      helper={helper}
       value={country}
       onChange={(event) => {
         setCountry(event.target.value);
@@ -102,13 +103,13 @@ export function ProvinceField({ id, label, value }: { id: string; label: string;
   return <ListOrText key={country} id={id} label={label} list={Object.keys(places).sort((a, b) => a.localeCompare(b, "fr"))} value={value} onPick={setProvince} />;
 }
 
-export function CityField({ id, label, value, country: first, province: firstProvince }: { id: string; label: string; value: string; country: string; province: string }) {
+export function CityField({ id, label, value, country: first, province: firstProvince, helper }: { id: string; label: string; value: string; country: string; province: string; helper?: string }) {
   const { country, province, words } = usePlace();
   const here = country === first && province === firstProvince ? value : "";
   const cities = PLACES[country]?.[province];
   const key = `${country}/${province}`;
   if (!cities) return <Input key={key} id={id} name={id} label={label} optionalLabel={words.optional} helper={PLACES[country] && !province ? words.provinceFirst : undefined} defaultValue={here} maxLength={80} autoComplete="off" />;
-  return <ListOrText key={key} id={id} label={label} list={cities} value={here} />;
+  return <ListOrText key={key} id={id} label={label} list={cities} value={here} helper={helper} />;
 }
 
 /** The country code apart, then the number: checked for that country and written the same way for everybody. */
@@ -128,7 +129,7 @@ export function PhoneField({ id, name = id, label, value, helper, required = fal
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-body-sm font-semibold text-neutral-900">
         {label}
-        {!required && <span className="font-normal text-neutral-600"> {words.optional}</span>}
+        {!required && words.optional && <span className="font-normal text-neutral-600"> {words.optional}</span>}
       </label>
       <div className="flex gap-2">
         <select name={`${name}_country`} aria-label={`${label} : ${words.countryCode}`} value={country} onChange={(event) => { setPicked(event.target.value); setWrong(false); }} className={cn(box, "w-32 shrink-0 border-neutral-500")}>

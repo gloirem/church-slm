@@ -23,6 +23,8 @@ export const requestDepartments = (details: Form) =>
 
 /** For somebody the church already knows: only the answers to what is still blank on the record. */
 export function onlyBlanks(details: Form, person: Record<string, unknown>, custom: Record<string, unknown>): Form {
+  // An address on file stays whole: its parts are not completed from another one.
+  const street = ["cf_avenue", "cf_numero", "cf_reference"];
   const blank = (value: unknown) => value === null || value === undefined || String(value).trim() === "";
-  return Object.fromEntries(Object.entries(details).filter(([name]) => (name.startsWith("cf_") ? blank(custom[name.slice(3)]) : name in person ? blank(person[name]) : name === "situation_pro" || name === "profession" || name === "activite" ? blank(custom[name]) : true)));
+  return Object.fromEntries(Object.entries(details).filter(([name]) => (street.includes(name) && !blank(person.address) ? false : name.startsWith("cf_") ? blank(custom[name.slice(3)]) : name in person ? blank(person[name]) : name === "situation_pro" || name === "profession" || name === "activite" ? blank(custom[name]) : true)));
 }

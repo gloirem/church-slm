@@ -61,7 +61,7 @@ export default async function NewMemberPage() {
             confirmNew: t("new.confirmNew"),
           }}
         >
-          <MemberFields membership={{ branches, statusLabels }} record={record} locale={locale} />
+          <MemberFields membership={{ branches, statusLabels }} record={record} locale={locale} extra={{ ...church.usualPlace }} />
         </RegisterForm>
       </Panel>
     </>

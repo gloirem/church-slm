@@ -1674,8 +1674,8 @@
         "retraite": "Retired",
         "autre": "Other"
       },
-      "profession": "Trade / profession",
-      "professionHelper": "For example: engineer, teacher, nurse, driver.",
+      "profession": "Profession",
+      "professionHelper": "The trade practised.",
       "activity": {
         "liberale": {
           "label": "Their activity",
@@ -1770,12 +1770,8 @@
       }
     },
     "form": {
-      "family": "Family situation",
-      "work": "Work and studies",
-      "faith": "Spiritual life",
       "departments": "Departments and duties",
-      "departmentsHelper": "Tick a department, then write the duty held there. A department’s leader is appointed on the department’s page.",
-      "more": "Notes and other details",
+      "departmentsHelper": "Tick a department, then write the duty held there.",
       "addressHelper": "Avenue, number and landmark to find the house.",
       "choose": "— Select —",
       "spouse": "Spouse",
@@ -1788,22 +1784,20 @@
       "marriedOnHelper": "To send wishes on the wedding anniversary.",
       "childrenCountHelper": "Write 0 if the couple has no child.",
       "children": "Children",
-      "childrenHelper": "Each child added gets a record in the family. Without a surname, the child takes the parent’s.",
+      "childrenHelper": "The name and date of birth of each child. The family is updated by itself.",
       "childrenOnFile": "Already on file: {names}.",
       "childLast": "Surname",
       "childOther": "Middle name",
       "childFirst": "First name",
       "childGender": "Gender",
-      "childBorn": "Date of birth",
+      "childBorn": "Born on",
       "girl": "Girl",
       "boy": "Boy",
-      "addChild": "Add a child",
-      "removeChild": "Remove",
       "household": "Family",
       "householdNone": "— None, or created automatically —",
       "householdHelper": "Leave empty: the family is created in the husband’s name for anyone married, widowed or divorced, or once a child is given.",
       "baptizedOn": "Date of baptism",
-      "departmentDuty": "Duty held",
+      "departmentDuty": "Role",
       "incompleteTitle": "The member is registered, but the record is not complete",
       "incomplete": "Some of the details were not saved. Complete them below, then save.",
       "labels": {
@@ -1816,19 +1810,26 @@
         "type_mariage": "Type of marriage",
         "tel_conjoint": "Spouse’s phone",
         "nb_enfants": "Number of children",
-        "qualification": "Professional qualification",
+        "qualification": "Qualification",
         "niveau_etudes": "Level of studies",
-        "forme_bapteme": "Type of baptism",
-        "affermissement": "Foundations course",
+        "forme_bapteme": "Baptism",
+        "affermissement": "SLM foundations course",
         "eglise_provenance": "Previous church",
         "fonction": "Duty held",
-        "notes_75": "Notes"
+        "notes_75": "Notes",
+        "avenue": "Avenue",
+        "numero": "Number",
+        "reference": "Landmark"
       },
       "helpers": {
         "qualification": "The field of training (accounting, computing, sewing…).",
         "eglise_provenance": "The church attended before joining us.",
         "fonction": "The duty held in the church. Pick a suggestion if it appears.",
-        "affermissement": "Has followed the foundations course."
+        "affermissement": "Has followed the foundations course.",
+        "pays": "The country also sets the telephone code.",
+        "ville": "If the city is not in the list, choose “Other” and type it.",
+        "quartier": "Choose a suggestion if the neighbourhood already exists.",
+        "reference": "The landmark that helps find the house."
       },
       "places": {
         "choose": "— Select —",
@@ -1841,7 +1842,16 @@
         "phoneHelp": "{digits} digits. E.g. {example}",
         "phoneAny": "Between 6 and 12 digits.",
         "phoneWrong": "This number does not fit {country}. Check the digits."
-      }
+      },
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "yes": "Yes",
+      "no": "No",
+      "child": "Child {number}",
+      "office": "Other information for the office",
+      "consent": "I agree that {church} keeps this information and contacts me by WhatsApp.",
+      "consentShort": "Your agreement"
     },
     "extractions": {
       "title": "Extractions",
@@ -13403,8 +13413,8 @@
     "discreet": "Be discreet: speak of these people only with the pastor."
   },
   "joinForm": {
-    "title": "Become a member",
-    "intro": "Fill in this form. The church will call you about the next step. Fields marked “(optional)” can stay empty.",
+    "title": "Member form",
+    "intro": "Fill in your form, then touch “Send”. Fields marked * are required.",
     "privacy": "We use these details to call you back and prepare your member record. Only authorised people in the church see them.",
     "submit": "Send my form",
     "sending": "Sending…",

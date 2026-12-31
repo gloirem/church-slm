@@ -9,6 +9,7 @@ import { Notice } from "@/components/ui/notice";
 import { SyncChip } from "@/components/ui/status-chip";
 import { useAppPath } from "@/i18n/navigation";
 import { localizePath } from "@/lib/routing";
+import { markField } from "@/modules/members/form-parts";
 import type { ActionError, ActionResult } from "./actions";
 
 export interface ActionFormLabels {
@@ -90,12 +91,9 @@ export function ActionForm({
     if (!element) return [];
     for (const control of element.querySelectorAll("[aria-invalid]")) control.removeAttribute("aria-invalid");
     return Object.entries(fields).map(([name, key]) => {
-      const control = element.elements.namedItem(name);
-      const input = control instanceof RadioNodeList ? control[0] : control;
-      const label = input instanceof HTMLElement && "labels" in input ? (input as HTMLInputElement).labels?.[0] : null;
-      if (input instanceof HTMLElement) input.setAttribute("aria-invalid", "true");
+      const label = markField(element, name);
       const message = labels.fields[key] ?? labels.errors.invalid;
-      return label?.textContent ? `${label.textContent.trim()} — ${message}` : message;
+      return label ? `${label} — ${message}` : message;
     });
   }
 

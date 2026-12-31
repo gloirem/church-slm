@@ -6,10 +6,11 @@ import { fieldErrors } from "@/modules/cms/schemas";
 import { createSupabasePublicClient } from "@/services/supabase/public";
 import { coherenceProblems, joinPhones } from "./coherence";
 import { readForm } from "./context";
-import { recordProblems } from "./record-fields";
+import { childProblems, recordProblems } from "./record-fields";
 import { loadPublicForm } from "./public-form";
 import { requestDetails } from "./request-form";
 import { registerMemberSchema } from "./schemas";
+import { withStreet } from "./street";
 
 export type RequestResult = { ok: true } | { ok: false; error: "invalid" | "tooMany" | "failed"; fields?: Record<string, string> };
 
@@ -17,7 +18,8 @@ export type RequestResult = { ok: true } | { ok: false; error: "invalid" | "tooM
 export async function sendMemberForm(formData: FormData): Promise<RequestResult> {
   const [church, supabase] = [await getRequestChurch(), createSupabasePublicClient()];
   if (!church?.joinForm || !supabase) return { ok: false, error: "failed" };
-  const { form, problems: phones } = joinPhones(readForm(formData));
+  const { form: typed, problems: phones } = joinPhones(readForm(formData));
+  const form = withStreet(typed);
   const parsed = registerMemberSchema.safeParse({ ...form, status: "active" });
   const shown = await loadPublicForm(church.slug, church.defaultLocale);
   if (!shown) return { ok: false, error: "failed" };
@@ -28,6 +30,8 @@ export async function sendMemberForm(formData: FormData): Promise<RequestResult>
     ...(parsed.success ? {} : fieldErrors(parsed.error)),
     ...phones,
     ...(form.phone?.trim() ? {} : { phone: "required" }),
+    ...childProblems(form),
+    ...(form.consent === "on" ? {} : { consent: "required" }),
   };
   if (Object.keys(problems).length > 0 || !parsed.success) return { ok: false, error: "invalid", fields: problems };
   const values = parsed.data;

@@ -45,6 +45,8 @@ export default async function JoinPage({ searchParams }: PageProps<"/[church]/[l
           <MemberFields
             visitor
             locale={locale}
+            extra={{ ...church.usualPlace }}
+            churchName={church.name}
             membership={{ branches: form.branches, statusLabels }}
             record={{ fields: form.fields, households: [], departments: form.departments.map((row) => ({ ...row, member: false, duty: "" })), spouse: null, children: [], baptizedOn: null, householdId: null }}
           />

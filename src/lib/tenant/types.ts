@@ -90,6 +90,8 @@ export interface Church {
     signatory: { fr: string; en: string };
     verse?: { fr: { text: string; reference: string }; en: { text: string; reference: string } };
   };
+  /** Where most members live: chosen beforehand on an empty member form. */
+  usualPlace?: { province: string; ville: string };
   /** Address of the online membership form, added to `externalSite`. */
   joinForm?: string;
   /** When the pastors receive, and who: the times a member may choose. Omitted: any day and time. */

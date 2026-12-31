@@ -25,8 +25,8 @@ export async function getRequestSheet(access: MembersAccess, locale: "fr" | "en"
     add(t("fields.otherNames"), details.other_names);
     add(t("fields.gender"), details.gender === "male" || details.gender === "female" ? t(`fields.${details.gender}`) : undefined);
     add(t("fields.dateOfBirth"), details.date_of_birth && day(details.date_of_birth));
-    add(t("fields.address"), details.address);
-    const first = ["quartier", "commune", "ville", "province", "pays", "etat_civil", "type_mariage"];
+    if (!["avenue", "numero", "reference"].some((key) => details[`cf_${key}`])) add(t("fields.address"), details.address);
+    const first = ["avenue", "numero", "quartier", "reference", "commune", "ville", "province", "pays", "etat_civil", "type_mariage"];
     cf(...first);
     add(t("form.marriedOn"), details.married_on && day(details.married_on));
     add(t("form.spouse"), [details.spouse_last, details.spouse_other, details.spouse_first].filter(Boolean).join(" "));

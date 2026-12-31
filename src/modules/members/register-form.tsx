@@ -9,6 +9,7 @@ import { useAppPath } from "@/i18n/navigation";
 import { localizePath } from "@/lib/routing";
 import type { ActionFormLabels } from "@/modules/cms/action-form";
 import type { DuplicateMatch, RegisterResult } from "./actions";
+import { markField } from "./form-parts";
 
 export interface RegisterLabels extends ActionFormLabels {
   submit: string;
@@ -56,11 +57,9 @@ export function RegisterForm({
     if (!element) return [];
     for (const control of element.querySelectorAll("[aria-invalid]")) control.removeAttribute("aria-invalid");
     return Object.entries(fields).map(([name, key]) => {
-      const input = element.elements.namedItem(name);
-      const label = input instanceof HTMLElement && "labels" in input ? (input as HTMLInputElement).labels?.[0] : null;
-      if (input instanceof HTMLElement) input.setAttribute("aria-invalid", "true");
+      const label = markField(element, name);
       const message = labels.fields[key] ?? labels.errors.invalid;
-      return label?.textContent ? `${label.textContent.trim()} — ${message}` : message;
+      return label ? `${label} — ${message}` : message;
     });
   }
 

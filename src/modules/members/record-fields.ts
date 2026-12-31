@@ -15,7 +15,7 @@ export const FORM_LISTS: Record<string, readonly string[]> = {
 };
 /** Where each field sits on the form; the church's other fields come last. */
 export const FORM_SECTIONS = {
-  place: ["quartier", "commune", "ville", "province", "pays"],
+  place: ["avenue", "numero", "quartier", "reference", "commune", "ville", "province", "pays"],
   family: ["etat_civil", "type_mariage", "tel_conjoint", "nb_enfants"],
   studies: ["qualification", "niveau_etudes"],
   faith: ["forme_bapteme", "affermissement", "eglise_provenance", "fonction"],
@@ -56,6 +56,11 @@ export function recordProblems(form: Form, fields: Pick<FormField, "key" | "type
     if (row !== undefined && !form[name]!.trim() && [`last`, `other`, `born`].some((part) => (form[`child_${row}_${part}`] ?? "").trim())) problems[name] = "required";
   }
   return problems;
+}
+
+/** On the website every child announced is named, with a date of birth, as the church asks. */
+export function childProblems(form: Form): Record<string, string> {
+  return Object.fromEntries(Object.keys(form).filter((name) => /^child_\d+_(last|first|born)$/.test(name) && !form[name]!.trim()).map((name) => [name, "required"]));
 }
 
 /**

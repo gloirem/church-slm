@@ -8,6 +8,7 @@ import { fail, failure, readForm, staffContext } from "./context";
 import { coherenceProblems, joinPhones } from "./coherence";
 import { withWork } from "./model";
 import { loadDefinitions, saveRecordDetails } from "./record-details";
+import { withStreet } from "./street";
 import { recordProblems } from "./record-fields";
 import {
   memberStatusSchema,
@@ -37,7 +38,7 @@ const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10
 export async function registerMember(formData: FormData): Promise<RegisterResult> {
   const phones = joinPhones(readForm(formData));
   if (Object.keys(phones.problems).length > 0) return fail("invalid", phones.problems);
-  const form = phones.form;
+  const form = withStreet(phones.form);
   const parsed = registerMemberSchema.safeParse(form);
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
@@ -114,7 +115,7 @@ export async function updateMember(memberId: string, formData: FormData): Promis
   if (!UUID_SCHEMA.safeParse(memberId).success) return fail("invalid");
   const phones = joinPhones(readForm(formData));
   if (Object.keys(phones.problems).length > 0) return fail("invalid", phones.problems);
-  const form = phones.form;
+  const form = withStreet(phones.form);
   const parsed = updateMemberSchema.safeParse(form);
   if (!parsed.success) return fail("invalid", fieldErrors(parsed.error));
   const context = await staffContext();
