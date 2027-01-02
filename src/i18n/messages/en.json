@@ -421,7 +421,7 @@
       "attendance": "Services & attendance",
       "reading": "Bible reading",
       "care": "Integration pathway",
-      "ministries": "Ministries",
+      "ministries": "Departments",
       "finance": "Finance",
       "assets": "Assets",
       "academy": "Academy",
@@ -2727,7 +2727,7 @@
     "kinds": {
       "service": "Service",
       "event": "Event",
-      "ministry": "Ministry meeting",
+      "ministry": "Department meeting",
       "class": "Class",
       "other": "Other"
     },
@@ -5343,21 +5343,21 @@
     }
   },
   "ministries": {
-    "title": "Ministries and departments",
-    "workspace": "Ministry workspace",
-    "description": "Each ministry with its leaders, members, calendar, tasks, reports and budget.",
-    "preview": "Ministries appear here once the database is connected.",
-    "mine": "My ministries",
-    "registry": "All ministries",
-    "joinHint": "You do not serve in any ministry yet. The leader of the ministry you are interested in can add you.",
-    "empty": "No ministries yet",
-    "emptyManage": "Create the church's ministries below, or start from the suggested list.",
-    "emptyMember": "The church has not recorded its ministries yet.",
+    "title": "Departments",
+    "workspace": "Department workspace",
+    "description": "Each department with its leaders, members, calendar, tasks, reports and budget.",
+    "preview": "Departments appear here once the database is connected.",
+    "mine": "My departments",
+    "registry": "All departments",
+    "joinHint": "You do not serve in any department yet. The leader of the department you are interested in can add you.",
+    "empty": "No departments yet",
+    "emptyManage": "Create the church's departments below, or start from the suggested list.",
+    "emptyMember": "The church has not recorded its departments yet.",
     "inactive": "Archived",
     "wholeChurch": "Whole church",
-    "back": "All ministries",
+    "back": "All departments",
     "yearLabel": "Year",
-    "tabsLabel": "Ministry sections",
+    "tabsLabel": "Department sections",
     "save": "Save",
     "remove": "Remove",
     "tabs": {
@@ -5370,7 +5370,7 @@
       "budget": "Budget"
     },
     "kinds": {
-      "ministry": "Ministry",
+      "ministry": "Department",
       "department": "Department",
       "activity": "Activity",
       "meeting": "Meeting",
@@ -5478,23 +5478,23 @@
       "period": "Period"
     },
     "create": {
-      "title": "Create a ministry",
-      "body": "A ministry can serve the whole church or a single branch.",
+      "title": "Create a department",
+      "body": "A department can serve the whole church or a single branch.",
       "name": "Name",
       "kind": "Type",
       "branch": "Belongs to",
       "purpose": "Purpose",
       "submit": "Create",
-      "defaults": "Create the 14 suggested ministries",
+      "defaults": "Create the 14 suggested departments",
       "defaultsBody": "Worship, youth, children, men, women, evangelism, intercession, media, welcome, ushering, missions, discipleship, teaching, social and community outreach: you can rename, deactivate or add to them."
     },
     "settings": {
-      "title": "Ministry settings",
+      "title": "Department settings",
       "active": "Active"
     },
     "hq": {
       "title": "Overview {year}",
-      "ministries": "Active ministries",
+      "ministries": "Active departments",
       "people": "Members serving",
       "volunteers": "{count, plural, one {# volunteer} other {# volunteers}}",
       "activities": "Activities done",
@@ -5506,9 +5506,9 @@
       "done": "{count, plural, one {# activity} other {# activities}}",
       "budgetUse": "Budget use",
       "budgetUseBody": "Paid and committed, against the budget finance approved.",
-      "noBudget": "No ministry budget has been approved for this year yet.",
-      "table": "Ministry tracking",
-      "name": "Ministry",
+      "noBudget": "No department budget has been approved for this year yet.",
+      "table": "Department tracking",
+      "name": "Department",
       "peopleShort": "Members",
       "activitiesShort": "Activities",
       "objectives": "Objectives",
@@ -5583,9 +5583,9 @@
       "manage": "Manage",
       "changeRole": "Change role",
       "transfer": "Transfer",
-      "transferTo": "To ministry",
-      "leave": "Leave the ministry",
-      "remove": "Remove from the ministry",
+      "transferTo": "To department",
+      "leave": "Leave the department",
+      "remove": "Remove from the department",
       "removeConfirm": "Confirm? Their time here stays in the history.",
       "reason": "Reason (optional)",
       "enrol": "Add someone",
@@ -5600,9 +5600,9 @@
     },
     "plan": {
       "church": "Church direction {year}",
-      "churchBody": "The year's theme set in pastoral planning; the ministry's objectives build on it.",
+      "churchBody": "The year's theme set in pastoral planning; the department's objectives build on it.",
       "noChurchPlan": "The year plan has not been published yet.",
-      "objectives": "Ministry objectives {year}",
+      "objectives": "Department objectives {year}",
       "none": "No objective for this year. Click “Add an objective”.",
       "expected": "Expected outcome",
       "update": "Update",
@@ -5624,11 +5624,11 @@
       "submitConfirm": "Submit this report? It can no longer be changed.",
       "deleteConfirm": "Delete this draft?",
       "acknowledge": "Mark as read",
-      "feedback": "Feedback to the ministry (optional)"
+      "feedback": "Feedback to the department (optional)"
     },
     "budget": {
       "title": "Budget {year}",
-      "body": "The ministry prepares its budget; finance approves or returns it. Money only goes out through a disbursement request.",
+      "body": "The department prepares its budget; finance approves or returns it. Money only goes out through a disbursement request.",
       "none": "No budget",
       "planned": "Budget",
       "paid": "Paid so far",
@@ -5662,9 +5662,9 @@
       "sendConfirm": "Send this request to finance?"
     },
     "financePanel": {
-      "title": "Ministry budgets {year}",
-      "body": "Approve a ministry's budget or return it with a reason. Spending then goes through disbursement requests.",
-      "none": "No ministry budget has been sent for this year.",
+      "title": "Department budgets {year}",
+      "body": "Approve a department's budget or return it with a reason. Spending then goes through disbursement requests.",
+      "none": "No department budget has been sent for this year.",
       "decision": "Decision",
       "approve": "Approve",
       "return": "Return",
@@ -6279,15 +6279,15 @@
     },
     "setup": {
       "title": "Set-up",
-      "body": "Choose the ministry that forms the social department and the finance account that serves as the social fund.",
+      "body": "Choose the department in charge of social aid and the finance account that serves as the social fund.",
       "notYet": "The social department is not set up yet.",
       "confidential": "The department is set up. Its cases are for the social team and the senior pastor only.",
-      "ministry": "Ministry of the social department",
+      "ministry": "Social department",
       "account": "Social fund account (finance)",
       "accountByFinance": "Finance chooses the social fund account.",
-      "teamHint": "The team is managed in the chosen ministry: leader, assistant, secretary, treasurer and visitors.",
-      "noMinistry": "First create the social department's ministry.",
-      "toMinistries": "Go to ministries"
+      "teamHint": "The team is managed in the chosen department: leader, assistant, secretary, treasurer and visitors.",
+      "noMinistry": "Create the social department first.",
+      "toMinistries": "Go to departments"
     },
     "import": {
       "title": "Import from your “Social SLM” tool",
@@ -6787,13 +6787,13 @@
       "placeName": "Place name",
       "area": "Neighbourhood or area",
       "teams": "Teams",
-      "teamsBody": "Ministries or people sent to the field. A person needs an account.",
+      "teamsBody": "Departments or people sent to the field. A person needs an account.",
       "noTeams": "No teams yet.",
       "leader": "Leader",
-      "team": "Ministry",
+      "team": "Department",
       "place": "Place",
       "responsibility": "Role",
-      "sendTeam": "Send this ministry",
+      "sendTeam": "Send this department",
       "findPerson": "Find a person",
       "find": "Find",
       "sendPerson": "Send {name}",
@@ -7051,7 +7051,7 @@
       "new": "Start a prayer campaign",
       "create": "Create",
       "all": "All prayer campaigns",
-      "team": "Prayer team (ministry)",
+      "team": "Prayer team (department)",
       "forCampaign": "For the campaign",
       "forMission": "For the mission",
       "place": "Meeting place",
@@ -7259,7 +7259,8 @@
         "outing": "Outing",
         "answer": "Answer"
       }
-    }
+    },
+    "departmentTeam": "The department’s team"
   },
   "respond": {
     "title": "Respond",
@@ -8700,7 +8701,7 @@
   "comms": {
     "title": "Communications",
     "description": "Messages to the church with approval, templates, consents, delivery results and settings.",
-    "leaderDescription": "Write to the ministry, small group or class you lead.",
+    "leaderDescription": "Write to the department, small group or class you lead.",
     "preview": "Communications show here once the church is connected.",
     "tabsLabel": "Communications sections",
     "add": "Add",
@@ -8735,7 +8736,7 @@
       "audience": "Recipients",
       "topic": "Topic",
       "branchIf": "Branch (for “a branch”)",
-      "ministryIf": "Ministry (for “a ministry”)",
+      "ministryIf": "Department (for “a department”)",
       "groupIf": "Group (for “a small group”)",
       "classIf": "Class (for “an Academy class”)",
       "personTypes": "For the whole church or a branch: who",
@@ -8746,7 +8747,7 @@
       "channels": "Channels",
       "sendDate": "Send on (optional)",
       "sendTime": "at",
-      "rules": "The whole church, a branch or chosen people: a leader approves before sending. Your ministry, group or class: sent directly. E-mail goes only to people who accepted it for this topic."
+      "rules": "The whole church, a branch or chosen people: a leader approves before sending. Your department, group or class: sent directly. E-mail goes only to people who accepted it for this topic."
     },
     "messages": {
       "new": "New message",
@@ -8882,7 +8883,7 @@
     "topics": {
       "announcements": "Church announcements",
       "events": "Events",
-      "ministries": "Ministries",
+      "ministries": "Departments",
       "groups": "Small groups",
       "reading": "Bible reading",
       "academy": "Academy",
@@ -8892,7 +8893,7 @@
     "topicHelp": {
       "announcements": "Messages from the leadership to the whole church or your branch.",
       "events": "Event invitations and reminders.",
-      "ministries": "Messages from the ministries you belong to.",
+      "ministries": "Messages from the departments you belong to.",
       "groups": "Messages from your small group.",
       "reading": "Reading reminders (never the detail of your reading).",
       "academy": "Courses, enrolments, graded work and certificates.",
@@ -8902,7 +8903,7 @@
     "audiences": {
       "church": "The whole church",
       "branch": "A branch",
-      "ministry": "A ministry",
+      "ministry": "A department",
       "group": "A small group",
       "class": "An Academy class",
       "people": "Chosen people"
@@ -8948,7 +8949,7 @@
   "events": {
     "title": "Events",
     "description": "Plan, approve, register, welcome at the door and review the church’s events.",
-    "leaderDescription": "Your ministry’s events, from planning to review.",
+    "leaderDescription": "Your department’s events, from planning to review.",
     "preview": "Events show here once the church is connected.",
     "tabsLabel": "Events sections",
     "tabs": {
@@ -9051,7 +9052,7 @@
       "endDate": "End date",
       "endTime": "End time",
       "hostBranch": "Host branch",
-      "ministry": "Organising ministry",
+      "ministry": "Organising department",
       "noMinistry": "None",
       "isPublic": "Show the event on the website (once approved)",
       "churchWide": "Whole-church event (approved by the senior pastor)",
@@ -10210,7 +10211,7 @@
       "overdue": "{count, plural, one {# overdue} other {# overdue}}",
       "followups_late": "Visitor follow-ups overdue",
       "prayer_waiting": "Prayer requests to assign",
-      "ministry_reports": "Ministry reports to acknowledge",
+      "ministry_reports": "Department reports to acknowledge",
       "social_aids": "Social aid to approve",
       "campaigns": "Evangelism campaigns to approve",
       "event_plans": "Events to approve",
@@ -10226,7 +10227,7 @@
       "reading": "Bible reading",
       "care": "Pastoral care and small groups",
       "academy": "Academy",
-      "ministries": "Ministries",
+      "ministries": "Departments",
       "social": "Social",
       "evangelism": "Evangelism",
       "events": "Events",
@@ -10272,7 +10273,7 @@
       "days": "Readings done in the period"
     },
     "ministries": {
-      "active": "Active ministries",
+      "active": "Active departments",
       "serving": "People serving",
       "reports": "Reports received",
       "waiting": "{count, plural, one {# to acknowledge} other {# to acknowledge}}"
@@ -10364,7 +10365,7 @@
       "care": "Pastoral care",
       "reading": "Bible reading",
       "academy": "Academy",
-      "ministries": "Ministries",
+      "ministries": "Departments",
       "social": "Social",
       "evangelism": "Evangelism",
       "events": "Events",
@@ -10486,7 +10487,7 @@
       },
       "identityMethod": "How the identity was checked",
       "identityHelper": "For example: voter card seen at the office, call to the number on the record.",
-      "exportBody": "The copy holds the record, membership, attendance, reading, ministries, events, giving and consents. It does not hold pastoral care, social or HR: their keepers answer separately. Each copy is logged.",
+      "exportBody": "The copy holds the record, membership, attendance, reading, departments, events, giving and consents. It does not hold pastoral care, social or HR: their keepers answer separately. Each copy is logged.",
       "export": "Download the copy of the data",
       "exporting": "Preparing…",
       "exported": "Copy downloaded and logged in the history.",
@@ -11237,9 +11238,9 @@
         "source": "Academy › course enrolments"
       },
       "ministry_reports": {
-        "label": "Ministry reports",
-        "definition": "Reports submitted by ministries during the period.",
-        "source": "Ministries › submitted reports"
+        "label": "Department reports",
+        "definition": "Reports submitted by departments during the period.",
+        "source": "Departments › submitted reports"
       },
       "gospel_responses": {
         "label": "Responses to the Gospel",
@@ -11254,8 +11255,8 @@
       "groups": {
         "none": "Overall",
         "branch": "By church",
-        "ministry": "By ministry",
-        "ministryOnly": "By ministry (reports only)"
+        "ministry": "By department",
+        "ministryOnly": "By department (reports only)"
       },
       "from": "From",
       "to": "To",
@@ -11303,8 +11304,8 @@
       "name": "Report name",
       "description": "Description",
       "sources": "Indicators (approved sources)",
-      "ministry": "Ministry",
-      "ministryHelper": "For ministry reports only.",
+      "ministry": "Department",
+      "ministryHelper": "For department reports only.",
       "schedule": "Scheduled reminder",
       "scheduleHelper": "A notice tells you in your inbox; e-mail delivery will come with the e-mail setup.",
       "shareField": "Share with the governance team"
@@ -11322,7 +11323,7 @@
       "profiles": "Registered volunteers",
       "objectivesTitle": "Strategic objectives {year}",
       "theme": "Theme of the year: {theme}",
-      "objectives": "Ministry objectives",
+      "objectives": "Department objectives",
       "progress": "{progress}% average progress",
       "achieved": "Achieved",
       "inProgress": "In progress",
@@ -12226,7 +12227,7 @@
         ]
       },
       "ministries": {
-        "title": "Ministries",
+        "title": "Departments",
         "purpose": "The church’s departments: leaders, members, programme, reports, budget.",
         "steps": [
           "Click a department to open it.",

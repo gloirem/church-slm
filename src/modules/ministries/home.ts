@@ -18,6 +18,13 @@ const TOOLS: readonly (readonly [code: RegExp, tools: readonly (readonly [key: s
   [/^(jeun|homme|femme|s.{0,2}urs|louange|interces)/, [["events", "/app/events", "events"]]],
 ];
 
+/** The evangelism department, by its code or, where only the name is at hand, by its name. */
+export const isEvangelismDepartment = (codeOrName: string) => /^(evangel|mission)/.test(codeOrName.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+
+/** Where a department opens: evangelism works on its own menu page, the others on their department page. */
+export const departmentHref = (row: { id: string; code?: string; name: string }, seesEvangelism: boolean) =>
+  seesEvangelism && isEvangelismDepartment(row.code ?? row.name) ? "/app/evangelism" : `/app/ministries/${row.id}`;
+
 export function departmentTools(code: string, visible: ReadonlySet<string>) {
   const found = TOOLS.find(([pattern]) => pattern.test(code))?.[1] ?? [];
   return found.filter(([, , section]) => visible.has(section)).map(([key, href]) => ({ key, href }));

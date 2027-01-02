@@ -71,10 +71,10 @@ export const PERMISSION_AREAS: readonly PermissionArea[] = [
     },
   },
   {
-    key: "ministries", fr: "Ministères, social et évangélisation", en: "Ministries, social and evangelism",
+    key: "ministries", fr: "Départements, social et évangélisation", en: "Departments, social and evangelism",
     codes: {
-      "ministries.view": ["Superviser tous les ministères", "Oversee every ministry"],
-      "ministries.manage": ["Créer des ministères et nommer leurs responsables", "Create ministries and appoint leaders"],
+      "ministries.view": ["Superviser tous les départements", "Oversee every department"],
+      "ministries.manage": ["Créer des départements et nommer leurs responsables", "Create departments and appoint leaders"],
       "social.view": ["Lire les dossiers de l’action sociale", "Read social department cases"],
       "social.manage": ["Diriger l’action sociale : décider les aides jusqu’au seuil, contresigner, tenir le budget et les registres", "Lead the social department: decide aid up to the threshold, countersign, keep its budget and registers"],
       "social.treasury": ["Tenir le fonds social : payer les aides accordées", "Keep the social fund: pay the aid that was granted"],

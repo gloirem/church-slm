@@ -8,7 +8,7 @@ export async function loadMinistries(access: MembersAccess, year: number) {
   if (!access.supabase || !access.organizationId) return null;
   const { supabase, organizationId } = access;
   const [registry, mine, overview, leaders] = await Promise.all([
-    supabase.from("ministries").select("id, name, kind, branch_id, purpose, meeting_time, status").eq("organization_id", organizationId).order("name"),
+    supabase.from("ministries").select("id, code, name, kind, branch_id, purpose, meeting_time, status").eq("organization_id", organizationId).order("name"),
     supabase.rpc("ministries_mine", { p_organization_id: organizationId }),
     access.can("ministries.view") ? supabase.rpc("ministries_overview", { p_organization_id: organizationId, p_year: year }) : Promise.resolve({ data: [] }),
     supabase.from("ministry_members").select("ministry_id, persons!inner(first_name, last_name)").eq("organization_id", organizationId).eq("role", "assistant").is("left_on", null),

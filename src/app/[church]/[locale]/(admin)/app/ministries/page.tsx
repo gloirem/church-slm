@@ -8,6 +8,7 @@ import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
+import { departmentHref } from "@/modules/ministries/home";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -41,6 +42,7 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
   const canManage = access.can("ministries.manage");
   const manageBranches = access.branchesFor("ministries.manage");
   const churchWide = canManage && manageBranches.length === access.branches.length;
+  const seesEvangelism = access.can("evangelism.view");
   const branchName = new Map(access.branches.map((branch) => [branch.id, branch.name]));
   const number = (value: number) => formatNumber(Math.round(value), locale);
   const usd = (value: number) => `${number(value)}\u00a0USD`;
@@ -90,7 +92,7 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
               const card = "flex h-full min-h-20 flex-col justify-center gap-1 rounded-lg border border-neutral-200 bg-neutral-0 p-4";
               return (
                 <li key={row.id}>
-                  {open.has(row.id) ? <Link href={`/app/ministries/${row.id}`} className={`${card} transition hover:border-brand focus-visible:outline-2`}>{inside}</Link> : <div className={card}>{inside}</div>}
+                  {open.has(row.id) ? <Link href={departmentHref(row, seesEvangelism)} className={`${card} transition hover:border-brand focus-visible:outline-2`}>{inside}</Link> : <div className={card}>{inside}</div>}
                 </li>
               );
             })}
@@ -183,10 +185,7 @@ export default async function MinistriesPage({ searchParams }: { searchParams: P
           <ActionForm action={createMinistry} labels={formLabels} submitLabel={t("create.submit")} connected resetOnSuccess>
             <div className="grid gap-4 md:grid-cols-3">
               <Input id="m_name" name="name" label={t("create.name")} maxLength={120} required />
-              <Select id="m_kind" name="kind" label={t("create.kind")} defaultValue="ministry">
-                <option value="ministry">{t("kinds.ministry")}</option>
-                <option value="department">{t("kinds.department")}</option>
-              </Select>
+              <input type="hidden" name="kind" value="department" />
               <Select id="m_branch" name="branch_id" label={t("create.branch")} defaultValue="">
                 {churchWide && <option value="">{t("wholeChurch")}</option>}
                 {manageBranches.map((branch) => (

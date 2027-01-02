@@ -421,7 +421,7 @@
       "attendance": "Cultes & présences",
       "reading": "Lecture biblique",
       "care": "Parcours d’intégration",
-      "ministries": "Ministères",
+      "ministries": "Départements",
       "finance": "Finances",
       "assets": "Patrimoine",
       "academy": "Académie",
@@ -2727,7 +2727,7 @@
     "kinds": {
       "service": "Culte",
       "event": "Événement",
-      "ministry": "Réunion de ministère",
+      "ministry": "Réunion de département",
       "class": "Classe",
       "other": "Autre"
     },
@@ -5343,21 +5343,21 @@
     }
   },
   "ministries": {
-    "title": "Ministères et départements",
-    "workspace": "Espace du ministère",
-    "description": "Chaque ministère avec ses responsables, ses membres, son calendrier, ses tâches, ses rapports et son budget.",
-    "preview": "Les ministères s'affichent ici une fois la base de données connectée.",
-    "mine": "Mes ministères",
-    "registry": "Tous les ministères",
-    "joinHint": "Vous ne faites encore partie d'aucun ministère. Le responsable du ministère qui vous intéresse peut vous inscrire.",
-    "empty": "Aucun ministère pour l'instant",
-    "emptyManage": "Créez les ministères de l'église ci-dessous, ou partez de la liste proposée.",
-    "emptyMember": "L'église n'a pas encore enregistré ses ministères.",
+    "title": "Départements",
+    "workspace": "Espace du département",
+    "description": "Chaque département avec ses responsables, ses membres, son calendrier, ses tâches, ses rapports et son budget.",
+    "preview": "Les départements s'affichent ici une fois la base de données connectée.",
+    "mine": "Mes départements",
+    "registry": "Tous les départements",
+    "joinHint": "Vous ne faites encore partie d'aucun département. Le responsable du département qui vous intéresse peut vous inscrire.",
+    "empty": "Aucun département pour l'instant",
+    "emptyManage": "Créez les départements de l'église ci-dessous, ou partez de la liste proposée.",
+    "emptyMember": "L'église n'a pas encore enregistré ses départements.",
     "inactive": "Archivé",
     "wholeChurch": "Toute l'église",
-    "back": "Tous les ministères",
+    "back": "Tous les départements",
     "yearLabel": "Année",
-    "tabsLabel": "Rubriques du ministère",
+    "tabsLabel": "Rubriques du département",
     "save": "Enregistrer",
     "remove": "Retirer",
     "tabs": {
@@ -5370,7 +5370,7 @@
       "budget": "Budget"
     },
     "kinds": {
-      "ministry": "Ministère",
+      "ministry": "Département",
       "department": "Département",
       "activity": "Activité",
       "meeting": "Réunion",
@@ -5478,23 +5478,23 @@
       "period": "Période"
     },
     "create": {
-      "title": "Créer un ministère",
-      "body": "Un ministère peut servir toute l'église ou une seule branche.",
+      "title": "Créer un département",
+      "body": "Un département peut servir toute l'église ou une seule branche.",
       "name": "Nom",
       "kind": "Type",
       "branch": "Rattaché à",
       "purpose": "Mission",
       "submit": "Créer",
-      "defaults": "Créer les 14 ministères proposés",
+      "defaults": "Créer les 14 départements proposés",
       "defaultsBody": "Louange et adoration, jeunesse, enfants, hommes, femmes, évangélisation, intercession, médias, accueil, protocole, missions, discipolat, enseignement, action sociale et communautaire : vous pourrez les renommer, en désactiver ou en ajouter."
     },
     "settings": {
-      "title": "Réglages du ministère",
+      "title": "Réglages du département",
       "active": "Actif"
     },
     "hq": {
       "title": "Vue d'ensemble {year}",
-      "ministries": "Ministères actifs",
+      "ministries": "Départements actifs",
       "people": "Membres engagés",
       "volunteers": "{count, plural, one {# bénévole} other {# bénévoles}}",
       "activities": "Activités réalisées",
@@ -5506,9 +5506,9 @@
       "done": "{count, plural, one {# activité} other {# activités}}",
       "budgetUse": "Utilisation du budget",
       "budgetUseBody": "Payé et engagé, sur le budget approuvé par les finances.",
-      "noBudget": "Aucun budget de ministère n'est encore approuvé pour cette année.",
-      "table": "Suivi des ministères",
-      "name": "Ministère",
+      "noBudget": "Aucun budget de département n'est encore approuvé pour cette année.",
+      "table": "Suivi des départements",
+      "name": "Département",
       "peopleShort": "Membres",
       "activitiesShort": "Activités",
       "objectives": "Objectifs",
@@ -5583,9 +5583,9 @@
       "manage": "Gérer",
       "changeRole": "Changer le rôle",
       "transfer": "Transférer",
-      "transferTo": "Vers le ministère",
-      "leave": "Quitter le ministère",
-      "remove": "Retirer du ministère",
+      "transferTo": "Vers le département",
+      "leave": "Quitter le département",
+      "remove": "Retirer du département",
       "removeConfirm": "Confirmer le départ ? Son passage restera dans l'historique.",
       "reason": "Motif (facultatif)",
       "enrol": "Inscrire quelqu'un",
@@ -5600,9 +5600,9 @@
     },
     "plan": {
       "church": "Orientation de l'église {year}",
-      "churchBody": "Le thème de l'année défini par la planification pastorale ; les objectifs du ministère s'y rattachent.",
+      "churchBody": "Le thème de l'année défini par la planification pastorale ; les objectifs du département s'y rattachent.",
       "noChurchPlan": "Le plan de l'année n'est pas encore publié.",
-      "objectives": "Objectifs du ministère {year}",
+      "objectives": "Objectifs du département {year}",
       "none": "Aucun objectif pour cette année. Cliquez sur « Ajouter un objectif ».",
       "expected": "Résultat attendu",
       "update": "Mettre à jour",
@@ -5624,11 +5624,11 @@
       "submitConfirm": "Remettre ce rapport ? Il ne pourra plus être modifié.",
       "deleteConfirm": "Supprimer ce brouillon ?",
       "acknowledge": "Marquer comme lu",
-      "feedback": "Retour au ministère (facultatif)"
+      "feedback": "Retour au département (facultatif)"
     },
     "budget": {
       "title": "Budget {year}",
-      "body": "Le ministère prépare son budget ; les finances l'approuvent ou le renvoient. L'argent ne sort que par une demande de décaissement.",
+      "body": "Le département prépare son budget ; les finances l'approuvent ou le renvoient. L'argent ne sort que par une demande de décaissement.",
       "none": "Pas de budget",
       "planned": "Budget",
       "paid": "Déjà payé",
@@ -5662,9 +5662,9 @@
       "sendConfirm": "Envoyer cette demande aux finances ?"
     },
     "financePanel": {
-      "title": "Budgets des ministères {year}",
-      "body": "Approuvez le budget d'un ministère ou renvoyez-le avec un motif. Les dépenses passeront ensuite par les demandes de décaissement.",
-      "none": "Aucun budget de ministère envoyé pour cette année.",
+      "title": "Budgets des départements {year}",
+      "body": "Approuvez le budget d'un département ou renvoyez-le avec un motif. Les dépenses passeront ensuite par les demandes de décaissement.",
+      "none": "Aucun budget de département envoyé pour cette année.",
       "decision": "Décision",
       "approve": "Approuver",
       "return": "Renvoyer",
@@ -6279,15 +6279,15 @@
     },
     "setup": {
       "title": "Mise en place",
-      "body": "Choisissez le ministère qui forme le département social et le compte des finances qui sert de fonds social.",
+      "body": "Choisissez le département qui s’occupe du social et le compte des finances qui sert de fonds social.",
       "notYet": "Le département social n'est pas encore mis en place.",
       "confidential": "Le département est en place. Ses dossiers sont réservés à l'équipe sociale et au pasteur principal.",
-      "ministry": "Ministère du département social",
+      "ministry": "Département social",
       "account": "Compte du fonds social (finances)",
       "accountByFinance": "Le compte du fonds social est choisi par les finances.",
-      "teamHint": "L'équipe se gère dans le ministère choisi : responsable, adjoint, secrétaire, trésorier et visiteurs.",
-      "noMinistry": "Créez d'abord le ministère du département social.",
-      "toMinistries": "Aller aux ministères"
+      "teamHint": "L'équipe se gère dans le département choisi : responsable, adjoint, secrétaire, trésorier et visiteurs.",
+      "noMinistry": "Créez d’abord le département social.",
+      "toMinistries": "Aller aux départements"
     },
     "import": {
       "title": "Importer depuis votre outil « Social SLM »",
@@ -6787,13 +6787,13 @@
       "placeName": "Nom du lieu",
       "area": "Quartier ou zone",
       "teams": "Équipes",
-      "teamsBody": "Ministères ou personnes envoyés sur le terrain. Une personne doit avoir un compte.",
+      "teamsBody": "Départements ou personnes envoyés sur le terrain. Une personne doit avoir un compte.",
       "noTeams": "Aucune équipe pour l'instant.",
       "leader": "Responsable",
-      "team": "Ministère",
+      "team": "Département",
       "place": "Lieu",
       "responsibility": "Rôle",
-      "sendTeam": "Envoyer ce ministère",
+      "sendTeam": "Envoyer ce département",
       "findPerson": "Chercher une personne",
       "find": "Chercher",
       "sendPerson": "Envoyer {name}",
@@ -7051,7 +7051,7 @@
       "new": "Lancer une campagne de prière",
       "create": "Créer",
       "all": "Toutes les campagnes de prière",
-      "team": "Équipe de prière (ministère)",
+      "team": "Équipe de prière (département)",
       "forCampaign": "Pour la campagne",
       "forMission": "Pour la mission",
       "place": "Lieu de rencontre",
@@ -7259,7 +7259,8 @@
         "outing": "Sortie",
         "answer": "Réponse"
       }
-    }
+    },
+    "departmentTeam": "L’équipe du département"
   },
   "respond": {
     "title": "Répondre",
@@ -8700,7 +8701,7 @@
   "comms": {
     "title": "Communication",
     "description": "Messages à l’église avec approbation, modèles, consentements, résultats d’envoi et réglages.",
-    "leaderDescription": "Écrivez au ministère, au groupe de maison ou à la classe que vous dirigez.",
+    "leaderDescription": "Écrivez au département, au groupe de maison ou à la classe que vous dirigez.",
     "preview": "La communication s’affiche ici une fois l’église connectée.",
     "tabsLabel": "Sections de la communication",
     "add": "Ajouter",
@@ -8735,7 +8736,7 @@
       "audience": "Destinataires",
       "topic": "Sujet",
       "branchIf": "Branche (si « une branche »)",
-      "ministryIf": "Ministère (si « un ministère »)",
+      "ministryIf": "Département (si « un département »)",
       "groupIf": "Groupe (si « un groupe de maison »)",
       "classIf": "Classe (si « une classe »)",
       "personTypes": "Pour toute l’église ou une branche : qui",
@@ -8746,7 +8747,7 @@
       "channels": "Canaux",
       "sendDate": "Envoyer le (facultatif)",
       "sendTime": "à",
-      "rules": "Toute l’église, une branche ou des personnes choisies : un responsable approuve avant l’envoi. Votre ministère, groupe ou classe : envoi direct. L’e-mail ne part qu’aux personnes qui l’ont accepté pour ce sujet."
+      "rules": "Toute l’église, une branche ou des personnes choisies : un responsable approuve avant l’envoi. Votre département, groupe ou classe : envoi direct. L’e-mail ne part qu’aux personnes qui l’ont accepté pour ce sujet."
     },
     "messages": {
       "new": "Nouveau message",
@@ -8882,7 +8883,7 @@
     "topics": {
       "announcements": "Annonces de l’église",
       "events": "Événements",
-      "ministries": "Ministères",
+      "ministries": "Départements",
       "groups": "Groupes de maison",
       "reading": "Lecture biblique",
       "academy": "Académie",
@@ -8892,7 +8893,7 @@
     "topicHelp": {
       "announcements": "Les messages de la direction à toute l’église ou à votre branche.",
       "events": "Invitations et rappels d’événements.",
-      "ministries": "Messages des ministères dont vous êtes membre.",
+      "ministries": "Messages des départements dont vous êtes membre.",
       "groups": "Messages de votre groupe de maison.",
       "reading": "Rappels de lecture (jamais le détail de votre lecture).",
       "academy": "Cours, inscriptions, corrections et certificats.",
@@ -8902,7 +8903,7 @@
     "audiences": {
       "church": "Toute l’église",
       "branch": "Une branche",
-      "ministry": "Un ministère",
+      "ministry": "Un département",
       "group": "Un groupe de maison",
       "class": "Une classe de l’Académie",
       "people": "Des personnes choisies"
@@ -8948,7 +8949,7 @@
   "events": {
     "title": "Événements",
     "description": "Préparer, faire approuver, inscrire, accueillir à l’entrée et faire le bilan des événements de l’église.",
-    "leaderDescription": "Les événements de votre ministère, de la préparation au bilan.",
+    "leaderDescription": "Les événements de votre département, de la préparation au bilan.",
     "preview": "Les événements s’affichent ici une fois l’église connectée.",
     "tabsLabel": "Sections des événements",
     "tabs": {
@@ -9051,7 +9052,7 @@
       "endDate": "Date de fin",
       "endTime": "Heure de fin",
       "hostBranch": "Branche qui accueille",
-      "ministry": "Ministère organisateur",
+      "ministry": "Département organisateur",
       "noMinistry": "Aucun",
       "isPublic": "Afficher l’événement sur le site web (une fois approuvé)",
       "churchWide": "Événement de toute l’église (approuvé par le pasteur principal)",
@@ -10210,7 +10211,7 @@
       "overdue": "{count, plural, one {# en retard} other {# en retard}}",
       "followups_late": "Suivis de visiteurs en retard",
       "prayer_waiting": "Demandes de prière à attribuer",
-      "ministry_reports": "Rapports de ministère à accuser réception",
+      "ministry_reports": "Rapports de département à accuser réception",
       "social_aids": "Aides sociales à approuver",
       "campaigns": "Campagnes d’évangélisation à approuver",
       "event_plans": "Événements à approuver",
@@ -10226,7 +10227,7 @@
       "reading": "Lecture biblique",
       "care": "Pastorale et petits groupes",
       "academy": "Académie",
-      "ministries": "Ministères",
+      "ministries": "Départements",
       "social": "Social",
       "evangelism": "Évangélisation",
       "events": "Événements",
@@ -10272,7 +10273,7 @@
       "days": "Lectures faites sur la période"
     },
     "ministries": {
-      "active": "Ministères actifs",
+      "active": "Départements actifs",
       "serving": "Personnes qui servent",
       "reports": "Rapports reçus",
       "waiting": "{count, plural, one {# à accuser réception} other {# à accuser réception}}"
@@ -10364,7 +10365,7 @@
       "care": "Pastorale",
       "reading": "Lecture biblique",
       "academy": "Académie",
-      "ministries": "Ministères",
+      "ministries": "Départements",
       "social": "Social",
       "evangelism": "Évangélisation",
       "events": "Événements",
@@ -10486,7 +10487,7 @@
       },
       "identityMethod": "Comment l’identité a été vérifiée",
       "identityHelper": "Par exemple : carte d’électeur vue au bureau, appel au numéro de la fiche.",
-      "exportBody": "La copie contient la fiche, l’appartenance, la présence, la lecture, les ministères, les événements, les dons et les consentements. Elle ne contient pas la pastorale, le social ni les RH : leurs responsables répondent séparément. Chaque copie est enregistrée.",
+      "exportBody": "La copie contient la fiche, l’appartenance, la présence, la lecture, les départements, les événements, les dons et les consentements. Elle ne contient pas la pastorale, le social ni les RH : leurs responsables répondent séparément. Chaque copie est enregistrée.",
       "export": "Télécharger la copie des données",
       "exporting": "Préparation…",
       "exported": "Copie téléchargée et enregistrée dans l’historique.",
@@ -11237,9 +11238,9 @@
         "source": "Académie › inscriptions aux cours"
       },
       "ministry_reports": {
-        "label": "Rapports de ministère",
-        "definition": "Rapports soumis par les ministères pendant la période.",
-        "source": "Ministères › rapports soumis"
+        "label": "Rapports de département",
+        "definition": "Rapports soumis par les départements pendant la période.",
+        "source": "Départements › rapports soumis"
       },
       "gospel_responses": {
         "label": "Réponses à l’Évangile",
@@ -11254,8 +11255,8 @@
       "groups": {
         "none": "Ensemble",
         "branch": "Par église",
-        "ministry": "Par ministère",
-        "ministryOnly": "Par ministère (rapports seulement)"
+        "ministry": "Par département",
+        "ministryOnly": "Par département (rapports seulement)"
       },
       "from": "Du",
       "to": "Au",
@@ -11303,8 +11304,8 @@
       "name": "Nom du rapport",
       "description": "Description",
       "sources": "Indicateurs (sources approuvées)",
-      "ministry": "Ministère",
-      "ministryHelper": "Pour les rapports de ministère seulement.",
+      "ministry": "Département",
+      "ministryHelper": "Pour les rapports de département seulement.",
       "schedule": "Rappel programmé",
       "scheduleHelper": "Un avis vous prévient dans votre boîte de réception ; l’envoi par e-mail viendra avec le réglage des e-mails.",
       "shareField": "Partager avec l’équipe de gouvernance"
@@ -11322,7 +11323,7 @@
       "profiles": "Bénévoles inscrits",
       "objectivesTitle": "Objectifs stratégiques {year}",
       "theme": "Thème de l’année : {theme}",
-      "objectives": "Objectifs des ministères",
+      "objectives": "Objectifs des départements",
       "progress": "{progress} % d’avancement moyen",
       "achieved": "Atteints",
       "inProgress": "En cours",
@@ -12226,7 +12227,7 @@
         ]
       },
       "ministries": {
-        "title": "Ministères",
+        "title": "Départements",
         "purpose": "Les départements de l’église : responsables, membres, programme, rapports, budget.",
         "steps": [
           "Cliquez sur un département pour l’ouvrir.",

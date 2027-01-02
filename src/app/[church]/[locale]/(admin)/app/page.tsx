@@ -6,6 +6,7 @@ import { Notice } from "@/components/ui/notice";
 import { InstallApp } from "@/components/pwa/install-app";
 import { getInstallLabels } from "@/components/pwa/install-labels";
 import { PageHeader } from "@/components/ui/page-header";
+import { departmentHref } from "@/modules/ministries/home";
 import { Link } from "@/i18n/navigation";
 import { formatLongDate, formatMonthYear, formatNumber } from "@/lib/format";
 import { getCurrentChurch, getCurrentLocale } from "@/lib/tenant/current";
@@ -128,7 +129,7 @@ export default async function DashboardPage() {
           <ul className="flex flex-wrap gap-2">
             {me!.departments.map((department) => (
               <li key={department.id}>
-                <Link href={`/app/ministries/${department.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-neutral-200 bg-neutral-0 px-4 text-body-sm font-semibold text-neutral-900 hover:border-brand/40 hover:bg-brand-soft">
+                <Link href={departmentHref(department, me!.held.has("evangelism.view"))} className="inline-flex min-h-11 items-center gap-2 rounded-[14px] border border-neutral-200 bg-neutral-0 px-4 text-body-sm font-semibold text-neutral-900 hover:border-brand/40 hover:bg-brand-soft">
                   {department.name}
                   <span className="text-caption font-medium text-neutral-500">{t(`myDepartments.roles.${department.role}`)}</span>
                 </Link>

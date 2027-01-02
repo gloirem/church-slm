@@ -6,6 +6,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { AreaLines, HBars, Kpi } from "@/components/ui/charts";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { isEvangelismDepartment } from "@/modules/ministries/home";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/status-chip";
 import { Link } from "@/i18n/navigation";
@@ -608,7 +609,8 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
   );
 
   const pick = (key: string) => (typeof query[key] === "string" && UUID_SCHEMA.safeParse(query[key]).success ? (query[key] as string) : null);
-  const [missionData, prayerData, digitalData] = await Promise.all([
+  const [{ data: departments }, missionData, prayerData, digitalData] = await Promise.all([
+    access.supabase!.from("ministries").select("id, code").eq("organization_id", access.organizationId!).eq("status", "active"),
     tab === "missions" ? loadMissions(access, pick("m"), personQuery) : null,
     tab === "prayer" ? loadPrayer(access, pick("p")) : null,
     tab === "digital" ? loadDigital(access, year) : null,
@@ -629,10 +631,11 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
       : null;
     return <><div className="print:hidden">{yearNav}</div><ReportsView {...shared} titles={campaignTitle} categories={new Map(data.campaigns.map((row) => [row.id, row.category]))} contacts={sheet} /></>;
   };
+  const department = (departments ?? []).find((row) => isEvangelismDepartment(row.code));
   const sections: Record<EvangelismTab, () => React.ReactNode> = { team, budget, reports, overview, campaigns, missions, prayer, followup, digital, strategy, field, settings };
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("title")} description={t("description")} actions={department ? <Link href={`/app/ministries/${department.id}`} className={buttonClasses("secondary")}>{t("departmentTeam")}</Link> : undefined} />
       <nav aria-label={t("tabsLabel")} className="-mx-1 flex gap-1 overflow-x-auto border-b border-neutral-200 px-1 md:flex-wrap print:hidden">
         {allowed.map((value) => (
           <Link key={value} href={href(value)} aria-current={value === tab ? "page" : undefined} className={`shrink-0 border-b-2 px-3 py-2 text-body-sm font-medium whitespace-nowrap ${value === tab ? "border-brand text-neutral-900" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>
