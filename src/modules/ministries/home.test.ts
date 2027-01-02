@@ -11,6 +11,7 @@ describe("a department's first page", () => {
     const row = { id: "x", code: "evangelisation_yx40", name: "Évangélisation" };
     expect(departmentHref(row, true)).toBe("/app/evangelism");
     expect(departmentHref({ id: "x", name: "Évangélisation" }, true)).toBe("/app/evangelism");
+    expect(departmentHref({ id: "x", code: "evang_t", name: "Évangélisation" }, true)).toBe("/app/evangelism");
     expect(departmentHref(row, false)).toBe("/app/ministries/x");
     expect(departmentHref({ id: "y", code: "louange", name: "Louange" }, true)).toBe("/app/ministries/y");
   });

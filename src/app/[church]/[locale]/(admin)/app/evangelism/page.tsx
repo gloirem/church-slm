@@ -610,7 +610,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
 
   const pick = (key: string) => (typeof query[key] === "string" && UUID_SCHEMA.safeParse(query[key]).success ? (query[key] as string) : null);
   const [{ data: departments }, missionData, prayerData, digitalData] = await Promise.all([
-    access.supabase!.from("ministries").select("id, code").eq("organization_id", access.organizationId!).eq("status", "active"),
+    access.supabase!.from("ministries").select("id, code, name").eq("organization_id", access.organizationId!).eq("status", "active"),
     tab === "missions" ? loadMissions(access, pick("m"), personQuery) : null,
     tab === "prayer" ? loadPrayer(access, pick("p")) : null,
     tab === "digital" ? loadDigital(access, year) : null,
@@ -631,7 +631,7 @@ export default async function EvangelismPage({ searchParams }: { searchParams: P
       : null;
     return <><div className="print:hidden">{yearNav}</div><ReportsView {...shared} titles={campaignTitle} categories={new Map(data.campaigns.map((row) => [row.id, row.category]))} contacts={sheet} /></>;
   };
-  const department = (departments ?? []).find((row) => isEvangelismDepartment(row.code));
+  const department = (departments ?? []).find((row) => isEvangelismDepartment(row));
   const sections: Record<EvangelismTab, () => React.ReactNode> = { team, budget, reports, overview, campaigns, missions, prayer, followup, digital, strategy, field, settings };
   return (
     <>
