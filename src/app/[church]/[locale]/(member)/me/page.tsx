@@ -31,6 +31,7 @@ import { STAFF_HOME, STUDENT_HOME } from "@/modules/portal/model";
 import { loadPortal } from "@/modules/portal/queries";
 import { getReportLabels } from "@/modules/service/labels";
 import { loadMyService } from "@/modules/service/queries";
+import { loadWorshipDepartments } from "@/modules/worship/queries";
 import { ServiceOutbox } from "@/modules/service/report-form";
 import { completionPercent, todayIn } from "@/modules/reading/model";
 import { loadMyReading } from "@/modules/reading/queries";
@@ -56,7 +57,7 @@ export default async function MemberHomePage() {
   ]);
   await connection();
   const access = await getMembersAccess(church.slug);
-  const [portal, reading, events, meetings, service, entrusted, calendars] = await Promise.all([
+  const [portal, reading, events, meetings, service, entrusted, calendars, worship] = await Promise.all([
     loadPortal(church.slug),
     loadMyReading(church.slug, todayIn(church.timeZone), church.timeZone),
     isModuleEnabled(church, "events") ? loadMemberEvents(access) : Promise.resolve(null),
@@ -64,6 +65,7 @@ export default async function MemberHomePage() {
     loadMyService(access),
     loadMyEntrusted(access),
     access.supabase && access.organizationId ? access.supabase.rpc("my_calendars", { p_organization_id: access.organizationId }) : Promise.resolve({ data: [] }),
+    isModuleEnabled(church, "ministries") ? loadWorshipDepartments(access) : Promise.resolve([]),
   ]);
   if (portal.state === "preview" || portal.state === "signedOut") return null;
   if (portal.state === "failed") return <Notice tone="error">{t("failed")}</Notice>;
@@ -89,6 +91,7 @@ export default async function MemberHomePage() {
     { key: "giving", href: "/me/giving", icon: "gift" },
     ...(meetings && meetings.meetings.length > 0 ? [{ key: "meetings", href: "/me/meetings", icon: "users" as const, count: waitingMeetings }] : []),
     ...((entrusted ?? []).length > 0 ? [{ key: "entrusted", href: "/me/entrusted", icon: "users" as const, count: toFollow }] : []),
+    ...(worship.some((row) => row.member) ? [{ key: "worship", href: "/me/worship", icon: "audio" as const }] : []),
     ...(shared > 0 ? [{ key: "agenda", href: "/me/agenda", icon: "calendar" as const }] : []),
   ];
 
@@ -158,7 +161,7 @@ export default async function MemberHomePage() {
                   <Icon name={tile.icon} className="size-7" />
                   {tile.count ? <b>{tile.count}</b> : null}
                 </span>
-                {a(`tiles.${tile.key as "care" | "formation" | "academy" | "giving" | "meetings" | "entrusted" | "agenda"}`)}
+                {a(`tiles.${tile.key as "care" | "formation" | "academy" | "giving" | "meetings" | "entrusted" | "worship" | "agenda"}`)}
               </Link>
             </li>
           ))}

@@ -14164,11 +14164,485 @@ export type Database = {
         }
         Relationships: []
       }
+      worship_attendance: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          ministry_id: string
+          organization_id: string
+          person_id: string
+          rehearsal_id: string
+          state: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id: string
+          organization_id: string
+          person_id: string
+          rehearsal_id: string
+          state: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id?: string
+          organization_id?: string
+          person_id?: string
+          rehearsal_id?: string
+          state?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_practice: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          ministry_id: string
+          note: string | null
+          organization_id: string
+          song_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id: string
+          note?: string | null
+          organization_id: string
+          song_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id?: string
+          note?: string | null
+          organization_id?: string
+          song_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_programme_songs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          lead_person_id: string | null
+          ministry_id: string
+          moment: string
+          note: string | null
+          organization_id: string
+          programme_id: string
+          song_id: string
+          song_key: string | null
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_person_id?: string | null
+          ministry_id: string
+          moment?: string
+          note?: string | null
+          organization_id: string
+          programme_id: string
+          song_id: string
+          song_key?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lead_person_id?: string | null
+          ministry_id?: string
+          moment?: string
+          note?: string | null
+          organization_id?: string
+          programme_id?: string
+          song_id?: string
+          song_key?: string | null
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_programme_team: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          ministry_id: string
+          organization_id: string
+          part: string
+          person_id: string
+          programme_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id: string
+          organization_id: string
+          part: string
+          person_id: string
+          programme_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id?: string
+          organization_id?: string
+          part?: string
+          person_id?: string
+          programme_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_programmes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decided_by_name: string | null
+          decision_note: string | null
+          held_on: string
+          id: string
+          kind: string
+          ministry_id: string
+          note: string | null
+          organization_id: string
+          starts_at: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          held_on: string
+          id?: string
+          kind?: string
+          ministry_id: string
+          note?: string | null
+          organization_id: string
+          starts_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_by_name?: string | null
+          decision_note?: string | null
+          held_on?: string
+          id?: string
+          kind?: string
+          ministry_id?: string
+          note?: string | null
+          organization_id?: string
+          starts_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_rehearsals: {
+        Row: {
+          cancelled: boolean
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          held_on: string
+          id: string
+          label: string | null
+          location: string | null
+          ministry_id: string
+          note: string | null
+          organization_id: string
+          slot_id: string | null
+          starts_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cancelled?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          held_on: string
+          id?: string
+          label?: string | null
+          location?: string | null
+          ministry_id: string
+          note?: string | null
+          organization_id: string
+          slot_id?: string | null
+          starts_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cancelled?: boolean
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          held_on?: string
+          id?: string
+          label?: string | null
+          location?: string | null
+          ministry_id?: string
+          note?: string | null
+          organization_id?: string
+          slot_id?: string | null
+          starts_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_settings: {
+        Row: {
+          approver: string
+          created_at: string
+          created_by: string | null
+          ministry_id: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          approver?: string
+          created_at?: string
+          created_by?: string | null
+          ministry_id: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          approver?: string
+          created_at?: string
+          created_by?: string | null
+          ministry_id?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_slots: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          from_on: string
+          id: string
+          label: string | null
+          location: string | null
+          ministry_id: string
+          organization_id: string
+          starts_at: string
+          until_on: string | null
+          updated_at: string
+          updated_by: string | null
+          weekday: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          from_on?: string
+          id?: string
+          label?: string | null
+          location?: string | null
+          ministry_id: string
+          organization_id: string
+          starts_at: string
+          until_on?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          from_on?: string
+          id?: string
+          label?: string | null
+          location?: string | null
+          ministry_id?: string
+          organization_id?: string
+          starts_at?: string
+          until_on?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          weekday?: number
+        }
+        Relationships: []
+      }
+      worship_song_files: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          mime: string
+          ministry_id: string
+          organization_id: string
+          part: string
+          song_id: string
+          storage_path: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime: string
+          ministry_id: string
+          organization_id: string
+          part?: string
+          song_id: string
+          storage_path: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime?: string
+          ministry_id?: string
+          organization_id?: string
+          part?: string
+          song_id?: string
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      worship_songs: {
+        Row: {
+          archived_at: string | null
+          author: string | null
+          chords: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          language: string | null
+          link: string | null
+          lyrics: string | null
+          ministry_id: string
+          note: string | null
+          organization_id: string
+          song_key: string | null
+          tempo: number | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          author?: string | null
+          chords?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string | null
+          link?: string | null
+          lyrics?: string | null
+          ministry_id: string
+          note?: string | null
+          organization_id: string
+          song_key?: string | null
+          tempo?: number | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          author?: string | null
+          chords?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string | null
+          link?: string | null
+          lyrics?: string | null
+          ministry_id?: string
+          note?: string | null
+          organization_id?: string
+          song_key?: string | null
+          tempo?: number | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      worship_access: { Args: { p_ministry: string }; Returns: Json }
+      worship_programme_act: { Args: { p_programme: string; p_act: string; p_note?: string | null }; Returns: string }
+      worship_rehearsal_open: { Args: { p_slot: string; p_on: string }; Returns: string }
       comm_save_settings: { Args: { p_organization_id: string; p_sender_name: string; p_from_email: string | null; p_reply_to: string | null; p_site_url: string | null; p_email_enabled: boolean; p_daily_cap: number }; Returns: undefined }
       comm_my_preferences: { Args: { p_organization_id: string }; Returns: { topic: string; channel: string; granted: boolean; recorded_at: string | null }[] }
       comm_set_my_consent: { Args: { p_organization_id: string; p_topic: string; p_channel: string; p_granted: boolean }; Returns: undefined }

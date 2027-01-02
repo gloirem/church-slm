@@ -186,7 +186,7 @@ export function isAdminRoute(church: Pick<Church, "packageId" | "extraModules" |
   if (segment === "activities" && (deeper[0] === "new" || deeper[0] === "file")) return enabled && deeper.length === 1;
   // Assets: the register, `new`, the Excel file, one asset, its works or its running sheet.
   if (segment === "assets") return enabled && (deeper.length === 0 || (deeper.length === 1 && (deeper[0] === "new" || deeper[0] === "export" || UUID.test(deeper[0]))) || (deeper.length === 2 && UUID.test(deeper[0]) && (deeper[1] === "work" || deeper[1] === "sheet")));
-  if (segment === "ministries" && deeper[0] === "couples") return enabled && deeper.length === 1;
+  if (segment === "ministries" && (deeper[0] === "couples" || deeper[0] === "worship")) return enabled && deeper.length === 1;
   // Reports of the week, and one department's questions.
   if (segment === "ministries" && deeper[0] === "service") return enabled && (deeper.length === 1 || (deeper.length === 2 && UUID.test(deeper[1])));
   // The report as a file, and the safety copy.

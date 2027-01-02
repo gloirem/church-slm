@@ -2706,7 +2706,8 @@
         "giving": "Donner",
         "meetings": "Réunions",
         "entrusted": "Confié à moi",
-        "agenda": "Agenda du pasteur"
+        "agenda": "Agenda du pasteur",
+        "worship": "Louange"
       },
       "coming": "À venir",
       "seeAll": "Tout voir"
@@ -5785,6 +5786,14 @@
         "events": {
           "title": "Événements",
           "body": "Le calendrier de l’église et les inscriptions."
+        },
+        "worship": {
+          "title": "Louange et chants",
+          "body": "Répétitions, présences, chants, partitions et programmes des cultes."
+        },
+        "myWorship": {
+          "title": "Mes répétitions et mes chants",
+          "body": "Ce que voient le chœur et les instrumentistes."
         }
       }
     },
@@ -12788,6 +12797,15 @@
           "« Reprendre » pour lui retirer le suivi."
         ],
         "tip": "La personne choisie voit le nom, le téléphone, le quartier et votre consigne. Jamais vos notes."
+      },
+      "worship": {
+        "title": "Louange et chants",
+        "purpose": "Préparer les répétitions et les chants des cultes.",
+        "steps": [
+          "Onglet « Répétitions » : ajoutez l’horaire de la semaine, puis faites la présence.",
+          "Onglet « Chants » : ajoutez le titre, les paroles, les notes et les partitions.",
+          "Onglet « Programmes » : choisissez les chants du culte, puis envoyez la liste pour approbation. Le chœur la voit une fois approuvée."
+        ]
       }
     },
     "tour": {
@@ -13426,5 +13444,240 @@
     "tooMany": "Trop de fiches arrivent en ce moment. Réessayez dans quelques minutes.",
     "later": "Vérifiez votre connexion, puis réessayez. Ce que vous avez écrit est gardé sur cette page.",
     "closed": "La fiche n’est pas disponible pour le moment. Réessayez dans quelques minutes."
+  },
+  "worship": {
+    "title": "Louange et chants",
+    "description": "Répétitions, chants et programmes des cultes.",
+    "back": "Le département",
+    "choose": "Départements",
+    "tabsLabel": "Parties",
+    "tabs": {
+      "rehearsals": "Répétitions",
+      "learn": "À répéter",
+      "songs": "Chants",
+      "programmes": "Programmes"
+    },
+    "save": "Enregistrer",
+    "remove": "Retirer",
+    "none": "Aucun",
+    "nobody": "—",
+    "rehearsals": {
+      "next": "Prochaines répétitions",
+      "nextNone": "Aucune répétition prévue. Ajoutez l’horaire de la semaine ci-dessous : les dates se créeront toutes seules.",
+      "today": "Aujourd’hui",
+      "cancelled": "Annulée",
+      "cancel": "Annuler cette répétition",
+      "cancelConfirm": "Annuler cette répétition ? Le chœur la verra comme annulée.",
+      "restore": "Rétablir",
+      "special": "Répétition spéciale",
+      "past": "Répétitions passées",
+      "pastNone": "Aucune répétition passée.",
+      "open": "Liste de présence",
+      "present": "Présent",
+      "absent": "Absent",
+      "excused": "Excusé",
+      "all": "Cocher les autres présents",
+      "count": "{present} présents sur {total}",
+      "saved": "{present, plural, one {# présent} other {# présents}}, {absent, plural, one {# absent} other {# absents}}, {excused, plural, one {# excusé} other {# excusés}}",
+      "notDone": "Présence à faire",
+      "savePresence": "Enregistrer la présence",
+      "noPeople": "Ajoutez d’abord les membres du département.",
+      "weekly": "Horaires de la semaine",
+      "weeklyBody": "Même jour, même heure, chaque semaine.",
+      "weeklyNone": "Aucun horaire enregistré.",
+      "every": "Chaque {day}, {time}",
+      "stop": "Arrêter cet horaire",
+      "stopConfirm": "Arrêter cet horaire ? Les répétitions passées et leurs présences restent.",
+      "addWeekly": "Ajouter un horaire de la semaine",
+      "addSpecial": "Ajouter une répétition spéciale",
+      "rates": "Présence des trois derniers mois",
+      "ratesBody": "Une absence excusée ne compte pas contre la personne.",
+      "rateLine": "{present, plural, one {# présence} other {# présences}}, {absent, plural, one {# absence} other {# absences}}, {excused, plural, one {# excusée} other {# excusées}}",
+      "fields": {
+        "weekday": "Jour",
+        "from": "Début",
+        "to": "Fin",
+        "place": "Lieu",
+        "label": "Pour qui",
+        "labelHelp": "Facultatif. Ex. : tout le chœur, instrumentistes.",
+        "since": "À partir du",
+        "date": "Date"
+      }
+    },
+    "learn": {
+      "title": "Chants à répéter",
+      "body": "Les chants des prochains programmes, puis ceux que vous ajoutez.",
+      "none": "Aucun chant à répéter pour le moment.",
+      "add": "Ajouter un chant à répéter",
+      "choose": "Chant",
+      "byHand": "Ajouté à la main",
+      "for": "{title}, {date}",
+      "hidden": "Le chœur verra ce chant quand la liste sera approuvée."
+    },
+    "songs": {
+      "search": "Chercher un titre, un auteur ou des paroles",
+      "searchButton": "Chercher",
+      "add": "Ajouter un chant",
+      "edit": "Modifier le chant",
+      "none": "Aucun chant pour le moment. Ajoutez le premier.",
+      "notFound": "Aucun chant trouvé.",
+      "archived": "Chants rangés",
+      "isArchived": "Rangé",
+      "restore": "Remettre dans la liste",
+      "count": "{count, plural, =0 {Aucun chant} one {# chant} other {# chants}}",
+      "remove": "Supprimer le chant",
+      "removeConfirm": "Supprimer ce chant ? S’il a déjà servi à un programme, il sera seulement rangé.",
+      "back": "Tous les chants",
+      "learn": "Mettre à répéter",
+      "unlearn": "Ne plus répéter",
+      "lyrics": "Paroles",
+      "chords": "Notes et accords",
+      "noLyrics": "Paroles non ajoutées.",
+      "noChords": "Notes non ajoutées.",
+      "files": "Partitions",
+      "noFiles": "Aucune partition.",
+      "openFile": "Ouvrir : {title}",
+      "failedFile": "Le fichier ne s’ouvre pas. Réessayez.",
+      "removeFileConfirm": "Retirer cette partition ?",
+      "listen": "Écouter",
+      "used": "Chanté",
+      "usedNone": "Pas encore choisi pour un culte.",
+      "tempo": "{tempo} à la minute",
+      "key": "Tonalité {key}",
+      "hasLyrics": "paroles",
+      "hasChords": "notes",
+      "hasFiles": "{count, plural, one {# partition} other {# partitions}}",
+      "addFile": "Ajouter une partition",
+      "rights": "Ajoutez seulement des paroles et des partitions que l’église a le droit de partager. Elles restent privées.",
+      "fields": {
+        "title": "Titre",
+        "author": "Auteur",
+        "language": "Langue",
+        "key": "Tonalité",
+        "keyHelp": "Ex. : Do, Ré mineur, G.",
+        "tempo": "Tempo",
+        "tempoHelp": "Battements à la minute.",
+        "link": "Lien pour écouter",
+        "linkHelp": "YouTube ou autre, commençant par https://",
+        "note": "Remarque",
+        "lyrics": "Paroles",
+        "chords": "Notes et accords",
+        "chordsHelp": "Les espaces sont gardés : placez chaque accord au-dessus du mot.",
+        "file": "Fichier",
+        "fileHelp": "PDF ou photo, 4 Mo au plus. Une photo est allégée toute seule.",
+        "part": "Pour",
+        "fileTitle": "Nom",
+        "fileTitleHelp": "Facultatif."
+      },
+      "tooLarge": "fichier trop lourd : 4 Mo au plus",
+      "wrongType": "format non accepté : PDF ou photo"
+    },
+    "parts": {
+      "all": "Tout le monde",
+      "leader": "Conduit la louange",
+      "soprano": "Soprano",
+      "alto": "Alto",
+      "tenor": "Ténor",
+      "bass": "Basse (voix)",
+      "piano": "Piano, clavier",
+      "guitar": "Guitare",
+      "bass_guitar": "Guitare basse",
+      "drums": "Batterie, percussions",
+      "brass": "Cuivres, vents",
+      "strings": "Cordes",
+      "sound": "Sonorisation",
+      "other": "Autre"
+    },
+    "moments": {
+      "opening": "Ouverture",
+      "praise": "Louange",
+      "worship": "Adoration",
+      "offering": "Offrande",
+      "communion": "Sainte cène",
+      "closing": "Clôture",
+      "other": "Autre moment"
+    },
+    "status": {
+      "draft": "En préparation",
+      "submitted": "À approuver",
+      "approved": "Approuvé",
+      "returned": "À revoir"
+    },
+    "programmes": {
+      "add": "Préparer un programme",
+      "next": "Prochains cultes",
+      "past": "Cultes passés",
+      "none": "Aucun programme à venir. Préparez celui du prochain culte.",
+      "count": "{count, plural, =0 {Aucun chant} one {# chant} other {# chants}}",
+      "back": "Tous les programmes",
+      "special": "Programme spécial",
+      "create": "Créer et choisir les chants",
+      "edit": "Changer la date ou le titre",
+      "delete": "Supprimer le programme",
+      "deleteConfirm": "Supprimer ce programme et sa liste de chants ?",
+      "print": "Imprimer la feuille",
+      "list": "Chants dans l’ordre",
+      "listNone": "Aucun chant choisi.",
+      "addSong": "Ajouter un chant",
+      "noSongs": "Ajoutez d’abord des chants dans l’onglet « Chants ».",
+      "up": "Monter {title}",
+      "down": "Descendre {title}",
+      "detail": "Détails",
+      "leads": "{name} conduit",
+      "removeSong": "Retirer de la liste",
+      "team": "Qui conduit, chante et joue",
+      "teamNone": "Personne pour le moment.",
+      "addTeam": "Ajouter une personne",
+      "submit": "Envoyer pour approbation",
+      "approve": "Approuver",
+      "return": "À revoir",
+      "returnSubmit": "Renvoyer à corriger",
+      "returnNote": "Ce qu’il faut changer",
+      "reopen": "Modifier la liste",
+      "reopenConfirm": "Modifier la liste ? Le chœur ne la verra plus jusqu’à la nouvelle approbation.",
+      "state": {
+        "draft": "Le chœur ne voit pas encore cette liste.",
+        "submitted": "Envoyé. En attente de l’approbation.",
+        "approved": "Approuvé par {name}. Le chœur et les instrumentistes voient les chants, les paroles et les partitions.",
+        "returned": "À revoir, dit {name} : {note}"
+      },
+      "fields": {
+        "service": "Culte",
+        "title": "Titre du programme",
+        "date": "Date",
+        "time": "Heure",
+        "note": "Remarque pour l’équipe",
+        "song": "Chant",
+        "moment": "Moment",
+        "key": "Tonalité du jour",
+        "keyHelp": "Vide : celle du chant.",
+        "lead": "Qui conduit ce chant",
+        "songNote": "Remarque",
+        "person": "Personne",
+        "part": "Rôle"
+      }
+    },
+    "approver": {
+      "title": "Qui approuve les chants",
+      "leader": "Le responsable du département",
+      "pastor": "Le pasteur",
+      "either": "L’un ou l’autre",
+      "noLeader": "Aucun responsable n’est nommé dans ce département. Nommez-le dans l’onglet « Membres » du département. En attendant, ceux qui gèrent les départements approuvent à sa place.",
+      "appoint": "Nommer le responsable"
+    },
+    "me": {
+      "title": "Louange",
+      "next": "Mes répétitions",
+      "nextNone": "Aucune répétition annoncée.",
+      "mine": "Votre présence sur trois mois : {percent} %",
+      "programmes": "Chants des prochains cultes",
+      "programmesNone": "Aucune liste approuvée pour le moment.",
+      "learn": "Autres chants à apprendre",
+      "yourPart": "Votre rôle : {parts}",
+      "all": "Retour",
+      "none": "Vous n’êtes pas dans un département de louange.",
+      "key": "Tonalité {key}",
+      "show": "Ouvrir"
+    }
   }
 }

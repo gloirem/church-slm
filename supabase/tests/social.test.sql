@@ -24,7 +24,7 @@ begin
   insert into public.fin_accounts (organization_id, branch_id, name, kind) values (tests.org('org1'), tests.branch('B1'), 'Fonds social test', 'cash');
   insert into public.fin_exchange_rates (organization_id, effective_on, cdf_per_usd) values (tests.org('org1'), current_date - 400, 2300);
   insert into public.fin_entries (organization_id, branch_id, account_id, entry_date, direction, currency, amount, category, status)
-  select tests.org('org1'), tests.branch('B1'), id, current_date - 5, 'in', 'USD', 1000, 'Offrande sociale', 'validated' from public.fin_accounts where name = 'Fonds social test';
+  select tests.org('org1'), tests.branch('B1'), id, greatest(current_date - 5, date_trunc('year', current_date)::date), 'in', 'USD', 1000, 'Offrande sociale', 'validated' from public.fin_accounts where name = 'Fonds social test';
 end $fn$;
 create function tests.sfund() returns uuid language sql stable security definer set search_path = '' as $$ select id from public.fin_accounts where name = 'Fonds social test' $$;
 create function tests.sministry() returns uuid language sql stable security definer set search_path = '' as $$ select id from public.ministries where code = 'social_t' $$;

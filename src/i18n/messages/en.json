@@ -2706,7 +2706,8 @@
         "giving": "Give",
         "meetings": "Meetings",
         "entrusted": "Entrusted to me",
-        "agenda": "Pastor’s agenda"
+        "agenda": "Pastor’s agenda",
+        "worship": "Worship"
       },
       "coming": "Coming up",
       "seeAll": "See all"
@@ -5785,6 +5786,14 @@
         "events": {
           "title": "Events",
           "body": "The church calendar and registrations."
+        },
+        "worship": {
+          "title": "Worship and songs",
+          "body": "Rehearsals, presence, songs, scores and service lists."
+        },
+        "myWorship": {
+          "title": "My rehearsals and songs",
+          "body": "What the choir and musicians see."
         }
       }
     },
@@ -12788,6 +12797,15 @@
           "“Reprendre” to take the follow-up back."
         ],
         "tip": "The person chosen sees the name, telephone, district and your instruction. Never your notes."
+      },
+      "worship": {
+        "title": "Worship and songs",
+        "purpose": "Prepare the rehearsals and the songs of the services.",
+        "steps": [
+          "“Rehearsals” tab: add the weekly time, then record presence.",
+          "“Songs” tab: add the title, lyrics, notes and scores.",
+          "“Services” tab: choose the songs, then send the list for approval. The choir sees it once approved."
+        ]
       }
     },
     "tour": {
@@ -13426,5 +13444,240 @@
     "tooMany": "Many forms are arriving right now. Try again in a few minutes.",
     "later": "Check your connection, then try again. What you wrote is kept on this page.",
     "closed": "The form is not available right now. Try again in a few minutes."
+  },
+  "worship": {
+    "title": "Worship and songs",
+    "description": "Rehearsals, songs and service lists.",
+    "back": "The department",
+    "choose": "Departments",
+    "tabsLabel": "Parts",
+    "tabs": {
+      "rehearsals": "Rehearsals",
+      "learn": "To rehearse",
+      "songs": "Songs",
+      "programmes": "Services"
+    },
+    "save": "Save",
+    "remove": "Remove",
+    "none": "None",
+    "nobody": "—",
+    "rehearsals": {
+      "next": "Next rehearsals",
+      "nextNone": "No rehearsal planned. Add the weekly time below: the dates will appear by themselves.",
+      "today": "Today",
+      "cancelled": "Cancelled",
+      "cancel": "Cancel this rehearsal",
+      "cancelConfirm": "Cancel this rehearsal? The choir will see it as cancelled.",
+      "restore": "Restore",
+      "special": "Special rehearsal",
+      "past": "Past rehearsals",
+      "pastNone": "No past rehearsal.",
+      "open": "Presence list",
+      "present": "Present",
+      "absent": "Absent",
+      "excused": "Excused",
+      "all": "Mark the others present",
+      "count": "{present} present out of {total}",
+      "saved": "{present} present, {absent} absent, {excused} excused",
+      "notDone": "Presence to record",
+      "savePresence": "Save presence",
+      "noPeople": "Add the members of the department first.",
+      "weekly": "Weekly times",
+      "weeklyBody": "Same day, same time, every week.",
+      "weeklyNone": "No weekly time yet.",
+      "every": "Every {day}, {time}",
+      "stop": "Stop this time",
+      "stopConfirm": "Stop this weekly time? Past rehearsals and their presence lists stay.",
+      "addWeekly": "Add a weekly time",
+      "addSpecial": "Add a special rehearsal",
+      "rates": "Presence over the last three months",
+      "ratesBody": "An excused absence does not count against the person.",
+      "rateLine": "{present} present, {absent} absent, {excused} excused",
+      "fields": {
+        "weekday": "Day",
+        "from": "Start",
+        "to": "End",
+        "place": "Place",
+        "label": "For whom",
+        "labelHelp": "Optional. E.g. whole choir, musicians.",
+        "since": "From",
+        "date": "Date"
+      }
+    },
+    "learn": {
+      "title": "Songs to rehearse",
+      "body": "The songs of the coming services, then those you add.",
+      "none": "No song to rehearse for now.",
+      "add": "Add a song to rehearse",
+      "choose": "Song",
+      "byHand": "Added by hand",
+      "for": "{title}, {date}",
+      "hidden": "The choir will see this song once the list is approved."
+    },
+    "songs": {
+      "search": "Search a title, an author or words",
+      "searchButton": "Search",
+      "add": "Add a song",
+      "edit": "Edit the song",
+      "none": "No song yet. Add the first one.",
+      "notFound": "No song found.",
+      "archived": "Songs put away",
+      "isArchived": "Put away",
+      "restore": "Put back in the list",
+      "count": "{count, plural, =0 {No song} one {# song} other {# songs}}",
+      "remove": "Delete the song",
+      "removeConfirm": "Delete this song? If a service already used it, it will only be put away.",
+      "back": "All songs",
+      "learn": "Put on the rehearsal list",
+      "unlearn": "Take off the rehearsal list",
+      "lyrics": "Lyrics",
+      "chords": "Notes and chords",
+      "noLyrics": "No lyrics added.",
+      "noChords": "No notes added.",
+      "files": "Scores",
+      "noFiles": "No score.",
+      "openFile": "Open: {title}",
+      "failedFile": "The file does not open. Try again.",
+      "removeFileConfirm": "Remove this score?",
+      "listen": "Listen",
+      "used": "Sung",
+      "usedNone": "Not yet chosen for a service.",
+      "tempo": "{tempo} per minute",
+      "key": "Key {key}",
+      "hasLyrics": "lyrics",
+      "hasChords": "notes",
+      "hasFiles": "{count, plural, one {# score} other {# scores}}",
+      "addFile": "Add a score",
+      "rights": "Only add lyrics and scores the church has the right to share. They stay private.",
+      "fields": {
+        "title": "Title",
+        "author": "Author",
+        "language": "Language",
+        "key": "Key",
+        "keyHelp": "E.g. C, D minor.",
+        "tempo": "Tempo",
+        "tempoHelp": "Beats per minute.",
+        "link": "Link to listen",
+        "linkHelp": "YouTube or another, starting with https://",
+        "note": "Remark",
+        "lyrics": "Lyrics",
+        "chords": "Notes and chords",
+        "chordsHelp": "Spaces are kept: place each chord above its word.",
+        "file": "File",
+        "fileHelp": "PDF or photo, 4 MB at most. A photo is made lighter by itself.",
+        "part": "For",
+        "fileTitle": "Name",
+        "fileTitleHelp": "Optional."
+      },
+      "tooLarge": "file too heavy: 4 MB at most",
+      "wrongType": "format not accepted: PDF or photo"
+    },
+    "parts": {
+      "all": "Everyone",
+      "leader": "Leads worship",
+      "soprano": "Soprano",
+      "alto": "Alto",
+      "tenor": "Tenor",
+      "bass": "Bass (voice)",
+      "piano": "Piano, keyboard",
+      "guitar": "Guitar",
+      "bass_guitar": "Bass guitar",
+      "drums": "Drums, percussion",
+      "brass": "Brass, wind",
+      "strings": "Strings",
+      "sound": "Sound",
+      "other": "Other"
+    },
+    "moments": {
+      "opening": "Opening",
+      "praise": "Praise",
+      "worship": "Worship",
+      "offering": "Offering",
+      "communion": "Communion",
+      "closing": "Closing",
+      "other": "Another moment"
+    },
+    "status": {
+      "draft": "In preparation",
+      "submitted": "To approve",
+      "approved": "Approved",
+      "returned": "To review"
+    },
+    "programmes": {
+      "add": "Prepare a service",
+      "next": "Coming services",
+      "past": "Past services",
+      "none": "No list coming up. Prepare the next service.",
+      "count": "{count, plural, =0 {No song} one {# song} other {# songs}}",
+      "back": "All services",
+      "special": "Special programme",
+      "create": "Create and choose the songs",
+      "edit": "Change the date or title",
+      "delete": "Delete the list",
+      "deleteConfirm": "Delete this programme and its songs?",
+      "print": "Print the sheet",
+      "list": "Songs in order",
+      "listNone": "No song chosen.",
+      "addSong": "Add a song",
+      "noSongs": "Add songs first in the “Songs” tab.",
+      "up": "Move {title} up",
+      "down": "Move {title} down",
+      "detail": "Details",
+      "leads": "{name} leads",
+      "removeSong": "Take off the list",
+      "team": "Who leads, sings and plays",
+      "teamNone": "Nobody yet.",
+      "addTeam": "Add a person",
+      "submit": "Send for approval",
+      "approve": "Approve",
+      "return": "To review",
+      "returnSubmit": "Send back",
+      "returnNote": "What must change",
+      "reopen": "Change the list",
+      "reopenConfirm": "Change the list? The choir will not see it until it is approved again.",
+      "state": {
+        "draft": "The choir does not see this list yet.",
+        "submitted": "Sent. Waiting for approval.",
+        "approved": "Approved by {name}. The choir and musicians see the songs, lyrics and scores.",
+        "returned": "To review, says {name}: {note}"
+      },
+      "fields": {
+        "service": "Service",
+        "title": "Programme title",
+        "date": "Date",
+        "time": "Time",
+        "note": "Remark for the team",
+        "song": "Song",
+        "moment": "Moment",
+        "key": "Key of the day",
+        "keyHelp": "Empty: the song’s own.",
+        "lead": "Who leads this song",
+        "songNote": "Remark",
+        "person": "Person",
+        "part": "Role"
+      }
+    },
+    "approver": {
+      "title": "Who approves the songs",
+      "leader": "The head of the department",
+      "pastor": "The pastor",
+      "either": "Either one",
+      "noLeader": "No leader is appointed in this department. Appoint one in the department’s “Members” tab. Meanwhile, those who manage the departments approve instead.",
+      "appoint": "Appoint the leader"
+    },
+    "me": {
+      "title": "Worship",
+      "next": "My rehearsals",
+      "nextNone": "No rehearsal announced.",
+      "mine": "Your presence over three months: {percent}%",
+      "programmes": "Songs of the coming services",
+      "programmesNone": "No approved list for now.",
+      "learn": "Other songs to learn",
+      "yourPart": "Your role: {parts}",
+      "all": "Back",
+      "none": "You are not in a worship department.",
+      "key": "Key {key}",
+      "show": "Open"
+    }
   }
 }

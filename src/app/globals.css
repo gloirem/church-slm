@@ -1268,7 +1268,7 @@ html:has(#mobile-menu) {
 .member-tiles a { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; color: var(--color-neutral-900); }
 .member-tiles__icon { --hue: 15; position: relative; display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: 1.25rem; background: oklch(0.93 0.045 var(--hue)); color: oklch(0.42 0.13 var(--hue)); transition: transform 0.12s; }
 .member-tiles a:active .member-tiles__icon { transform: scale(0.94); }
-.member-tiles__icon[data-tile="formation"] { --hue: 150; } .member-tiles__icon[data-tile="academy"] { --hue: 262; } .member-tiles__icon[data-tile="giving"] { --hue: 75; } .member-tiles__icon[data-tile="meetings"] { --hue: 210; }
+.member-tiles__icon[data-tile="formation"] { --hue: 150; } .member-tiles__icon[data-tile="academy"] { --hue: 262; } .member-tiles__icon[data-tile="giving"] { --hue: 75; } .member-tiles__icon[data-tile="meetings"] { --hue: 210; } .member-tiles__icon[data-tile="worship"] { --hue: 320; }
 .member-tiles__icon b, .member-tabs__icon b { position: absolute; top: -0.25rem; right: -0.375rem; min-width: 1.25rem; padding-inline: 0.3125rem; border-radius: 1rem; background: #c4162f; color: #fff; font-size: 0.75rem; line-height: 1.25rem; font-weight: 700; text-align: center; box-shadow: 0 0 0 2px #fff; }
 .member-rows { overflow: hidden; border-radius: 1.125rem; background: #fff; border: 1px solid var(--color-neutral-200); }
 .member-rows > li + li { border-top: 1px solid var(--color-neutral-200); }

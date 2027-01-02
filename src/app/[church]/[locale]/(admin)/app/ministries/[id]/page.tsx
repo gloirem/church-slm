@@ -66,6 +66,7 @@ import { departmentTools, whatsappNumber } from "@/modules/ministries/home";
 import { CopyNumbers, DocumentButton } from "@/modules/ministries/home-client";
 import { findPeople, loadWorkspace } from "@/modules/ministries/queries";
 import { todayIn } from "@/modules/reading/model";
+import { isWorshipDepartment } from "@/modules/worship/model";
 import { DeleteRecord } from "@/modules/recycle/delete-record";
 
 export const instant = false;
@@ -161,6 +162,22 @@ export default async function MinistryPage({ params, searchParams }: { params: P
               <Link href="/app/ministries/couples" className="flex h-full min-h-20 flex-col justify-center gap-0.5 rounded-lg bg-brand p-4 text-white transition hover:bg-brand-hover focus-visible:outline-2">
                 <span className="font-display text-body font-semibold">{t("home.tools.couples.title")}</span>
                 <span className="text-body-sm opacity-90">{t("home.tools.couples.body")}</span>
+              </Link>
+            </li>
+          )}
+          {home && isWorshipDepartment(home.code) && (staff || access.can("ministries.manage")) && (
+            <li>
+              <Link href={`/app/ministries/worship?m=${id}`} className="flex h-full min-h-20 flex-col justify-center gap-0.5 rounded-lg bg-brand p-4 text-white transition hover:bg-brand-hover focus-visible:outline-2">
+                <span className="font-display text-body font-semibold">{t("home.tools.worship.title")}</span>
+                <span className="text-body-sm opacity-90">{t("home.tools.worship.body")}</span>
+              </Link>
+            </li>
+          )}
+          {home && isWorshipDepartment(home.code) && me && (
+            <li>
+              <Link href="/me/worship" className={`${card} h-full`}>
+                <span className="font-display text-body font-semibold text-neutral-900">{t("home.tools.myWorship.title")}</span>
+                <span className="text-body-sm text-neutral-600">{t("home.tools.myWorship.body")}</span>
               </Link>
             </li>
           )}
